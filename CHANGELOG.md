@@ -3990,3 +3990,25 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-11-29-00-38-41-cea072.
 | 2026-11-29 00:38:14 +07:00 | `server/nu-online.js` | 80–80 | — | export function parseNuOnlineListHtml(html) { | modified |
 | 2026-11-29 00:38:14 +07:00 | `server/nu-online.js` | 225–232 | 225–243 | export async function indexNuOnlinePages({ | modified |
 | 2026-11-29 00:38:15 +07:00 | `server/nu-online.test.js` | — | 76–87 | test('parseNuOnlineListHtml and parseNuOnlineArticleHtml extract clean metadata | modified |
+
+## [2026-11-29 04:32:13 +07:00] — Import Word: tambahkan opsi lewati cadangan penuh database saat ruang disk terbatas
+
+Waktu pencatatan: **2026-11-29 04:32:13 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `0a00653`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: 14/14 test book-transfer.test.js lulus, lint 0 error, tsc & vite build sukses
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-11-29-04-32-13-a0c6d2.json](docs/change-audit/2026-11-29-04-32-13-a0c6d2.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-11-29 04:31:58 +07:00 | `dist/assets/index.dev-BFFBzgFc.js` | — | 1–26 | t, n, m, v, which, y, b, C | added |
+| 2026-11-29 04:31:58 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-11-29 04:30:55 +07:00 | `server/book-transfer.js` | 236–244 | 236–251 | export function registerBookTransfer(app, { getDb, getDbPath, requireAdmin, hasA | modified |
+| 2026-11-29 04:30:55 +07:00 | `server/book-transfer.js` | 259–259 | 266–266 | export function registerBookTransfer(app, { getDb, getDbPath, requireAdmin, hasA | modified |
+| 2026-11-29 04:30:55 +07:00 | `server/book-transfer.js` | 309–309 | 316–316 | export function registerBookTransfer(app, { getDb, getDbPath, requireAdmin, hasA | modified |
+| 2026-11-29 04:31:12 +07:00 | `src/components/WordImport.tsx` | — | 34–34 | export function WordImport({ token, categories, onLogout, onChanged, onBusyChang | modified |
+| 2026-11-29 04:31:12 +07:00 | `src/components/WordImport.tsx` | 36–36 | 37–37 | export function WordImport({ token, categories, onLogout, onChanged, onBusyChang | modified |
+| 2026-11-29 04:31:12 +07:00 | `src/components/WordImport.tsx` | 77–78 | 78–79 | export function WordImport({ token, categories, onLogout, onChanged, onBusyChang | modified |
+| 2026-11-29 04:31:12 +07:00 | `src/components/WordImport.tsx` | 97–97 | 98–98 | export function WordImport({ token, categories, onLogout, onChanged, onBusyChang | modified |
+| 2026-11-29 04:31:12 +07:00 | `src/components/WordImport.tsx` | — | 165–166 | export function WordImport({ token, categories, onLogout, onChanged, onBusyChang | modified |
+| 2026-11-29 04:31:12 +07:00 | `src/components/WordImport.tsx` | 166–166 | 169–169 | export function WordImport({ token, categories, onLogout, onChanged, onBusyChang | modified |

@@ -31,9 +31,10 @@ export function WordImport({ token, categories, onLogout, onChanged, onBusyChang
   const [author, setAuthor] = useState('');
   const [categoryId, setCategoryId] = useState('');
   const [confirmed, setConfirmed] = useState(false);
+  const [skipBackup, setSkipBackup] = useState(false);
   const [busy, setBusyState] = useState<'' | 'reading' | 'importing'>('');
   const [error, setError] = useState('');
-  const [done, setDone] = useState<{bkid: number; title: string; pages: number; titles: number; backup: string} | null>(null);
+  const [done, setDone] = useState<{bkid: number; title: string; pages: number; titles: number; backup: string | null} | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const setBusy = (value: '' | 'reading' | 'importing') => { setBusyState(value); onBusyChange(Boolean(value)); };
 
@@ -74,8 +75,8 @@ export function WordImport({ token, categories, onLogout, onChanged, onBusyChang
     if (!file || !preview || !confirmed) return;
     setBusy('importing'); setError('');
     try {
-      const result = await post('import', {data, fileName:file.name, split, title, author, categoryId:Number(categoryId)});
-      setDone(result); setFile(null); setData(''); setPreview(null); setTitle(''); setAuthor(''); setConfirmed(false);
+      const result = await post('import', {data, fileName:file.name, split, title, author, categoryId:Number(categoryId), skipBackup});
+      setDone(result); setFile(null); setData(''); setPreview(null); setTitle(''); setAuthor(''); setConfirmed(false); setSkipBackup(false);
       if (inputRef.current) inputRef.current.value = '';
       onChanged();
     } catch (e) { setError(e instanceof Error ? e.message : 'Import gagal.'); }
@@ -94,7 +95,7 @@ export function WordImport({ token, categories, onLogout, onChanged, onBusyChang
 
       {error && <div role="alert" className="p-3 rounded-lg border border-red-200 bg-red-50 text-red-700 flex gap-2 text-sm"><AlertTriangle size={18} className="shrink-0" />{error}</div>}
       {done && <div role="status" className="p-3 rounded-lg border border-green-200 bg-green-50 text-green-800 flex gap-2 text-sm break-words"><CheckCircle2 size={18} className="shrink-0" />
-        <span>Kitab <strong dir="auto">{done.title}</strong> tersimpan dengan ID {done.bkid}: {done.pages} halaman, {done.titles} judul daftar isi. Cadangan otomatis: {done.backup}.</span></div>}
+        <span>Kitab <strong dir="auto">{done.title}</strong> tersimpan dengan ID {done.bkid}: {done.pages} halaman, {done.titles} judul daftar isi. {done.backup ? `Cadangan otomatis: ${done.backup}.` : 'Disimpan tanpa cadangan penuh database.'}</span></div>}
 
       <label onDragOver={e => { if (e.dataTransfer.types.includes('Files')) e.preventDefault(); }} onDrop={onDrop}
         className={`flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed p-6 text-center cursor-pointer bg-gray-50 hover:bg-gray-100 transition ${busy ? 'opacity-60 pointer-events-none' : ''}`}>
@@ -161,9 +162,11 @@ export function WordImport({ token, categories, onLogout, onChanged, onBusyChang
         </div>
         <label className="flex gap-2 items-start text-sm text-gray-700"><input type="checkbox" className="mt-1 w-4 h-4 accent-[var(--app-primary)]" checked={confirmed} disabled={Boolean(busy)} onChange={e => setConfirmed(e.target.checked)} />
           <span>Saya sudah memeriksa pratinjau, judul, dan kategori kitab ini.</span></label>
+        <label className="flex gap-2 items-start text-sm text-gray-700"><input type="checkbox" className="mt-1 w-4 h-4 accent-[var(--app-primary)]" checked={skipBackup} disabled={Boolean(busy)} onChange={e => setSkipBackup(e.target.checked)} />
+          <span>Lewati cadangan penuh database <span className="text-xs text-gray-500">(centang jika ruang disk tidak cukup untuk menyalin seluruh file database; penyimpanan tetap memakai transaksi SQLite yang aman).</span></span></label>
         <button type="button" onClick={() => void importBook()} disabled={!ready}
           className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl px-5 min-h-11 text-sm font-semibold bg-[var(--app-primary)] text-white disabled:opacity-50 disabled:cursor-not-allowed">
-          <Upload size={16} />{busy === 'importing' ? 'Mencadangkan dan menyimpan…' : 'Import sebagai kitab baru'}
+          <Upload size={16} />{busy === 'importing' ? (skipBackup ? 'Menyimpan…' : 'Mencadangkan dan menyimpan…') : 'Import sebagai kitab baru'}
         </button>
       </>}
     </div>

@@ -233,15 +233,22 @@ export function registerBookTransfer(app, { getDb, getDbPath, requireAdmin, hasA
       res.attachment(`maktabah-${isCategory(data) ? 'kategori' : 'kitab'}-${new Date().toISOString().slice(0, 10)}.json`).json(data);
     } catch (error) { res.status(400).json({ error: error.message }); }
   });
-  // Backs the database up, then imports a validated package. Shared by the JSON and Word imports.
-  const backupAndImport = async (db, payload, state) => {
-    const directory = path.join(path.dirname(path.resolve(getDbPath())), 'book-import-backups');
-    fs.mkdirSync(directory, { recursive: true });
-    const required = fs.statSync(getDbPath()).size + Buffer.byteLength(JSON.stringify(payload)) * 4 + MAX_TRANSFER_BYTES;
-    const disk = fs.statfsSync(directory);
-    if (disk.bavail * disk.bsize < required) throw new Error('Ruang disk tidak cukup untuk cadangan dan import.');
-    state.backup = `before-import-${Date.now()}.db`;
-    await db.backup(path.join(directory, state.backup));
+  // Backs the database up (unless skipBackup is requested), then imports a validated package inside a SQLite transaction.
+  const backupAndImport = async (db, payload, state, { skipBackup = false } = {}) => {
+    const payloadBudget = Buffer.byteLength(JSON.stringify(payload)) * 4;
+    if (skipBackup) {
+      const dbDir = path.dirname(path.resolve(getDbPath()));
+      const disk = fs.statfsSync(dbDir);
+      if (disk.bavail * disk.bsize < payloadBudget) throw new Error('Ruang disk tidak cukup untuk menyimpan data import.');
+    } else {
+      const directory = path.join(path.dirname(path.resolve(getDbPath())), 'book-import-backups');
+      fs.mkdirSync(directory, { recursive: true });
+      const required = fs.statSync(getDbPath()).size + payloadBudget + MAX_TRANSFER_BYTES;
+      const disk = fs.statfsSync(directory);
+      if (disk.bavail * disk.bsize < required) throw new Error('Ruang disk tidak cukup untuk cadangan dan import.');
+      state.backup = `before-import-${Date.now()}.db`;
+      await db.backup(path.join(directory, state.backup));
+    }
     const result = importBooks(db, payload, id => hasAdditional() && !!db.prepare('SELECT 1 FROM tambahan.books_meta WHERE bkid=?').get(id));
     clearCache();
     return result;
@@ -256,7 +263,7 @@ export function registerBookTransfer(app, { getDb, getDbPath, requireAdmin, hasA
       if (Buffer.byteLength(JSON.stringify(req.body)) > MAX_TRANSFER_BYTES) return res.status(413).json({ error: 'Batas file import adalah 50 MB.' });
       validateBookPackage(req.body);
       runtime.importing = true;
-      const result = await backupAndImport(db, req.body, state);
+      const result = await backupAndImport(db, req.body, state, { skipBackup: req.body?.skipBackup === true });
       res.json({ success: true, ...result, backup: state.backup });
     } catch (error) { res.status(400).json({ error: error.message, backup: state.backup }); }
     finally { runtime.importing = false; }
@@ -306,7 +313,7 @@ export function registerBookTransfer(app, { getDb, getDbPath, requireAdmin, hasA
         titles: book.titles.map(t => ({ ...t, book_id: bkid })),
       }] };
       validateBookPackage(payload);
-      const result = await backupAndImport(db, payload, state);
+      const result = await backupAndImport(db, payload, state, { skipBackup: req.body?.skipBackup === true });
       if (!result.imported) throw new Error('Kitab tidak tersimpan. Silakan coba lagi.');
       try { if (authorName) onBookCreated?.({ bookId: bkid, title, authorName, sourceRef: 'Import Word (.docx)' }); } catch { /* Non-fatal */ }
       res.json({ success: true, bkid, title, pages: book.pages.length, titles: book.titles.length, backup: state.backup });
