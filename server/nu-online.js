@@ -404,4 +404,61 @@ export function registerNuOnline(app, { getDb, getStateDb, requireAdmin, hasAddi
       res.status(error.status || 500).json({ error: error.message });
     }
   });
+
+  app.post('/api/admin/nu-online/import-batch', requireAdmin, async (req, res) => {
+    const db = getDb();
+    const stateDb = getStateDb();
+    if (!db) return res.status(503).json({ error: 'Database belum tersedia.' });
+    const rawUrls = Array.isArray(req.body?.urls) ? req.body.urls : [];
+    const urls = [...new Set(rawUrls.filter((u) => typeof u === 'string' && u.trim()))].slice(0, 50);
+    const catId = Number(req.body?.catId);
+    const authorFallback = String(req.body?.authorFallback || 'Redaksi NU Online').trim() || 'Redaksi NU Online';
+    if (!urls.length) return res.status(400).json({ error: 'Pilih minimal 1 artikel untuk di-import.' });
+    if (!Number.isSafeInteger(catId) || catId < 1) return res.status(400).json({ error: 'Kategori kitab wajib dipilih.' });
+
+    const results = [];
+    let importedCount = 0;
+    let skippedCount = 0;
+    let failedCount = 0;
+
+    for (const rawUrl of urls) {
+      try {
+        const safeUrl = validateNuOnlineUrl(rawUrl);
+        if (stateDb) {
+          ensureNuOnlineSchema(stateDb);
+          const existing = stateDb.prepare('SELECT imported_bkid FROM nu_online_index WHERE url = ?').get(safeUrl);
+          if (existing?.imported_bkid != null) {
+            skippedCount++;
+            results.push({ url: safeUrl, status: 'skipped', bkid: existing.imported_bkid });
+            continue;
+          }
+        }
+        const article = await previewNuOnlineArticle({ stateDb, url: safeUrl, fetchImpl });
+        const author = article.author || authorFallback;
+        const book = importNuOnlineArticle(db, stateDb, {
+          url: safeUrl,
+          title: article.title,
+          author,
+          catId,
+          content: article.fullText,
+          publishedAt: article.publishedAt,
+        }, { hasAdditional: hasAdditional() });
+        try { onBookCreated?.({ bookId: book.bkid, title: book.bk, authorName: author, sourceRef: 'Import NU Online' }); } catch { /* Non-fatal */ }
+        importedCount++;
+        results.push({ url: safeUrl, status: 'imported', bkid: book.bkid, title: book.bk, pagesCount: book.pagesCount });
+      } catch (error) {
+        failedCount++;
+        results.push({ url: String(rawUrl), status: 'failed', error: error.message });
+      }
+    }
+
+    if (importedCount > 0) invalidateCache?.();
+    res.status(importedCount > 0 ? 201 : 200).json({
+      success: true,
+      importedCount,
+      skippedCount,
+      failedCount,
+      results,
+    });
+  });
 }

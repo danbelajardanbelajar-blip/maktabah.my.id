@@ -4012,3 +4012,27 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-11-29-04-32-13-a0c6d2.
 | 2026-11-29 04:31:12 +07:00 | `src/components/WordImport.tsx` | 97–97 | 98–98 | export function WordImport({ token, categories, onLogout, onChanged, onBusyChang | modified |
 | 2026-11-29 04:31:12 +07:00 | `src/components/WordImport.tsx` | — | 165–166 | export function WordImport({ token, categories, onLogout, onChanged, onBusyChang | modified |
 | 2026-11-29 04:31:12 +07:00 | `src/components/WordImport.tsx` | 166–166 | 169–169 | export function WordImport({ token, categories, onLogout, onChanged, onBusyChang | modified |
+
+## [2026-11-29 04:55:06 +07:00] — Import NU Online: tambahkan centang pilih artikel dan import kolektif
+
+Waktu pencatatan: **2026-11-29 04:55:06 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `1a25009`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: 5/5 test nu-online.test.js lulus, lint 0 error, tsc & vite build sukses
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-11-29-04-55-06-faed6a.json](docs/change-audit/2026-11-29-04-55-06-faed6a.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-BFFBzgFc.js` | 1–26 | — | module/file | deleted |
+| 2026-11-29 04:54:49 +07:00 | `dist/assets/index.dev-Cm17ru-X.js` | — | 1–26 | t, n, m, v, which, y, b, C | added |
+| 2026-11-29 04:54:49 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-11-29 04:54:12 +07:00 | `server/nu-online.js` | — | 407–463 | export function registerNuOnline(app, { getDb, getStateDb, requireAdmin, hasAddi | modified |
+| 2026-11-29 04:54:31 +07:00 | `server/nu-online.test.js` | — | 184–197 | test('registerNuOnline indexes, previews, and imports article as 1 new book', as | modified |
+| 2026-11-29 04:54:17 +07:00 | `src/components/NuOnlineImport.tsx` | — | 63–64 | export function NuOnlineImport({ | modified |
+| 2026-11-29 04:54:17 +07:00 | `src/components/NuOnlineImport.tsx` | — | 188–238 | export function NuOnlineImport({ | modified |
+| 2026-11-29 04:54:17 +07:00 | `src/components/NuOnlineImport.tsx` | 200–200 | 253–253 | export function NuOnlineImport({ | modified |
+| 2026-11-29 04:54:17 +07:00 | `src/components/NuOnlineImport.tsx` | — | 347–400 | export function NuOnlineImport({ | modified |
+| 2026-11-29 04:54:17 +07:00 | `src/components/NuOnlineImport.tsx` | 305–316 | 412–435 | export function NuOnlineImport({ | modified |
+| 2026-11-29 04:54:17 +07:00 | `src/components/NuOnlineImport.tsx` | 318–319 | — | export function NuOnlineImport({ | modified |
+| 2026-11-29 04:54:17 +07:00 | `src/components/NuOnlineImport.tsx` | — | 441–441 | export function NuOnlineImport({ | modified |
+| 2026-11-29 04:54:17 +07:00 | `src/components/NuOnlineImport.tsx` | 325–325 | 443–443 | export function NuOnlineImport({ | modified |

@@ -181,4 +181,18 @@ test('registerNuOnline indexes, previews, and imports article as 1 new book', as
   // Index reflects imported_bkid
   const listAfter = await (await fetch(`http://127.0.0.1:${port}/api/admin/nu-online/posts`, { headers: auth })).json();
   assert.equal(listAfter.stats.imported, 1);
+
+  // 5. Batch import skips already-imported article and imports remaining selected ones
+  const secondUrl = idxJson.posts[1].url;
+  const batchRes = await fetch(`http://127.0.0.1:${port}/api/admin/nu-online/import-batch`, {
+    method: 'POST',
+    headers: auth,
+    body: JSON.stringify({ urls: [targetUrl, secondUrl], catId: 1 }),
+  });
+  assert.equal(batchRes.status, 201);
+  const batchJson = await batchRes.json();
+  assert.equal(batchJson.importedCount, 1);
+  assert.equal(batchJson.skippedCount, 1);
+  assert.equal(batchJson.failedCount, 0);
+  assert.equal(db.prepare('SELECT COUNT(*) AS c FROM books_meta').get().c, 2);
 });

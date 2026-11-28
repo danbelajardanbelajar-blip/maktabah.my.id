@@ -60,6 +60,8 @@ export function NuOnlineImport({
   const [importAuthor, setImportAuthor] = useState('');
   const [importCatId, setImportCatId] = useState('');
   const [importing, setImporting] = useState(false);
+  const [selectedUrls, setSelectedUrls] = useState<Set<string>>(new Set());
+  const [batchImporting, setBatchImporting] = useState(false);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
 
@@ -183,6 +185,57 @@ export function NuOnlineImport({
     }
   };
 
+  const handleBatchImport = async () => {
+    const urls = [...selectedUrls];
+    if (!urls.length || !importCatId || batchImporting) return;
+    setBatchImporting(true);
+    setError('');
+    setSuccessMsg('');
+    setIndexNotice('');
+    try {
+      const res = await apiCall('/api/admin/nu-online/import-batch', {
+        method: 'POST',
+        body: JSON.stringify({ urls, catId: Number(importCatId) }),
+      });
+      setIndexNotice(
+        `Import kolektif selesai: ${res.importedCount} berhasil di-import` +
+        (res.skippedCount ? `, ${res.skippedCount} sudah ada` : '') +
+        (res.failedCount ? `, ${res.failedCount} gagal` : '') + '.'
+      );
+      setSelectedUrls(new Set());
+      await loadPosts(page, q, status);
+      if (res.importedCount > 0) onChanged();
+    } catch (e: any) {
+      setError(e.message);
+    } finally {
+      setBatchImporting(false);
+    }
+  };
+
+  const unimportedOnPage = posts.filter((p) => !p.imported_bkid);
+  const allUnimportedSelected = unimportedOnPage.length > 0 && unimportedOnPage.every((p) => selectedUrls.has(p.url));
+
+  const toggleSelectUrl = (url: string) => {
+    setSelectedUrls((prev) => {
+      const next = new Set(prev);
+      if (next.has(url)) next.delete(url);
+      else next.add(url);
+      return next;
+    });
+  };
+
+  const toggleSelectAllOnPage = () => {
+    setSelectedUrls((prev) => {
+      const next = new Set(prev);
+      if (allUnimportedSelected) {
+        for (const p of unimportedOnPage) next.delete(p.url);
+      } else {
+        for (const p of unimportedOnPage) next.add(p.url);
+      }
+      return next;
+    });
+  };
+
   const totalPages = Math.max(1, Math.ceil(total / 20));
 
   return (
@@ -197,7 +250,7 @@ export function NuOnlineImport({
                 Import Artikel Bahtsul Masail (NU Online)
               </h2>
               <p className="text-xs text-gray-500">
-                Indeks postingan dari <code className="bg-gray-100 px-1 rounded">islam.nu.or.id/bahtsul-masail</code>, baca isinya, lalu import menjadi 1 kitab baru.
+                Indeks postingan dari <code className="bg-gray-100 px-1 rounded">nu.or.id/bahtsul-masail</code>, baca isinya, lalu import satuan atau kolektif menjadi kitab baru.
               </p>
             </div>
           </div>
@@ -291,6 +344,60 @@ export function NuOnlineImport({
           </select>
         </div>
 
+        {/* Batch Selection & Import Bar */}
+        {posts.length > 0 && (
+          <div className="p-3 rounded-xl bg-gray-50 border flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3 flex-wrap">
+              <label className="inline-flex items-center gap-2 text-xs font-semibold text-gray-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={allUnimportedSelected}
+                  disabled={unimportedOnPage.length === 0 || batchImporting}
+                  onChange={toggleSelectAllOnPage}
+                  className="w-4 h-4 accent-[var(--app-primary)]"
+                />
+                <span>Pilih semua belum di-import (halaman ini)</span>
+              </label>
+              {selectedUrls.size > 0 && (
+                <button
+                  type="button"
+                  disabled={batchImporting}
+                  onClick={() => setSelectedUrls(new Set())}
+                  className="text-xs text-gray-500 hover:text-gray-800 underline disabled:opacity-40"
+                >
+                  Hapus pilihan ({selectedUrls.size})
+                </button>
+              )}
+            </div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <select
+                aria-label="Kategori import kolektif"
+                value={importCatId}
+                disabled={batchImporting}
+                onChange={(e) => setImportCatId(e.target.value)}
+                className="border rounded-lg px-2.5 py-1.5 text-xs bg-white max-w-[200px]"
+              >
+                <option value="">Pilih kategori…</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </select>
+              <button
+                type="button"
+                disabled={selectedUrls.size === 0 || !importCatId || batchImporting}
+                onClick={() => void handleBatchImport()}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[var(--app-primary)] hover:bg-[var(--app-primary-hover)] text-white text-xs font-bold disabled:opacity-40"
+              >
+                {batchImporting ? (
+                  <><Loader2 size={14} className="animate-spin" /> Mengimport ({selectedUrls.size})...</>
+                ) : (
+                  <><Upload size={14} /> Import Kolektif ({selectedUrls.size})</>
+                )}
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* List */}
         <div className="border rounded-xl overflow-hidden divide-y">
           {loading ? (
@@ -302,27 +409,38 @@ export function NuOnlineImport({
           ) : (
             posts.map((post) => (
               <div key={post.url} className="p-3.5 hover:bg-gray-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="min-w-0 flex-1 space-y-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    {post.imported_bkid ? (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                        <CheckCircle2 size={12} /> Sudah Di-import (ID #{post.imported_bkid})
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center text-[11px] font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">
-                        Belum Di-import
-                      </span>
-                    )}
-                    {post.author && <span className="text-xs text-gray-500">• {post.author}</span>}
+                <div className="flex items-start gap-3 min-w-0 flex-1">
+                  <input
+                    type="checkbox"
+                    aria-label={`Pilih ${post.title}`}
+                    checked={Boolean(post.imported_bkid) || selectedUrls.has(post.url)}
+                    disabled={Boolean(post.imported_bkid) || batchImporting}
+                    onChange={() => toggleSelectUrl(post.url)}
+                    className="mt-1 w-4 h-4 shrink-0 accent-[var(--app-primary)] disabled:opacity-40"
+                  />
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      {post.imported_bkid ? (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                          <CheckCircle2 size={12} /> Sudah Di-import (ID #{post.imported_bkid})
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center text-[11px] font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">
+                          Belum Di-import
+                        </span>
+                      )}
+                      {post.author && <span className="text-xs text-gray-500">• {post.author}</span>}
+                    </div>
+                    <div className="font-semibold text-gray-800 text-sm md:text-base">{post.title}</div>
+                    {post.excerpt && <p className="text-xs text-gray-500 line-clamp-1">{post.excerpt}</p>}
                   </div>
-                  <div className="font-semibold text-gray-800 text-sm md:text-base">{post.title}</div>
-                  {post.excerpt && <p className="text-xs text-gray-500 line-clamp-1">{post.excerpt}</p>}
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
+                    disabled={batchImporting}
                     onClick={() => void openPreview(post.url)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 text-xs font-bold border border-blue-200"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 text-xs font-bold border border-blue-200 disabled:opacity-50"
                   >
                     <Eye size={14} /> Buka Isi Postingan
                   </button>
