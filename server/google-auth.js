@@ -110,8 +110,10 @@ export function registerGoogleAuth(app, {
   };
 
   const issueSessionForProfile = (stateDb, profile, req, res, setCookie = true) => {
-    const isAdmin = getAdminEmails().has(profile.email);
-    const role = isAdmin ? 'admin' : 'user';
+    const existing = stateDb.prepare('SELECT role FROM users WHERE google_sub = ?').get(profile.sub);
+    const isEnvAdmin = getAdminEmails().has(profile.email);
+    const role = isEnvAdmin ? 'admin' : (existing?.role === 'admin' ? 'admin' : 'user');
+    const isAdmin = role === 'admin';
 
     stateDb.prepare(
       `INSERT INTO users (google_sub, email, name, picture, role, last_login_at)

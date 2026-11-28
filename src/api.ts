@@ -355,6 +355,47 @@ export const webAPI = {
     if(!res.ok)throw new Error(res.status===401?'401':data.error||'Log belum dapat dihapus.');
     return data;
   },
+
+  // ===== ADMIN USERS =====
+  getAdminUsers: async (token: string, params: { q?: string; role?: string; page?: number; limit?: number } = {}) => {
+    const qs = new URLSearchParams();
+    if (params.q) qs.set('q', params.q);
+    if (params.role && params.role !== 'all') qs.set('role', params.role);
+    if (params.page) qs.set('page', String(params.page));
+    if (params.limit) qs.set('limit', String(params.limit));
+    const res = await fetch(`${API_BASE}/admin/users?${qs.toString()}`, { headers: { Authorization: `Bearer ${token}` } });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(res.status === 401 ? '401' : data.error || `${res.status}`);
+    return data;
+  },
+  updateAdminUserRole: async (token: string, id: number, role: 'admin' | 'user') => {
+    const res = await fetch(`${API_BASE}/admin/users/${id}/role`, {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ role }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(res.status === 401 ? '401' : data.error || `${res.status}`);
+    return data;
+  },
+  revokeAdminUserSessions: async (token: string, id: number) => {
+    const res = await fetch(`${API_BASE}/admin/users/${id}/revoke-sessions`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(res.status === 401 ? '401' : data.error || `${res.status}`);
+    return data;
+  },
+  deleteAdminUser: async (token: string, id: number) => {
+    const res = await fetch(`${API_BASE}/admin/users/${id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(res.status === 401 ? '401' : data.error || `${res.status}`);
+    return data;
+  },
   
   // ===== CLIENT LOGS =====
   

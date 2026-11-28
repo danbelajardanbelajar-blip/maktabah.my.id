@@ -46,6 +46,7 @@ import { createRowaStore, registerRowaDatabase } from './rowa-database.js';
 import {createAuthorStore,registerAuthorTransfer} from './author-store.js';
 import {createAuthorService,registerAuthors} from './authors.js';
 import { ensureGoogleAuthSchema, registerGoogleAuth } from './google-auth.js';
+import { registerAdminUsers } from './admin-users.js';
 import { mergeCategories } from './category-merge.js';
 
 
@@ -642,6 +643,7 @@ app.get('/api/admin/stats', requireAdmin, (req, res) => {
             log_hadith: stateDb.prepare("SELECT COUNT(*) as c FROM hadith_logs").get().c,
             log_authors: stateDb.prepare("SELECT COUNT(*) as c FROM authors_logs").get().c,
             log_ask: stateDb.prepare("SELECT COUNT(*) as c FROM ask_logs").get().c,
+            users: stateDb.prepare("SELECT COUNT(*) as c FROM users").get().c,
             messages: visitorMessages.adminUnread()
         };
         const logTables = {
@@ -695,6 +697,7 @@ app.get('/api/admin/stats', requireAdmin, (req, res) => {
 });
 
 registerAdminLogs(app,{getStateDb:()=>stateDb,requireAdmin,isBusy:()=>Boolean(transferRuntime.importing||transferRuntime.deleting||transferRuntime.compactSession||transferRuntime.compactExport)});
+registerAdminUsers(app,{getStateDb:()=>stateDb,requireAdmin});
 const visitorMessages=registerMessages(app,{getStateDb:()=>stateDb,requireAdmin,attachmentDir:path.join(__dirname,'..','uploads','messages'),isBusy:()=>Boolean(transferRuntime.importing||transferRuntime.deleting||transferRuntime.compactSession||transferRuntime.compactExport)});
 
 app.get('/api/admin/categories', requireAdmin, (req, res) => {

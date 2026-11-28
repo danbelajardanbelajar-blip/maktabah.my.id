@@ -14,6 +14,7 @@ import { AdminMessages } from './AdminMessages';
 import { useAdminInbox } from '../lib/use-admin-inbox';
 import { restoreAdminEntities } from '../lib/admin-loader';
 import { StorageCleanup } from './StorageCleanup';
+import { AdminUsers } from './AdminUsers';
 import { AskLogDetail } from './AskLogDetail';
 import { LibraryLogData } from './LibraryLogData';
 import {AdminLogSummary} from './AdminLogSummary';
@@ -1791,6 +1792,7 @@ const AdminDashboard = ({ token, onLogout, onClose }: { token: string, onLogout:
         <div className="max-w-5xl mx-auto">
           {restoring ? <p role="status" className="p-8 text-center">Memuat lokasi admin…</p> : routeError ? <div role="alert" className="p-5 bg-white border rounded-xl space-y-3"><p>{routeError}</p><button onClick={() => restoreRef.current()} className="underline mr-4">Coba lagi</button><button onClick={() => setView('categories')} className="underline">Kembali ke kategori</button></div> : <>
           {view === 'storage' && <section><h1 className="text-xl font-bold mb-4">Backup & Penyimpanan</h1><StorageCleanup token={token} busy={false} onLogout={onLogout} onCleaned={fetchStats} /></section>}
+          {view === 'users' && <AdminUsers token={token} onLogout={onLogout} onChanged={fetchStats} />}
           {['categories', 'books', 'pages', 'edit_page'].includes(view) && <div className="flex justify-end mb-4"><button onClick={() => { setView('transfer'); setSelectedCategory(null); setSelectedBook(null); setSelectedPage(null); }} className="inline-flex items-center gap-2 bg-[var(--app-primary)] text-white font-semibold text-sm px-4 py-2.5 rounded-xl"><FolderSync size={18} /> Import / Export Kitab</button></div>}
           {view === 'ai_settings' && <AiSettings token={token} onLogout={onLogout} />}
           {view === 'transfer' && <BookTransfer token={token} onLogout={onLogout} onBack={() => setView('categories')} onChanged={fetchStats} onStorage={() => setView('storage')} />}

@@ -3837,3 +3837,34 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-11-28-20-44-44-6d40f2.
 | 2026-11-28 20:43:54 +07:00 | `server/seo-books.test.js` | — | 9–9 | import { createBookSeoService, registerBookSeoRoutes, slugifyTitle } from './seo | modified |
 | 2026-11-28 20:43:54 +07:00 | `server/seo-books.test.js` | — | 130–180 | test('maintenance or unavailable database returns 503 with Retry-After instead o | modified |
 | 2026-11-28 20:43:04 +07:00 | `server/seo-search.js` | — | 1–157 | registerSearchSeoRoutes, canonicalBase, hits, checkRate, now, key, prev, db | added |
+
+## [2026-11-28 23:08:06 +07:00] — Tambah fitur Kelola User di panel admin
+
+Waktu pencatatan: **2026-11-28 23:08:06 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `8f31ff6`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --check server/admin-users.js server/google-auth.js server/index.js; node --test server/admin-users.test.js server/google-auth.test.js server/admin-navigation.test.js (7/7 lulus); npm run lint (0 error); npm run build (tsc -b + vite build lulus)
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-11-28-23-08-06-0f9a08.json](docs/change-audit/2026-11-28-23-08-06-0f9a08.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| waktu penghapusan tidak direkam | `dist/assets/index-61xXEQsd.css` | 1–2 | — | module/file | deleted |
+| 2026-11-28 23:07:47 +07:00 | `dist/assets/index-D1Wkpxog.css` | — | 1–2 | module/file | added |
+| 2026-11-28 23:07:47 +07:00 | `dist/assets/index.dev-BNJiEomz.js` | — | 1–22 | t, n, m, v, which, y, b, C | added |
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-xYlDGQCo.js` | 1–22 | — | module/file | deleted |
+| 2026-11-28 23:07:47 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-11-28 23:07:06 +07:00 | `server/admin-navigation.test.js` | 6–6 | 6–6 | test('every non-root admin view has a working parent and an accurate title',()=> | modified |
+| 2026-11-28 23:05:57 +07:00 | `server/admin-users.js` | — | 1–194 | escapeLike, parseUserId, id, listAdminUsers, q, roleFilter, page, limit | added |
+| 2026-11-28 23:07:05 +07:00 | `server/admin-users.test.js` | — | 1–114 | createFixture, stateDb, activeTokens, requireAdmin, app, idToken, server, auth | added |
+| 2026-11-28 23:05:58 +07:00 | `server/google-auth.js` | 113–114 | 113–116 | export function registerGoogleAuth(app, { | modified |
+| 2026-11-28 23:06:01 +07:00 | `server/index.js` | — | 49–49 | import { ensureGoogleAuthSchema, registerGoogleAuth } from './google-auth.js'; | modified |
+| 2026-11-28 23:06:01 +07:00 | `server/index.js` | — | 646–646 | app.get('/api/admin/stats', requireAdmin, (req, res) => { | modified |
+| 2026-11-28 23:06:01 +07:00 | `server/index.js` | — | 700–700 | registerAdminLogs(app,{getStateDb:()=>stateDb,requireAdmin,isBusy:()=>Boolean(tr | modified |
+| 2026-11-28 23:06:36 +07:00 | `src/api.ts` | — | 358–398 | export const webAPI = { | modified |
+| 2026-11-28 23:06:38 +07:00 | `src/components/Admin.tsx` | — | 17–17 | import { StorageCleanup } from './StorageCleanup'; | modified |
+| 2026-11-28 23:06:38 +07:00 | `src/components/Admin.tsx` | — | 1795–1795 | const AdminDashboard = ({ token, onLogout, onClose }: { token: string, onLogout: | modified |
+| 2026-11-28 23:06:28 +07:00 | `src/components/AdminUsers.tsx` | — | 1–427 | formatDate, normalized, date, AdminUsers, loadUsers, res, handleSearch, handleRoleChange | added |
+| 2026-11-28 23:06:27 +07:00 | `src/lib/admin-navigation.ts` | 1–1 | 1–1 | adminParent, adminTitle, adminGroup, adminLocation, p, raw, id, v | modified |
+| 2026-11-28 23:06:27 +07:00 | `src/lib/admin-navigation.ts` | 7–7 | 7–7 | const parents: Record<AdminView, AdminView> = { | modified |
+| 2026-11-28 23:06:27 +07:00 | `src/lib/admin-navigation.ts` | 14–14 | 14–14 | const titles: Record<AdminView,string> = { | modified |
+| 2026-11-28 23:06:27 +07:00 | `src/lib/admin-navigation.ts` | 22–22 | 22–22 | export const adminGroups: {label:string;views:AdminView[]}[] = [ | modified |
