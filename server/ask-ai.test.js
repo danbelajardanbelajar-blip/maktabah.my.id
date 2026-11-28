@@ -630,3 +630,38 @@ test('multi-turn questionContext handles referential follow-ups without leaking 
  assert.ok(questionContext(followup,prev).includes('Konteks pertanyaan sebelumnya: Apa hukum shalat witir?'));
  assert.equal(questionContext('Apa hukum zakat mal dalam masalah ini?',prev),'Apa hukum zakat mal dalam masalah ini?');
 });
+
+test('AI feedback endpoint validates session, rating, and persists to ask_logs',async t=>{
+ const f=fixture(t);
+ const call=await serve(t,f,async()=>response(grounded('جواب [1]')));
+ const ask=await call('/api/ask',{q:'صلاة الجماعة'});
+ assert.equal(ask.data.mode,'grounded');
+ assert.ok(Number.isSafeInteger(ask.data.logId)&&ask.data.logId>=1);
+
+ const noCookie=await call('/api/ai/feedback',{logId:ask.data.logId,rating:1});
+ assert.equal(noCookie.status,403);
+
+ const app=express();app.use(express.json());
+ registerAskAi(app,{getDb:()=>f.db,getStateDb:()=>f.db,hasAdditional:()=>false,requireAdmin:(req,res,next)=>next(),cache:f.cache,configPath:f.configPath,localExportMode:false,fetchImpl:async()=>response(grounded('جواب [1]')),env:{}});
+ const server=app.listen(0);t.after(()=>server.close());
+ const base=`http://127.0.0.1:${server.address().port}`;
+
+ const postFeedback=(body,cookie)=>fetch(`${base}/api/ai/feedback`,{
+  method:'POST',headers:{'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})},body:JSON.stringify(body),
+ });
+
+ const badRating=await postFeedback({logId:ask.data.logId,rating:5},ask.cookie);
+ assert.equal(badRating.status,400);
+
+ const okUp=await postFeedback({logId:ask.data.logId,rating:1},ask.cookie);
+ assert.equal(okUp.status,200);
+ assert.equal(f.db.prepare('SELECT feedback FROM ask_logs WHERE rowid=?').get(ask.data.logId).feedback,1);
+
+ const okClear=await postFeedback({logId:ask.data.logId,rating:null},ask.cookie);
+ assert.equal(okClear.status,200);
+ assert.equal(f.db.prepare('SELECT feedback FROM ask_logs WHERE rowid=?').get(ask.data.logId).feedback,null);
+
+ const otherAsk=await call('/api/ask',{q:'صلاة الجماعة'});
+ const wrongOwner=await postFeedback({logId:ask.data.logId,rating:-1},otherAsk.cookie);
+ assert.equal(wrongOwner.status,404);
+});

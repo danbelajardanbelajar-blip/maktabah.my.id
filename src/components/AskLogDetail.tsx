@@ -9,7 +9,7 @@ type AuditMeta = { mode?: string | null; reviewed?: boolean; references?: AuditR
 const REJECTION_STAGES: Record<string, string> = {
   retrieval: 'Pencarian rujukan', verification: 'Pencocokan kutipan', topic: 'Kesesuaian topik', review: 'Review relevansi',
 };
-export type AskLogRow = { id: number; question?: string; response?: string; created_at?: string; ip?: string; user_agent?: string; session_id?: string | null; context_json?: string | null; meta_json?: string | null };
+export type AskLogRow = { id: number; question?: string; response?: string; created_at?: string; ip?: string; user_agent?: string; session_id?: string | null; context_json?: string | null; meta_json?: string | null; feedback?: number | null };
 
 const parse = <T,>(raw?: string | null): T | null => { if (!raw) return null; try { const v = JSON.parse(raw); return v && typeof v === 'object' ? v as T : null; } catch { return null; } };
 const MODES: Record<string, [string, string]> = {
@@ -37,7 +37,11 @@ export function AskLogDetail({ row, onClose }: { row: AskLogRow; onClose: () => 
         className="bg-white w-full md:max-w-3xl max-h-[92vh] rounded-t-2xl md:rounded-2xl shadow-xl flex flex-col overflow-hidden">
         <div className="flex items-center justify-between gap-2 p-4 border-b bg-gray-50">
           <div className="min-w-0">
-            <h2 id="ask-log-title" className="font-bold text-gray-800">Detail Tanya AI #{row.id}</h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 id="ask-log-title" className="font-bold text-gray-800">Detail Tanya AI #{row.id}</h2>
+              {row.feedback === 1 && <span className="rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 text-xs font-semibold">👍 Membantu</span>}
+              {row.feedback === -1 && <span className="rounded-full bg-rose-100 text-rose-800 px-2 py-0.5 text-xs font-semibold">👎 Kurang tepat</span>}
+            </div>
             <div className="text-xs text-gray-500">{formatLogTime(row.created_at)} · IP {row.ip || '-'}</div>
           </div>
           <div className="flex items-center gap-1">

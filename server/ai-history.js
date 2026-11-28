@@ -32,12 +32,17 @@ export function registerAiHistory(app,{getStateDb}) {
     if(!db.prepare('PRAGMA table_info(ask_logs)').all().some(c=>c.name==='session_id'))db.exec('ALTER TABLE ask_logs ADD COLUMN session_id TEXT');
     if(!db.prepare('PRAGMA table_info(ask_logs)').all().some(c=>c.name==='context_json'))db.exec('ALTER TABLE ask_logs ADD COLUMN context_json TEXT');
     if(!db.prepare('PRAGMA table_info(ask_logs)').all().some(c=>c.name==='meta_json'))db.exec('ALTER TABLE ask_logs ADD COLUMN meta_json TEXT');
+    if(!db.prepare('PRAGMA table_info(ask_logs)').all().some(c=>c.name==='feedback'))db.exec('ALTER TABLE ask_logs ADD COLUMN feedback INTEGER');
+    if(!db.prepare('PRAGMA table_info(ask_logs)').all().some(c=>c.name==='feedback_at'))db.exec('ALTER TABLE ask_logs ADD COLUMN feedback_at TEXT');
     db.exec('CREATE INDEX IF NOT EXISTS ask_logs_session ON ask_logs(session_id)');
   }
   const session=browserSession;
   const record=(req,res,question,response,context={},payload)=>{
-    if(req.isAdminActivity)return;
-    try {getStateDb()?.prepare('INSERT INTO ask_logs(question,response,ip,user_agent,session_id,context_json,meta_json) VALUES(?,?,?,?,?,?,?)').run(question,response,req.ip,req.headers['user-agent']||'',session(req,res,true),JSON.stringify(context),payload?JSON.stringify(auditMeta(payload)):null);} catch { /* History cannot discard a successful answer. */ }
+    if(req.isAdminActivity)return null;
+    try {
+      const info=getStateDb()?.prepare('INSERT INTO ask_logs(question,response,ip,user_agent,session_id,context_json,meta_json) VALUES(?,?,?,?,?,?,?)').run(question,response,req.ip,req.headers['user-agent']||'',session(req,res,true),JSON.stringify(context),payload?JSON.stringify(auditMeta(payload)):null);
+      return info?.lastInsertRowid?Number(info.lastInsertRowid):null;
+    } catch { return null; /* History cannot discard a successful answer. */ }
   };
   const handleRecentQuestions=(req,res)=>{
     res.set('Cache-Control','no-store');
@@ -64,5 +69,22 @@ export function registerAiHistory(app,{getStateDb}) {
   };
   app.get('/api/recent-questions',handleRecentQuestions);
   app.get('/api/global-recent-questions',handleRecentQuestions);
+  app.post('/api/ai/feedback',(req,res)=>{
+    const logId=Number(req.body?.logId);
+    const rawRating=req.body?.rating;
+    const rating=rawRating===null?null:Number(rawRating);
+    if(!Number.isSafeInteger(logId)||logId<1||(rating!==null&&rating!==1&&rating!==-1)){
+      return res.status(400).json({status:'error',message:'Parameter umpan balik tidak valid.'});
+    }
+    const id=session(req,res,false);
+    if(!id)return res.status(403).json({status:'error',message:'Sesi percakapan tidak ditemukan.'});
+    try {
+      const info=getStateDb()?.prepare("UPDATE ask_logs SET feedback=?,feedback_at=CASE WHEN ? IS NULL THEN NULL ELSE datetime('now') END WHERE rowid=? AND session_id=?").run(rating,rating,logId,id);
+      if(!info?.changes)return res.status(404).json({status:'error',message:'Riwayat jawaban tidak ditemukan.'});
+      return res.json({status:'success',logId,feedback:rating});
+    } catch {
+      return res.status(503).json({status:'error',message:'Umpan balik belum dapat disimpan.'});
+    }
+  });
   return {session,record};
 }

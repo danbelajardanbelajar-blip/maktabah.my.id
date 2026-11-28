@@ -164,7 +164,11 @@ export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd
       try {
         const allowed=selected&&allowSelectedPage?cached.payload.references:await filterAllowedAiReferences(getDb(),cached.payload.references,hasAdditional());
         if(isMaintenance())return res.status(409).json({status:'error',code:'DATABASE_BUSY',message:'Tanya AI sementara tidak tersedia karena pembaruan database sedang berlangsung. Silakan coba lagi setelah selesai.'});
-        if (allowed.length===cached.payload.references.length && validCachedAnswer(getDb(),cached.payload,hasAdditional())) {history.record(req,res,q,cached.payload.answer,contextData,cached.payload);stage('cached','Menampilkan jawaban tersimpan yang telah diperiksa sumbernya…');return finish(cached.payload);}
+        if (allowed.length===cached.payload.references.length && validCachedAnswer(getDb(),cached.payload,hasAdditional())) {
+          const logId=history.record(req,res,q,cached.payload.answer,contextData,cached.payload);
+          stage('cached','Menampilkan jawaban tersimpan yang telah diperiksa sumbernya…');
+          return finish({...cached.payload,...(logId?{logId}:{})});
+        }
         cache.delete(cacheKey);
       } catch(e) {return res.status(e.status||503).json({status:'error',code:e.code||'AI_SOURCE_CHECK_UNAVAILABLE',message:'Pemeriksaan kelayakan rujukan belum dapat diselesaikan. Silakan coba lagi.'});}
     }
@@ -187,7 +191,8 @@ export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd
       const social=!selected && intent==='question'?conversationalReply(q):null;
       if(social){
         const payload={status:'success',mode:'conversation',answer:social,references:[]};
-        history.record(req,res,q,social,{},payload);finish(payload);return;
+        const logId=history.record(req,res,q,social,{},payload);
+        finish({...payload,...(logId?{logId}:{})});return;
       }
       const db = getDb();
       stage(selected?'preparing':'searching',selected?'Menyiapkan teks halaman yang dipilih…':'Mencari rujukan dalam kitab…');
@@ -317,8 +322,8 @@ export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd
       const payload = { status:'success', answer, references, mode,reviewed:mode==='grounded'||mode==='catalogue',...(evidence?{evidence}:{}),...contextData };
       if(payload.reviewed)cache.set(cacheKey,{ createdAt:Date.now(), payload });
       if (typeof cache.keys === 'function' && cache.size > 100) cache.delete(cache.keys().next().value);
-      history.record(req,res,q,answer,contextData,rejection?{...payload,rejection}:payload);
-      finish(payload);
+      const logId=history.record(req,res,q,answer,contextData,rejection?{...payload,rejection}:payload);
+      finish({...payload,...(logId?{logId}:{})});
     } catch (e) { finish({ status:'error', code:e.status ? e.code : 'SEARCH_ERROR', httpStatus:e.status || 503, message:e.status ? e.message : 'Pencarian rujukan kitab mengalami gangguan. Silakan coba lagi.' }); }
     finally { clearInterval(heartbeat); active--; }
   });

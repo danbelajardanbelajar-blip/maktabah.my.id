@@ -3940,3 +3940,37 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-11-29-00-16-14-75b83b.
 | 2026-11-29 00:15:50 +07:00 | `server/ask-ai.test.js` | 8–8 | 8–8 | import express from 'express'; | modified |
 | 2026-11-29 00:15:50 +07:00 | `server/ask-ai.test.js` | 12–12 | 12–12 | import {createAiCache} from './ai-cache.js'; | modified |
 | 2026-11-29 00:15:50 +07:00 | `server/ask-ai.test.js` | — | 579–632 | test('categoryId filters AI retrieval and keeps cache separated per category',as | modified |
+
+## [2026-11-29 00:26:59 +07:00] — Fase 3 Tanya AI: feedback pengguna, tombol salin rapi, dan saran pertanyaan lanjutan
+
+Waktu pencatatan: **2026-11-29 00:26:59 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `8b36c4a`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: 59/59 test AI lulus (ask-ai, reader-ai, ai-errors), lint 0 error, tsc & vite build sukses
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-11-29-00-26-59-931f8f.json](docs/change-audit/2026-11-29-00-26-59-931f8f.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-11-29 00:26:43 +07:00 | `dist/assets/index-DCNtDfsx.css` | — | 1–2 | module/file | added |
+| waktu penghapusan tidak direkam | `dist/assets/index-fITcTkVI.css` | 1–2 | — | module/file | deleted |
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-Afcm4ouf.js` | 1–22 | — | module/file | deleted |
+| 2026-11-29 00:26:43 +07:00 | `dist/assets/index.dev-BEFwY9mY.js` | — | 1–26 | t, n, m, v, which, y, b, C | added |
+| 2026-11-29 00:26:43 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-11-29 00:25:19 +07:00 | `server/ai-history.js` | — | 35–36 | export function registerAiHistory(app,{getStateDb}) { | modified |
+| 2026-11-29 00:25:19 +07:00 | `server/ai-history.js` | 39–40 | 41–45 | export function registerAiHistory(app,{getStateDb}) { | modified |
+| 2026-11-29 00:25:19 +07:00 | `server/ai-history.js` | — | 72–88 | export function registerAiHistory(app,{getStateDb}) { | modified |
+| 2026-11-29 00:25:23 +07:00 | `server/ask-ai.js` | 167–167 | 167–171 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-11-29 00:25:23 +07:00 | `server/ask-ai.js` | 190–190 | 194–195 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-11-29 00:25:23 +07:00 | `server/ask-ai.js` | 320–321 | 325–326 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-11-29 00:26:24 +07:00 | `server/ask-ai.test.js` | — | 633–667 | test('multi-turn questionContext handles referential follow-ups without leaking | modified |
+| 2026-11-29 00:25:44 +07:00 | `src/api.ts` | — | 247–254 | export const webAPI = { | modified |
+| 2026-11-29 00:25:53 +07:00 | `src/components/AskAI.tsx` | 7–7 | 7–7 | import {aiFailureMessage} from '../lib/ai-errors'; | modified |
+| 2026-11-29 00:25:53 +07:00 | `src/components/AskAI.tsx` | — | 12–13 | interface Message { | modified |
+| 2026-11-29 00:25:53 +07:00 | `src/components/AskAI.tsx` | — | 17–22 | interface Message { | modified |
+| 2026-11-29 00:25:53 +07:00 | `src/components/AskAI.tsx` | — | 39–39 | export default function AskAI({ openBook, initialQuestion = '', questionVersion | modified |
+| 2026-11-29 00:25:53 +07:00 | `src/components/AskAI.tsx` | 92–92 | 101–101 | export default function AskAI({ openBook, initialQuestion = '', questionVersion | modified |
+| 2026-11-29 00:25:53 +07:00 | `src/components/AskAI.tsx` | — | 130–149 | export default function AskAI({ openBook, initialQuestion = '', questionVersion | modified |
+| 2026-11-29 00:25:53 +07:00 | `src/components/AskAI.tsx` | — | 272–323 | export default function AskAI({ openBook, initialQuestion = '', questionVersion | modified |
+| 2026-11-29 00:25:56 +07:00 | `src/components/AskLogDetail.tsx` | 12–12 | 12–12 | const REJECTION_STAGES: Record<string, string> = { | modified |
+| 2026-11-29 00:25:56 +07:00 | `src/components/AskLogDetail.tsx` | 40–40 | 40–44 | export function AskLogDetail({ row, onClose }: { row: AskLogRow; onClose: () => | modified |
+| 2026-11-29 00:25:45 +07:00 | `src/lib/ai-session.ts` | — | 9–10 | export function readAiSession(storage: {getItem:(key:string)=>string\|null}) { | modified |

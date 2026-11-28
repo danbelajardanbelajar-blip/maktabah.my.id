@@ -4,13 +4,21 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { webAPI } from '../api';
 import { AI_SESSION_KEY, readAiSession } from '../lib/ai-session';
 import {aiFailureMessage} from '../lib/ai-errors';
-import { Send, Bot, User, BookOpen, AlertCircle, X } from 'lucide-react';
+import { Send, Bot, User, BookOpen, AlertCircle, X, Copy, Check, ThumbsUp, ThumbsDown } from 'lucide-react';
 
 interface Message {
   role: 'user' | 'ai' | 'error';
   content: string;
+  logId?: number;
+  feedback?: 1 | -1;
   references?: Array<{bkid: number, title: string, juz: number | string | null, page: number | string | null; pageId?: number | null; excerpt?: string}>;
 }
+
+const FOLLOWUP_SUGGESTIONS = [
+  'Apa dalilnya?',
+  'Bagaimana pendapat mazhab lain dalam masalah ini?',
+  'Apa syarat dan ketentuannya?',
+];
 
 export default function AskAI({ openBook, initialQuestion = '', questionVersion = 0, initialSource, initialIntent, initialPreviousQuestions, onBusyChange, redirectNotice = '', onCancelRedirect }: { openBook: (id: number, pageId?: number) => void; initialSource?:AiPageSource; initialIntent?:AiIntent; initialPreviousQuestions?:string[]; initialQuestion?: string; questionVersion?: number; onBusyChange?: (busy:boolean)=>void; redirectNotice?: string; onCancelRedirect?: () => void }) {
   const [restored] = useState(() => readAiSession(sessionStorage));
@@ -28,6 +36,7 @@ export default function AskAI({ openBook, initialQuestion = '', questionVersion 
   const [categoryId,setCategoryId]=useState<number|undefined>(restored.categoryId);
   const [categories,setCategories]=useState<Array<{id:number;name:string}>>([]);
   const [progress,setProgress]=useState('');
+  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const failedRequest=useRef<{q:string;options:AiRequest}|null>(null);
   const [loading, setLoading] = useState(false);
   const [recentQuestions, setRecentQuestions] = useState<AiHistoryItem[]>([]);
@@ -89,7 +98,7 @@ export default function AskAI({ openBook, initialQuestion = '', questionVersion 
       const res = await webAPI.askAI(q,requestOptions,setProgress);
       webAPI.getRecentQuestions().then(data => { if (data.data) setRecentQuestions(data.data); }).catch(() => {});
       if (res.status === 'success') {
-        setMessages(prev => [...prev, { role: "ai", content: res.answer, references: res.references }]);
+        setMessages(prev => [...prev, { role: "ai", content: res.answer, references: res.references, ...(Number.isSafeInteger(res.logId) ? { logId: res.logId } : {}) }]);
       } else {
         setMessages(prev => [...prev, { role: 'error', content: res.message || 'Terjadi kesalahan sistem.' }]);
         failedRequest.current={q,options:requestOptions};setInput(current=>current || q);
@@ -116,6 +125,26 @@ export default function AskAI({ openBook, initialQuestion = '', questionVersion 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     void sendQuestion(input,source?{source,intent}:(categoryId?{categoryId}:{}));
+  };
+
+  const copyAnswer = async (m: Message, idx: number) => {
+    const refsText = m.references?.length
+      ? '\n\nReferensi Kitab:\n' + m.references.map((r, rIdx) => `[${rIdx + 1}] ${r.title}${r.pageId == null ? ' (Katalog)' : ` — Juz ${r.juz ?? '—'}, Hal. ${r.page ?? '—'}`}`).join('\n')
+      : '';
+    try {
+      await navigator.clipboard.writeText(`${m.content}${refsText}`);
+      setCopiedIndex(idx);
+      setTimeout(() => setCopiedIndex(current => current === idx ? null : current), 2000);
+    } catch { /* Clipboard may be unavailable in restricted contexts. */ }
+  };
+
+  const handleFeedback = async (idx: number, logId: number, rating: 1 | -1) => {
+    const current = messagesRef.current[idx]?.feedback;
+    const nextRating = current === rating ? null : rating;
+    setMessages(prev => prev.map((msg, mIdx) => mIdx === idx ? { ...msg, feedback: nextRating ?? undefined } : msg));
+    try {
+      await webAPI.sendAiFeedback(logId, nextRating);
+    } catch { /* Non-blocking feedback update. */ }
   };
 
   return (
@@ -236,6 +265,58 @@ export default function AskAI({ openBook, initialQuestion = '', questionVersion 
                         <p className="text-xs text-gray-500">{ref.pageId == null ? 'Informasi katalog kitab' : `Juz ${ref.juz ?? '—'} • Halaman ${ref.page ?? '—'}`}</p>
                         {ref.excerpt && ref.pageId != null && <p className="text-xs text-gray-600 mt-1" dir="auto">{ref.excerpt.slice(0, 240)}…</p>}
                       </div>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {m.role === 'ai' && i > 0 && (
+                <div className="mt-3 pt-2.5 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
+                  <button
+                    type="button"
+                    onClick={() => void copyAnswer(m, i)}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-gray-100 hover:text-gray-700 transition-colors cursor-pointer"
+                  >
+                    {copiedIndex === i ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
+                    <span>{copiedIndex === i ? 'Tersalin' : 'Salin jawaban'}</span>
+                  </button>
+                  {m.logId && (
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => void handleFeedback(i, m.logId!, 1)}
+                        aria-pressed={m.feedback === 1}
+                        aria-label="Jawaban membantu"
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border transition-colors cursor-pointer ${m.feedback === 1 ? 'bg-emerald-50 border-emerald-300 text-emerald-700 font-semibold' : 'border-transparent hover:bg-gray-100 text-gray-500'}`}
+                      >
+                        <ThumbsUp size={13} />
+                        <span>Membantu</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleFeedback(i, m.logId!, -1)}
+                        aria-pressed={m.feedback === -1}
+                        aria-label="Jawaban kurang tepat"
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border transition-colors cursor-pointer ${m.feedback === -1 ? 'bg-rose-50 border-rose-300 text-rose-700 font-semibold' : 'border-transparent hover:bg-gray-100 text-gray-500'}`}
+                      >
+                        <ThumbsDown size={13} />
+                        <span>Kurang tepat</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {m.role === 'ai' && i === messages.length - 1 && !loading && available === true && !source && m.references && m.references.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {FOLLOWUP_SUGGESTIONS.map((suggestion) => (
+                    <button
+                      key={suggestion}
+                      type="button"
+                      onClick={() => void sendQuestion(suggestion, categoryId ? { categoryId } : {})}
+                      className="text-xs bg-emerald-50/70 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-full transition-colors cursor-pointer"
+                    >
+                      {suggestion}
                     </button>
                   ))}
                 </div>

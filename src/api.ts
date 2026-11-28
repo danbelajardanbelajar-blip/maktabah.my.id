@@ -244,6 +244,14 @@ export const webAPI = {
     });
     return readAiResponse(res,onProgress);
   },
+  sendAiFeedback: async (logId: number, rating: 1 | -1 | null) => {
+    const res = await fetch(`${API_BASE}/ai/feedback`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ logId, rating }),
+    });
+    return res.json();
+  },
 
   search: async (query: string, page = 1, limit = 50, cat_id?: number | string, advanced?: boolean, bookIds: number[] = [],scope?:SearchScope) => {
     let url = `/search?q=${encodeURIComponent(query)}&page=${page}&limit=${limit}`;
