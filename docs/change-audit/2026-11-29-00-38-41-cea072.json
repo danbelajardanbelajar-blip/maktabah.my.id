@@ -1,0 +1,187 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-29 00:38:41 +07:00",
+  "title": "Import NU Online: dukung pagination www.nu.or.id/bahtsul-masail/<halaman> dan filter slug angka",
+  "baseCommit": "60689ddb0c99c70b97e37c76f959b40e2a655d5f",
+  "checks": "5/5 test nu-online.test.js lulus, lint 0 error",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "server/nu-online.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 00:38:14 +07:00",
+      "stagedSha256": "2d8b0ebf48c8219d1dd5ea6848b6bc7a95cfbaa00a58ba4f808bade4fff7405d",
+      "diffSha256": "14236e5053a8076ca1de483e214cc1e48612c41f69d432ac3af549da66699902",
+      "symbols": [
+        "fail",
+        "ALLOWED_HOSTS",
+        "validateNuOnlineUrl",
+        "decodeHtmlEntities",
+        "code",
+        "stripTags",
+        "normalizeKeywordMatch",
+        "parseNuOnlineListHtml",
+        "seen",
+        "posts",
+        "anchorRegex",
+        "rawHref",
+        "slug",
+        "url",
+        "inner",
+        "altMatch",
+        "headingMatch",
+        "title",
+        "parseNuOnlineArticleHtml",
+        "raw",
+        "jsonLds",
+        "parsed",
+        "newsLd",
+        "h1Match",
+        "publishedAt",
+        "description",
+        "byline",
+        "detailStart",
+        "slice",
+        "endMarker",
+        "paragraphs",
+        "blockRegex",
+        "text",
+        "fullText",
+        "norm",
+        "containsBahtsulMasail",
+        "splitArticleIntoPages",
+        "clean",
+        "pages",
+        "ensureNuOnlineSchema",
+        "indexNuOnlinePages",
+        "start",
+        "count",
+        "normKw",
+        "indexedPosts",
+        "upsert",
+        "candidates",
+        "res",
+        "matchesKeyword",
+        "existing",
+        "previewNuOnlineArticle",
+        "safeUrl",
+        "html",
+        "article",
+        "row",
+        "importNuOnlineArticle",
+        "infoParts",
+        "created",
+        "registerNuOnline",
+        "stateDb",
+        "q",
+        "status",
+        "page",
+        "limit",
+        "offset",
+        "conds",
+        "params",
+        "pat",
+        "where",
+        "total",
+        "stats",
+        "data",
+        "result",
+        "db",
+        "book"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 65,
+            "count": 2
+          },
+          "after": {
+            "line": 65,
+            "count": 2
+          },
+          "section": "export function parseNuOnlineListHtml(html) {"
+        },
+        {
+          "before": {
+            "line": 68,
+            "count": 2
+          },
+          "after": {
+            "line": 68,
+            "count": 3
+          },
+          "section": "export function parseNuOnlineListHtml(html) {"
+        },
+        {
+          "before": {
+            "line": 80,
+            "count": 1
+          },
+          "after": {
+            "line": 80,
+            "count": 0
+          },
+          "section": "export function parseNuOnlineListHtml(html) {"
+        },
+        {
+          "before": {
+            "line": 225,
+            "count": 8
+          },
+          "after": {
+            "line": 225,
+            "count": 19
+          },
+          "section": "export async function indexNuOnlinePages({"
+        }
+      ]
+    },
+    {
+      "file": "server/nu-online.test.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 00:38:15 +07:00",
+      "stagedSha256": "40de048da969b6ef3ae14de26e6016e71193676759bbc62023a4a09b42d710c6",
+      "diffSha256": "53f2309e821977050f02d5022f1e737445e9da0b7a7a3ca47d0076f927863fd1",
+      "symbols": [
+        "SAMPLE_LIST_HTML",
+        "SAMPLE_ARTICLE_HTML",
+        "posts",
+        "article",
+        "html",
+        "longText",
+        "pages",
+        "db",
+        "stateDb",
+        "mockFetch",
+        "app",
+        "server",
+        "port",
+        "auth",
+        "idxRes",
+        "idxJson",
+        "listRes",
+        "listJson",
+        "targetUrl",
+        "prevRes",
+        "prevJson",
+        "impRes",
+        "impJson",
+        "books",
+        "listAfter"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 75,
+            "count": 0
+          },
+          "after": {
+            "line": 76,
+            "count": 12
+          },
+          "section": "test('parseNuOnlineListHtml and parseNuOnlineArticleHtml extract clean metadata"
+        }
+      ]
+    }
+  ]
+}

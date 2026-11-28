@@ -3974,3 +3974,19 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-11-29-00-26-59-931f8f.
 | 2026-11-29 00:25:56 +07:00 | `src/components/AskLogDetail.tsx` | 12–12 | 12–12 | const REJECTION_STAGES: Record<string, string> = { | modified |
 | 2026-11-29 00:25:56 +07:00 | `src/components/AskLogDetail.tsx` | 40–40 | 40–44 | export function AskLogDetail({ row, onClose }: { row: AskLogRow; onClose: () => | modified |
 | 2026-11-29 00:25:45 +07:00 | `src/lib/ai-session.ts` | — | 9–10 | export function readAiSession(storage: {getItem:(key:string)=>string\|null}) { | modified |
+
+## [2026-11-29 00:38:41 +07:00] — Import NU Online: dukung pagination www.nu.or.id/bahtsul-masail/<halaman> dan filter slug angka
+
+Waktu pencatatan: **2026-11-29 00:38:41 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `60689dd`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: 5/5 test nu-online.test.js lulus, lint 0 error
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-11-29-00-38-41-cea072.json](docs/change-audit/2026-11-29-00-38-41-cea072.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-11-29 00:38:14 +07:00 | `server/nu-online.js` | 65–66 | 65–66 | export function parseNuOnlineListHtml(html) { | modified |
+| 2026-11-29 00:38:14 +07:00 | `server/nu-online.js` | 68–69 | 68–70 | export function parseNuOnlineListHtml(html) { | modified |
+| 2026-11-29 00:38:14 +07:00 | `server/nu-online.js` | 80–80 | — | export function parseNuOnlineListHtml(html) { | modified |
+| 2026-11-29 00:38:14 +07:00 | `server/nu-online.js` | 225–232 | 225–243 | export async function indexNuOnlinePages({ | modified |
+| 2026-11-29 00:38:15 +07:00 | `server/nu-online.test.js` | — | 76–87 | test('parseNuOnlineListHtml and parseNuOnlineArticleHtml extract clean metadata | modified |

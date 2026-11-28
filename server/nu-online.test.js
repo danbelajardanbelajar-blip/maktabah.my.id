@@ -73,6 +73,18 @@ test('parseNuOnlineListHtml and parseNuOnlineArticleHtml extract clean metadata 
   assert.ok(!article.fullText.includes('Khutbah Jumat Lainnya'));
 });
 
+test('parseNuOnlineListHtml supports www.nu.or.id links and ignores numeric pagination links', () => {
+  const html = `
+    <a href="https://www.nu.or.id/bahtsul-masail/5">Halaman Selanjutnya 5</a>
+    <a href="/bahtsul-masail/12">Halaman Berikutnya 12</a>
+    <a href="https://www.nu.or.id/bahtsul-masail/hukum-qurban-online-xyz99">Hukum Qurban Online</a>
+  `;
+  const posts = parseNuOnlineListHtml(html);
+  assert.equal(posts.length, 1);
+  assert.equal(posts[0].url, 'https://www.nu.or.id/bahtsul-masail/hukum-qurban-online-xyz99');
+  assert.equal(posts[0].slug, 'hukum-qurban-online-xyz99');
+});
+
 test('splitArticleIntoPages splits long text cleanly at paragraph boundaries', () => {
   const longText = Array.from({ length: 10 }, (_, i) => `Paragraf ${i + 1}: ` + 'ا'.repeat(600)).join('\n\n');
   const pages = splitArticleIntoPages(longText, 1500);

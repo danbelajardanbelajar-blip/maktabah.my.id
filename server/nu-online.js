@@ -62,11 +62,12 @@ export function parseNuOnlineListHtml(html) {
   const seen = new Set();
   const posts = [];
 
-  // Match links to /bahtsul-masail/<slug> with either surrounding anchor text or image alt
-  const anchorRegex = /<a[^>]+href="(https:\/\/islam\.nu\.or\.id\/bahtsul-masail\/[^"?#]+|\/bahtsul-masail\/[^"?#]+)"[^>]*>([\s\S]*?)<\/a>/gi;
+  // Match links to /bahtsul-masail/<slug> across allowed NU Online hosts, skipping numeric pagination pages (/bahtsul-masail/5).
+  const anchorRegex = /<a[^>]+href="(https:\/\/(?:(?:islam|www)\.)?nu\.or\.id\/bahtsul-masail\/[^"?#]+|\/bahtsul-masail\/[^"?#]+)"[^>]*>([\s\S]*?)<\/a>/gi;
   for (const match of String(html || '').matchAll(anchorRegex)) {
-    const rawHref = match[1];
-    if (rawHref === '/bahtsul-masail' || rawHref === 'https://islam.nu.or.id/bahtsul-masail') continue;
+    const rawHref = match[1].replace(/\/+$/, '');
+    const slug = rawHref.split('/bahtsul-masail/')[1] || '';
+    if (!slug || /^\d+$/.test(slug)) continue;
     const url = rawHref.startsWith('http') ? rawHref : `https://islam.nu.or.id${rawHref}`;
     if (seen.has(url)) continue;
 
@@ -77,7 +78,6 @@ export function parseNuOnlineListHtml(html) {
     if (!title || title.length < 8) continue;
 
     seen.add(url);
-    const slug = url.split('/bahtsul-masail/')[1] || '';
     posts.push({ url, slug, title });
   }
 
@@ -222,14 +222,25 @@ export async function indexNuOnlinePages({
   `);
 
   for (let p = start; p < start + count; p++) {
-    const listUrl = `https://islam.nu.or.id/bahtsul-masail?page=${p}`;
-    const res = await fetchImpl(listUrl, {
-      headers: { 'User-Agent': 'MaktabahIndexer/1.0 (+https://maktab.my.id)' },
-      signal: AbortSignal.timeout(15000),
-    });
-    if (!res.ok) throw fail(`Gagal mengambil halaman ${p} NU Online (HTTP ${res.status}).`, 502);
-    const html = await res.text();
-    const posts = parseNuOnlineListHtml(html);
+    const candidates = [
+      p === 1 ? 'https://www.nu.or.id/bahtsul-masail' : `https://www.nu.or.id/bahtsul-masail/${p}`,
+      `https://islam.nu.or.id/bahtsul-masail?page=${p}`,
+    ];
+    let posts = [];
+    let lastStatus = 502;
+    for (const listUrl of candidates) {
+      const res = await fetchImpl(listUrl, {
+        headers: { 'User-Agent': 'MaktabahIndexer/1.0 (+https://maktab.my.id)' },
+        signal: AbortSignal.timeout(15000),
+      });
+      lastStatus = res.status;
+      if (!res.ok) continue;
+      posts = parseNuOnlineListHtml(await res.text());
+      if (posts.length) break;
+    }
+    if (!posts.length && lastStatus >= 400) {
+      throw fail(`Gagal mengambil halaman ${p} NU Online (HTTP ${lastStatus}).`, 502);
+    }
     for (const post of posts) {
       foundTotal++;
       const matchesKeyword = !normKw || normalizeKeywordMatch(`${post.title} ${post.url}`).includes(normKw);
