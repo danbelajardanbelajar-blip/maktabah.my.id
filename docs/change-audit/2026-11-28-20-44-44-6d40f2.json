@@ -1,0 +1,384 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-28 20:44:44 +07:00",
+  "title": "Tambahkan halaman baca SSR (/baca/:bookId/:pageId) dan pencarian SSR (/cari?q=...) untuk akses AI/crawler",
+  "baseCommit": "84857959ba4e5b3cabcdc60a2b17c5272b18a705",
+  "checks": "node --check server/index.js lulus, 12/12 test SEO lulus (seo-books, seo-directory, seo-foundation, seo-sitemap)",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "server/index.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-28 20:43:10 +07:00",
+      "stagedSha256": "97bbd8e8359b8e8fb5273a6bca1a8e4d9ab9dbe166494fcd670ad3bd5be84806",
+      "diffSha256": "61b9f87dcbdefb961bc4dfd926b447725956ab3fd9288c6a1702754a86e759c3",
+      "symbols": [
+        "__filename",
+        "__dirname",
+        "logPath",
+        "stripHarakat",
+        "generateWordVariations",
+        "chars",
+        "alefs",
+        "ya",
+        "ha",
+        "buildFtsMatch",
+        "cleanQuery",
+        "isQuoted",
+        "safeQuery",
+        "words",
+        "getPhraseVariations",
+        "vars",
+        "phrases",
+        "andParts",
+        "buildLikeMatch",
+        "app",
+        "port",
+        "localExportMode",
+        "transferRuntime",
+        "rootDir",
+        "path3",
+        "path1",
+        "tambDbPath",
+        "tafsirDbPath",
+        "askCache",
+        "invalidateLibraryCache",
+        "scheduleSearchPolicyScan",
+        "insert",
+        "safeTambPath",
+        "row",
+        "safeTafsirPath",
+        "logTables",
+        "booksMeta",
+        "libraryActivity",
+        "authorsUnion",
+        "pagesUnion",
+        "titlesUnion",
+        "totalBooks",
+        "totalCategories",
+        "limit",
+        "data",
+        "unique",
+        "result",
+        "q",
+        "activeTokens",
+        "requireAdmin",
+        "authHeader",
+        "token",
+        "googleAuth",
+        "placeholders",
+        "stats",
+        "today",
+        "todayStartSql",
+        "count",
+        "days",
+        "dailyMap",
+        "sevenDaysStartSql",
+        "rows",
+        "visitorMessages",
+        "cats",
+        "id",
+        "info",
+        "page",
+        "offset",
+        "catId",
+        "query",
+        "total",
+        "rowaStore",
+        "authorStore",
+        "authorService",
+        "bookId",
+        "pageNum",
+        "pageId",
+        "uploadDir",
+        "commaIndex",
+        "ext",
+        "base64Str",
+        "buffer",
+        "safeFileName",
+        "user",
+        "status",
+        "scope",
+        "rawQuery",
+        "targetBookId",
+        "excludedBookIds",
+        "results",
+        "bookStmt",
+        "book",
+        "pagesStmt",
+        "pages",
+        "handlePdfExport",
+        "html",
+        "stmt",
+        "countStmt",
+        "totalRow",
+        "currentPageId",
+        "current",
+        "nextPartRow",
+        "prevPartRow",
+        "asMatn",
+        "asSharh",
+        "relations",
+        "surahId",
+        "rowaDb",
+        "rowaId",
+        "rowaExists",
+        "selected",
+        "titleBooks",
+        "url",
+        "response",
+        "dataArray",
+        "archiveQ",
+        "bookSeoService",
+        "directorySeo",
+        "sitemapSeo",
+        "distPath",
+        "httpServer"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 38,
+            "count": 0
+          },
+          "after": {
+            "line": 39,
+            "count": 1
+          },
+          "section": "import { registerDirectorySeoRoutes } from './seo-directory.js';"
+        },
+        {
+          "before": {
+            "line": 1649,
+            "count": 0
+          },
+          "after": {
+            "line": 1651,
+            "count": 9
+          },
+          "section": "registerBookSeoRoutes(app, { service: bookSeoService });"
+        }
+      ]
+    },
+    {
+      "file": "server/seo-books.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-28 20:43:02 +07:00",
+      "stagedSha256": "1f298096a19baf2e08845bdfbfbd52e13234839996ca0a39dec504637fc88c5a",
+      "diffSha256": "9c3b252d224cb3117dfc547369658d363460115376815ebcae6e0a563ff21e39",
+      "symbols": [
+        "createBookSeoService",
+        "cache",
+        "invalidate",
+        "getBookDetail",
+        "bookId",
+        "err",
+        "db",
+        "countRow",
+        "tocCountRow",
+        "slug",
+        "detail",
+        "oldestKey",
+        "getBookPage",
+        "book",
+        "pageId",
+        "prev",
+        "next",
+        "renderBookHtml",
+        "base",
+        "canonicalUrl",
+        "linkedAuthor",
+        "authorLabel",
+        "authorHref",
+        "categoryHref",
+        "descriptionParts",
+        "description",
+        "jsonLd",
+        "tocHtml",
+        "summaryHtml",
+        "authorCell",
+        "categoryCell",
+        "bodyHtml",
+        "formatPageParagraphs",
+        "normalized",
+        "lines",
+        "renderBookReadHtml",
+        "bookUrl",
+        "pageLabel",
+        "snippetDesc",
+        "navButtons",
+        "registerBookSeoRoutes",
+        "canonicalBase",
+        "handleRead",
+        "match",
+        "expectedParam"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 128,
+            "count": 1
+          },
+          "after": {
+            "line": 128,
+            "count": 27
+          },
+          "section": "export function createBookSeoService({"
+        },
+        {
+          "before": {
+            "line": 222,
+            "count": 1
+          },
+          "after": {
+            "line": 248,
+            "count": 2
+          },
+          "section": "export function renderBookHtml(book, { siteUrl = DEFAULT_SITE_URL } = {}) {"
+        },
+        {
+          "before": {
+            "line": 239,
+            "count": 0
+          },
+          "after": {
+            "line": 267,
+            "count": 72
+          },
+          "section": "export function renderBookHtml(book, { siteUrl = DEFAULT_SITE_URL } = {}) {"
+        },
+        {
+          "before": {
+            "line": 241,
+            "count": 1
+          },
+          "after": {
+            "line": 340,
+            "count": 1
+          },
+          "section": "export function renderBookHtml(book, { siteUrl = DEFAULT_SITE_URL } = {}) {"
+        },
+        {
+          "before": {
+            "line": 245,
+            "count": 0
+          },
+          "after": {
+            "line": 345,
+            "count": 22
+          },
+          "section": "export function registerBookSeoRoutes(app, { service, siteUrl } = {}) {"
+        }
+      ]
+    },
+    {
+      "file": "server/seo-books.test.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-28 20:43:54 +07:00",
+      "stagedSha256": "d7417760bbe8bf332c747d4a4edee166be0e5a302cd636bfa6c946e017198b0b",
+      "diffSha256": "cc4f8d5cb40b3fe87d83935dd697758c434494113857b8050987e646956750e9",
+      "symbols": [
+        "createBookFixture",
+        "distPath",
+        "service",
+        "app",
+        "server",
+        "base",
+        "fixture",
+        "get",
+        "slug",
+        "res",
+        "html",
+        "expectedPath",
+        "bare",
+        "wrong",
+        "missing",
+        "invalid",
+        "afterEdit",
+        "maintRes",
+        "noDbFixture",
+        "getNoDb",
+        "noDbRes",
+        "detail",
+        "detailHtml",
+        "page1",
+        "html1",
+        "page2",
+        "html2",
+        "missingPage"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 8,
+            "count": 0
+          },
+          "after": {
+            "line": 9,
+            "count": 1
+          },
+          "section": "import { createBookSeoService, registerBookSeoRoutes, slugifyTitle } from './seo"
+        },
+        {
+          "before": {
+            "line": 128,
+            "count": 0
+          },
+          "after": {
+            "line": 130,
+            "count": 51
+          },
+          "section": "test('maintenance or unavailable database returns 503 with Retry-After instead o"
+        }
+      ]
+    },
+    {
+      "file": "server/seo-search.js",
+      "status": "added",
+      "lastFileModifiedAt": "2026-11-28 20:43:04 +07:00",
+      "stagedSha256": "70c8bb3e3c68ccfbaf73d54fd761737407ff9216fcc8ea8c49ab83af57ecaa00",
+      "diffSha256": "3312ce9e0dd74055538440e0ae94a1cedad7bb5ddeaceb856b9da8cfdfe12b6c",
+      "symbols": [
+        "registerSearchSeoRoutes",
+        "canonicalBase",
+        "hits",
+        "checkRate",
+        "now",
+        "key",
+        "prev",
+        "db",
+        "q",
+        "page",
+        "catIds",
+        "rawBookId",
+        "bookId",
+        "stateDb",
+        "excludedBookIds",
+        "found",
+        "formHtml",
+        "itemsHtml",
+        "bId",
+        "pId",
+        "bTitle",
+        "snippet",
+        "slug",
+        "totalPages",
+        "pagerHtml",
+        "html"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 157
+          },
+          "section": "module/file"
+        }
+      ]
+    }
+  ]
+}

@@ -3816,3 +3816,24 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-11-28-17-03-43-ebfb0e.
 | 2026-11-28 17:03:12 +07:00 | `src/App.tsx` | 832–832 | 832–832 | function App() { | modified |
 | 2026-11-28 17:03:12 +07:00 | `src/App.tsx` | 837–837 | 837–837 | function App() { | modified |
 | 2026-11-28 17:03:12 +07:00 | `src/App.tsx` | 844–844 | 844–844 | function App() { | modified |
+
+## [2026-11-28 20:44:44 +07:00] — Tambahkan halaman baca SSR (/baca/:bookId/:pageId) dan pencarian SSR (/cari?q=...) untuk akses AI/crawler
+
+Waktu pencatatan: **2026-11-28 20:44:44 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `8485795`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --check server/index.js lulus, 12/12 test SEO lulus (seo-books, seo-directory, seo-foundation, seo-sitemap)
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-11-28-20-44-44-6d40f2.json](docs/change-audit/2026-11-28-20-44-44-6d40f2.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-11-28 20:43:10 +07:00 | `server/index.js` | — | 39–39 | import { registerDirectorySeoRoutes } from './seo-directory.js'; | modified |
+| 2026-11-28 20:43:10 +07:00 | `server/index.js` | — | 1651–1659 | registerBookSeoRoutes(app, { service: bookSeoService }); | modified |
+| 2026-11-28 20:43:02 +07:00 | `server/seo-books.js` | 128–128 | 128–154 | export function createBookSeoService({ | modified |
+| 2026-11-28 20:43:02 +07:00 | `server/seo-books.js` | 222–222 | 248–249 | export function renderBookHtml(book, { siteUrl = DEFAULT_SITE_URL } = {}) { | modified |
+| 2026-11-28 20:43:02 +07:00 | `server/seo-books.js` | — | 267–338 | export function renderBookHtml(book, { siteUrl = DEFAULT_SITE_URL } = {}) { | modified |
+| 2026-11-28 20:43:02 +07:00 | `server/seo-books.js` | 241–241 | 340–340 | export function renderBookHtml(book, { siteUrl = DEFAULT_SITE_URL } = {}) { | modified |
+| 2026-11-28 20:43:02 +07:00 | `server/seo-books.js` | — | 345–366 | export function registerBookSeoRoutes(app, { service, siteUrl } = {}) { | modified |
+| 2026-11-28 20:43:54 +07:00 | `server/seo-books.test.js` | — | 9–9 | import { createBookSeoService, registerBookSeoRoutes, slugifyTitle } from './seo | modified |
+| 2026-11-28 20:43:54 +07:00 | `server/seo-books.test.js` | — | 130–180 | test('maintenance or unavailable database returns 503 with Retry-After instead o | modified |
+| 2026-11-28 20:43:04 +07:00 | `server/seo-search.js` | — | 1–157 | registerSearchSeoRoutes, canonicalBase, hits, checkRate, now, key, prev, db | added |

@@ -36,6 +36,7 @@ import { staticCacheControl } from './static-cache.js';
 import { registerSeoFoundation } from './seo-foundation.js';
 import { createBookSeoService, registerBookSeoRoutes } from './seo-books.js';
 import { registerDirectorySeoRoutes } from './seo-directory.js';
+import { registerSearchSeoRoutes } from './seo-search.js';
 import { registerSitemapRoutes } from './seo-sitemap.js';
 import { searchRowa } from './rowa-search.js';
 import { searchPagesOffThread, SEARCH_COUNT_CAP, MAX_SEARCH_BOOKS } from './text-search.js';
@@ -1647,6 +1648,15 @@ const bookSeoService = createBookSeoService({
 });
 invalidateBookSeo = bookSeoService.invalidate;
 registerBookSeoRoutes(app, { service: bookSeoService });
+registerSearchSeoRoutes(app, {
+  getDb: () => db,
+  getStateDb: () => stateDb,
+  hasAdditional: () => hasTambahan,
+  buildFtsMatch,
+  searchPagesOffThread,
+  getExcludedBookIds,
+  isMaintenance: () => Boolean(transferRuntime.importing || transferRuntime.deleting || transferRuntime.compactSession),
+});
 const directorySeo = registerDirectorySeoRoutes(app, {
   getDb: () => db,
   booksMeta,

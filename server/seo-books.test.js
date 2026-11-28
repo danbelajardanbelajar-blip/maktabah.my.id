@@ -6,6 +6,7 @@ import path from 'node:path';
 import Database from 'better-sqlite3';
 import express from 'express';
 import { createBookSeoService, registerBookSeoRoutes, slugifyTitle } from './seo-books.js';
+import { registerSearchSeoRoutes } from './seo-search.js';
 import { registerSeoFoundation } from './seo-foundation.js';
 import { staticCacheControl } from './static-cache.js';
 
@@ -125,4 +126,55 @@ test('maintenance or unavailable database returns 503 with Retry-After instead o
   const getNoDb = await noDbFixture.start();
   const noDbRes = await getNoDb('/kitab/123-fth');
   assert.equal(noDbRes.status, 503);
+});
+
+test('SSR book reader (/baca/:bookId/:pageId) renders page text, prev/next links, and book detail links to /baca', async (t) => {
+  const fixture = createBookFixture(t);
+  const get = await fixture.start();
+
+  const detail = await get(`/kitab/123-${slugifyTitle('فتح المعين')}`);
+  const detailHtml = await detail.text();
+  assert.ok(detailHtml.includes('href="/baca/123"'));
+
+  const page1 = await get('/baca/123');
+  assert.equal(page1.status, 200);
+  const html1 = await page1.text();
+  assert.ok(html1.includes('بسم الله'));
+  assert.ok(html1.includes('href="/baca/123/2"'));
+
+  const page2 = await get('/baca/123/2');
+  assert.equal(page2.status, 200);
+  const html2 = await page2.text();
+  assert.ok(html2.includes('الحمد لله'));
+  assert.ok(html2.includes('href="/baca/123/1"'));
+
+  const missingPage = await get('/baca/123/999');
+  assert.equal(missingPage.status, 404);
+});
+
+test('SSR search (/cari?q=...) renders noindex results with direct /baca links', async (t) => {
+  const fixture = createBookFixture(t);
+  const app = express();
+  registerSearchSeoRoutes(app, {
+    getDb: () => fixture.db,
+    getStateDb: () => null,
+    hasAdditional: () => false,
+    buildFtsMatch: (q) => ({ exactPhrase: `"${q}"`, andMatch: q }),
+    searchPagesOffThread: async () => ({
+      total: 1,
+      results: [{ id: 2, book_id: 123, book_title: 'فتح المعين', part: 1, page: 2, snippet: 'الحمد لله رب العالمين' }],
+    }),
+    siteUrl: 'https://maktab.my.id',
+  });
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise((r) => server.once('listening', r));
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  const base = `http://127.0.0.1:${server.address().port}`;
+
+  const res = await fetch(`${base}/cari?q=${encodeURIComponent('الحمد لله')}`);
+  assert.equal(res.status, 200);
+  const html = await res.text();
+  assert.ok(html.includes('<meta name="robots" content="noindex,follow"'));
+  assert.ok(html.includes('href="/baca/123/2"'));
+  assert.ok(html.includes('الحمد لله رب العالمين'));
 });
