@@ -3868,3 +3868,51 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-11-28-23-08-06-0f9a08.
 | 2026-11-28 23:06:27 +07:00 | `src/lib/admin-navigation.ts` | 7–7 | 7–7 | const parents: Record<AdminView, AdminView> = { | modified |
 | 2026-11-28 23:06:27 +07:00 | `src/lib/admin-navigation.ts` | 14–14 | 14–14 | const titles: Record<AdminView,string> = { | modified |
 | 2026-11-28 23:06:27 +07:00 | `src/lib/admin-navigation.ts` | 22–22 | 22–22 | export const adminGroups: {label:string;views:AdminView[]}[] = [ | modified |
+
+## [2026-11-28 23:58:18 +07:00] — Quick wins Tanya AI: cache persisten, kamus topik/tokoh, dan filter kategori
+
+Waktu pencatatan: **2026-11-28 23:58:18 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `4ff92c1`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: 55/55 test AI lulus (ask-ai, reader-ai, ai-errors), lint 0 error, tsc & vite build sukses
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-11-28-23-58-18-7d484b.json](docs/change-audit/2026-11-28-23-58-18-7d484b.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| waktu penghapusan tidak direkam | `dist/assets/index-D1Wkpxog.css` | 1–2 | — | module/file | deleted |
+| 2026-11-28 23:57:57 +07:00 | `dist/assets/index-fITcTkVI.css` | — | 1–2 | module/file | added |
+| 2026-11-28 23:57:57 +07:00 | `dist/assets/index.dev-Afcm4ouf.js` | — | 1–22 | t, n, m, v, which, y, b, C | added |
+| 2026-11-28 23:57:57 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-11-28 23:55:43 +07:00 | `server/ai-cache.js` | — | 1–115 | DEFAULT_TTL_MS, DEFAULT_MAX_ENTRIES, createAiCache, memory, ensureTable, db, setMemory, now | added |
+| 2026-11-28 23:55:44 +07:00 | `server/ai-lexicon.js` | — | 1–47 | AI_TOPICS, AI_PEOPLE | added |
+| 2026-11-28 23:56:06 +07:00 | `server/ai-relevance.js` | 1–6 | 1–1 | normalizedTopicText, tokens, questionTopics, words, topicSearchConstraint, matchesQuestionTopic, sourceWords, readPreviousQuestions | modified |
+| 2026-11-28 23:56:38 +07:00 | `server/ai-retrieval.js` | — | 4–4 | import {sourceText} from './ai-source.js'; | modified |
+| 2026-11-28 23:56:38 +07:00 | `server/ai-retrieval.js` | 27–38 | — | const ASPECTS = [ | modified |
+| 2026-11-28 23:56:38 +07:00 | `server/ai-retrieval.js` | 110–110 | 99–99 | export function bookPhrases(text) { | modified |
+| 2026-11-28 23:56:38 +07:00 | `server/ai-retrieval.js` | 112–112 | 101–107 | function mentionedBooks(db, schemas, ...texts) { | modified |
+| 2026-11-28 23:56:38 +07:00 | `server/ai-retrieval.js` | 119–119 | 114–114 | function mentionedBooks(db, schemas, ...texts) { | modified |
+| 2026-11-28 23:56:38 +07:00 | `server/ai-retrieval.js` | — | 117–117 | export function retrieveAiCandidates(db, question, additional = false, catalogue | modified |
+| 2026-11-28 23:56:38 +07:00 | `server/ai-retrieval.js` | 127–127 | 123–123 | export function retrieveAiCandidates(db, question, additional = false, catalogue | modified |
+| 2026-11-28 23:56:38 +07:00 | `server/ai-retrieval.js` | 143–143 | 139–144 | export function retrieveAiCandidates(db, question, additional = false, catalogue | modified |
+| 2026-11-28 23:56:38 +07:00 | `server/ai-retrieval.js` | 210–210 | 211–213 | export function retrieveAiCandidates(db, question, additional = false, catalogue | modified |
+| 2026-11-28 23:56:38 +07:00 | `server/ai-retrieval.js` | 231–232 | 234–235 | export function selectAiReferences(candidates, catalogue = false, excludedBooks | modified |
+| 2026-11-28 23:56:38 +07:00 | `server/ai-retrieval.js` | 239–239 | 242–242 | export function retrieveAiReferences(db, question, additional = false, catalogue | modified |
+| 2026-11-28 23:56:38 +07:00 | `server/ai-retrieval.js` | 243–243 | 246–246 | export function retrieveAiCandidatesOffThread(db, [question, additional = false, | modified |
+| 2026-11-28 23:56:38 +07:00 | `server/ai-retrieval.js` | 256–256 | 259–259 | export function retrieveAiCandidatesOffThread(db, [question, additional = false, | modified |
+| 2026-11-28 23:56:42 +07:00 | `server/ask-ai.js` | — | 117–123 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-11-28 23:56:42 +07:00 | `server/ask-ai.js` | 127–128 | 134–136 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-11-28 23:56:42 +07:00 | `server/ask-ai.js` | 130–130 | 138–138 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-11-28 23:56:42 +07:00 | `server/ask-ai.js` | 168–168 | 176–176 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-11-28 23:56:42 +07:00 | `server/ask-ai.js` | 282–282 | 290–290 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-11-28 23:57:30 +07:00 | `server/ask-ai.test.js` | — | 11–12 | import {invalidateAiBookPolicy} from './ai-book-policy.js'; | modified |
+| 2026-11-28 23:57:30 +07:00 | `server/ask-ai.test.js` | — | 524–578 | test('a reviewer rejection is stored for admins with its reason and checked sour | modified |
+| 2026-11-28 23:56:11 +07:00 | `server/index.js` | — | 27–27 | import { registerAskAi } from './ask-ai.js'; | modified |
+| 2026-11-28 23:56:11 +07:00 | `server/index.js` | 210–210 | 211–211 | let hasTafsir = false; | modified |
+| 2026-11-28 23:57:08 +07:00 | `src/components/AskAI.tsx` | — | 28–29 | export default function AskAI({ openBook, initialQuestion = '', questionVersion | modified |
+| 2026-11-28 23:57:08 +07:00 | `src/components/AskAI.tsx` | 38–39 | 40–41 | export default function AskAI({ openBook, initialQuestion = '', questionVersion | modified |
+| 2026-11-28 23:57:08 +07:00 | `src/components/AskAI.tsx` | — | 67–69 | export default function AskAI({ openBook, initialQuestion = '', questionVersion | modified |
+| 2026-11-28 23:57:08 +07:00 | `src/components/AskAI.tsx` | 113–113 | 118–118 | export default function AskAI({ openBook, initialQuestion = '', questionVersion | modified |
+| 2026-11-28 23:57:08 +07:00 | `src/components/AskAI.tsx` | 162–162 | 167–198 | export default function AskAI({ openBook, initialQuestion = '', questionVersion | modified |
+| 2026-11-28 23:57:08 +07:00 | `src/components/AskAI.tsx` | 221–221 | 257–257 | export default function AskAI({ openBook, initialQuestion = '', questionVersion | modified |
+| 2026-11-28 23:57:00 +07:00 | `src/lib/ai-session.ts` | 14–14 | 14–15 | export function readAiSession(storage: {getItem:(key:string)=>string\|null}) { | modified |
+| 2026-11-28 23:56:59 +07:00 | `src/lib/ai-source.ts` | 3–3 | 3–3 | export type AiIntent='explain'\|'translate'; | modified |

@@ -25,6 +25,8 @@ export default function AskAI({ openBook, initialQuestion = '', questionVersion 
   const [input, setInput] = useState<string>(initialQuestion || restored.input);
   const [source,setSource]=useState<AiPageSource|undefined>(initialSource || restored.source);
   const [intent,setIntent]=useState<AiIntent>(initialIntent || restored.intent || 'explain');
+  const [categoryId,setCategoryId]=useState<number|undefined>(restored.categoryId);
+  const [categories,setCategories]=useState<Array<{id:number;name:string}>>([]);
   const [progress,setProgress]=useState('');
   const failedRequest=useRef<{q:string;options:AiRequest}|null>(null);
   const [loading, setLoading] = useState(false);
@@ -35,8 +37,8 @@ export default function AskAI({ openBook, initialQuestion = '', questionVersion 
   const requestActive = useRef(false);
   const handledQuestionVersion = useRef(0);
   useEffect(() => {
-    try { sessionStorage.setItem(AI_SESSION_KEY,JSON.stringify({messages,input,source,intent,pending:loading,lastQuestion:lastQuestion.current})); } catch {}
-  },[messages,input,source,intent,loading]);
+    try { sessionStorage.setItem(AI_SESSION_KEY,JSON.stringify({messages,input,source,intent,categoryId,pending:loading,lastQuestion:lastQuestion.current})); } catch {}
+  },[messages,input,source,intent,categoryId,loading]);
   useEffect(() => { onBusyChange?.(loading); },[loading,onBusyChange]);
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -61,6 +63,9 @@ export default function AskAI({ openBook, initialQuestion = '', questionVersion 
     void refresh();const interval=setInterval(visible,5000);document.addEventListener('visibilitychange',visible);
     webAPI.getRecentQuestions().then(res => {
       if (res.data) setRecentQuestions(res.data);
+    }).catch(() => {});
+    webAPI.getCategories().then(res => {
+      if (!disposed && Array.isArray(res?.data)) setCategories(res.data);
     }).catch(() => {});
     return()=>{disposed=true;controller?.abort();clearInterval(interval);document.removeEventListener('visibilitychange',visible);};
   }, []);
@@ -110,7 +115,7 @@ export default function AskAI({ openBook, initialQuestion = '', questionVersion 
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    void sendQuestion(input,source?{source,intent}:{});
+    void sendQuestion(input,source?{source,intent}:(categoryId?{categoryId}:{}));
   };
 
   return (
@@ -159,7 +164,38 @@ export default function AskAI({ openBook, initialQuestion = '', questionVersion 
       )}
       {available !== true && <p role="status" className="bg-amber-50 text-amber-900 text-sm p-4 border-b">{available===null?'Memeriksa ketersediaan Tanya AI…':availabilityMessage}</p>}
       {loading && initialQuestion.trim() && questionVersion > handledQuestionVersion.current && <p role="status" className="bg-emerald-50 text-emerald-800 text-sm p-4 border-b">Pertanyaan yang dipilih akan dikirim otomatis setelah jawaban sebelumnya selesai.</p>}
-      <div className="flex justify-end px-4 py-2 bg-white border-b"><button type="button" disabled={loading} onClick={() => { if (messages.length>1 && !window.confirm('Mulai percakapan baru? Percakapan pada sesi ini akan dikosongkan.')) return; setMessages(welcome); setInput(''); setSource(undefined); }} className="text-sm font-semibold text-emerald-700 disabled:opacity-40">Percakapan baru</button></div>
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 bg-white border-b">
+        {!source && categories.length > 0 ? (
+          <div className="flex items-center gap-2 min-w-0">
+            <label htmlFor="ai-category-filter" className="text-xs font-medium text-gray-600 shrink-0">Cakupan:</label>
+            <select
+              id="ai-category-filter"
+              aria-label="Filter kategori kitab"
+              disabled={loading}
+              value={categoryId ?? ''}
+              onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : undefined)}
+              dir="auto"
+              className="max-w-[220px] sm:max-w-xs truncate rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1.5 text-xs text-gray-700 focus:border-[var(--app-primary)] focus:outline-none disabled:opacity-50"
+            >
+              <option value="">Semua Kategori Kitab</option>
+              {categories.map((cat) => (
+                <option key={cat.id} value={cat.id}>{cat.name}</option>
+              ))}
+            </select>
+            {categoryId !== undefined && (
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => setCategoryId(undefined)}
+                className="text-xs text-emerald-700 hover:text-emerald-900 underline shrink-0 disabled:opacity-40"
+              >
+                Reset
+              </button>
+            )}
+          </div>
+        ) : <span />}
+        <button type="button" disabled={loading} onClick={() => { if (messages.length>1 && !window.confirm('Mulai percakapan baru? Percakapan pada sesi ini akan dikosongkan.')) return; setMessages(welcome); setInput(''); setSource(undefined); setCategoryId(undefined); }} className="text-sm font-semibold text-emerald-700 disabled:opacity-40">Percakapan baru</button>
+      </div>
       {source && <section aria-label="Halaman sumber" className="bg-emerald-50 border-b border-emerald-200 px-4 py-3 text-sm shrink-0 max-h-44 overflow-y-auto">
         <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="font-semibold text-emerald-900" dir="auto">{source.title}</p><p className="text-xs text-emerald-800">Jilid {source.part ?? '—'} · Halaman {source.page ?? '—'} · {source.text?'Teks pilihan':'Seluruh halaman'}</p></div><button type="button" disabled={loading} onClick={()=>setSource(undefined)} className="min-h-11 px-2 text-emerald-800 underline disabled:opacity-40">Lepas sumber</button></div>
         {source.text && <p dir="auto" className="truncate mt-1">{source.text}</p>}
@@ -218,7 +254,7 @@ export default function AskAI({ openBook, initialQuestion = '', questionVersion 
                   {recentQuestions.map((rq, idx) => (
                     <button 
                       key={idx}
-                      onClick={() => { setSource(rq.source);setIntent(rq.intent || 'explain');void sendQuestion(rq.query,{...(rq.source?{source:rq.source,intent:rq.intent || 'explain'}:{}),previousQuestions:rq.previousQuestions||[]}); }}
+                      onClick={() => { setSource(rq.source);setIntent(rq.intent || 'explain');setCategoryId(rq.source ? undefined : rq.categoryId);void sendQuestion(rq.query,{...(rq.source?{source:rq.source,intent:rq.intent || 'explain'}:(rq.categoryId?{categoryId:rq.categoryId}:{})),previousQuestions:rq.previousQuestions||[]}); }}
                       disabled={loading || available !== true}
                       className="bg-white hover:bg-emerald-50 hover:text-emerald-700 text-gray-600 border border-gray-200 hover:border-emerald-200 px-4 py-2 rounded-full text-sm transition-all shadow-sm"
                       dir="auto"

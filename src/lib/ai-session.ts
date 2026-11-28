@@ -11,6 +11,7 @@ export function readAiSession(storage: {getItem:(key:string)=>string|null}) {
     const input = typeof data.input==='string' ? data.input.slice(0,1500) : '';
     if(data.pending)messages.push({role:'error',content:'Permintaan sebelumnya terputus saat halaman dimuat ulang. Periksa percakapan lalu kirim kembali jika diperlukan.'});
     const source=readAiSource(data.source);
-    return {messages,input:input || (data.pending && typeof data.lastQuestion==='string' ? data.lastQuestion.slice(0,1500):''),...(source?{source,intent:data.intent==='translate'?'translate' as const:'explain' as const}: {})};
+    const categoryId = Number.isSafeInteger(data.categoryId) && data.categoryId >= 1 ? data.categoryId : undefined;
+    return {messages,input:input || (data.pending && typeof data.lastQuestion==='string' ? data.lastQuestion.slice(0,1500):''),...(categoryId?{categoryId}:{}),...(source?{source,intent:data.intent==='translate'?'translate' as const:'explain' as const}: {})};
   } catch { return {messages:[],input:''}; }
 }

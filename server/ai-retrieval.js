@@ -1,6 +1,7 @@
 import {Worker} from 'node:worker_threads';
 import {matchesQuestionTopic,topicSearchConstraint} from './ai-relevance.js';
 import {sourceText} from './ai-source.js';
+import {AI_PEOPLE as PEOPLE} from './ai-lexicon.js';
 
 // Ranking only rowids first keeps page work to the top candidates; computing snippets for every
 // match of a common word (hundreds of thousands of pages) blocked the server for more than a minute.
@@ -23,18 +24,6 @@ const ASPECTS = [
   { test: /فضل|فضائل|ثواب|keutamaan|fadh?ilah|pahala/iu, words: ['فضل', 'فضائل', 'ثواب', 'أجر'] },
   { test: /شروط|شرط|\bsyarat/iu, words: ['شروط', 'شرط', 'يشترط'] },
   { test: /كيفية|صفة|\bcara\b/iu, words: ['كيفية', 'صفة'] },
-];
-// Well-known imams: a nisba such as الشافعي also names thousands of later scholars of the madhhab,
-// so biography questions first look for the full name next to the nisba.
-const PEOPLE = [
-  { test: /الشافعي|\b(?:asy[-\s]?)?s[yh]afi['’\u02bc]?i[iy]?\b|\bshafi['’\u02bc]?i\b/iu, match: 'NEAR("محمد بن إدريس" "الشافعي", 5)', words: ['محمد بن إدريس', 'الشافعي'] },
-  { test: /[أا]ب[وي] حنيفة|\babu\s+hanifa?h?\b/iu, match: 'NEAR("النعمان بن ثابت" "حنيفة", 8)', words: ['النعمان بن ثابت', 'حنيفة'] },
-  { test: /مالك بن [أا]نس|الإمام مالك|\bimam\s+malik\b/iu, match: '"مالك بن أنس"', words: ['مالك بن أنس'] },
-  { test: /ابن حنبل|بن حنبل|الإمام [أا]حمد|\bimam\s+ahmad\b|\bahmad\s+bin\s+hanbal\b/iu, match: '("أحمد بن حنبل" OR "أحمد بن محمد بن حنبل")', words: ['أحمد بن حنبل', 'أحمد بن محمد بن حنبل'] },
-  { test: /البخاري|\bbukhari\b/iu, match: 'NEAR("محمد بن إسماعيل" "البخاري", 5)', words: ['محمد بن إسماعيل', 'البخاري'] },
-  { test: /مسلم بن الحجاج|الإمام مسلم|\bimam\s+muslim\b/iu, match: '"مسلم بن الحجاج"', words: ['مسلم بن الحجاج'] },
-  { test: /النووي|\bnawawi\b/iu, match: 'NEAR("يحيى بن شرف" "النووي", 6)', words: ['يحيى بن شرف', 'النووي'] },
-  { test: /الغزالي|\bghazal[iy]\b/iu, match: '("أبو حامد الغزالي" OR NEAR("محمد بن محمد" "الغزالي", 6))', words: ['أبو حامد', 'الغزالي'] },
 ];
 export const namedPeople = (...texts) => PEOPLE.filter(p => texts.some(t => p.test.test(String(t || ''))));
 const BIOGRAPHY = ASPECTS[1];
@@ -107,24 +96,31 @@ export function bookPhrases(text) {
 }
 
 /** Books whose title is, or starts with, a phrase named in the question (at most 10 per library). */
-function mentionedBooks(db, schemas, ...texts) {
+function mentionedBooks(db, schemas, catId, ...texts) {
   for (const phrase of [...new Set(texts.flatMap(bookPhrases))].sort((a, b) => b.length - a.length)) {
-    const books = Object.fromEntries(schemas.map(schema => [schema, db.prepare(`SELECT bkid FROM ${schema}.books_meta WHERE bk=? OR bk LIKE ? LIMIT 10`).all(phrase, phrase + ' %').map(r => Number(r.bkid)).filter(Number.isSafeInteger)]));
+    const books = Object.fromEntries(schemas.map(schema => [
+      schema,
+      (catId
+        ? db.prepare(`SELECT bkid FROM ${schema}.books_meta WHERE (bk=? OR bk LIKE ?) AND cat=? LIMIT 10`).all(phrase, phrase + ' %', catId)
+        : db.prepare(`SELECT bkid FROM ${schema}.books_meta WHERE bk=? OR bk LIKE ? LIMIT 10`).all(phrase, phrase + ' %')
+      ).map(r => Number(r.bkid)).filter(Number.isSafeInteger),
+    ]));
     if (Object.values(books).some(ids => ids.length)) return { phrase, books };
   }
   return null;
 }
 
 /** Candidate pool for one question: ranked pages (and catalogue books), without policy exclusions applied. */
-export function retrieveAiCandidates(db, question, additional = false, catalogue = false, focusQuestion = question) {
+export function retrieveAiCandidates(db, question, additional = false, catalogue = false, focusQuestion = question, categoryId = null) {
   let terms = searchTerms(question);
   if (!terms.length) return [];
+  const catId = Number.isSafeInteger(categoryId) && categoryId >= 1 ? categoryId : null;
   const constraint = catalogue ? '' : topicSearchConstraint(focusQuestion);
   const aspects = catalogue ? [] : aspectWords(question, focusQuestion);
   const quoted = words => words.map(t => `"${t}"`);
   let schemas = (additional ? ['main', 'tambahan'] : ['main']).filter(schema => db.prepare(`SELECT 1 FROM ${schema}.sqlite_master WHERE name='pages_fts' AND type='table'`).get());
   // "menurut kitab تعليم المتعلم …": search inside the named book only, without its title words as search terms.
-  const focus = catalogue ? null : mentionedBooks(db, schemas, question, focusQuestion);
+  const focus = catalogue ? null : mentionedBooks(db, schemas, catId, question, focusQuestion);
   // Nothing in the named book matches, or only its title was asked ("apa isi kitab …"): its opening pages,
   // where the author usually describes the book and its parts, answer questions about its contents.
   const opening = () => {
@@ -140,7 +136,12 @@ export function retrieveAiCandidates(db, question, additional = false, catalogue
     terms = terms.filter(term => !titleWords.has(term));
     if (!terms.length) return opening();
   }
-  const within = schema => focus ? ` AND rowid IN (SELECT rowid FROM ${schema}.pages WHERE book_id IN (${focus.books[schema].join(',')}))` : '';
+  const within = schema => {
+    if (focus && catId) return ` AND rowid IN (SELECT p.rowid FROM ${schema}.pages p JOIN ${schema}.books_meta b ON b.bkid=p.book_id WHERE p.book_id IN (${focus.books[schema].join(',')}) AND b.cat=${catId})`;
+    if (focus) return ` AND rowid IN (SELECT rowid FROM ${schema}.pages WHERE book_id IN (${focus.books[schema].join(',')}))`;
+    if (catId) return ` AND rowid IN (SELECT p.rowid FROM ${schema}.pages p JOIN ${schema}.books_meta b ON b.bkid=p.book_id WHERE b.cat=${catId})`;
+    return '';
+  };
   const statements = Object.fromEntries(schemas.map(schema => [schema, {
     rank: db.prepare(`SELECT rowid,bm25(pages_fts) AS score FROM ${schema}.pages_fts WHERE pages_fts MATCH ?${within(schema)} ORDER BY bm25(pages_fts) LIMIT ${AI_CANDIDATE_LIMIT}`),
     detail: db.prepare(`SELECT b.bkid,b.bk AS title,p.id AS pageId,p.part AS juz,p.page,p.nass FROM ${schema}.pages p JOIN ${schema}.books_meta b ON b.bkid=p.book_id WHERE p.rowid=?`),
@@ -207,7 +208,9 @@ export function retrieveAiCandidates(db, question, additional = false, catalogue
   const books = [];
   if (catalogue) {
     for (const schema of additional ? ['main', 'tambahan'] : ['main']) {
-      const rows = db.prepare(`SELECT bkid,bk AS title FROM ${schema}.books_meta WHERE (${terms.map(() => 'bk LIKE ?').join(' OR ')}) LIMIT 20`).all(...terms.map(t => `%${t}%`));
+      const where = `(${terms.map(() => 'bk LIKE ?').join(' OR ')})` + (catId ? ' AND cat=?' : '');
+      const params = [...terms.map(t => `%${t}%`), ...(catId ? [catId] : [])];
+      const rows = db.prepare(`SELECT bkid,bk AS title FROM ${schema}.books_meta WHERE ${where} LIMIT 20`).all(...params);
       books.push(...rows.map(r => ({ ...r, pageId: null, juz: null, page: null, excerpt: `Informasi katalog: kitab berjudul "${clean(r.title)}" tersedia di perpustakaan. Metadata ini hanya memastikan keberadaan kitab, bukan kutipan isi atau dasar hukum.` })));
     }
   }
@@ -228,19 +231,19 @@ export function selectAiReferences(candidates, catalogue = false, excludedBooks 
   return [...books, ...pages].filter((r, i, all) => all.findIndex(x => x.bkid === r.bkid && x.pageId === r.pageId) === i).slice(0, 8);
 }
 
-export function retrieveAiReferences(db, question, additional = false, catalogue = false, focusQuestion = question, excludedBooks = []) {
-  return selectAiReferences(retrieveAiCandidates(db, question, additional, catalogue, focusQuestion), catalogue, excludedBooks);
+export function retrieveAiReferences(db, question, additional = false, catalogue = false, focusQuestion = question, excludedBooks = [], categoryId = null) {
+  return selectAiReferences(retrieveAiCandidates(db, question, additional, catalogue, focusQuestion, categoryId), catalogue, excludedBooks);
 }
 
 /**
  * Runs retrieval for file-backed libraries in a read-only worker so the HTTP server keeps streaming
  * progress and serving other visitors. In-memory databases (tests) are searched in-process.
  */
-export function retrieveAiCandidatesOffThread(db, [question, additional = false, catalogue = false, focusQuestion = question], { signal, timeout = AI_RETRIEVAL_TIMEOUT } = {}) {
+export function retrieveAiCandidatesOffThread(db, [question, additional = false, catalogue = false, focusQuestion = question, categoryId = null], { signal, timeout = AI_RETRIEVAL_TIMEOUT } = {}) {
   const list = db.pragma('database_list');
   const main = list.find(row => row.name === 'main')?.file;
   const tambahan = additional ? list.find(row => row.name === 'tambahan')?.file : null;
-  if (!main || (additional && !tambahan)) return Promise.resolve(retrieveAiCandidates(db, question, additional, catalogue, focusQuestion));
+  if (!main || (additional && !tambahan)) return Promise.resolve(retrieveAiCandidates(db, question, additional, catalogue, focusQuestion, categoryId));
   return new Promise((resolve, reject) => {
     let worker, timer, settled = false;
     const cancel = () => finish(fault('Permintaan dibatalkan.', 'CANCELLED', 499));
@@ -253,7 +256,7 @@ export function retrieveAiCandidatesOffThread(db, [question, additional = false,
     try {
       if (signal?.aborted) return cancel();
       if (timeout <= 0) return finish(searchTimeout());
-      worker = new Worker(new URL('./ai-retrieval-worker.js', import.meta.url), { workerData: { main, tambahan, args: [question, additional, catalogue, focusQuestion] } });
+      worker = new Worker(new URL('./ai-retrieval-worker.js', import.meta.url), { workerData: { main, tambahan, args: [question, additional, catalogue, focusQuestion, categoryId] } });
       worker.once('message', message => finish(message.error ? searchUnavailable() : null, message.candidates));
       worker.once('error', () => finish(searchUnavailable()));
       worker.once('exit', () => finish(searchUnavailable()));

@@ -1,9 +1,4 @@
-// Topic aliases constrain retrieval, not religious answers. No ruling is encoded here.
-const topics = [
-  ['witir','witr','وتر','الوتر'], ['tarawih','taraweh','تراويح','التراويح'],
-  ['tahajud','tahajjud','تهجد','التهجد'], ['dhuha','duha','ضحى','الضحى'],
-  ['zakat','zakah','زكاة','الزكاة'], ['wudhu','wudu','wudlu','وضوء','الوضوء'],
-];
+import {AI_TOPICS as topics} from './ai-lexicon.js';
 export const normalizedTopicText = text => String(text||'').normalize('NFKC').toLowerCase()
   .replace(/[\u064b-\u065f\u0670\u0640]/gu,'').replace(/[أإآٱ]/gu,'ا').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const tokens = text => normalizedTopicText(text).split(' ').flatMap(word=>[word,word.replace(/^[وفبلك](?=ال)/u,''),word.replace(/^لل/u,'ال')]);

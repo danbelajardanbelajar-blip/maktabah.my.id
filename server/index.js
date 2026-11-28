@@ -24,6 +24,7 @@ import { registerNuOnline } from './nu-online.js';
 import { registerLargeTransfer } from './large-transfer.js';
 import { registerBookDeletion } from './book-deletion.js';
 import { registerAskAi } from './ask-ai.js';
+import { createAiCache } from './ai-cache.js';
 import { registerSearchSuggestions } from './search-suggestions.js';
 import { registerSearchAutocomplete } from './search-autocomplete.js';
 import {createLibraryActivity,registerLibraryActivity} from './library-activity.js';
@@ -207,7 +208,7 @@ let hasTambahanAuthors = false;
 let hasTafsir = false;
 
 // Cache untuk query AI
-const askCache = new Map();
+const askCache = createAiCache({ getStateDb: () => stateDb });
 let invalidateHadithIndex=()=>{};
 let invalidateBookSeo=()=>{};
 let invalidateDirectorySeo=()=>{};

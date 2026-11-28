@@ -8,6 +8,8 @@ import express from 'express';
 import { readAiConfig, generateGemini, retrieveAiReferences, registerAskAi } from './ask-ai.js';
 import {retrieveAiCandidates,retrieveAiCandidatesOffThread,selectAiReferences,pageQuality,pagePassage,aspectWords,namedPeople,bookPhrases,mostlyArabic} from './ai-retrieval.js';
 import {invalidateAiBookPolicy} from './ai-book-policy.js';
+import {createAiCache} from './ai-cache.js';
+import {matchesQuestionTopic} from './ai-relevance.js';
 import {createHash} from 'node:crypto';
 import {evidenceAnswer} from './ai-evidence.js';
 
@@ -518,4 +520,59 @@ test('a reviewer rejection is stored for admins with its reason and checked sour
  const meta=JSON.parse(f.db.prepare('SELECT meta_json FROM ask_logs ORDER BY rowid DESC LIMIT 1').get().meta_json);
  assert.equal(meta.rejection.stage,'review');assert.ok(meta.rejection.reason.includes('complete=false'));assert.ok(meta.rejection.reason.includes('Kutipan tidak menyebut hukum.'));
  assert.equal(meta.rejection.references[0].pageId,11);
+});
+
+test('persistent AI cache survives restart, respects TTL, and clears on demand',async t=>{
+ const f=fixture(t);
+ let calls=0;
+ const cache1=createAiCache({getStateDb:()=>f.db,ttlMs:60_000,maxEntries:10});
+ f.cache=cache1;
+ const call1=await serve(t,f,async()=>{calls++;return response(grounded('جواب [1]'));});
+ const first=await call1('/api/ask',{q:'صلاة الجماعة'});
+ assert.equal(first.data.mode,'grounded');assert.equal(calls,1);
+
+ // Simulate server restart with a fresh L1 memory Map backed by the same state.db
+ const cache2=createAiCache({getStateDb:()=>f.db,ttlMs:60_000,maxEntries:10});
+ f.cache=cache2;
+ const call2=await serve(t,f,async()=>{calls++;return response(grounded('جواب [1]'));});
+ const second=await call2('/api/ask',{q:'صلاة الجماعة',stream:true});
+ assert.equal(second.data.mode,'grounded');
+ assert.equal(calls,1,'second instance hits L2 SQLite cache without calling Gemini');
+ assert.equal(second.events[0].stage,'cached');
+
+ cache2.clear();
+ assert.equal(cache2.get('missing'),undefined);
+ const call3=await serve(t,f,async()=>{calls++;return response(grounded('جواب [1]'));});
+ await call3('/api/ask',{q:'صلاة الجماعة'});
+ assert.equal(calls,2,'clearing cache removes both L1 and L2 entries');
+});
+
+test('expanded lexicon recognizes additional fiqh topics and scholars',()=>{
+ assert.equal(matchesQuestionTopic('أحكام الصوم في رمضان واجبة','hukum puasa ramadhan'),true);
+ assert.equal(matchesQuestionTopic('أحكام الصلاة في السفر','hukum puasa ramadhan'),false);
+ assert.equal(namedPeople('من هو الإمام الترمذي')[0].words[0],'محمد بن عيسى');
+ assert.equal(namedPeople('siapa imam ibnu hajar al asqalani')[0].words[0],'أحمد بن علي');
+});
+
+test('categoryId filters AI retrieval and keeps cache separated per category',async t=>{
+ const f=fixture(t);
+ f.db.exec('ALTER TABLE books_meta ADD COLUMN cat INTEGER');
+ f.db.prepare('UPDATE books_meta SET cat=1 WHERE bkid=1').run();
+ f.db.prepare('INSERT INTO books_meta(bkid,bk,cat) VALUES(2,?,?)').run('كتاب الحديث',2);
+ f.db.prepare('INSERT INTO pages VALUES(12,2,1,5,?)').run('صلاة الجماعة في المسجد أفضل من صلاة الفذ');
+ let calls=0;
+ const call=await serve(t,f,async()=>{calls++;return response(grounded('جواب [1]'));});
+
+ const badCat=await call('/api/ask',{q:'صلاة الجماعة',categoryId:'abc'});
+ assert.equal(badCat.status,400);
+
+ const cat2=await call('/api/ask',{q:'صلاة الجماعة',categoryId:2});
+ assert.equal(cat2.data.mode,'grounded');
+ assert.deepEqual(cat2.data.references.map(r=>r.bkid),[2]);
+ assert.equal(calls,1);
+
+ const cat1=await call('/api/ask',{q:'صلاة الجماعة',categoryId:1});
+ assert.equal(cat1.data.mode,'grounded');
+ assert.deepEqual(cat1.data.references.map(r=>r.bkid),[1]);
+ assert.equal(calls,2,'different categoryId uses a separate cache key');
 });

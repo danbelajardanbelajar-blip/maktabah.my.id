@@ -114,6 +114,13 @@ export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd
     const intent=req.body?.intent || (req.body?.source?'explain':'question');
     const allowSelectedPage = ['explain','translate'].includes(intent);
     if(!['question','explain','translate'].includes(intent) || (intent!=='question'&&!req.body?.source))return res.status(400).json({status:'error',message:'Pilih halaman kitab untuk penjelasan atau terjemahan.'});
+    const rawCategoryId = req.body?.categoryId;
+    let categoryId = null;
+    if (rawCategoryId !== undefined && rawCategoryId !== null && rawCategoryId !== '') {
+      const parsedCat = Number(rawCategoryId);
+      if (!Number.isSafeInteger(parsedCat) || parsedCat < 1) return res.status(400).json({ status: 'error', message: 'Kategori kitab tidak valid.' });
+      if (!req.body?.source && intent === 'question') categoryId = parsedCat;
+    }
     try {if(req.body?.source){selected=resolveAiSource(getDb(),req.body.source,hasAdditional());if(!allowSelectedPage)await assertAllowedAiBook(getDb(),selected.reference,hasAdditional());}}
     catch(e){return res.status(e.status||503).json({status:'error',code:e.code||'SOURCE_ERROR',message:e.status?e.message:'Halaman sumber belum dapat dimuat. Silakan coba lagi.'});}
     history.session(req,res,true);
@@ -124,10 +131,11 @@ export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd
     const finish=payload=>{if(res.destroyed)return;headers();if(streaming){emit(payload.status==='success'?{type:'result',data:payload}:{type:'error',...payload});res.end();}else res.end(JSON.stringify(payload));};
     const q = question.trim();
     const focusedQuestion=selected?q:questionContext(q,previousQuestions);
-    const contextData=selected?{source:selected.source,intent}:focusedQuestion!==q?{previousQuestions}:{};
-    const cacheKey=crypto.createHash('sha256').update(JSON.stringify(['relevance-v2',AI_BOOK_POLICY_VERSION,focusedQuestion,intent,selected?.reference||null])).digest('hex');
+    const contextData={...(selected?{source:selected.source,intent}:focusedQuestion!==q?{previousQuestions}:{}),...(categoryId?{categoryId}:{})};
+    const cacheKey=crypto.createHash('sha256').update(JSON.stringify(['relevance-v2',AI_BOOK_POLICY_VERSION,focusedQuestion,intent,selected?.reference||null,categoryId||null])).digest('hex');
+    const cacheTtlMs = typeof cache?.ttlMs === 'number' ? cache.ttlMs : 300000;
     const cached = cache.get(cacheKey);
-    if (cached && cached.payload.reviewed===true && Date.now()-cached.createdAt < 300000) {
+    if (cached && cached.payload.reviewed===true && Date.now()-cached.createdAt < cacheTtlMs) {
       try {
         const allowed=selected&&allowSelectedPage?cached.payload.references:await filterAllowedAiReferences(getDb(),cached.payload.references,hasAdditional());
         if(isMaintenance())return res.status(409).json({status:'error',code:'DATABASE_BUSY',message:'Tanya AI sementara tidak tersedia karena pembaruan database sedang berlangsung. Silakan coba lagi setelah selesai.'});
@@ -165,7 +173,7 @@ export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd
         assertReady();
         if(searchRemaining()<=0)throw searchTimeout();
         // One ranked candidate pool per question; excluded books are skipped in memory instead of re-running FTS.
-        const candidates=await retrieveAiCandidatesOffThread(db,[question,hasAdditional(),catalogue,focusedQuestion],{signal:controller.signal,timeout:Math.min(AI_RETRIEVAL_TIMEOUT,searchRemaining())});
+        const candidates=await retrieveAiCandidatesOffThread(db,[question,hasAdditional(),catalogue,focusedQuestion,categoryId],{signal:controller.signal,timeout:Math.min(AI_RETRIEVAL_TIMEOUT,searchRemaining())});
         const excluded=new Set();
         for(let attempt=0;attempt<8;attempt++){
           assertReady();
@@ -279,7 +287,7 @@ export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd
       assertReady();
       const payload = { status:'success', answer, references, mode,reviewed:mode==='grounded'||mode==='catalogue',...(evidence?{evidence}:{}),...contextData };
       if(payload.reviewed)cache.set(cacheKey,{ createdAt:Date.now(), payload });
-      if (cache.size > 100) cache.delete(cache.keys().next().value);
+      if (typeof cache.keys === 'function' && cache.size > 100) cache.delete(cache.keys().next().value);
       history.record(req,res,q,answer,contextData,rejection?{...payload,rejection}:payload);
       finish(payload);
     } catch (e) { finish({ status:'error', code:e.status ? e.code : 'SEARCH_ERROR', httpStatus:e.status || 503, message:e.status ? e.message : 'Pencarian rujukan kitab mengalami gangguan. Silakan coba lagi.' }); }
