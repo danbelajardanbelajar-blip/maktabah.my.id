@@ -18,9 +18,11 @@ export function readPreviousQuestions(value) {
   return value.map(q=>q.trim());
 }
 export function questionContext(question,previousQuestions) {
-  // A complete new question starts a new topic. Only explicit short follow-ups
+  // A complete new question starts a new topic. Only explicit follow-ups or referential cues
   // inherit user questions; previous AI prose is never treated as evidence.
-  const followup=question.length<=180&&/^(?:kalau|bagaimana (?:kalau|jika|dengan)|lalu|jadi|mengapa|kenapa|(?:apa|mana) dalilnya|yang (?:tadi|itu)|apakah itu|berapa (?:rakaatnya|jumlahnya|minimalnya|maksimalnya)|jelaskan (?:lagi|lebih)|bagaimana menurut|وماذا|ماذا عن|ولماذا|وهل)(?=\s|[؟?!.,]|$)/iu.test(question);
+  const prefixFollowup=/^(?:kalau|bagaimana (?:kalau|jika|dengan)|lalu|jadi|mengapa|kenapa|(?:apa|mana) dalilnya|yang (?:tadi|itu)|apakah itu|berapa (?:rakaatnya|jumlahnya|minimalnya|maksimalnya)|jelaskan (?:lagi|lebih)|bagaimana menurut|وماذا|ماذا عن|ولماذا|وهل)(?=\s|[؟?!.,]|$)/iu;
+  const referentialFollowup=/\b(?:masalah (?:ini|tersebut|itu)|hal (?:ini|tersebut|itu)|hukum(?:nya)? (?:bagaimana|apa)|pendapat (?:lain|mazhab|ulama)|menurut (?:imam|mazhab)|dalil(?:nya)?|syarat(?:nya)?|rukun(?:nya)?|batal(?:nya)?)\b|في هذه المسألة|في ذلك|ما حكمه|ما دليله/iu;
+  const followup=question.length<=240&&(prefixFollowup.test(question)||referentialFollowup.test(question));
   const currentTopics=questionTopics(question),priorTopics=questionTopics(previousQuestions.join('\n'));
   if(currentTopics.length&&priorTopics.length&&!currentTopics.some(topic=>priorTopics.includes(topic)))return question;
   return followup&&previousQuestions.length?question+'\nKonteks pertanyaan sebelumnya: '+previousQuestions.join('\n'):question;

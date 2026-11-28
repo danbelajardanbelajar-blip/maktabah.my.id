@@ -1,0 +1,375 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-29 00:16:14 +07:00",
+  "title": "Fase 2 Tanya AI: pemisahan model pembantu, dual keyword turats, dan konteks multi-turn",
+  "baseCommit": "f33068235e285f0511bed58aacb04db6796ce074",
+  "checks": "58/58 test AI lulus (ask-ai, reader-ai, ai-errors), lint 0 error",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "server/ai-relevance.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 00:15:38 +07:00",
+      "stagedSha256": "99019f1a2bdfdf65c143267106ae29a75549308f6ce41b37399cce103e7423f2",
+      "diffSha256": "99fb84cb7e2ea9928f30cbc5a1af95f8ab188c7d34b3ab656229dcbed59adf28",
+      "symbols": [
+        "normalizedTopicText",
+        "tokens",
+        "questionTopics",
+        "words",
+        "topicSearchConstraint",
+        "matchesQuestionTopic",
+        "sourceWords",
+        "readPreviousQuestions",
+        "questionContext",
+        "prefixFollowup",
+        "referentialFollowup",
+        "followup",
+        "currentTopics",
+        "relevanceSchema",
+        "reviewSystem",
+        "relevanceReview",
+        "result",
+        "readRelevanceReview"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 21,
+            "count": 1
+          },
+          "after": {
+            "line": 21,
+            "count": 1
+          },
+          "section": "export function questionContext(question,previousQuestions) {"
+        },
+        {
+          "before": {
+            "line": 23,
+            "count": 1
+          },
+          "after": {
+            "line": 23,
+            "count": 3
+          },
+          "section": "export function questionContext(question,previousQuestions) {"
+        }
+      ]
+    },
+    {
+      "file": "server/ask-ai.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 00:15:36 +07:00",
+      "stagedSha256": "d096437674592e9785c85b10b3b68bc25fea432b683d5da3416f66a9dfe44d64",
+      "diffSha256": "da0fffa2cf7a09f628273eaaceba779b9d8406ac9b68bd5ccb11f83fef9e7de3",
+      "symbols": [
+        "DEFAULT_MODEL",
+        "DEFAULT_HELPER_MODEL",
+        "keyPattern",
+        "modelPattern",
+        "fault",
+        "readAiConfig",
+        "envKeys",
+        "keys",
+        "model",
+        "helperModel",
+        "parseDualKeywords",
+        "raw",
+        "cleaned",
+        "parsed",
+        "lines",
+        "generateGemini",
+        "deadline",
+        "remaining",
+        "requestSignal",
+        "body",
+        "response",
+        "answer",
+        "TRANSLATE_KEYWORDS_SYSTEM",
+        "REWRITE_SYSTEM",
+        "ANSWER_SYSTEM",
+        "registerAskAi",
+        "history",
+        "config",
+        "publicSettings",
+        "c",
+        "configured",
+        "reason",
+        "configure",
+        "current",
+        "supplied",
+        "apiKey",
+        "tested",
+        "limits",
+        "question",
+        "settings",
+        "helperSettings",
+        "intent",
+        "allowSelectedPage",
+        "rawCategoryId",
+        "parsedCat",
+        "streaming",
+        "headers",
+        "emit",
+        "stage",
+        "finish",
+        "q",
+        "focusedQuestion",
+        "contextData",
+        "cacheKey",
+        "cacheTtlMs",
+        "cached",
+        "allowed",
+        "ip",
+        "entry",
+        "controller",
+        "requestStarted",
+        "providerTimeout",
+        "searchRemaining",
+        "heartbeat",
+        "assertReady",
+        "social",
+        "payload",
+        "db",
+        "catalogue",
+        "policyTitles",
+        "retrieveEligible",
+        "candidates",
+        "excluded",
+        "found",
+        "translated",
+        "directRefs",
+        "turatsRefs",
+        "expanded",
+        "canRewrite",
+        "rewriteSearch",
+        "terms",
+        "reject",
+        "prepare",
+        "blocked",
+        "task",
+        "attempt",
+        "catalog",
+        "context",
+        "generated",
+        "used",
+        "review",
+        "r",
+        "verdict",
+        "renumber",
+        "usedRefs",
+        "failed",
+        "retryLabel",
+        "arabic",
+        "same"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 13,
+            "count": 0
+          },
+          "after": {
+            "line": 14,
+            "count": 1
+          },
+          "section": "const DEFAULT_MODEL = 'gemini-flash-latest';"
+        },
+        {
+          "before": {
+            "line": 24,
+            "count": 1
+          },
+          "after": {
+            "line": 25,
+            "count": 23
+          },
+          "section": "export function readAiConfig(filename, env = process.env) {"
+        },
+        {
+          "before": {
+            "line": 69,
+            "count": 0
+          },
+          "after": {
+            "line": 93,
+            "count": 1
+          },
+          "section": "export async function generateGemini({ keys, model }, prompt, { fetchImpl = fetc"
+        },
+        {
+          "before": {
+            "line": 112,
+            "count": 0
+          },
+          "after": {
+            "line": 137,
+            "count": 1
+          },
+          "section": "export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd"
+        },
+        {
+          "before": {
+            "line": 191,
+            "count": 3
+          },
+          "after": {
+            "line": 216,
+            "count": 3
+          },
+          "section": "export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd"
+        },
+        {
+          "before": {
+            "line": 195,
+            "count": 2
+          },
+          "after": {
+            "line": 220,
+            "count": 6
+          },
+          "section": "export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd"
+        },
+        {
+          "before": {
+            "line": 207,
+            "count": 1
+          },
+          "after": {
+            "line": 236,
+            "count": 1
+          },
+          "section": "export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd"
+        },
+        {
+          "before": {
+            "line": 248,
+            "count": 1
+          },
+          "after": {
+            "line": 277,
+            "count": 1
+          },
+          "section": "export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd"
+        }
+      ]
+    },
+    {
+      "file": "server/ask-ai.test.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 00:15:50 +07:00",
+      "stagedSha256": "252a01b22596a6be85e8dcac96a452796b5efcf39775ed57fb42c6c00257b637",
+      "diffSha256": "b4dc6b76d21df4b6f57be17856e05f3d6f7544f598225e4a694f2f0998f303c1",
+      "symbols": [
+        "key",
+        "grounded",
+        "response",
+        "fixture",
+        "dir",
+        "configPath",
+        "db",
+        "serve",
+        "app",
+        "provider",
+        "server",
+        "r",
+        "f",
+        "request",
+        "busy",
+        "a",
+        "seen",
+        "result",
+        "refs",
+        "call",
+        "body",
+        "q",
+        "first",
+        "saved",
+        "before",
+        "quota",
+        "cookie",
+        "history",
+        "bad",
+        "catalogue",
+        "cached",
+        "cancelled",
+        "controller",
+        "reader",
+        "timer",
+        "other",
+        "actual",
+        "source",
+        "questions",
+        "second",
+        "input",
+        "prompt",
+        "next",
+        "exclude",
+        "evidence",
+        "payload",
+        "selected",
+        "args",
+        "off",
+        "picked",
+        "toc",
+        "prose",
+        "filler",
+        "text",
+        "passage",
+        "ar",
+        "focus",
+        "meta",
+        "at",
+        "sources",
+        "cache1",
+        "call1",
+        "cache2",
+        "call2",
+        "call3",
+        "badCat",
+        "cat2",
+        "cat1",
+        "usedModels",
+        "modelName",
+        "prev",
+        "followup"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 8,
+            "count": 1
+          },
+          "after": {
+            "line": 8,
+            "count": 1
+          },
+          "section": "import express from 'express';"
+        },
+        {
+          "before": {
+            "line": 12,
+            "count": 1
+          },
+          "after": {
+            "line": 12,
+            "count": 1
+          },
+          "section": "import {createAiCache} from './ai-cache.js';"
+        },
+        {
+          "before": {
+            "line": 578,
+            "count": 0
+          },
+          "after": {
+            "line": 579,
+            "count": 54
+          },
+          "section": "test('categoryId filters AI retrieval and keeps cache separated per category',as"
+        }
+      ]
+    }
+  ]
+}

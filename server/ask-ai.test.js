@@ -5,11 +5,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import express from 'express';
-import { readAiConfig, generateGemini, retrieveAiReferences, registerAskAi } from './ask-ai.js';
+import { readAiConfig, generateGemini, retrieveAiReferences, registerAskAi, parseDualKeywords } from './ask-ai.js';
 import {retrieveAiCandidates,retrieveAiCandidatesOffThread,selectAiReferences,pageQuality,pagePassage,aspectWords,namedPeople,bookPhrases,mostlyArabic} from './ai-retrieval.js';
 import {invalidateAiBookPolicy} from './ai-book-policy.js';
 import {createAiCache} from './ai-cache.js';
-import {matchesQuestionTopic} from './ai-relevance.js';
+import {matchesQuestionTopic,questionContext} from './ai-relevance.js';
 import {createHash} from 'node:crypto';
 import {evidenceAnswer} from './ai-evidence.js';
 
@@ -575,4 +575,58 @@ test('categoryId filters AI retrieval and keeps cache separated per category',as
  assert.equal(cat1.data.mode,'grounded');
  assert.deepEqual(cat1.data.references.map(r=>r.bkid),[1]);
  assert.equal(calls,2,'different categoryId uses a separate cache key');
+});
+
+test('helper model is used for keyword translation and review while main model generates answers',async t=>{
+ const f=fixture(t);
+ assert.equal(readAiConfig(f.configPath,{GEMINI_HELPER_MODEL:'gemini-2.0-flash-lite'}).helperModel,'gemini-2.0-flash-lite');
+ const usedModels=[];
+ const call=await serve(t,f,async(url,options)=>{
+  const modelName=url.match(/\/models\/([^:]+):/)?.[1];
+  const body=JSON.parse(options.body);
+  usedModels.push({stage:body.generationConfig.responseSchema?'answer':'keywords',model:modelName});
+  return body.generationConfig.responseSchema
+   ? response(grounded('Penjelasan [1].'))
+   : response(JSON.stringify({direct:'صلاة الجماعة',turats:'صلاة الجماعة'}));
+ },{
+  reviewReply:async url=>{
+   usedModels.push({stage:'review',model:url.match(/\/models\/([^:]+):/)?.[1]});
+   return response(JSON.stringify({relevant:true,supported:true,complete:true,reason:'Sesuai.'}));
+  },
+ });
+ const result=await call('/api/ask',{q:'Apa hukum salat berjamaah?'});
+ assert.equal(result.data.mode,'grounded');
+ assert.deepEqual(usedModels,[
+  {stage:'keywords',model:'gemini-flash-lite-latest'},
+  {stage:'answer',model:'gemini-flash-latest'},
+  {stage:'review',model:'gemini-flash-lite-latest'},
+ ]);
+});
+
+test('dual keyword extraction merges direct and turats terms in one call',async t=>{
+ assert.deepEqual(parseDualKeywords('```json\n{"direct":"صلاة البيت","turats":"صلاة المنفرد"}\n```'),{direct:'صلاة البيت',turats:'صلاة المنفرد'});
+ assert.deepEqual(parseDualKeywords('صلاة الجماعة'),{direct:'صلاة الجماعة',turats:''});
+ const f=fixture(t);
+ f.db.prepare('INSERT INTO pages VALUES(12,1,1,5,?)').run('حكم صلاة المنفرد: تصح صلاة المنفرد في بيته إذا لم يجد جماعة.');
+ let keywordCalls=0;
+ const call=await serve(t,f,async(url,options)=>{
+  const body=JSON.parse(options.body);
+  if(!body.generationConfig.responseSchema){
+   keywordCalls++;
+   return response(JSON.stringify({direct:'صلاة وحده في البيت',turats:'صلاة المنفرد'}));
+  }
+  assert.ok(body.contents[0].parts[0].text.includes('صلاة المنفرد'));
+  return response(grounded('Salat sendirian sah [1].'));
+ });
+ const result=await call('/api/ask',{q:'apa hukum shalat sendirian di rumah?'});
+ assert.equal(keywordCalls,1);
+ assert.equal(result.data.mode,'grounded');
+ assert.equal(result.data.references[0].pageId,12);
+});
+
+test('multi-turn questionContext handles referential follow-ups without leaking across topic switches',()=>{
+ const prev=['Apa hukum shalat witir?'];
+ const followup='Apakah ada perbedaan pendapat antar mazhab dalam masalah ini?';
+ assert.ok(questionContext(followup,prev).includes('Konteks pertanyaan sebelumnya: Apa hukum shalat witir?'));
+ assert.equal(questionContext('Apa hukum zakat mal dalam masalah ini?',prev),'Apa hukum zakat mal dalam masalah ini?');
 });

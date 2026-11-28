@@ -3916,3 +3916,27 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-11-28-23-58-18-7d484b.
 | 2026-11-28 23:57:08 +07:00 | `src/components/AskAI.tsx` | 221–221 | 257–257 | export default function AskAI({ openBook, initialQuestion = '', questionVersion | modified |
 | 2026-11-28 23:57:00 +07:00 | `src/lib/ai-session.ts` | 14–14 | 14–15 | export function readAiSession(storage: {getItem:(key:string)=>string\|null}) { | modified |
 | 2026-11-28 23:56:59 +07:00 | `src/lib/ai-source.ts` | 3–3 | 3–3 | export type AiIntent='explain'\|'translate'; | modified |
+
+## [2026-11-29 00:16:14 +07:00] — Fase 2 Tanya AI: pemisahan model pembantu, dual keyword turats, dan konteks multi-turn
+
+Waktu pencatatan: **2026-11-29 00:16:14 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `f330682`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: 58/58 test AI lulus (ask-ai, reader-ai, ai-errors), lint 0 error
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-11-29-00-16-14-75b83b.json](docs/change-audit/2026-11-29-00-16-14-75b83b.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-11-29 00:15:38 +07:00 | `server/ai-relevance.js` | 21–21 | 21–21 | export function questionContext(question,previousQuestions) { | modified |
+| 2026-11-29 00:15:38 +07:00 | `server/ai-relevance.js` | 23–23 | 23–25 | export function questionContext(question,previousQuestions) { | modified |
+| 2026-11-29 00:15:36 +07:00 | `server/ask-ai.js` | — | 14–14 | const DEFAULT_MODEL = 'gemini-flash-latest'; | modified |
+| 2026-11-29 00:15:36 +07:00 | `server/ask-ai.js` | 24–24 | 25–47 | export function readAiConfig(filename, env = process.env) { | modified |
+| 2026-11-29 00:15:36 +07:00 | `server/ask-ai.js` | — | 93–93 | export async function generateGemini({ keys, model }, prompt, { fetchImpl = fetc | modified |
+| 2026-11-29 00:15:36 +07:00 | `server/ask-ai.js` | — | 137–137 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-11-29 00:15:36 +07:00 | `server/ask-ai.js` | 191–193 | 216–218 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-11-29 00:15:36 +07:00 | `server/ask-ai.js` | 195–196 | 220–225 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-11-29 00:15:36 +07:00 | `server/ask-ai.js` | 207–207 | 236–236 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-11-29 00:15:36 +07:00 | `server/ask-ai.js` | 248–248 | 277–277 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-11-29 00:15:50 +07:00 | `server/ask-ai.test.js` | 8–8 | 8–8 | import express from 'express'; | modified |
+| 2026-11-29 00:15:50 +07:00 | `server/ask-ai.test.js` | 12–12 | 12–12 | import {createAiCache} from './ai-cache.js'; | modified |
+| 2026-11-29 00:15:50 +07:00 | `server/ask-ai.test.js` | — | 579–632 | test('categoryId filters AI retrieval and keeps cache separated per category',as | modified |
