@@ -4085,3 +4085,18 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-11-29-15-24-27-a968a7.
 | 2026-11-29 15:23:19 +07:00 | `src/components/AdminUsers.tsx` | — | 479–662 | export function AdminUsers({ | modified |
 | 2026-11-29 15:23:07 +07:00 | `src/lib/visit-tracker.js` | — | 49–50 | export function createLogClient({fetch: send, storage, now = Date.now, randomId | modified |
 | 2026-11-29 15:23:07 +07:00 | `src/lib/visit-tracker.js` | 50–50 | 52–54 | export function createLogClient({fetch: send, storage, now = Date.now, randomId | modified |
+
+## [2026-11-29 15:37:58 +07:00] — Kelola User: tampilkan tanggal dan jam daftar di sebelah kiri login terakhir
+
+Waktu pencatatan: **2026-11-29 15:37:58 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `5775fbb`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: Lint 0 error, tsc & vite build sukses
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-11-29-15-37-58-0237fa.json](docs/change-audit/2026-11-29-15-37-58-0237fa.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-11-29 15:37:39 +07:00 | `dist/assets/index-CYeofT3k.css` | — | 1–2 | module/file | added |
+| 2026-11-29 15:37:39 +07:00 | `dist/assets/index.dev-k2ouMGhZ.js` | — | 1–26 | t, n, m, v, which, y, b, C | added |
+| 2026-11-29 15:37:39 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-11-29 15:37:21 +07:00 | `src/components/AdminUsers.tsx` | — | 379–379 | export function AdminUsers({ | modified |

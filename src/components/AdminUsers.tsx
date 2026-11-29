@@ -376,6 +376,7 @@ export function AdminUsers({
                       </div>
                       <div className="text-sm text-gray-600 break-all">{u.email}</div>
                       <div className="text-xs text-gray-500 flex flex-wrap gap-x-3 gap-y-1">
+                        <span>Daftar: {formatDate(u.created_at)}</span>
                         <span>Login terakhir: {formatDate(u.last_login_at)}</span>
                         <span>Kitab dibuka: {u.opened_books_count}</span>
                         <span>Masukan: {u.feedback_count}</span>
