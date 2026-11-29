@@ -4134,3 +4134,16 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-11-29-18-48-15-22d54b.
 | 2026-11-29 18:47:19 +07:00 | `server/ai-retrieval.js` | 87–87 | — | export function bookPhrases(text) { | modified |
 | 2026-11-29 18:47:19 +07:00 | `server/ai-retrieval.js` | 89–93 | 96–105 | export function bookPhrases(text) { | modified |
 | 2026-11-29 18:47:52 +07:00 | `server/ask-ai.test.js` | — | 668–684 | test('AI feedback endpoint validates session, rating, and persists to ask_logs', | modified |
+
+## [2026-11-29 18:56:41 +07:00] — Tanya AI: scan langsung book_id saat kitab disebut agar tidak timeout di FTS5
+
+Waktu pencatatan: **2026-11-29 18:56:41 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `bc79e52`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: 60/60 test AI lulus, lint 0 error
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-11-29-18-56-41-722ade.json](docs/change-audit/2026-11-29-18-56-41-722ade.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-11-29 18:56:21 +07:00 | `server/ai-retrieval.js` | — | 148–151 | export function retrieveAiCandidates(db, question, additional = false, catalogue | modified |
+| 2026-11-29 18:56:21 +07:00 | `server/ai-retrieval.js` | — | 154–182 | export function retrieveAiCandidates(db, question, additional = false, catalogue | modified |

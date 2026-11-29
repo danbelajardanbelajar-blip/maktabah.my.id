@@ -145,8 +145,41 @@ export function retrieveAiCandidates(db, question, additional = false, catalogue
   if (focus) {
     schemas = schemas.filter(schema => focus.books[schema]?.length);
     const titleWords = new Set(focus.phrase.split(' ').concat('كتاب'));
+    for (const alias of BOOK_ALIASES) {
+      const m = `${question} ${focusQuestion}`.match(alias.test);
+      if (m) for (const w of searchTerms(m[0])) titleWords.add(w);
+    }
     terms = terms.filter(term => !titleWords.has(term));
     if (!terms.length) return opening();
+
+    // Direct book_id scan avoids FTS5 scanning millions of global postings before filtering rowid IN (...).
+    const aspects = catalogue ? [] : aspectWords(question, focusQuestion);
+    const biography = !catalogue && [question, focusQuestion].some(t => BIOGRAPHY.test.test(String(t || '')));
+    const people = biography ? namedPeople(question, focusQuestion) : [];
+    const densityWords = [...terms, ...aspects, ...people.flatMap(p => p.words)];
+    const anchors = people.map(p => p.words[0]);
+    const scored = [];
+    for (const schema of schemas) {
+      const ids = focus.books[schema];
+      if (!ids?.length) continue;
+      const rows = db.prepare(`SELECT b.bkid,b.bk AS title,p.id AS pageId,p.part AS juz,p.page,p.nass FROM ${schema}.pages p JOIN ${schema}.books_meta b ON b.bkid=p.book_id WHERE p.book_id IN (${ids.join(',')})`).all();
+      for (const row of rows) {
+        const text = sourceText(row.nass), quality = pageQuality(text);
+        if (!quality.usable) continue;
+        const plain = clean(text);
+        const termHits = terms.filter(t => plain.includes(t)).length;
+        if (!termHits) continue;
+        const aspectHits = aspects.filter(a => plain.includes(a)).length;
+        const excerpt = pagePassage(text, densityWords, AI_PASSAGE_LENGTH, anchors);
+        if (!matchesQuestionTopic(excerpt, focusQuestion)) continue;
+        const { nass: _nass, ...page } = row;
+        const allTermsBonus = termHits === terms.length ? 100 : 0;
+        scored.push({ ...page, excerpt, score: -(allTermsBonus + termHits * 10 + aspectHits * 3) * quality.factor });
+      }
+    }
+    scored.sort((a, b) => a.score - b.score);
+    const ranked = scored.slice(0, AI_CANDIDATE_LIMIT).map(({ score: _score, ...r }) => r);
+    return ranked.length ? ranked : opening();
   }
   const within = schema => {
     if (focus && catId) return ` AND rowid IN (SELECT p.rowid FROM ${schema}.pages p JOIN ${schema}.books_meta b ON b.bkid=p.book_id WHERE p.book_id IN (${focus.books[schema].join(',')}) AND b.cat=${catId})`;
