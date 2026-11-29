@@ -4328,3 +4328,21 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-11-29-23-41-32-733343.
 | 2026-11-29 23:38:44 +07:00 | `src/components/UserActivityModal.tsx` | — | 139–150 | export function UserActivityModal({ open, user, onClose, onReadBook }: Props) { | modified |
 | 2026-11-29 23:38:44 +07:00 | `src/components/UserActivityModal.tsx` | 124–124 | 154–154 | export function UserActivityModal({ open, user, onClose, onReadBook }: Props) { | modified |
 | 2026-11-29 23:38:44 +07:00 | `src/lib/submission-conversations.ts` | — | 1–41 | submissionFetch, response, result | added |
+
+## [2026-11-30 06:55:06 +07:00] — Letakkan pencarian di atas Lanjutkan Membaca dan batasi pratinjau menjadi 2/4/6 kitab
+
+Waktu pencatatan: **2026-11-30 06:55:06 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `8ecd264`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: TypeScript dan build produksi lulus, node --check aset JS dan git diff --check lulus, lint 0 error (peringatan lama), 14 tes regresi lulus, Chrome headless 390/640/1024 px menguji jumlah dan urutan kartu, posisi pencarian, riwayat kosong, buka halaman tersimpan, Koleksi Saya, dan submit pencarian memakai respons API uji.
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-11-30-06-55-06-128196.json](docs/change-audit/2026-11-30-06-55-06-128196.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| waktu penghapusan tidak direkam | `dist/assets/index-B709yPwg.css` | 1–2 | — | module/file | deleted |
+| 2026-11-30 06:52:20 +07:00 | `dist/assets/index-C1yaUtZl.css` | — | 1–2 | module/file | added |
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-BNz3stlK.js` | 1–27 | — | module/file | deleted |
+| 2026-11-30 06:52:20 +07:00 | `dist/assets/index.dev-CfdSEiNM.js` | — | 1–27 | t, n, m, v, which, y, b, C | added |
+| 2026-11-30 06:52:20 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-11-30 06:51:51 +07:00 | `src/App.tsx` | 622–669 | — | function App() { | modified |
+| 2026-11-30 06:51:51 +07:00 | `src/App.tsx` | — | 662–708 | function App() { | modified |

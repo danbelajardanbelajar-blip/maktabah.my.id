@@ -619,54 +619,6 @@ function App() {
                  </div>
               )}
               
-              {activeTab === 'home' && (() => {
-                const authorById = new Map(recentBooks.map((rb: any) => [Number(rb.bkid), rb.author || '']));
-                const mergedItems = positions.length > 0
-                  ? positions.map(p => ({ ...p, author: p.author || authorById.get(p.bookId) || '' }))
-                  : recentBooks.map((rb: any) => ({ bookId: Number(rb.bkid), pageId: 0, part: null, page: null, title: rb.bk, author: rb.author || '', updatedAt: rb.timestamp || 0 }));
-                return (
-                  <section className="mb-5 rounded-2xl border border-black/10 bg-[var(--reader-bg)] p-4 sm:p-5 shadow-sm">
-                    <div className="flex flex-wrap justify-between gap-2 items-center">
-                      <div className="flex items-center gap-2.5">
-                        <span className="w-8 h-8 rounded-xl bg-[var(--app-primary)]/10 text-[var(--app-primary)] flex items-center justify-center shrink-0">
-                          <BookMarked size={18} />
-                        </span>
-                        <div>
-                          <h2 className="font-bold text-lg leading-tight">Lanjutkan Membaca</h2>
-                          <p className="text-xs text-gray-500">
-                            {authUser ? `Tersinkron ke akun (${authUser.email})` : 'Tersimpan di perangkat ini'} · {favorites.length} favorit · {bookmarks.length} bookmark
-                          </p>
-                        </div>
-                      </div>
-                      <button onClick={()=>setActiveTab('collection')} className="text-sm font-semibold text-[var(--app-primary)] hover:underline">Koleksi Saya →</button>
-                    </div>
-                    {mergedItems.length > 0 ? (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-3.5">
-                        {mergedItems.slice(0, 6).map(item => (
-                          <button
-                            key={item.bookId}
-                            onClick={() => openReader({ bookId: item.bookId, ...(item.pageId > 0 ? { pageId: item.pageId } : {}) })}
-                            className="group text-right rounded-xl border border-black/10 bg-[var(--reader-paper)] hover:border-[var(--app-primary)] hover:-translate-y-0.5 hover:shadow-md transition-all p-3.5 flex flex-col justify-between gap-2.5"
-                          >
-                            <div className="w-full">
-                              <span className="block font-bold text-base leading-snug text-gray-900 group-hover:text-[var(--app-primary)] line-clamp-1" dir="rtl" style={{ fontFamily: 'var(--arabic-font)' }}>{item.title}</span>
-                              {item.author && <span className="block text-xs text-gray-500 mt-1 truncate" dir="rtl">{item.author}</span>}
-                            </div>
-                            <div className="w-full flex items-center justify-between gap-2 pt-2 border-t border-black/5 text-xs">
-                              <span className="px-2.5 py-0.5 rounded-md bg-[var(--app-primary)]/10 text-[var(--app-primary)] font-semibold">
-                                Juz {item.part ?? '—'} · Hal. {item.page ?? '—'}
-                              </span>
-                              <span className="text-gray-500 group-hover:text-[var(--app-primary)] font-medium">Lanjut →</span>
-                            </div>
-                          </button>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="text-sm text-gray-500 mt-3">Riwayat kitab dan posisi bacaan Anda akan muncul di sini setelah membuka kitab.</p>
-                    )}
-                  </section>
-                );
-              })()}
               {activeTab !== 'home' && <button type="button" onClick={() => setActiveTab(activeTab === 'advanced_search' ? 'search' : 'advanced_search')} aria-expanded={activeTab === 'advanced_search'} className="mb-4 rounded-lg border px-4 py-2 text-sm font-semibold">{activeTab === 'advanced_search' ? 'Tutup pilihan tempat pencarian' : 'Pilih kategori & kitab / Cari lanjut'}</button>}
               {activeTab === 'advanced_search' && <>
                 {searchMode==='pdf'&&<p className="mb-3 text-sm opacity-70">Pilihan kitab berlaku untuk Teks dan Judul Kitab. Pencarian PDF menggunakan sumber eksternal.</p>}
@@ -706,6 +658,53 @@ function App() {
                 {loading ? 'Mencari...' : 'Cari'}
               </button>
             </form>
+
+              {activeTab === 'home' && (() => {
+                const authorById = new Map(recentBooks.map((rb: any) => [Number(rb.bkid), rb.author || '']));
+                const mergedItems = positions.length > 0
+                  ? positions.map(p => ({ ...p, author: p.author || authorById.get(p.bookId) || '' }))
+                  : recentBooks.map((rb: any) => ({ bookId: Number(rb.bkid), pageId: 0, part: null, page: null, title: rb.bk, author: rb.author || '', updatedAt: rb.timestamp || 0 }));
+                if (mergedItems.length === 0) return null;
+
+                return (
+                  <section className="mb-5 rounded-2xl border border-black/10 bg-[var(--reader-bg)] p-4 sm:p-5 shadow-sm">
+                    <div className="flex flex-wrap justify-between gap-2 items-center">
+                      <div className="flex items-center gap-2.5">
+                        <span className="w-8 h-8 rounded-xl bg-[var(--app-primary)]/10 text-[var(--app-primary)] flex items-center justify-center shrink-0">
+                          <BookMarked size={18} />
+                        </span>
+                        <div>
+                          <h2 className="font-bold text-lg leading-tight">Lanjutkan Membaca</h2>
+                          <p className="text-xs text-gray-500">
+                            {authUser ? `Tersinkron ke akun (${authUser.email})` : 'Tersimpan di perangkat ini'} · {favorites.length} favorit · {bookmarks.length} bookmark
+                          </p>
+                        </div>
+                      </div>
+                      <button onClick={()=>setActiveTab('collection')} className="text-sm font-semibold text-[var(--app-primary)] hover:underline">Koleksi Saya →</button>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-3.5">
+                      {mergedItems.slice(0, 6).map((item, index) => (
+                        <button
+                          key={item.bookId}
+                          onClick={() => openReader({ bookId: item.bookId, ...(item.pageId > 0 ? { pageId: item.pageId } : {}) })}
+                          className={`group text-right rounded-xl border border-black/10 bg-[var(--reader-paper)] hover:border-[var(--app-primary)] hover:-translate-y-0.5 hover:shadow-md transition-all p-3.5 flex-col justify-between gap-2.5 ${index < 2 ? 'flex' : index < 4 ? 'hidden sm:flex' : 'hidden lg:flex'}`}
+                        >
+                          <div className="w-full">
+                            <span className="block font-bold text-base leading-snug text-gray-900 group-hover:text-[var(--app-primary)] line-clamp-1" dir="rtl" style={{ fontFamily: 'var(--arabic-font)' }}>{item.title}</span>
+                            {item.author && <span className="block text-xs text-gray-500 mt-1 truncate" dir="rtl">{item.author}</span>}
+                          </div>
+                          <div className="w-full flex items-center justify-between gap-2 pt-2 border-t border-black/5 text-xs">
+                            <span className="px-2.5 py-0.5 rounded-md bg-[var(--app-primary)]/10 text-[var(--app-primary)] font-semibold">
+                              Juz {item.part ?? '—'} · Hal. {item.page ?? '—'}
+                            </span>
+                            <span className="text-gray-500 group-hover:text-[var(--app-primary)] font-medium">Lanjut →</span>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+                );
+              })()}
 
               {activeTab !== 'home' && <div className="flex flex-wrap gap-2 mb-6">
                 {[
