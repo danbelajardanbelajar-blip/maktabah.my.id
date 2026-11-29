@@ -140,7 +140,35 @@ export const webAPI = {
   getBookRequests: async (token: string, page = 1) => { const r = await fetch(`${API_BASE}/admin/book-requests?page=${page}`, { headers: { 'Authorization': `Bearer ${token}` } }); return r.json(); },
   updateBookRequestStatus: async (token: string, id: number, status: string) => { const r = await fetch(`${API_BASE}/admin/book-request/${id}`, { method: 'PUT', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ status }) }); return r.json(); },
   deleteBookRequest: async (token: string, id: number) => { const r = await fetch(`${API_BASE}/admin/book-request/${id}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } }); return r.json(); },
-  getBookSubmissions: async (token: string, page = 1) => { const r = await fetch(`${API_BASE}/admin/book-submissions?page=${page}`, { headers: { 'Authorization': `Bearer ${token}` } }); return r.json(); },
+  getBookSubmissions: async (token: string, page = 1, limit = 20) => { const r = await fetch(`${API_BASE}/admin/book-submissions?page=${page}&limit=${limit}`, { headers: { 'Authorization': `Bearer ${token}` } }); return r.json(); },
+  downloadBookSubmission: async (token: string, id: number, fallbackName?: string) => {
+    const res = await fetch(`${API_BASE}/admin/book-submission/${id}/download`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    if (res.status === 401) throw new Error('401');
+    if (!res.ok) {
+      const err = await res.json().catch(() => null);
+      throw new Error(err?.error || `Gagal mengunduh file (HTTP ${res.status})`);
+    }
+    const blob = await res.blob();
+    const disp = res.headers.get('content-disposition') || '';
+    const utf8Match = disp.match(/filename\*=UTF-8''([^;]+)/i);
+    const plainMatch = disp.match(/filename="([^"]+)"/i);
+    let fileName = fallbackName || `submission-${id}`;
+    if (utf8Match?.[1]) {
+      try { fileName = decodeURIComponent(utf8Match[1]); } catch {}
+    } else if (plainMatch?.[1]) {
+      fileName = plainMatch[1];
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  },
   updateBookSubmissionStatus: async (token: string, id: number, status: string) => { const r = await fetch(`${API_BASE}/admin/book-submission/${id}`, { method: 'PUT', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ status }) }); return r.json(); },
   deleteBookSubmission: async (token: string, id: number) => { const r = await fetch(`${API_BASE}/admin/book-submission/${id}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } }); return r.json(); },
 

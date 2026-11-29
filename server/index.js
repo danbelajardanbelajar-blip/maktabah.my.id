@@ -49,6 +49,7 @@ import {createAuthorService,registerAuthors} from './authors.js';
 import { ensureGoogleAuthSchema, registerGoogleAuth } from './google-auth.js';
 import { registerAdminUsers } from './admin-users.js';
 import { mergeCategories } from './category-merge.js';
+import { registerBookSubmissions } from './book-submissions.js';
 
 
 const __filename = fileURLToPath(import.meta.url);
@@ -889,47 +890,17 @@ app.delete('/api/admin/page/:bookId/:pageId', requireAdmin, (req, res) => {
 
 
 
-// ========= FILE UPLOAD SETUP =========
+// ========= FILE UPLOAD & BOOK SUBMISSIONS =========
 const uploadDir = path.join(__dirname, '..', 'uploads');
 if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
-
-// ========= BOOK SUBMISSION (BASE64) =========
-app.post('/api/book-submit', (req, res) => {
-  if (!db) return res.status(500).json({ error: 'Database not loaded. Reason: ' + (dbError || 'Not found at ' + dbPath) });
-  try {
-    const { email, name, book_title, book_author, category_id, notes, file_data, file_name } = req.body;
-    if (!email || !book_title) return res.status(400).json({ error: 'Email dan judul kitab wajib diisi' });
-
-    let savedFilePath = null;
-    let fileType = null;
-    let finalFileName = null;
-
-    if (file_data && file_name) {
-       const commaIndex = file_data.indexOf(',');
-       if (commaIndex !== -1) {
-           const ext = path.extname(file_name).toLowerCase();
-           if (!['.pdf', '.docx', '.doc'].includes(ext)) {
-               return res.status(400).json({ error: 'Hanya file PDF dan DOCX yang diizinkan' });
-           }
-           fileType = ext;
-           finalFileName = file_name;
-           const base64Str = file_data.substring(commaIndex + 1);
-           const buffer = Buffer.from(base64Str, 'base64');
-           const safeFileName = Date.now() + '_' + Math.random().toString(36).slice(2) + ext;
-           savedFilePath = path.join(uploadDir, safeFileName);
-           fs.writeFileSync(savedFilePath, buffer);
-       } else {
-           return res.status(400).json({ error: 'Format file tidak valid' });
-       }
-    }
-
-    const user = googleAuth.optionalUser(req);
-    stateDb.prepare('INSERT INTO book_submissions (email, name, book_title, book_author, category_id, file_path, file_name, file_type, notes, user_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').run(
-      user?.email || email, name || user?.name || null, book_title, book_author || null, category_id || null,
-      savedFilePath, finalFileName, fileType, notes || null, user?.id ?? null
-    );
-    res.json({ success: true, message: 'Kitab berhasil dikirimkan. Terima kasih atas kontribusinya!' });
-  } catch (error) { res.status(500).json({ error: error.message }); }
+registerBookSubmissions(app, {
+  getDb: () => db,
+  getStateDb: () => stateDb,
+  getDbError: () => dbError,
+  dbPath,
+  uploadDir,
+  requireAdmin,
+  optionalUser: (req) => googleAuth.optionalUser(req),
 });
 
 
@@ -1004,38 +975,6 @@ app.delete('/api/admin/book-request/:id', requireAdmin, (req, res) => {
   if (!db) return res.status(500).json({ error: 'Database not loaded. Reason: ' + (dbError || 'Not found at ' + dbPath) });
   try {
     stateDb.prepare('DELETE FROM book_requests WHERE id = ?').run(parseInt(req.params.id));
-    res.json({ success: true });
-  } catch (error) { res.status(500).json({ error: error.message }); }
-});
-
-// ========= ADMIN: BOOK SUBMISSIONS =========
-app.get('/api/admin/book-submissions', requireAdmin, (req, res) => {
-  if (!db) return res.status(500).json({ error: 'Database not loaded. Reason: ' + (dbError || 'Not found at ' + dbPath) });
-  try {
-    const page = parseInt(req.query.page) || 1;
-    const limit = 20;
-    const offset = (page - 1) * limit;
-    const data = stateDb.prepare('SELECT s.*, c.name as category_name FROM book_submissions s LEFT JOIN categories c ON s.category_id = c.id ORDER BY s.created_at DESC LIMIT ? OFFSET ?').all(limit, offset);
-    const total = stateDb.prepare('SELECT COUNT(*) as total FROM book_submissions').get().total;
-    res.json({ data, total, page, limit });
-  } catch (error) { res.status(500).json({ error: error.message }); }
-});
-
-app.put('/api/admin/book-submission/:id', requireAdmin, (req, res) => {
-  if (!db) return res.status(500).json({ error: 'Database not loaded. Reason: ' + (dbError || 'Not found at ' + dbPath) });
-  try {
-    const { status } = req.body;
-    stateDb.prepare('UPDATE book_submissions SET status = ? WHERE id = ?').run(status, parseInt(req.params.id));
-    res.json({ success: true });
-  } catch (error) { res.status(500).json({ error: error.message }); }
-});
-
-app.delete('/api/admin/book-submission/:id', requireAdmin, (req, res) => {
-  if (!db) return res.status(500).json({ error: 'Database not loaded. Reason: ' + (dbError || 'Not found at ' + dbPath) });
-  try {
-    const row = stateDb.prepare('SELECT file_path FROM book_submissions WHERE id = ?').get(parseInt(req.params.id));
-    if (row?.file_path && fs.existsSync(row.file_path)) fs.unlinkSync(row.file_path);
-    stateDb.prepare('DELETE FROM book_submissions WHERE id = ?').run(parseInt(req.params.id));
     res.json({ success: true });
   } catch (error) { res.status(500).json({ error: error.message }); }
 });

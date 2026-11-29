@@ -35,7 +35,7 @@ export default function BookSubmit() {
     if (!f) return;
     const ext = f.name.split('.').pop()?.toLowerCase();
     if (!['pdf', 'docx', 'doc'].includes(ext || '')) {
-      setError('Hanya file PDF dan DOCX yang diizinkan'); return;
+      setError('Hanya file PDF, DOC, dan DOCX yang diizinkan'); return;
     }
     if (f.size > 50 * 1024 * 1024) { setError('Ukuran file maksimal 50MB'); return; }
     setFile(f); setError('');
@@ -73,7 +73,9 @@ export default function BookSubmit() {
         headers: { 'Content-Type': 'application/json', ...userAuthHeaders() },
         body: JSON.stringify(payload)
       });
-      const data = await res.json();
+      const rawText = await res.text();
+      let data: any = {};
+      try { data = rawText ? JSON.parse(rawText) : {}; } catch { data = {}; }
       if (res.ok) {
         if (!getUserToken()) saveLocalActivity('maktabah_local_book_submissions', { book_title: form.book_title, book_author: form.book_author, file_name });
         const u = getSavedUser();
@@ -81,7 +83,11 @@ export default function BookSubmit() {
         setForm({ email: u?.email || '', name: u?.name || '', book_title: '', book_author: '', category_id: '', notes: '' });
         setFile(null);
         if (fileRef.current) fileRef.current.value = '';
-      } else setError(data.error || 'Gagal mengirim kitab');
+      } else if (res.status === 413) {
+        setError(data.error || 'Ukuran file terlalu besar untuk dikirim (maksimal 50 MB).');
+      } else {
+        setError(data.error || `Gagal mengirim kitab (HTTP ${res.status})`);
+      }
     } catch { setError('Terjadi kesalahan koneksi'); }
     setLoading(false);
   };

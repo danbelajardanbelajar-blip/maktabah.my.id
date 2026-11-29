@@ -5,6 +5,30 @@ Setiap perubahan kode di repositori ini dicatat secara sistematis dengan format:
 
 ---
 
+## [2026-11-29] — Perbaikan Fitur Submit Kitab dan Unduh File Admin
+
+**Latar belakang:**  
+Fitur submit kitab (`POST /api/book-submit`) belum memiliki endpoint `/uploads` ataupun endpoint download khusus admin, sehingga tombol **Unduh** di panel admin (`SubmissionsView`) mengarah ke `404 Not Found`. Selain itu, validasi ukuran/signature file di server belum lengkap, pagination admin terbatas 20 baris pertama, dan error non-JSON (mis. `413`) di client tampil sebagai kesalahan koneksi.
+
+**Solusi:**
+1. Mengekstrak modul `server/book-submissions.js` dengan validasi ukuran (maks. 50 MB), magic-byte signature (`.pdf`, `.docx`, `.doc`), sanitasi nama file, penulisan file asinkron, pagination + statistik server, serta endpoint download terproteksi admin `GET /api/admin/book-submission/:id/download`.
+2. Memperbarui `src/api.ts`, `src/components/BookSubmit.tsx`, dan `src/components/Admin.tsx` untuk download terautentikasi via Blob, sinkronisasi pagination/statistik server, dan penanganan respons error non-JSON.
+
+### Rincian Perubahan per File
+
+| Waktu Perubahan (`WIB`) | File | Baris | Bagian / Simbol | Ringkasan Perubahan |
+| :--- | :--- | :--- | :--- | :--- |
+| `2026-11-29 22:52:24` | `server/book-submissions.js` | `L1-283` | `parseBookSubmissionFile()`, `registerBookSubmissions()` | Modul baru untuk submit kitab (validasi maks. 50 MB & signature PDF/DOC/DOCX, tulis asinkron), listing + statistik + pagination admin, download terproteksi `requireAdmin`, update status, dan hapus aman. |
+| `2026-11-29 22:52:24` | `server/index.js` | `L52`, `L894-905` | Import & `registerBookSubmissions()` | Mendelegasikan route `/api/book-submit` dan `/api/admin/book-submission*` ke `server/book-submissions.js`. |
+| `2026-11-29 22:52:24` | `src/api.ts` | `L143-171` | `getBookSubmissions()`, `downloadBookSubmission()` | Menambah parameter `limit` dan helper download Blob terautentikasi `Authorization: Bearer`. |
+| `2026-11-29 22:52:24` | `src/components/BookSubmit.tsx` | `L37-39`, `L71-93` | `handleFileChange()`, `handleSubmit()` | Memperjelas pesan ekstensi (PDF, DOC, DOCX) dan menangani respons non-JSON / HTTP `413`. |
+| `2026-11-29 22:52:24` | `src/components/Admin.tsx` | `L1190-1296` | `SubmissionsView` | Mengganti tautan `/uploads/...` dengan `handleDownload()` terautentikasi, sinkronisasi `total`/`stats` server, dan memperbaiki `colSpan={7}`. |
+| `2026-11-29 22:52:24` | `server/book-submissions.test.js` | `L1-177` | Unit & HTTP test | Menguji validasi file/signature/ukuran, anti-path-traversal, submit, listing, download admin, update status, dan hapus. |
+
+**Verifikasi:** `node --check server/index.js server/book-submissions.js` lolos, `node --test server/book-submissions.test.js server/google-auth.test.js server/admin-users.test.js` (8/8 lulus), `npm run lint` (0 error), `npm run build` (`tsc -b && vite build && node scripts/build_privacy.js` sukses).
+
+---
+
 ## [2026-11-11] — Penanganan Kitab Tanpa Judul pada Export & Import Transfer
 
 **Latar belakang:**  

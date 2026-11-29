@@ -1189,15 +1189,22 @@ const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v
 
   const [currentPage, setCurrentPage] = useState(1);
   const [limit, setLimit] = useState(15);
+  const [total, setTotal] = useState(0);
+  const [stats, setStats] = useState({ total: 0, pending: 0, approved: 0, rejected: 0 });
+  const [downloadingId, setDownloadingId] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true);
-    const res = await adminFetch(token, () => webAPI.getBookSubmissions(token), onLogout, setError);
-    if (res) setData(res.data || []);
+    const res = await adminFetch(token, () => webAPI.getBookSubmissions(token, currentPage, limit), onLogout, setError);
+    if (res) {
+      setData(res.data || []);
+      setTotal(res.total ?? (res.data?.length || 0));
+      if (res.stats) setStats(res.stats);
+    }
     setLoading(false);
-  }, [token]);
+  }, [token, currentPage, limit]);
   useEffect(() => { load(); }, [load]);
 
   const handleDelete = async (id: number) => {
@@ -1209,8 +1216,20 @@ const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v
     const res = await adminFetch(token, () => webAPI.updateBookSubmissionStatus(token, id, status), onLogout, setError);
     if (res && res.success) load();
   };
+  const handleDownload = async (item: any) => {
+    setDownloadingId(item.id);
+    setError('');
+    try {
+      await webAPI.downloadBookSubmission(token, item.id, item.file_name);
+    } catch (e: any) {
+      if (e?.message === '401') onLogout();
+      else setError(e?.message || 'Gagal mengunduh file kiriman.');
+    } finally {
+      setDownloadingId(null);
+    }
+  };
 
-  const paginated = data.slice((currentPage - 1) * limit, currentPage * limit);
+  const paginated = data;
   return (
     <div className="bg-white rounded-2xl shadow-sm border overflow-hidden">
       <div className="p-4 border-b bg-gray-50 font-bold flex items-center gap-2"><Upload size={18} className="text-gray-500" /> Submit Kitab (File)</div>
@@ -1218,19 +1237,19 @@ const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 p-4 border-b bg-white">
         <div className="flex items-center gap-3 p-3 rounded-xl border shadow-2xs bg-blue-50/50 border-blue-100">
           <div className="p-2.5 bg-blue-100 text-blue-700 rounded-lg"><Upload size={20} /></div>
-          <div><div className="text-xs text-gray-500 font-medium">Total Kiriman</div><div className="text-xl font-bold text-gray-800">{data.length}</div></div>
+          <div><div className="text-xs text-gray-500 font-medium">Total Kiriman</div><div className="text-xl font-bold text-gray-800">{stats.total}</div></div>
         </div>
         <div className="flex items-center gap-3 p-3 rounded-xl border shadow-2xs bg-amber-50/50 border-amber-100">
           <div className="p-2.5 bg-amber-100 text-amber-700 rounded-lg"><Clock size={20} /></div>
-          <div><div className="text-xs text-gray-500 font-medium">Menunggu (Pending)</div><div className="text-xl font-bold text-amber-800">{data.filter(d => (d.status || 'pending') === 'pending').length}</div></div>
+          <div><div className="text-xs text-gray-500 font-medium">Menunggu (Pending)</div><div className="text-xl font-bold text-amber-800">{stats.pending}</div></div>
         </div>
         <div className="flex items-center gap-3 p-3 rounded-xl border shadow-2xs bg-emerald-50/50 border-emerald-100">
           <div className="p-2.5 bg-emerald-100 text-emerald-700 rounded-lg"><CheckCircle2 size={20} /></div>
-          <div><div className="text-xs text-gray-500 font-medium">Disetujui</div><div className="text-xl font-bold text-emerald-800">{data.filter(d => d.status === 'approved').length}</div></div>
+          <div><div className="text-xs text-gray-500 font-medium">Disetujui</div><div className="text-xl font-bold text-emerald-800">{stats.approved}</div></div>
         </div>
         <div className="flex items-center gap-3 p-3 rounded-xl border shadow-2xs bg-red-50/50 border-red-100">
           <div className="p-2.5 bg-red-100 text-red-700 rounded-lg"><XCircle size={20} /></div>
-          <div><div className="text-xs text-gray-500 font-medium">Ditolak</div><div className="text-xl font-bold text-red-800">{data.filter(d => d.status === 'rejected').length}</div></div>
+          <div><div className="text-xs text-gray-500 font-medium">Ditolak</div><div className="text-xl font-bold text-red-800">{stats.rejected}</div></div>
         </div>
       </div>
       {error && <div className="p-4"><ErrorBanner msg={error} onClose={() => setError('')} /></div>}
@@ -1250,7 +1269,7 @@ const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v
                     {d.file_name ? (
                       <div className="flex flex-col gap-1">
                         <span className="font-mono text-xs max-w-[150px] truncate" title={d.file_name}>{d.file_name}</span>
-                        <a href={`/uploads/${(d.file_path || '').split(/\\|\//).pop()}`} target="_blank" rel="noreferrer" className="text-[var(--app-primary)] hover:underline flex items-center gap-1 text-xs"><Upload size={12}/> Unduh</a>
+                        <button type="button" disabled={downloadingId === d.id} onClick={() => handleDownload(d)} className="text-[var(--app-primary)] hover:underline flex items-center gap-1 text-xs disabled:opacity-50 w-fit"><Upload size={12}/> {downloadingId === d.id ? 'Mengunduh...' : 'Unduh'}</button>
                       </div>
                     ) : <span className="text-gray-400 italic">Tanpa File</span>}
                   </td>
@@ -1264,14 +1283,14 @@ const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v
                   <td className="p-3 text-center"><button onClick={() => handleDelete(d.id)} className="p-2 text-red-500 hover:bg-red-50 rounded-lg"><Trash2 size={16}/></button></td>
                 </tr>
               ))}
-              {data.length === 0 && <tr><td colSpan={6} className="p-8 text-center text-gray-500">Belum ada kiriman file.</td></tr>}
+              {data.length === 0 && <tr><td colSpan={7} className="p-8 text-center text-gray-500">Belum ada kiriman file.</td></tr>}
             </tbody>
           </table>
         </div>
       </>
       )}
     
-      <Pagination page={currentPage} total={data.length} limit={limit} onLimitChange={(l: any) => { setLimit(l); setCurrentPage(1); }} onChange={(p: number) => setCurrentPage(p)} loading={loading} />
+      <Pagination page={currentPage} total={total} limit={limit} onLimitChange={(l: any) => { setLimit(l); setCurrentPage(1); }} onChange={(p: number) => setCurrentPage(p)} loading={loading} />
     </div>
   );
 };
