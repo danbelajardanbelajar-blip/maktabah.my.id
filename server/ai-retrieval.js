@@ -1,7 +1,7 @@
 import {Worker} from 'node:worker_threads';
 import {matchesQuestionTopic,topicSearchConstraint} from './ai-relevance.js';
 import {sourceText} from './ai-source.js';
-import {AI_PEOPLE as PEOPLE} from './ai-lexicon.js';
+import {AI_PEOPLE as PEOPLE,AI_BOOK_ALIASES as BOOK_ALIASES} from './ai-lexicon.js';
 
 // Ranking only rowids first keeps page work to the top candidates; computing snippets for every
 // match of a common word (hundreds of thousands of pages) blocked the server for more than a minute.
@@ -64,7 +64,15 @@ export function pagePassage(text, words, size = AI_PASSAGE_LENGTH, anchors = [])
   let start = Math.max(0, best - (starts.length ? 120 : 200));
   const lineStart = plain.lastIndexOf('\n', start + 150);
   if (lineStart >= 0 && lineStart >= start - 200) start = lineStart + 1;
-  else if (start > 0) { const space = plain.indexOf(' ', start); if (space >= 0 && space < start + 40) start = space + 1; }
+  else if (start > 0) {
+    const window = plain.slice(start, Math.min(plain.length, Math.max(start + 1, best)));
+    const sentenceBreak = window.match(/[.!?؟]\s+/);
+    if (sentenceBreak && sentenceBreak.index !== undefined) start += sentenceBreak.index + sentenceBreak[0].length;
+    else {
+      const space = plain.indexOf(' ', start);
+      if (space >= 0 && space < start + 40) start = space + 1;
+    }
+  }
   let end = Math.min(plain.length, start + size);
   if (end < plain.length) { const space = Math.max(plain.lastIndexOf(' ', end), plain.lastIndexOf('\n', end)); if (space > start + size / 2) end = space; }
   return plain.slice(start, end).trim();
@@ -81,16 +89,20 @@ export const mostlyArabic = text => {
 
 // كتاب must be its own word (كتاب، الكتاب، في كتاب), not part of a longer word.
 const BOOK_CUE = /\b(?:kitab|buku|karya|kitabnya)\b|(?:^|\s)[وفبل]?(?:ال)?كتاب(?=\s|$)/iu;
-/** Arabic title candidates after a book cue, longest first: "كتاب تعليم المتعلم" → "تعليم المتعلم", "تعليم". */
+/** Arabic title candidates after a book cue or known Latin book aliases: "menurut fathul muin" → "فتح المعين". */
 export function bookPhrases(text) {
   const value = String(text || '');
-  if (!BOOK_CUE.test(value)) return [];
   const phrases = [];
-  for (const run of value.match(/[؀-ۿ]+(?:\s+[؀-ۿ]+)*/gu) || []) {
-    let words = clean(run).split(/\s+/).filter(Boolean);
-    const cue = words.lastIndexOf('كتاب');
-    if (cue >= 0) words = words.slice(cue + 1);
-    for (let n = Math.min(words.length, 6); n >= 1; n--) phrases.push(words.slice(0, n).join(' '));
+  if (BOOK_CUE.test(value)) {
+    for (const run of value.match(/[؀-ۿ]+(?:\s+[؀-ۿ]+)*/gu) || []) {
+      let words = clean(run).split(/\s+/).filter(Boolean);
+      const cue = words.lastIndexOf('كتاب');
+      if (cue >= 0) words = words.slice(cue + 1);
+      for (let n = Math.min(words.length, 6); n >= 1; n--) phrases.push(words.slice(0, n).join(' '));
+    }
+  }
+  for (const alias of BOOK_ALIASES) {
+    if (alias.test.test(value)) phrases.push(alias.title);
   }
   return [...new Set(phrases.filter(p => p.replace(/\s/g, '').length >= 4))];
 }

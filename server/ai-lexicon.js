@@ -45,3 +45,27 @@ export const AI_PEOPLE = [
   { test: /السيوطي|\bsuyut[hi]i?\b/iu, match: 'NEAR("عبد الرحمن" "السيوطي", 6)', words: ['عبد الرحمن', 'السيوطي'] },
   { test: /ابن القيم|ابن قيم الجوزية|\bibnul?\s+qayyim\b/iu, match: 'NEAR("محمد بن أبي بكر" "القيم", 8)', words: ['محمد بن أبي بكر', 'ابن القيم'] },
 ];
+
+/**
+ * Popular Latin book title aliases mapped to their Arabic titles in books_meta.
+ * Allows queries like "menurut fathul muin ..." to lock retrieval to فتح المعين.
+ */
+export const AI_BOOK_ALIASES = [
+  { test: /\bfathul\s+mu['’\u02bc]?in\b/iu, title: 'فتح المعين' },
+  { test: /\bfathul\s+qarib\b|\bfath\s+al-?qarib\b/iu, title: 'فتح القريب' },
+  { test: /\bsafinatun\s+najah\b|\bsafinah\b/iu, title: 'سفينة النجاة' },
+  { test: /\bihya\s+ulum[iu]ddin\b/iu, title: 'إحياء علوم الدين' },
+  { test: /\briyadhus\s+shalihin\b|\briyad\s+al-?salihin\b/iu, title: 'رياض الصالحين' },
+  { test: /\bsh?ahih\s+bukhari\b/iu, title: 'صحيح البخاري' },
+  { test: /\bsh?ahih\s+muslim\b/iu, title: 'صحيح مسلم' },
+  { test: /\bkifayatul\s+akhyar\b/iu, title: 'كفاية الأخيار' },
+  { test: /\bta['’\u02bc]?limul\s+muta['’\u02bc]?allim\b/iu, title: 'تعليم المتعلم' },
+  { test: /\bbulughul\s+maram\b/iu, title: 'بلوغ المرام' },
+  { test: /\barba['’\u02bc]?in\s+nawawi\b/iu, title: 'الأربعون النووية' },
+  { test: /\btafsir\s+ibnu?\s+katsir\b/iu, title: 'تفسير ابن كثير' },
+  { test: /\btafsir\s+(?:al-?)?jalalain\b/iu, title: 'تفسير الجلالين' },
+  { test: /\bbidayatul\s+mujtahid\b/iu, title: 'بداية المجتهد' },
+  { test: /\bnihayatul\s+muhtaj\b/iu, title: 'نهاية المحتاج' },
+  { test: /\btuhfatul\s+muhtaj\b/iu, title: 'تحفة المحتاج' },
+  { test: /\bnashaihul\s+ibad\b/iu, title: 'نصائح العباد' },
+];

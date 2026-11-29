@@ -4115,3 +4115,22 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-11-29-18-24-30-03a5cb.
 | 2026-11-29 18:24:12 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
 | 2026-11-29 18:23:48 +07:00 | `src/App.tsx` | 1214–1214 | 1214–1214 | function App() { | modified |
 | 2026-11-29 18:23:47 +07:00 | `src/components/MessageWidget.tsx` | 20–21 | 20–21 | const AUTO_REPLY_DELAY_MS = 1500; | modified |
+
+## [2026-11-29 18:48:15 +07:00] — Tanya AI: dukung alias judul kitab Latin, validasi kitab reviewer, dan potong cuplikan di awal kalimat
+
+Waktu pencatatan: **2026-11-29 18:48:15 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `c4f79af`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: 60/60 test AI lulus (ask-ai, reader-ai, ai-errors), lint 0 error
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-11-29-18-48-15-22d54b.json](docs/change-audit/2026-11-29-18-48-15-22d54b.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-11-29 18:47:14 +07:00 | `server/ai-lexicon.js` | — | 48–71 | export const AI_PEOPLE = [ | modified |
+| 2026-11-29 18:47:25 +07:00 | `server/ai-relevance.js` | 31–31 | 31–31 | export const relevanceSchema={type:'OBJECT',properties:{relevant:{type:'BOOLEAN' | modified |
+| 2026-11-29 18:47:19 +07:00 | `server/ai-retrieval.js` | 4–4 | 4–4 | import {sourceText} from './ai-source.js'; | modified |
+| 2026-11-29 18:47:19 +07:00 | `server/ai-retrieval.js` | 67–67 | 67–75 | export function pagePassage(text, words, size = AI_PASSAGE_LENGTH, anchors = []) | modified |
+| 2026-11-29 18:47:19 +07:00 | `server/ai-retrieval.js` | 84–84 | 92–92 | const BOOK_CUE = /\b(?:kitab\|buku\|karya\|kitabnya)\b\|(?:^\|\s)[وفبل]?(?:ال)? | modified |
+| 2026-11-29 18:47:19 +07:00 | `server/ai-retrieval.js` | 87–87 | — | export function bookPhrases(text) { | modified |
+| 2026-11-29 18:47:19 +07:00 | `server/ai-retrieval.js` | 89–93 | 96–105 | export function bookPhrases(text) { | modified |
+| 2026-11-29 18:47:52 +07:00 | `server/ask-ai.test.js` | — | 668–684 | test('AI feedback endpoint validates session, rating, and persists to ask_logs', | modified |

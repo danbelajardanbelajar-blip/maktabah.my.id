@@ -1,0 +1,331 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-29 18:48:15 +07:00",
+  "title": "Tanya AI: dukung alias judul kitab Latin, validasi kitab reviewer, dan potong cuplikan di awal kalimat",
+  "baseCommit": "c4f79af5aceb83fe6d7d5bfe10eea5e9dfac51bb",
+  "checks": "60/60 test AI lulus (ask-ai, reader-ai, ai-errors), lint 0 error",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "server/ai-lexicon.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 18:47:14 +07:00",
+      "stagedSha256": "50ffd03168ce73f585c27cf1eb15d40df46dc93099e1f907975ea2b49343296c",
+      "diffSha256": "024a17ecd1745305f174fd6fcc723b335e999d952005158181c2283caf78c977",
+      "symbols": [
+        "AI_TOPICS",
+        "AI_PEOPLE",
+        "AI_BOOK_ALIASES"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 47,
+            "count": 0
+          },
+          "after": {
+            "line": 48,
+            "count": 24
+          },
+          "section": "export const AI_PEOPLE = ["
+        }
+      ]
+    },
+    {
+      "file": "server/ai-relevance.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 18:47:25 +07:00",
+      "stagedSha256": "04ed6d486a2ae63eee09ace1878d429b712bb296fafa11b2e09d806423965ae1",
+      "diffSha256": "c2db245f1caadc72cf98a30074a771f62f2e936e73385f117c7e14ccfe828332",
+      "symbols": [
+        "normalizedTopicText",
+        "tokens",
+        "questionTopics",
+        "words",
+        "topicSearchConstraint",
+        "matchesQuestionTopic",
+        "sourceWords",
+        "readPreviousQuestions",
+        "questionContext",
+        "prefixFollowup",
+        "referentialFollowup",
+        "followup",
+        "currentTopics",
+        "relevanceSchema",
+        "reviewSystem",
+        "relevanceReview",
+        "result",
+        "readRelevanceReview"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 31,
+            "count": 1
+          },
+          "after": {
+            "line": 31,
+            "count": 1
+          },
+          "section": "export const relevanceSchema={type:'OBJECT',properties:{relevant:{type:'BOOLEAN'"
+        }
+      ]
+    },
+    {
+      "file": "server/ai-retrieval.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 18:47:19 +07:00",
+      "stagedSha256": "55acc275ffe5df0d8084db5ddddd40bacb5ea61b2eb1b91b60b9ad1ff1a38824",
+      "diffSha256": "ea3b2029c62e0e8c3872718ad6c2a42f21a277595a4c9736c8efca132106d5d8",
+      "symbols": [
+        "AI_CANDIDATE_LIMIT",
+        "AI_RETRIEVAL_TIMEOUT",
+        "AI_PASSAGE_LENGTH",
+        "clean",
+        "ignored",
+        "searchTerms",
+        "fault",
+        "searchTimeout",
+        "searchUnavailable",
+        "ASPECTS",
+        "namedPeople",
+        "BIOGRAPHY",
+        "aspectWords",
+        "pageQuality",
+        "letters",
+        "broken",
+        "lines",
+        "leaders",
+        "numbered",
+        "toc",
+        "positions",
+        "hits",
+        "pagePassage",
+        "plain",
+        "count",
+        "n",
+        "lineStart",
+        "window",
+        "sentenceBreak",
+        "space",
+        "mostlyArabic",
+        "title",
+        "BOOK_CUE",
+        "bookPhrases",
+        "value",
+        "phrases",
+        "cue",
+        "mentionedBooks",
+        "books",
+        "retrieveAiCandidates",
+        "catId",
+        "constraint",
+        "aspects",
+        "quoted",
+        "focus",
+        "opening",
+        "schema",
+        "text",
+        "titleWords",
+        "within",
+        "statements",
+        "biography",
+        "people",
+        "densityWords",
+        "anchors",
+        "anchorSource",
+        "anchorPattern",
+        "entryPattern",
+        "search",
+        "found",
+        "row",
+        "excerpt",
+        "entry",
+        "ranked",
+        "following",
+        "followingText",
+        "start",
+        "base",
+        "passes",
+        "requireAnchor",
+        "seen",
+        "id",
+        "where",
+        "params",
+        "rows",
+        "selectAiReferences",
+        "excluded",
+        "pages",
+        "retrieveAiReferences",
+        "retrieveAiCandidatesOffThread",
+        "list",
+        "main",
+        "tambahan",
+        "cancel",
+        "finish"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 4,
+            "count": 1
+          },
+          "after": {
+            "line": 4,
+            "count": 1
+          },
+          "section": "import {sourceText} from './ai-source.js';"
+        },
+        {
+          "before": {
+            "line": 67,
+            "count": 1
+          },
+          "after": {
+            "line": 67,
+            "count": 9
+          },
+          "section": "export function pagePassage(text, words, size = AI_PASSAGE_LENGTH, anchors = [])"
+        },
+        {
+          "before": {
+            "line": 84,
+            "count": 1
+          },
+          "after": {
+            "line": 92,
+            "count": 1
+          },
+          "section": "const BOOK_CUE = /\\b(?:kitab|buku|karya|kitabnya)\\b|(?:^|\\s)[وفبل]?(?:ال)?"
+        },
+        {
+          "before": {
+            "line": 87,
+            "count": 1
+          },
+          "after": {
+            "line": 94,
+            "count": 0
+          },
+          "section": "export function bookPhrases(text) {"
+        },
+        {
+          "before": {
+            "line": 89,
+            "count": 5
+          },
+          "after": {
+            "line": 96,
+            "count": 10
+          },
+          "section": "export function bookPhrases(text) {"
+        }
+      ]
+    },
+    {
+      "file": "server/ask-ai.test.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 18:47:52 +07:00",
+      "stagedSha256": "0710c55941a4edc8f70430c5317a7543813b8b7371d9c186b49b428eea3c26a7",
+      "diffSha256": "eb04cbb809574ca2042222c78570d93db5a4b7cdc64f86fdf5bb43f04a42a2bc",
+      "symbols": [
+        "key",
+        "grounded",
+        "response",
+        "fixture",
+        "dir",
+        "configPath",
+        "db",
+        "serve",
+        "app",
+        "provider",
+        "server",
+        "r",
+        "f",
+        "request",
+        "busy",
+        "a",
+        "seen",
+        "result",
+        "refs",
+        "call",
+        "body",
+        "q",
+        "first",
+        "saved",
+        "before",
+        "quota",
+        "cookie",
+        "history",
+        "bad",
+        "catalogue",
+        "cached",
+        "cancelled",
+        "controller",
+        "reader",
+        "timer",
+        "other",
+        "actual",
+        "source",
+        "questions",
+        "second",
+        "input",
+        "prompt",
+        "next",
+        "exclude",
+        "evidence",
+        "payload",
+        "selected",
+        "args",
+        "off",
+        "picked",
+        "toc",
+        "prose",
+        "filler",
+        "text",
+        "passage",
+        "ar",
+        "focus",
+        "meta",
+        "at",
+        "sources",
+        "cache1",
+        "call1",
+        "cache2",
+        "call2",
+        "call3",
+        "badCat",
+        "cat2",
+        "cat1",
+        "usedModels",
+        "modelName",
+        "prev",
+        "followup",
+        "ask",
+        "noCookie",
+        "base",
+        "postFeedback",
+        "badRating",
+        "okUp",
+        "okClear",
+        "otherAsk",
+        "wrongOwner",
+        "longText",
+        "idx"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 667,
+            "count": 0
+          },
+          "after": {
+            "line": 668,
+            "count": 17
+          },
+          "section": "test('AI feedback endpoint validates session, rating, and persists to ask_logs',"
+        }
+      ]
+    }
+  ]
+}

@@ -665,3 +665,20 @@ test('AI feedback endpoint validates session, rating, and persists to ask_logs',
  const wrongOwner=await postFeedback({logId:ask.data.logId,rating:-1},otherAsk.cookie);
  assert.equal(wrongOwner.status,404);
 });
+
+test('Latin book aliases lock retrieval to the named Arabic book and pagePassage starts at sentence boundaries',t=>{
+ assert.ok(bookPhrases('menurut fathul muin berdiri lama dan sujud lama mana yang lebih utama?').includes('فتح المعين'));
+ const f=fixture(t);
+ f.db.prepare('INSERT INTO books_meta VALUES(2,?)').run('فتح المعين بشرح قرة العين');
+ f.db.prepare('INSERT INTO pages VALUES(20,2,1,50,?)').run('مسألة في تطويل القيام وطول السجود أيهما أفضل.');
+ const refs=retrieveAiReferences(f.db,'القيام السجود أفضل',false,false,'menurut fathul muin mana yang lebih utama?');
+ assert.equal(refs.length,1);
+ assert.equal(refs[0].bkid,2);
+
+ const longText='مقدمة طويلة جدا عن مسائل الصلاة. '.repeat(25)+'هذه جملة كاملة تبدأ هنا. السجود أفضل من القيام عند بعض الفقهاء. '+'كلام إضافي بعد ذلك. '.repeat(40);
+ const passage=pagePassage(longText,['السجود','القيام']);
+ const idx=longText.indexOf(passage);
+ assert.ok(idx>=0);
+ assert.ok(idx===0||/[.!?؟]\s+$/.test(longText.slice(0,idx)),`Unexpected cut: ${passage.slice(0,40)}`);
+ assert.ok(passage.includes('السجود أفضل من القيام'));
+});
