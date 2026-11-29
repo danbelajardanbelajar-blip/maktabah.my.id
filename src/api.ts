@@ -1,10 +1,12 @@
 import {readAiResponse} from './lib/ai-stream.ts';
 import type {AiRequest} from './lib/ai-source';
+import {userAuthHeaders} from './lib/user-auth.ts';
 const API_BASE = '/api'; // Use relative path for production (served by Express) or proxy in dev
 import {scopeParams,type SearchScope} from './lib/search-scope.ts';
 
 async function fetchAPI(endpoint: string, signal?:AbortSignal) {
-  const res = await fetch(`${API_BASE}${endpoint}`,{signal});
+  const headers = userAuthHeaders();
+  const res = await fetch(`${API_BASE}${endpoint}`,{signal,...(Object.keys(headers).length?{headers}:{})});
   if (!res.ok) {
     let errText = `${res.status}`;
     try {
@@ -239,7 +241,7 @@ export const webAPI = {
 
   askAI: async (query: string, options:AiRequest={}, onProgress?:(message:string)=>void, signal?:AbortSignal) => {
     const res = await fetch(`${API_BASE}/ask`, {
-      method: 'POST',headers: { 'Content-Type': 'application/json' },
+      method: 'POST',headers: { 'Content-Type': 'application/json', ...userAuthHeaders() },
       body: JSON.stringify({ q: query,...options,stream:true }),signal:signal?AbortSignal.any([signal,AbortSignal.timeout(90000)]):AbortSignal.timeout(90000)
     });
     return readAiResponse(res,onProgress);
@@ -372,6 +374,14 @@ export const webAPI = {
     if (params.page) qs.set('page', String(params.page));
     if (params.limit) qs.set('limit', String(params.limit));
     const res = await fetch(`${API_BASE}/admin/users?${qs.toString()}`, { headers: { Authorization: `Bearer ${token}` } });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(res.status === 401 ? '401' : data.error || `${res.status}`);
+    return data;
+  },
+  getAdminUserActivity: async (token: string, id: number) => {
+    const res = await fetch(`${API_BASE}/admin/users/${id}/activity`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(res.status === 401 ? '401' : data.error || `${res.status}`);
     return data;

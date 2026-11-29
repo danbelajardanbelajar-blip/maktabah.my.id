@@ -356,11 +356,12 @@ try {
           );
         `);
         
-        // Migrate logs to add ip and user_agent if not exists
+        // Migrate logs to add ip, user_agent, and user_id if not exists
         const logTables = ['search_logs', 'download_logs', 'visit_logs', 'quran_logs', 'rowa_logs', 'ask_logs'];
         for (const tbl of logTables) {
             try { stateDb.exec(`ALTER TABLE ${tbl} ADD COLUMN ip TEXT;`); } catch(e) {}
             try { stateDb.exec(`ALTER TABLE ${tbl} ADD COLUMN user_agent TEXT;`); } catch(e) {}
+            try { stateDb.exec(`ALTER TABLE ${tbl} ADD COLUMN user_id INTEGER;`); } catch(e) {}
         }
         ensureGoogleAuthSchema(stateDb);
         
@@ -595,6 +596,11 @@ const googleAuth = registerGoogleAuth(app, {
   setAdminActivityCookie,
 });
 
+app.use((req, _res, next) => {
+  req.authUserId = googleAuth.optionalUser(req)?.id ?? null;
+  next();
+});
+
 
 
 app.put('/api/admin/books/bulk-move', requireAdmin, (req, res) => {
@@ -619,7 +625,7 @@ app.post('/api/log/download', (req, res) => {
     if (!db) return res.status(500).json({ error: 'Database not loaded' });
     try {
         const { book_id, book_title } = req.body;
-        if (!req.isAdminActivity) stateDb.prepare("INSERT INTO download_logs (book_id, book_title, ip, user_agent) VALUES (?, ?, ?, ?)").run(book_id || null, book_title || 'Unknown', req.ip || req.headers['x-forwarded-for'], req.headers['user-agent']);
+        if (!req.isAdminActivity) stateDb.prepare("INSERT INTO download_logs (book_id, book_title, ip, user_agent, user_id) VALUES (?, ?, ?, ?, ?)").run(book_id || null, book_title || 'Unknown', req.ip || req.headers['x-forwarded-for'], req.headers['user-agent'], req.authUserId || null);
         res.json({ success: true });
     } catch(err) {
         res.status(500).json({ error: err.message });
@@ -1083,7 +1089,7 @@ app.get('/api/search', async (req, res) => {
     const results=addSearchResultCategories(db,found.results,hasTambahan);
 
     if (!req.isAdminActivity && page===1 && query.length>=3) {
-      try {stateDb.prepare('INSERT INTO search_logs(query,ip,user_agent,result_count,mode) VALUES(?,?,?,?,?)').run(query,req.ip,req.headers['user-agent'],total,'text');}catch{}
+      try {stateDb.prepare('INSERT INTO search_logs(query,ip,user_agent,result_count,mode,user_id) VALUES(?,?,?,?,?,?)').run(query,req.ip,req.headers['user-agent'],total,'text',req.authUserId||null);}catch{}
     }
     res.json({ results, total, capped, error: null });
   } catch (error) {
@@ -1106,7 +1112,7 @@ app.get('/api/download/:id', async (req, res) => {
         const bookStmt = db.prepare(`SELECT bk as title FROM ${booksMeta()} WHERE bkid = ?`);
         const book = bookStmt.get(bookId);
         if (book) {
-            if (!req.isAdminActivity) stateDb.prepare('INSERT INTO download_logs (book_id, book_title, ip, user_agent) VALUES (?, ?, ?, ?)').run(bookId, book.title, req.ip || req.headers['x-forwarded-for'], req.headers['user-agent']);
+            if (!req.isAdminActivity) stateDb.prepare('INSERT INTO download_logs (book_id, book_title, ip, user_agent, user_id) VALUES (?, ?, ?, ?, ?)').run(bookId, book.title, req.ip || req.headers['x-forwarded-for'], req.headers['user-agent'], req.authUserId || null);
         }
     } catch(e) {}
     if (!db) return res.status(500).json({ error: 'Database not loaded. Reason: ' + (dbError || 'Not found at ' + dbPath) });
@@ -1155,7 +1161,7 @@ const handlePdfExport = async (req, res) => {
         const bookStmt = db.prepare(`SELECT bk as title FROM ${booksMeta()} WHERE bkid = ?`);
         const book = bookStmt.get(bookId);
         if (book) {
-            if (!req.isAdminActivity) stateDb.prepare('INSERT INTO download_logs (book_id, book_title, ip, user_agent) VALUES (?, ?, ?, ?)').run(bookId, '[PDF] ' + book.title, req.ip || req.headers['x-forwarded-for'], req.headers['user-agent']);
+            if (!req.isAdminActivity) stateDb.prepare('INSERT INTO download_logs (book_id, book_title, ip, user_agent, user_id) VALUES (?, ?, ?, ?, ?)').run(bookId, '[PDF] ' + book.title, req.ip || req.headers['x-forwarded-for'], req.headers['user-agent'], req.authUserId || null);
         }
     } catch(e) {}
     if (!db) return res.status(500).json({ error: 'Database not loaded. Reason: ' + (dbError || 'Not found at ' + dbPath) });
@@ -1530,7 +1536,7 @@ app.get('/api/search_titles', (req, res) => {
     const data = stmt.all(...params);
 
     if (!req.isAdminActivity && page===1 && query.length>=3) {
-      try {stateDb.prepare('INSERT INTO search_logs(query,ip,user_agent,result_count,mode) VALUES(?,?,?,?,?)').run(String(req.query.q).trim(),req.ip,req.headers['user-agent'],total,'title');}catch{}
+      try {stateDb.prepare('INSERT INTO search_logs(query,ip,user_agent,result_count,mode,user_id) VALUES(?,?,?,?,?,?)').run(String(req.query.q).trim(),req.ip,req.headers['user-agent'],total,'title',req.authUserId||null);}catch{}
     }
     res.json({ data, total, page, limit });
   } catch (error) {

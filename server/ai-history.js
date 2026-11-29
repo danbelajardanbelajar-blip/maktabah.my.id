@@ -34,13 +34,14 @@ export function registerAiHistory(app,{getStateDb}) {
     if(!db.prepare('PRAGMA table_info(ask_logs)').all().some(c=>c.name==='meta_json'))db.exec('ALTER TABLE ask_logs ADD COLUMN meta_json TEXT');
     if(!db.prepare('PRAGMA table_info(ask_logs)').all().some(c=>c.name==='feedback'))db.exec('ALTER TABLE ask_logs ADD COLUMN feedback INTEGER');
     if(!db.prepare('PRAGMA table_info(ask_logs)').all().some(c=>c.name==='feedback_at'))db.exec('ALTER TABLE ask_logs ADD COLUMN feedback_at TEXT');
+    if(!db.prepare('PRAGMA table_info(ask_logs)').all().some(c=>c.name==='user_id'))db.exec('ALTER TABLE ask_logs ADD COLUMN user_id INTEGER');
     db.exec('CREATE INDEX IF NOT EXISTS ask_logs_session ON ask_logs(session_id)');
   }
   const session=browserSession;
   const record=(req,res,question,response,context={},payload)=>{
     if(req.isAdminActivity)return null;
     try {
-      const info=getStateDb()?.prepare('INSERT INTO ask_logs(question,response,ip,user_agent,session_id,context_json,meta_json) VALUES(?,?,?,?,?,?,?)').run(question,response,req.ip,req.headers['user-agent']||'',session(req,res,true),JSON.stringify(context),payload?JSON.stringify(auditMeta(payload)):null);
+      const info=getStateDb()?.prepare('INSERT INTO ask_logs(question,response,ip,user_agent,session_id,context_json,meta_json,user_id) VALUES(?,?,?,?,?,?,?,?)').run(question,response,req.ip,req.headers['user-agent']||'',session(req,res,true),JSON.stringify(context),payload?JSON.stringify(auditMeta(payload)):null,req.authUserId||null);
       return info?.lastInsertRowid?Number(info.lastInsertRowid):null;
     } catch { return null; /* History cannot discard a successful answer. */ }
   };

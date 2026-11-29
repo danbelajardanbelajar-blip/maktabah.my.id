@@ -1,0 +1,1446 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-29 15:24:27 +07:00",
+  "title": "Kelola User: klik record user untuk melihat klik halaman, pencarian, dan pertanyaan Tanya AI",
+  "baseCommit": "0a0590f0f1ce60d155b7083b26cb3a69029abfec",
+  "checks": "Test admin-users, visit-tracking, ask-ai lulus, lint 0 error, tsc & vite build sukses",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "dist/assets/index-Cf9SrxOW.css",
+      "status": "added",
+      "lastFileModifiedAt": "2026-11-29 15:24:09 +07:00",
+      "stagedSha256": "7c271b8c4b5a40d886161783757ac8602341eac5809e1594b3bf67685c2ffd76",
+      "diffSha256": "0d5b51722db4110f0ce97121a33521102446f0b14b2680340012223cc2e03098",
+      "symbols": [],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 2
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "dist/assets/index-DCNtDfsx.css",
+      "status": "deleted",
+      "lastFileModifiedAt": null,
+      "stagedSha256": null,
+      "diffSha256": "1bad6c44b91755d2549df4c196f33ad27fe35f6ed806b85f3c5ef7e38d07fe52",
+      "symbols": [],
+      "hunks": [
+        {
+          "before": {
+            "line": 1,
+            "count": 2
+          },
+          "after": {
+            "line": 0,
+            "count": 0
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "dist/assets/index.dev-BdG5iKIM.js",
+      "status": "added",
+      "lastFileModifiedAt": "2026-11-29 15:24:09 +07:00",
+      "stagedSha256": "2898daf7436715304c3f09bbba337fd2c8041b316790ba478e7ae9f64e83dd31",
+      "diffSha256": "0428bb372714b381520c7ad51a2cef00965e55bd293228c4fd2bf544a9fa8646",
+      "symbols": [
+        "t",
+        "n",
+        "m",
+        "v",
+        "which",
+        "y",
+        "b",
+        "C",
+        "E",
+        "D",
+        "O",
+        "k",
+        "j",
+        "M",
+        "N",
+        "P",
+        "F",
+        "r",
+        "o",
+        "c",
+        "ct",
+        "ut",
+        "dt",
+        "St",
+        "Ct",
+        "Et",
+        "Dt",
+        "Ot",
+        "kt",
+        "Mt",
+        "i",
+        "x",
+        "a",
+        "s",
+        "l",
+        "d",
+        "p",
+        "B",
+        "V",
+        "H",
+        "G",
+        "K",
+        "q",
+        "J",
+        "re",
+        "ae",
+        "oe",
+        "se",
+        "we",
+        "Oe",
+        "Me",
+        "Ne",
+        "Pe",
+        "Fe",
+        "Ie",
+        "Le",
+        "Re",
+        "ze",
+        "Be",
+        "Ve",
+        "He",
+        "Ue",
+        "We",
+        "Ge",
+        "Ke",
+        "nt",
+        "rt",
+        "it",
+        "at",
+        "ot",
+        "st",
+        "X",
+        "mt",
+        "ht",
+        "gt",
+        "_t",
+        "vt",
+        "yt",
+        "bt",
+        "xt",
+        "Tt",
+        "At",
+        "jt",
+        "Ft",
+        "It",
+        "Lt",
+        "Bt",
+        "Vt",
+        "Ut",
+        "Kt",
+        "Jt",
+        "Yt",
+        "nn",
+        "rn",
+        "an",
+        "on",
+        "sn",
+        "Tn",
+        "En",
+        "Bn",
+        "Z",
+        "Hn",
+        "Un",
+        "Gn",
+        "Q",
+        "Jn",
+        "Yn",
+        "Xn",
+        "tr",
+        "nr",
+        "rr",
+        "ir",
+        "ar",
+        "or",
+        "sr",
+        "lr",
+        "ur",
+        "dr",
+        "fr",
+        "pr",
+        "mr",
+        "br",
+        "xr",
+        "Tr",
+        "Fr",
+        "Br",
+        "Vr",
+        "Hr",
+        "Ur",
+        "Wr",
+        "Gr",
+        "qr",
+        "Jr",
+        "Yr",
+        "Xr",
+        "Zr",
+        "Qr",
+        "ei",
+        "ti",
+        "ni",
+        "ii",
+        "mi",
+        "hi",
+        "gi",
+        "_i",
+        "vi",
+        "Ti",
+        "Ei",
+        "Di",
+        "Oi",
+        "ki",
+        "Ai",
+        "ji",
+        "Fi",
+        "Ii",
+        "Li",
+        "Ri",
+        "zi",
+        "Bi",
+        "Vi",
+        "Hi",
+        "Ui",
+        "Wi",
+        "Yi",
+        "Xi",
+        "ta",
+        "na",
+        "ra",
+        "oa",
+        "sa",
+        "ca",
+        "pa",
+        "ma",
+        "ha",
+        "_a",
+        "va",
+        "xa",
+        "Sa",
+        "Ca",
+        "wa",
+        "u",
+        "f",
+        "h",
+        "Oa",
+        "ka",
+        "Aa",
+        "ja",
+        "Ma",
+        "Na",
+        "Fa",
+        "Ia",
+        "La",
+        "Ra",
+        "Va",
+        "Ha",
+        "Ua",
+        "Ka",
+        "qa",
+        "Ja",
+        "Ya",
+        "Xa",
+        "Qa",
+        "lo",
+        "uo",
+        "fo",
+        "po",
+        "mo",
+        "ho",
+        "go",
+        "_o",
+        "vo",
+        "yo",
+        "bo",
+        "xo",
+        "So",
+        "Co",
+        "wo",
+        "To",
+        "Eo",
+        "Do",
+        "Oo",
+        "ko",
+        "Ao",
+        "jo",
+        "Mo",
+        "No",
+        "Po",
+        "Fo",
+        "Io",
+        "Lo",
+        "Ro",
+        "zo",
+        "Bo",
+        "Vo",
+        "Ho",
+        "Uo",
+        "Wo",
+        "Go",
+        "Ko",
+        "qo",
+        "Jo",
+        "Yo",
+        "Xo",
+        "Zo",
+        "Qo",
+        "es",
+        "ts",
+        "ns",
+        "rs",
+        "is",
+        "as",
+        "os",
+        "ss",
+        "cs",
+        "ls",
+        "us",
+        "ds",
+        "fs",
+        "ps",
+        "ms",
+        "hs",
+        "gs",
+        "_s",
+        "vs",
+        "ys",
+        "bs",
+        "xs",
+        "Ss",
+        "Cs",
+        "ws",
+        "Ts",
+        "Es",
+        "Ds",
+        "Ms",
+        "Ps",
+        "Fs",
+        "Is",
+        "Ls",
+        "Rs",
+        "zs",
+        "Bs",
+        "Vs",
+        "Hs",
+        "Us",
+        "Ws",
+        "Gs",
+        "Js",
+        "Ys",
+        "Xs",
+        "Zs",
+        "Qs",
+        "ec",
+        "tc",
+        "nc",
+        "rc",
+        "ic",
+        "ac",
+        "oc",
+        "sc",
+        "cc",
+        "uc",
+        "dc",
+        "fc",
+        "pc",
+        "mc",
+        "hc",
+        "gc",
+        "_c",
+        "vc",
+        "yc",
+        "bc",
+        "xc",
+        "Sc",
+        "Cc",
+        "wc",
+        "Tc",
+        "Ec",
+        "Dc",
+        "Oc",
+        "kc",
+        "Ac",
+        "jc",
+        "Mc",
+        "Nc",
+        "Pc",
+        "Fc",
+        "Ic",
+        "Lc",
+        "Rc",
+        "zc",
+        "Bc",
+        "Vc",
+        "Hc",
+        "Uc",
+        "Wc",
+        "Xc",
+        "Zc",
+        "Qc",
+        "tl",
+        "nl",
+        "rl",
+        "il",
+        "al",
+        "ol",
+        "sl",
+        "ll",
+        "ul",
+        "dl",
+        "fl",
+        "pl",
+        "ml",
+        "hl",
+        "gl",
+        "_l",
+        "vl",
+        "yl",
+        "bl",
+        "Sl",
+        "Cl",
+        "wl",
+        "Tl",
+        "El",
+        "Dl",
+        "Ol",
+        "uu",
+        "du",
+        "fu",
+        "pu",
+        "mu",
+        "hu",
+        "gu",
+        "_u",
+        "vu",
+        "yu",
+        "bu",
+        "xu",
+        "Su",
+        "Cu",
+        "wu",
+        "Tu",
+        "Eu",
+        "Du",
+        "Ou",
+        "ku",
+        "Au",
+        "ju",
+        "Mu",
+        "Nu",
+        "Pu",
+        "Fu",
+        "Iu",
+        "Lu",
+        "Ru",
+        "zu",
+        "Bu",
+        "Vu",
+        "Hu",
+        "Uu",
+        "Wu",
+        "Gu",
+        "Ku",
+        "qu",
+        "Ju",
+        "td",
+        "nd",
+        "rd",
+        "id",
+        "ad",
+        "od",
+        "sd",
+        "cd",
+        "ld",
+        "ud",
+        "dd",
+        "fd",
+        "_d",
+        "vd",
+        "yd",
+        "xd",
+        "Sd",
+        "Cd",
+        "wd",
+        "Td",
+        "Ed",
+        "Dd",
+        "Ad",
+        "jd",
+        "Md",
+        "Nd",
+        "Pd",
+        "Fd",
+        "Id",
+        "Ld",
+        "Bd",
+        "Vd",
+        "Hd",
+        "Ud",
+        "Gd",
+        "Xd",
+        "Zd",
+        "Qd",
+        "ef",
+        "tf",
+        "nf",
+        "rf",
+        "af",
+        "of",
+        "sf",
+        "cf",
+        "uf",
+        "df",
+        "ff",
+        "pf",
+        "gf",
+        "vf",
+        "yf",
+        "xf",
+        "Sf",
+        "Cf",
+        "wf",
+        "Tf",
+        "Ef",
+        "Df",
+        "Of",
+        "kf",
+        "Af",
+        "jf",
+        "Mf",
+        "Nf",
+        "Pf",
+        "Ff",
+        "If",
+        "Lf",
+        "Rf",
+        "zf",
+        "Vf",
+        "Hf",
+        "Uf",
+        "Wf",
+        "Gf",
+        "qf",
+        "Jf",
+        "Xf",
+        "Zf",
+        "ep",
+        "tp",
+        "np",
+        "rp",
+        "ip",
+        "ap",
+        "op",
+        "cp",
+        "lp",
+        "up",
+        "dp",
+        "pp",
+        "mp",
+        "Cp",
+        "wp",
+        "Tp",
+        "Ep",
+        "Dp",
+        "Op",
+        "kp",
+        "Ap",
+        "Mp",
+        "Np",
+        "Pp",
+        "e",
+        "Fp",
+        "Ip",
+        "Rt",
+        "zt",
+        "Ht",
+        "Wt",
+        "qt",
+        "Xt",
+        "Zt",
+        "Qt",
+        "en",
+        "dn",
+        "fn",
+        "pn",
+        "mn",
+        "hn",
+        "gn",
+        "_n",
+        "xn",
+        "Sn",
+        "Dn",
+        "jn",
+        "Nn",
+        "Pn",
+        "Ln",
+        "Rn",
+        "zn",
+        "Vn",
+        "cr",
+        "gr",
+        "_r",
+        "vr",
+        "yr",
+        "wr",
+        "_",
+        "Er",
+        "Or",
+        "kr",
+        "Ar",
+        "Nr",
+        "Lr",
+        "ai",
+        "fi",
+        "pi",
+        "yi",
+        "bi",
+        "xi",
+        "Si",
+        "Ci",
+        "wi",
+        "Mi",
+        "Pi",
+        "extends",
+        "Ki",
+        "qi",
+        "Ji",
+        "Zi",
+        "Qi",
+        "ea",
+        "aa",
+        "la",
+        "da",
+        "ya",
+        "to",
+        "ro",
+        "io",
+        "ao",
+        "so",
+        "co"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 26
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "dist/index.dev.html",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 15:24:09 +07:00",
+      "stagedSha256": "27527c57c4ae3bc5310b0ceca7ffc1983717018d8ee9f335207613dfb1773cbc",
+      "diffSha256": "6ec8ab468d3e32c92c4e3775b34861740edbb3d0cb61e123324def19b0facbf0",
+      "symbols": [],
+      "hunks": [
+        {
+          "before": {
+            "line": 63,
+            "count": 2
+          },
+          "after": {
+            "line": 63,
+            "count": 2
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "dist/visit-tracker.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 15:23:07 +07:00",
+      "stagedSha256": "3a385979dd3e2e28062fd49865bb0bb4c88f4eca2db704ca123d28e3b90b8e9c",
+      "diffSha256": "48acdbbee854911e2b6ba6447b7eefa1a3e7963acb60c5e1682b6da391a7c15d",
+      "symbols": [
+        "routes",
+        "parameters",
+        "prefix",
+        "lifetime",
+        "visitPath",
+        "url",
+        "path",
+        "params",
+        "createLogClient",
+        "pending",
+        "remove",
+        "restore",
+        "key",
+        "event",
+        "persist",
+        "flush",
+        "response",
+        "reply",
+        "next",
+        "enqueue",
+        "browserClient",
+        "recordVisit",
+        "recordSiteAction",
+        "startVisitTracking",
+        "track",
+        "resume",
+        "pageShow",
+        "visible"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 48,
+            "count": 0
+          },
+          "after": {
+            "line": 49,
+            "count": 2
+          },
+          "section": "export function createLogClient({fetch: send, storage, now = Date.now, randomId"
+        },
+        {
+          "before": {
+            "line": 50,
+            "count": 1
+          },
+          "after": {
+            "line": 52,
+            "count": 3
+          },
+          "section": "export function createLogClient({fetch: send, storage, now = Date.now, randomId"
+        }
+      ]
+    },
+    {
+      "file": "server/admin-users.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 15:22:07 +07:00",
+      "stagedSha256": "81a92984d418c6360d0f33297fe5f5498dbf4472140e8855f28b608be4dd59b7",
+      "diffSha256": "f432b25c72a6e5af8f910605a552faf12d0bf7eddba96d44938c9a0fddad885e",
+      "symbols": [
+        "escapeLike",
+        "parseUserId",
+        "id",
+        "listAdminUsers",
+        "q",
+        "roleFilter",
+        "page",
+        "limit",
+        "offset",
+        "where",
+        "params",
+        "pat",
+        "whereSql",
+        "total",
+        "rows",
+        "envAdmins",
+        "data",
+        "summary",
+        "updateAdminUserRole",
+        "err",
+        "role",
+        "existing",
+        "isEnvAdmin",
+        "updated",
+        "revokeAdminUserSessions",
+        "info",
+        "deleteAdminUser",
+        "getAdminUserActivity",
+        "user",
+        "safeAll",
+        "openedBooks",
+        "searches",
+        "asks",
+        "visits",
+        "actions",
+        "downloads",
+        "clicks",
+        "feedback",
+        "bookRequests",
+        "bookSubmissions",
+        "registerAdminUsers",
+        "result"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 158,
+            "count": 0
+          },
+          "after": {
+            "line": 159,
+            "count": 72
+          },
+          "section": "export function deleteAdminUser(stateDb, rawId, env = process.env) {"
+        },
+        {
+          "before": {
+            "line": 167,
+            "count": 0
+          },
+          "after": {
+            "line": 240,
+            "count": 8
+          },
+          "section": "export function registerAdminUsers(app, { getStateDb, requireAdmin, env = proces"
+        }
+      ]
+    },
+    {
+      "file": "server/admin-users.test.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 15:23:42 +07:00",
+      "stagedSha256": "4e25e59a888883585752e5997774daf4f2c3573456c9bc9040ab2260a494cb48",
+      "diffSha256": "b774b35788c333cfcbc82f5a94e6ed9dc3d9629290b01584c0e927a8d3eb5c9d",
+      "symbols": [
+        "createFixture",
+        "stateDb",
+        "activeTokens",
+        "requireAdmin",
+        "app",
+        "idToken",
+        "server",
+        "auth",
+        "unauth",
+        "list",
+        "promoteRes",
+        "promoted",
+        "relogin",
+        "demoteRoot",
+        "deleteRoot",
+        "actRes",
+        "act",
+        "revoke",
+        "delRes"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 105,
+            "count": 0
+          },
+          "after": {
+            "line": 106,
+            "count": 24
+          },
+          "section": "test('admin users endpoints require admin auth, list/filter users, and protect r"
+        }
+      ]
+    },
+    {
+      "file": "server/ai-history.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 15:22:05 +07:00",
+      "stagedSha256": "0b09ac876432a2fcb64d7991c5ba4280a199b0b8ff606dccc11fd22ee26ec4c7",
+      "diffSha256": "83555bfa5da355fb474b04085a1756e16538087a49e8340a0f504b9244e1ae50",
+      "symbols": [
+        "COOKIE",
+        "SESSION",
+        "auditMeta",
+        "browserSession",
+        "raw",
+        "registerAiHistory",
+        "db",
+        "session",
+        "record",
+        "info",
+        "handleRecentQuestions",
+        "isGlobal",
+        "id",
+        "rows",
+        "limit",
+        "key",
+        "logId",
+        "rawRating",
+        "rating"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 36,
+            "count": 0
+          },
+          "after": {
+            "line": 37,
+            "count": 1
+          },
+          "section": "export function registerAiHistory(app,{getStateDb}) {"
+        },
+        {
+          "before": {
+            "line": 43,
+            "count": 1
+          },
+          "after": {
+            "line": 44,
+            "count": 1
+          },
+          "section": "export function registerAiHistory(app,{getStateDb}) {"
+        }
+      ]
+    },
+    {
+      "file": "server/index.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 15:22:20 +07:00",
+      "stagedSha256": "26be707d81342101cac65e7212e6c54b671cd56e2b5f5415b65b3eeb93dc966d",
+      "diffSha256": "eafd4c4ddd4bbf702b73895107e8317ccce29fe3db9467ab9ea1edae2d6274fc",
+      "symbols": [
+        "__filename",
+        "__dirname",
+        "logPath",
+        "stripHarakat",
+        "generateWordVariations",
+        "chars",
+        "alefs",
+        "ya",
+        "ha",
+        "buildFtsMatch",
+        "cleanQuery",
+        "isQuoted",
+        "safeQuery",
+        "words",
+        "getPhraseVariations",
+        "vars",
+        "phrases",
+        "andParts",
+        "buildLikeMatch",
+        "app",
+        "port",
+        "localExportMode",
+        "transferRuntime",
+        "rootDir",
+        "path3",
+        "path1",
+        "tambDbPath",
+        "tafsirDbPath",
+        "askCache",
+        "invalidateLibraryCache",
+        "scheduleSearchPolicyScan",
+        "insert",
+        "safeTambPath",
+        "row",
+        "safeTafsirPath",
+        "logTables",
+        "booksMeta",
+        "libraryActivity",
+        "authorsUnion",
+        "pagesUnion",
+        "titlesUnion",
+        "totalBooks",
+        "totalCategories",
+        "limit",
+        "data",
+        "unique",
+        "result",
+        "q",
+        "activeTokens",
+        "requireAdmin",
+        "authHeader",
+        "token",
+        "googleAuth",
+        "placeholders",
+        "stats",
+        "today",
+        "todayStartSql",
+        "count",
+        "days",
+        "dailyMap",
+        "sevenDaysStartSql",
+        "rows",
+        "visitorMessages",
+        "cats",
+        "id",
+        "info",
+        "page",
+        "offset",
+        "catId",
+        "query",
+        "total",
+        "rowaStore",
+        "authorStore",
+        "authorService",
+        "bookId",
+        "pageNum",
+        "pageId",
+        "uploadDir",
+        "commaIndex",
+        "ext",
+        "base64Str",
+        "buffer",
+        "safeFileName",
+        "user",
+        "status",
+        "scope",
+        "rawQuery",
+        "targetBookId",
+        "excludedBookIds",
+        "results",
+        "bookStmt",
+        "book",
+        "pagesStmt",
+        "pages",
+        "handlePdfExport",
+        "html",
+        "stmt",
+        "countStmt",
+        "totalRow",
+        "currentPageId",
+        "current",
+        "nextPartRow",
+        "prevPartRow",
+        "asMatn",
+        "asSharh",
+        "relations",
+        "surahId",
+        "rowaDb",
+        "rowaId",
+        "rowaExists",
+        "selected",
+        "titleBooks",
+        "url",
+        "response",
+        "dataArray",
+        "archiveQ",
+        "bookSeoService",
+        "directorySeo",
+        "sitemapSeo",
+        "distPath",
+        "httpServer"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 359,
+            "count": 1
+          },
+          "after": {
+            "line": 359,
+            "count": 1
+          },
+          "section": "try {"
+        },
+        {
+          "before": {
+            "line": 363,
+            "count": 0
+          },
+          "after": {
+            "line": 364,
+            "count": 1
+          },
+          "section": "try {"
+        },
+        {
+          "before": {
+            "line": 597,
+            "count": 0
+          },
+          "after": {
+            "line": 599,
+            "count": 5
+          },
+          "section": "const googleAuth = registerGoogleAuth(app, {"
+        },
+        {
+          "before": {
+            "line": 622,
+            "count": 1
+          },
+          "after": {
+            "line": 628,
+            "count": 1
+          },
+          "section": "app.post('/api/log/download', (req, res) => {"
+        },
+        {
+          "before": {
+            "line": 1086,
+            "count": 1
+          },
+          "after": {
+            "line": 1092,
+            "count": 1
+          },
+          "section": "app.get('/api/search', async (req, res) => {"
+        },
+        {
+          "before": {
+            "line": 1109,
+            "count": 1
+          },
+          "after": {
+            "line": 1115,
+            "count": 1
+          },
+          "section": "app.get('/api/download/:id', async (req, res) => {"
+        },
+        {
+          "before": {
+            "line": 1158,
+            "count": 1
+          },
+          "after": {
+            "line": 1164,
+            "count": 1
+          },
+          "section": "const handlePdfExport = async (req, res) => {"
+        },
+        {
+          "before": {
+            "line": 1533,
+            "count": 1
+          },
+          "after": {
+            "line": 1539,
+            "count": 1
+          },
+          "section": "app.get('/api/search_titles', (req, res) => {"
+        }
+      ]
+    },
+    {
+      "file": "server/visit-tracking.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 15:22:03 +07:00",
+      "stagedSha256": "e0d29e1e444fc1d2412ebec6d62033cf15d9b60de1e8791fbcaf89a2c29fa2e1",
+      "diffSha256": "1fc9fc8325b188422dc0e626920610d068da91a672f86cb1645164e87f4e5ab1",
+      "symbols": [
+        "ensureVisitTrackingSchema",
+        "registerVisitTracking",
+        "record",
+        "db",
+        "uid",
+        "result"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 3,
+            "count": 0
+          },
+          "after": {
+            "line": 4,
+            "count": 1
+          },
+          "section": "export function ensureVisitTrackingSchema(db) {"
+        },
+        {
+          "before": {
+            "line": 7,
+            "count": 1
+          },
+          "after": {
+            "line": 8,
+            "count": 1
+          },
+          "section": "export function ensureVisitTrackingSchema(db) {"
+        },
+        {
+          "before": {
+            "line": 8,
+            "count": 0
+          },
+          "after": {
+            "line": 10,
+            "count": 1
+          },
+          "section": "export function ensureVisitTrackingSchema(db) {"
+        },
+        {
+          "before": {
+            "line": 23,
+            "count": 0
+          },
+          "after": {
+            "line": 26,
+            "count": 1
+          },
+          "section": "export function registerVisitTracking(app,{getStateDb}) {"
+        },
+        {
+          "before": {
+            "line": 25,
+            "count": 2
+          },
+          "after": {
+            "line": 28,
+            "count": 2
+          },
+          "section": "export function registerVisitTracking(app,{getStateDb}) {"
+        }
+      ]
+    },
+    {
+      "file": "src/api.ts",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 15:23:00 +07:00",
+      "stagedSha256": "e7074ab599261a39fb887c7621612fa0e651f09a431276cdaeafebe6be0c80ba",
+      "diffSha256": "08359fd43996317b643019be92a36b61ddc43bc7f77a32b9cb451c7bad6d2f9a",
+      "symbols": [
+        "API_BASE",
+        "fetchAPI",
+        "headers",
+        "res",
+        "errObj",
+        "fetchQuran",
+        "controller",
+        "cancel",
+        "timer",
+        "deletionStorageKey",
+        "rememberDeletion",
+        "waitForDeletion",
+        "progress",
+        "response",
+        "webAPI",
+        "json",
+        "err",
+        "r",
+        "params",
+        "data",
+        "qs",
+        "o"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 2,
+            "count": 0
+          },
+          "after": {
+            "line": 3,
+            "count": 1
+          },
+          "section": "import type {AiRequest} from './lib/ai-source';"
+        },
+        {
+          "before": {
+            "line": 7,
+            "count": 1
+          },
+          "after": {
+            "line": 8,
+            "count": 2
+          },
+          "section": "async function fetchAPI(endpoint: string, signal?:AbortSignal) {"
+        },
+        {
+          "before": {
+            "line": 242,
+            "count": 1
+          },
+          "after": {
+            "line": 244,
+            "count": 1
+          },
+          "section": "export const webAPI = {"
+        },
+        {
+          "before": {
+            "line": 378,
+            "count": 0
+          },
+          "after": {
+            "line": 381,
+            "count": 8
+          },
+          "section": "export const webAPI = {"
+        }
+      ]
+    },
+    {
+      "file": "src/components/AdminUsers.tsx",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 15:23:19 +07:00",
+      "stagedSha256": "6d5511389bcd90d7e8e0025b89e106e5bb4b1646dce62ac82e75e3bba3c2b643",
+      "diffSha256": "2e3d42940d2a225a1585110796b62366615f855110b26c71c4edc52e92cd6f96",
+      "symbols": [
+        "formatDate",
+        "normalized",
+        "date",
+        "AdminUsers",
+        "openActivity",
+        "data",
+        "loadUsers",
+        "res",
+        "handleSearch",
+        "handleRoleChange",
+        "actionLabel",
+        "handleRevokeSessions",
+        "handleDelete",
+        "totalPages",
+        "isBusy"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 4,
+            "count": 0
+          },
+          "after": {
+            "line": 5,
+            "count": 2
+          },
+          "section": "import {"
+        },
+        {
+          "before": {
+            "line": 6,
+            "count": 0
+          },
+          "after": {
+            "line": 9,
+            "count": 1
+          },
+          "section": "import {"
+        },
+        {
+          "before": {
+            "line": 7,
+            "count": 0
+          },
+          "after": {
+            "line": 11,
+            "count": 2
+          },
+          "section": "import {"
+        },
+        {
+          "before": {
+            "line": 40,
+            "count": 0
+          },
+          "after": {
+            "line": 46,
+            "count": 13
+          },
+          "section": "interface UserSummary {"
+        },
+        {
+          "before": {
+            "line": 75,
+            "count": 0
+          },
+          "after": {
+            "line": 94,
+            "count": 22
+          },
+          "section": "export function AdminUsers({"
+        },
+        {
+          "before": {
+            "line": 294,
+            "count": 1
+          },
+          "after": {
+            "line": 334,
+            "count": 8
+          },
+          "section": "export function AdminUsers({"
+        },
+        {
+          "before": {
+            "line": 341,
+            "count": 1
+          },
+          "after": {
+            "line": 388,
+            "count": 8
+          },
+          "section": "export function AdminUsers({"
+        },
+        {
+          "before": {
+            "line": 424,
+            "count": 0
+          },
+          "after": {
+            "line": 479,
+            "count": 184
+          },
+          "section": "export function AdminUsers({"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/visit-tracker.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 15:23:07 +07:00",
+      "stagedSha256": "3a385979dd3e2e28062fd49865bb0bb4c88f4eca2db704ca123d28e3b90b8e9c",
+      "diffSha256": "e7aa1d3f67c0b353d6017b59efd5164a0296e02d0d5a6d891712154417603bf0",
+      "symbols": [
+        "routes",
+        "parameters",
+        "prefix",
+        "lifetime",
+        "visitPath",
+        "url",
+        "path",
+        "params",
+        "createLogClient",
+        "pending",
+        "remove",
+        "restore",
+        "key",
+        "event",
+        "persist",
+        "flush",
+        "response",
+        "reply",
+        "next",
+        "enqueue",
+        "browserClient",
+        "recordVisit",
+        "recordSiteAction",
+        "startVisitTracking",
+        "track",
+        "resume",
+        "pageShow",
+        "visible"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 48,
+            "count": 0
+          },
+          "after": {
+            "line": 49,
+            "count": 2
+          },
+          "section": "export function createLogClient({fetch: send, storage, now = Date.now, randomId"
+        },
+        {
+          "before": {
+            "line": 50,
+            "count": 1
+          },
+          "after": {
+            "line": 52,
+            "count": 3
+          },
+          "section": "export function createLogClient({fetch: send, storage, now = Date.now, randomId"
+        }
+      ]
+    }
+  ]
+}

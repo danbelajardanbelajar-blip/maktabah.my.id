@@ -156,12 +156,92 @@ export function deleteAdminUser(stateDb, rawId, env = process.env) {
   return { deletedId: id };
 }
 
+export function getAdminUserActivity(stateDb, rawId) {
+  if (!stateDb) throw new Error('Database sesi belum siap.');
+  const id = parseUserId(rawId);
+  if (!id) {
+    const err = new Error('ID user tidak valid.');
+    err.status = 400;
+    throw err;
+  }
+  const user = stateDb
+    .prepare('SELECT id, email, name, picture, role, created_at, last_login_at FROM users WHERE id = ?')
+    .get(id);
+  if (!user) {
+    const err = new Error('User tidak ditemukan.');
+    err.status = 404;
+    throw err;
+  }
+
+  const safeAll = (sql, ...params) => {
+    try { return stateDb.prepare(sql).all(...params); } catch { return []; }
+  };
+
+  const openedBooks = safeAll(
+    'SELECT book_id, title, author_name, page_id, part, page, last_opened_at FROM user_opened_books WHERE user_id = ? ORDER BY last_opened_at DESC LIMIT 50',
+    id
+  );
+  const searches = safeAll(
+    'SELECT id, query, mode, result_count, created_at FROM search_logs WHERE user_id = ? ORDER BY id DESC LIMIT 50',
+    id
+  );
+  const asks = safeAll(
+    'SELECT id, question, response, feedback, created_at FROM ask_logs WHERE user_id = ? ORDER BY id DESC LIMIT 50',
+    id
+  );
+  const visits = safeAll(
+    "SELECT 'visit' AS kind, path AS label, NULL AS detail, created_at FROM visit_logs WHERE user_id = ? ORDER BY id DESC LIMIT 40",
+    id
+  );
+  const actions = safeAll(
+    "SELECT 'action' AS kind, action AS label, path AS detail, created_at FROM site_action_logs WHERE user_id = ? ORDER BY id DESC LIMIT 20",
+    id
+  );
+  const downloads = safeAll(
+    "SELECT 'download' AS kind, book_title AS label, CAST(book_id AS TEXT) AS detail, created_at FROM download_logs WHERE user_id = ? ORDER BY id DESC LIMIT 20",
+    id
+  );
+  const clicks = [...visits, ...actions, ...downloads]
+    .sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')))
+    .slice(0, 60);
+
+  const feedback = safeAll(
+    'SELECT id, message, rating, created_at FROM feedback WHERE user_id = ? OR lower(email) = lower(?) ORDER BY id DESC LIMIT 20',
+    id, user.email
+  );
+  const bookRequests = safeAll(
+    'SELECT id, book_title, book_author, status, created_at FROM book_requests WHERE user_id = ? OR lower(email) = lower(?) ORDER BY id DESC LIMIT 20',
+    id, user.email
+  );
+  const bookSubmissions = safeAll(
+    'SELECT id, book_title, book_author, file_name, status, created_at FROM book_submissions WHERE user_id = ? OR lower(email) = lower(?) ORDER BY id DESC LIMIT 20',
+    id, user.email
+  );
+
+  return {
+    user,
+    openedBooks,
+    clicks,
+    searches,
+    asks,
+    submissions: { feedback, bookRequests, bookSubmissions },
+  };
+}
+
 export function registerAdminUsers(app, { getStateDb, requireAdmin, env = process.env }) {
   app.get('/api/admin/users', requireAdmin, (req, res) => {
     try {
       res.set('Cache-Control', 'no-store').json(listAdminUsers(getStateDb(), req.query, env));
     } catch (e) {
       res.status(e.status || 500).json({ error: e.message || 'Gagal memuat daftar user.' });
+    }
+  });
+
+  app.get('/api/admin/users/:id/activity', requireAdmin, (req, res) => {
+    try {
+      res.set('Cache-Control', 'no-store').json(getAdminUserActivity(getStateDb(), req.params.id));
+    } catch (e) {
+      res.status(e.status || 500).json({ error: e.message || 'Gagal memuat aktivitas user.' });
     }
   });
 

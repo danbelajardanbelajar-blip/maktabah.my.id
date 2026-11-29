@@ -103,6 +103,30 @@ test('admin users endpoints require admin auth, list/filter users, and protect r
   const deleteRoot = await fetch(`${base}/api/admin/users/1`, { method: 'DELETE', headers: auth });
   assert.equal(deleteRoot.status, 400);
 
+  // Activity endpoint returns opened books, clicks, searches, asks, and submissions for user 2
+  stateDb.exec(`
+    CREATE TABLE IF NOT EXISTS search_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, query TEXT, mode TEXT, result_count INTEGER, user_id INTEGER, created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
+    CREATE TABLE IF NOT EXISTS ask_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, question TEXT, response TEXT, feedback INTEGER, user_id INTEGER, created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
+    CREATE TABLE IF NOT EXISTS visit_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, path TEXT, user_id INTEGER, created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
+    CREATE TABLE IF NOT EXISTS site_action_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, action TEXT, path TEXT, user_id INTEGER, created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
+    CREATE TABLE IF NOT EXISTS download_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, book_id INTEGER, book_title TEXT, user_id INTEGER, created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
+  `);
+  stateDb.prepare('INSERT INTO search_logs (query, mode, result_count, user_id) VALUES (?, ?, ?, ?)').run('shalat witir', 'text', 12, 2);
+  stateDb.prepare('INSERT INTO ask_logs (question, response, feedback, user_id) VALUES (?, ?, ?, ?)').run('apa hukum witir?', 'Sunnah muakkadah [1]', 1, 2);
+  stateDb.prepare('INSERT INTO visit_logs (path, user_id) VALUES (?, ?)').run('/cari?q=shalat+witir', 2);
+
+  const actRes = await fetch(`${base}/api/admin/users/2/activity`, { headers: auth });
+  assert.equal(actRes.status, 200);
+  const act = await actRes.json();
+  assert.equal(act.user.id, 2);
+  assert.equal(act.searches.length, 1);
+  assert.equal(act.searches[0].query, 'shalat witir');
+  assert.equal(act.asks.length, 1);
+  assert.equal(act.asks[0].question, 'apa hukum witir?');
+  assert.equal(act.clicks.length, 1);
+  assert.equal(act.clicks[0].label, '/cari?q=shalat+witir');
+  assert.equal(act.submissions.feedback.length, 1);
+
   // Revoke sessions & delete user 2 preserves feedback with user_id = NULL
   const revoke = await (await fetch(`${base}/api/admin/users/2/revoke-sessions`, { method: 'POST', headers: auth })).json();
   assert.ok(revoke.revoked >= 2);

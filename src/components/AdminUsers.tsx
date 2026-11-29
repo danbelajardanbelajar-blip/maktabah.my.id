@@ -2,9 +2,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { webAPI } from '../api';
 import {
   AlertTriangle,
+  BookOpen,
+  Bot,
   ChevronLeft,
   ChevronRight,
+  Eye,
   KeyRound,
+  MessageSquare,
+  MousePointerClick,
   RefreshCw,
   Search,
   Shield,
@@ -36,6 +41,19 @@ interface UserSummary {
   admins: number;
   users: number;
   activeSessions: number;
+}
+
+interface UserActivityData {
+  user: { id: number; email: string; name: string | null; picture: string | null; role: string; created_at: string; last_login_at: string };
+  openedBooks: Array<{ book_id: number; title: string; author_name: string | null; page_id: number | null; part: string | null; page: string | null; last_opened_at: number }>;
+  clicks: Array<{ kind: 'visit' | 'action' | 'download'; label: string; detail: string | null; created_at: string }>;
+  searches: Array<{ id: number; query: string; mode: string | null; result_count: number | null; created_at: string }>;
+  asks: Array<{ id: number; question: string; response: string | null; feedback: number | null; created_at: string }>;
+  submissions: {
+    feedback: Array<{ id: number; message: string; rating: number | null; created_at: string }>;
+    bookRequests: Array<{ id: number; book_title: string; book_author: string | null; status: string; created_at: string }>;
+    bookSubmissions: Array<{ id: number; book_title: string; book_author: string | null; file_name: string | null; status: string; created_at: string }>;
+  };
 }
 
 const formatDate = (value?: string | null) => {
@@ -73,6 +91,28 @@ export function AdminUsers({
   const [busyId, setBusyId] = useState<number | null>(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [selectedUser, setSelectedUser] = useState<AdminUserRow | null>(null);
+  const [activity, setActivity] = useState<UserActivityData | null>(null);
+  const [activityLoading, setActivityLoading] = useState(false);
+  const [activityError, setActivityError] = useState('');
+  const [activityTab, setActivityTab] = useState<'clicks' | 'searches' | 'asks' | 'submissions'>('clicks');
+
+  const openActivity = async (user: AdminUserRow) => {
+    setSelectedUser(user);
+    setActivity(null);
+    setActivityError('');
+    setActivityLoading(true);
+    setActivityTab('clicks');
+    try {
+      const data = await webAPI.getAdminUserActivity(token, user.id);
+      setActivity(data);
+    } catch (err: any) {
+      if (err?.message === '401') onLogout();
+      else setActivityError(err?.message || 'Gagal memuat aktivitas user.');
+    } finally {
+      setActivityLoading(false);
+    }
+  };
 
   const loadUsers = useCallback(async () => {
     setLoading(true);
@@ -291,7 +331,14 @@ export function AdminUsers({
             {rows.map((u) => {
               const isBusy = busyId === u.id;
               return (
-                <div key={u.id} className="p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-gray-50/70">
+                <div
+                  key={u.id}
+                  onClick={() => void openActivity(u)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); void openActivity(u); } }}
+                  className="p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-emerald-50/40 cursor-pointer transition-colors"
+                >
                   <div className="flex items-start gap-3 min-w-0">
                     {u.picture ? (
                       <img
@@ -338,7 +385,14 @@ export function AdminUsers({
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <div className="flex flex-wrap items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
+                    <button
+                      type="button"
+                      onClick={() => void openActivity(u)}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100"
+                    >
+                      <Eye size={13} /> Aktivitas
+                    </button>
                     {!u.isEnvAdmin && (
                       <button
                         type="button"
@@ -422,6 +476,190 @@ export function AdminUsers({
           </div>
         )}
       </div>
+
+      {selectedUser && (
+        <div
+          className="fixed inset-0 z-[80] bg-black/50 flex items-end md:items-center justify-center md:p-4"
+          onClick={() => setSelectedUser(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Aktivitas ${selectedUser.name || selectedUser.email}`}
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white w-full md:max-w-3xl max-h-[90vh] rounded-t-2xl md:rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+          >
+            <div className="flex items-center justify-between gap-3 p-4 border-b bg-gray-50">
+              <div className="flex items-center gap-3 min-w-0">
+                {selectedUser.picture ? (
+                  <img src={selectedUser.picture} alt={selectedUser.name || selectedUser.email} referrerPolicy="no-referrer" className="w-10 h-10 rounded-full object-cover border shrink-0" />
+                ) : (
+                  <div className="w-10 h-10 rounded-full bg-gray-200 text-gray-600 flex items-center justify-center shrink-0"><User size={18} /></div>
+                )}
+                <div className="min-w-0">
+                  <h2 className="font-bold text-gray-900 truncate">{selectedUser.name || '(Tanpa Nama)'}</h2>
+                  <p className="text-xs text-gray-500 truncate">{selectedUser.email} · Login terakhir {formatDate(selectedUser.last_login_at)}</p>
+                </div>
+              </div>
+              <button type="button" onClick={() => setSelectedUser(null)} className="p-2 rounded-lg hover:bg-gray-200 text-gray-600" aria-label="Tutup">
+                <X size={18} />
+              </button>
+            </div>
+
+            {activity && (
+              <div className="flex flex-wrap gap-1.5 px-4 py-2.5 border-b bg-white text-xs font-semibold">
+                <button
+                  type="button"
+                  onClick={() => setActivityTab('clicks')}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border ${activityTab === 'clicks' ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'border-transparent text-gray-600 hover:bg-gray-100'}`}
+                >
+                  <MousePointerClick size={14} /> Kitab & Klik ({activity.openedBooks.length + activity.clicks.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActivityTab('searches')}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border ${activityTab === 'searches' ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'border-transparent text-gray-600 hover:bg-gray-100'}`}
+                >
+                  <Search size={14} /> Pencarian ({activity.searches.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActivityTab('asks')}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border ${activityTab === 'asks' ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'border-transparent text-gray-600 hover:bg-gray-100'}`}
+                >
+                  <Bot size={14} /> Tanya AI ({activity.asks.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActivityTab('submissions')}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border ${activityTab === 'submissions' ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'border-transparent text-gray-600 hover:bg-gray-100'}`}
+                >
+                  <MessageSquare size={14} /> Masukan & Request ({activity.submissions.feedback.length + activity.submissions.bookRequests.length + activity.submissions.bookSubmissions.length})
+                </button>
+              </div>
+            )}
+
+            <div className="flex-1 overflow-y-auto p-4 space-y-4 text-sm">
+              {activityLoading && <div className="py-10 text-center text-gray-500">Memuat riwayat aktivitas user…</div>}
+              {activityError && <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700">{activityError}</div>}
+
+              {!activityLoading && activity && activityTab === 'clicks' && (
+                <div className="space-y-4">
+                  <div>
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2 flex items-center gap-1.5"><BookOpen size={14} /> Kitab yang Dibuka ({activity.openedBooks.length})</h3>
+                    {activity.openedBooks.length === 0 ? (
+                      <p className="text-xs text-gray-400 italic">Belum ada kitab yang dibuka.</p>
+                    ) : (
+                      <div className="divide-y border rounded-xl overflow-hidden">
+                        {activity.openedBooks.map((b) => (
+                          <div key={b.book_id} className="p-3 bg-white flex items-center justify-between gap-3">
+                            <div className="min-w-0">
+                              <div className="font-semibold text-gray-800 truncate" dir="auto">{b.title}</div>
+                              <div className="text-xs text-gray-500">{b.author_name || 'Penulis tidak tercatat'} · {b.part ? `Juz ${b.part}, ` : ''}Hal. {b.page ?? '—'}</div>
+                            </div>
+                            <span className="text-xs text-gray-400 shrink-0">{new Date(b.last_opened_at).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2 flex items-center gap-1.5"><MousePointerClick size={14} /> Halaman & Aksi yang Diklik ({activity.clicks.length})</h3>
+                    {activity.clicks.length === 0 ? (
+                      <p className="text-xs text-gray-400 italic">Belum ada catatan klik halaman/unduhan untuk akun ini.</p>
+                    ) : (
+                      <div className="divide-y border rounded-xl overflow-hidden">
+                        {activity.clicks.map((c, idx) => (
+                          <div key={idx} className="p-2.5 bg-white flex items-center justify-between gap-3 text-xs">
+                            <div className="min-w-0">
+                              <span className={`inline-block px-2 py-0.5 rounded font-semibold mr-2 ${c.kind === 'download' ? 'bg-blue-50 text-blue-700' : c.kind === 'action' ? 'bg-amber-50 text-amber-800' : 'bg-gray-100 text-gray-700'}`}>
+                                {c.kind === 'download' ? 'Unduh' : c.kind === 'action' ? 'Aksi' : 'Kunjungi'}
+                              </span>
+                              <span className="font-medium text-gray-800 break-all" dir="auto">{c.label}</span>
+                              {c.detail && <span className="text-gray-400 ml-1">({c.detail})</span>}
+                            </div>
+                            <span className="text-gray-400 shrink-0">{formatDate(c.created_at)}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {!activityLoading && activity && activityTab === 'searches' && (
+                activity.searches.length === 0 ? (
+                  <p className="text-xs text-gray-400 italic text-center py-8">Belum ada riwayat pencarian yang tercatat untuk akun ini.</p>
+                ) : (
+                  <div className="divide-y border rounded-xl overflow-hidden">
+                    {activity.searches.map((s) => (
+                      <div key={s.id} className="p-3 bg-white flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <div className="font-semibold text-gray-800 break-words" dir="auto">{s.query}</div>
+                          <div className="text-xs text-gray-500">Mode: {s.mode === 'title' ? 'Judul Kitab' : 'Teks Kitab'} · {s.result_count ?? 0} hasil</div>
+                        </div>
+                        <span className="text-xs text-gray-400 shrink-0">{formatDate(s.created_at)}</span>
+                      </div>
+                    ))}
+                  </div>
+                )
+              )}
+
+              {!activityLoading && activity && activityTab === 'asks' && (
+                activity.asks.length === 0 ? (
+                  <p className="text-xs text-gray-400 italic text-center py-8">Belum ada pertanyaan Tanya AI yang tercatat untuk akun ini.</p>
+                ) : (
+                  <div className="space-y-3">
+                    {activity.asks.map((a) => (
+                      <div key={a.id} className="p-3.5 border rounded-xl bg-white space-y-2">
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="font-semibold text-gray-900" dir="auto">{a.question}</p>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            {a.feedback === 1 && <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">👍</span>}
+                            {a.feedback === -1 && <span className="text-xs px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-semibold">👎</span>}
+                            <span className="text-xs text-gray-400">{formatDate(a.created_at)}</span>
+                          </div>
+                        </div>
+                        {a.response && <p className="text-xs text-gray-600 line-clamp-3 whitespace-pre-wrap" dir="auto">{a.response}</p>}
+                      </div>
+                    ))}
+                  </div>
+                )
+              )}
+
+              {!activityLoading && activity && activityTab === 'submissions' && (
+                <div className="space-y-4">
+                  {activity.submissions.feedback.length === 0 && activity.submissions.bookRequests.length === 0 && activity.submissions.bookSubmissions.length === 0 ? (
+                    <p className="text-xs text-gray-400 italic text-center py-8">Belum ada masukan, request kitab, atau kiriman kitab dari user ini.</p>
+                  ) : (
+                    <>
+                      {activity.submissions.feedback.map((f) => (
+                        <div key={`fb-${f.id}`} className="p-3 border rounded-xl bg-white text-xs space-y-1">
+                          <div className="flex justify-between text-gray-400"><span>Masukan {f.rating ? `· ★ ${f.rating}` : ''}</span><span>{formatDate(f.created_at)}</span></div>
+                          <p className="text-sm text-gray-800">{f.message}</p>
+                        </div>
+                      ))}
+                      {activity.submissions.bookRequests.map((r) => (
+                        <div key={`req-${r.id}`} className="p-3 border rounded-xl bg-white text-xs space-y-1">
+                          <div className="flex justify-between text-gray-400"><span>Request Kitab · {r.status}</span><span>{formatDate(r.created_at)}</span></div>
+                          <p className="text-sm font-semibold text-gray-800" dir="auto">{r.book_title}</p>
+                        </div>
+                      ))}
+                      {activity.submissions.bookSubmissions.map((s) => (
+                        <div key={`sub-${s.id}`} className="p-3 border rounded-xl bg-white text-xs space-y-1">
+                          <div className="flex justify-between text-gray-400"><span>Kiriman Kitab · {s.status}</span><span>{formatDate(s.created_at)}</span></div>
+                          <p className="text-sm font-semibold text-gray-800" dir="auto">{s.book_title}</p>
+                        </div>
+                      ))}
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

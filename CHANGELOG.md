@@ -4036,3 +4036,52 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-11-29-04-55-06-faed6a.
 | 2026-11-29 04:54:17 +07:00 | `src/components/NuOnlineImport.tsx` | 318–319 | — | export function NuOnlineImport({ | modified |
 | 2026-11-29 04:54:17 +07:00 | `src/components/NuOnlineImport.tsx` | — | 441–441 | export function NuOnlineImport({ | modified |
 | 2026-11-29 04:54:17 +07:00 | `src/components/NuOnlineImport.tsx` | 325–325 | 443–443 | export function NuOnlineImport({ | modified |
+
+## [2026-11-29 15:24:27 +07:00] — Kelola User: klik record user untuk melihat klik halaman, pencarian, dan pertanyaan Tanya AI
+
+Waktu pencatatan: **2026-11-29 15:24:27 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `0a0590f`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: Test admin-users, visit-tracking, ask-ai lulus, lint 0 error, tsc & vite build sukses
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-11-29-15-24-27-a968a7.json](docs/change-audit/2026-11-29-15-24-27-a968a7.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-11-29 15:24:09 +07:00 | `dist/assets/index-Cf9SrxOW.css` | — | 1–2 | module/file | added |
+| waktu penghapusan tidak direkam | `dist/assets/index-DCNtDfsx.css` | 1–2 | — | module/file | deleted |
+| 2026-11-29 15:24:09 +07:00 | `dist/assets/index.dev-BdG5iKIM.js` | — | 1–26 | t, n, m, v, which, y, b, C | added |
+| 2026-11-29 15:24:09 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-11-29 15:23:07 +07:00 | `dist/visit-tracker.js` | — | 49–50 | export function createLogClient({fetch: send, storage, now = Date.now, randomId | modified |
+| 2026-11-29 15:23:07 +07:00 | `dist/visit-tracker.js` | 50–50 | 52–54 | export function createLogClient({fetch: send, storage, now = Date.now, randomId | modified |
+| 2026-11-29 15:22:07 +07:00 | `server/admin-users.js` | — | 159–230 | export function deleteAdminUser(stateDb, rawId, env = process.env) { | modified |
+| 2026-11-29 15:22:07 +07:00 | `server/admin-users.js` | — | 240–247 | export function registerAdminUsers(app, { getStateDb, requireAdmin, env = proces | modified |
+| 2026-11-29 15:23:42 +07:00 | `server/admin-users.test.js` | — | 106–129 | test('admin users endpoints require admin auth, list/filter users, and protect r | modified |
+| 2026-11-29 15:22:05 +07:00 | `server/ai-history.js` | — | 37–37 | export function registerAiHistory(app,{getStateDb}) { | modified |
+| 2026-11-29 15:22:05 +07:00 | `server/ai-history.js` | 43–43 | 44–44 | export function registerAiHistory(app,{getStateDb}) { | modified |
+| 2026-11-29 15:22:20 +07:00 | `server/index.js` | 359–359 | 359–359 | try { | modified |
+| 2026-11-29 15:22:20 +07:00 | `server/index.js` | — | 364–364 | try { | modified |
+| 2026-11-29 15:22:20 +07:00 | `server/index.js` | — | 599–603 | const googleAuth = registerGoogleAuth(app, { | modified |
+| 2026-11-29 15:22:20 +07:00 | `server/index.js` | 622–622 | 628–628 | app.post('/api/log/download', (req, res) => { | modified |
+| 2026-11-29 15:22:20 +07:00 | `server/index.js` | 1086–1086 | 1092–1092 | app.get('/api/search', async (req, res) => { | modified |
+| 2026-11-29 15:22:20 +07:00 | `server/index.js` | 1109–1109 | 1115–1115 | app.get('/api/download/:id', async (req, res) => { | modified |
+| 2026-11-29 15:22:20 +07:00 | `server/index.js` | 1158–1158 | 1164–1164 | const handlePdfExport = async (req, res) => { | modified |
+| 2026-11-29 15:22:20 +07:00 | `server/index.js` | 1533–1533 | 1539–1539 | app.get('/api/search_titles', (req, res) => { | modified |
+| 2026-11-29 15:22:03 +07:00 | `server/visit-tracking.js` | — | 4–4 | export function ensureVisitTrackingSchema(db) { | modified |
+| 2026-11-29 15:22:03 +07:00 | `server/visit-tracking.js` | 7–7 | 8–8 | export function ensureVisitTrackingSchema(db) { | modified |
+| 2026-11-29 15:22:03 +07:00 | `server/visit-tracking.js` | — | 10–10 | export function ensureVisitTrackingSchema(db) { | modified |
+| 2026-11-29 15:22:03 +07:00 | `server/visit-tracking.js` | — | 26–26 | export function registerVisitTracking(app,{getStateDb}) { | modified |
+| 2026-11-29 15:22:03 +07:00 | `server/visit-tracking.js` | 25–26 | 28–29 | export function registerVisitTracking(app,{getStateDb}) { | modified |
+| 2026-11-29 15:23:00 +07:00 | `src/api.ts` | — | 3–3 | import type {AiRequest} from './lib/ai-source'; | modified |
+| 2026-11-29 15:23:00 +07:00 | `src/api.ts` | 7–7 | 8–9 | async function fetchAPI(endpoint: string, signal?:AbortSignal) { | modified |
+| 2026-11-29 15:23:00 +07:00 | `src/api.ts` | 242–242 | 244–244 | export const webAPI = { | modified |
+| 2026-11-29 15:23:00 +07:00 | `src/api.ts` | — | 381–388 | export const webAPI = { | modified |
+| 2026-11-29 15:23:19 +07:00 | `src/components/AdminUsers.tsx` | — | 5–6 | import { | modified |
+| 2026-11-29 15:23:19 +07:00 | `src/components/AdminUsers.tsx` | — | 9–9 | import { | modified |
+| 2026-11-29 15:23:19 +07:00 | `src/components/AdminUsers.tsx` | — | 11–12 | import { | modified |
+| 2026-11-29 15:23:19 +07:00 | `src/components/AdminUsers.tsx` | — | 46–58 | interface UserSummary { | modified |
+| 2026-11-29 15:23:19 +07:00 | `src/components/AdminUsers.tsx` | — | 94–115 | export function AdminUsers({ | modified |
+| 2026-11-29 15:23:19 +07:00 | `src/components/AdminUsers.tsx` | 294–294 | 334–341 | export function AdminUsers({ | modified |
+| 2026-11-29 15:23:19 +07:00 | `src/components/AdminUsers.tsx` | 341–341 | 388–395 | export function AdminUsers({ | modified |
+| 2026-11-29 15:23:19 +07:00 | `src/components/AdminUsers.tsx` | — | 479–662 | export function AdminUsers({ | modified |
+| 2026-11-29 15:23:07 +07:00 | `src/lib/visit-tracker.js` | — | 49–50 | export function createLogClient({fetch: send, storage, now = Date.now, randomId | modified |
+| 2026-11-29 15:23:07 +07:00 | `src/lib/visit-tracker.js` | 50–50 | 52–54 | export function createLogClient({fetch: send, storage, now = Date.now, randomId | modified |

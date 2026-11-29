@@ -46,8 +46,12 @@ export function createLogClient({fetch: send, storage, now = Date.now, randomId 
         if (now() - event.at > lifetime || event.at > now() + 60000) { remove(event.event_id); continue; }
         if (event.next > now()) continue;
         try {
+          let userToken = '';
+          try { userToken = globalThis.localStorage?.getItem('userToken') || ''; } catch {}
           const response = await send(event.kind === 'action' ? '/api/log/site-action' : '/api/log/visit', {
-            method: 'POST', headers: {'Content-Type':'application/json'}, credentials:'same-origin', keepalive:true,
+            method: 'POST',
+            headers: {'Content-Type':'application/json', ...(userToken ? {Authorization: `Bearer ${userToken}`} : {})},
+            credentials:'same-origin', keepalive:true,
             signal: AbortSignal.timeout(8000), body: JSON.stringify({event_id:event.event_id,path:event.path,...(event.action ? {action:event.action} : {})}),
           });
           // A network success with an HTML error page is not an acknowledgement.
