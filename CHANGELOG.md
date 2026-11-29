@@ -4100,3 +4100,18 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-11-29-15-37-58-0237fa.
 | 2026-11-29 15:37:39 +07:00 | `dist/assets/index.dev-k2ouMGhZ.js` | — | 1–26 | t, n, m, v, which, y, b, C | added |
 | 2026-11-29 15:37:39 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
 | 2026-11-29 15:37:21 +07:00 | `src/components/AdminUsers.tsx` | — | 379–379 | export function AdminUsers({ | modified |
+
+## [2026-11-29 18:24:30 +07:00] — Tanya AI: sembunyikan tombol mengambang Pesan agar tidak menutupi tombol kirim Tanya AI
+
+Waktu pencatatan: **2026-11-29 18:24:30 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `4c2e6e3`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: Lint 0 error, tsc & vite build sukses
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-11-29-18-24-30-03a5cb.json](docs/change-audit/2026-11-29-18-24-30-03a5cb.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-11-29 18:24:12 +07:00 | `dist/assets/index.dev-DzZIB54O.js` | — | 1–26 | t, n, m, v, which, y, b, C | added |
+| 2026-11-29 18:24:12 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-11-29 18:23:48 +07:00 | `src/App.tsx` | 1214–1214 | 1214–1214 | function App() { | modified |
+| 2026-11-29 18:23:47 +07:00 | `src/components/MessageWidget.tsx` | 20–21 | 20–21 | const AUTO_REPLY_DELAY_MS = 1500; | modified |

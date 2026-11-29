@@ -1211,7 +1211,7 @@ function App() {
       )}
 
       {/* Floating visitor messages: hidden while a book is open and inside the admin panel. */}
-      <MessageWidget reading={Boolean(readingConfig)} adminPanel={activeTab === 'admin'} />
+      <MessageWidget reading={Boolean(readingConfig)} adminPanel={activeTab === 'admin'} askPanel={activeTab === 'ask'} />
 
       {/* Reader Modal */}
       {readingConfig && (

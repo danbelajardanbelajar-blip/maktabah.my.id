@@ -17,8 +17,8 @@ const AUTO_REPLY_DELAY_MS = 1500;
 // Floating visitor ↔ admin chat. While reading a book (or inside the admin page) it is hidden but keeps
 // the live connection so new messages still raise the badge, sound and notification. A browser logged
 // in as admin gets a compact admin inbox here instead, so replies do not require opening the admin page.
-export function MessageWidget({ reading, adminPanel }: { reading: boolean; adminPanel: boolean }) {
-  const suppressed = reading || adminPanel;
+export function MessageWidget({ reading, adminPanel, askPanel = false }: { reading: boolean; adminPanel: boolean; askPanel?: boolean }) {
+  const suppressed = reading || adminPanel || askPanel;
   const [open, setOpen] = useState(false);
   const [scrollHidden, setScrollHidden] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
