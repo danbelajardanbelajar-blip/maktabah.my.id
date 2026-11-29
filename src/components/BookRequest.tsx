@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { BookPlus, Send } from 'lucide-react';
-import { getSavedUser, getUserToken, saveLocalActivity, userAuthHeaders } from '../lib/user-auth';
+import { userAuthHeaders, type AuthUser } from '../lib/user-auth';
 
 const API_BASE = '/api';
 
-export default function BookRequest() {
-  const savedUser = getSavedUser();
-  const [form, setForm] = useState({ email: savedUser?.email || '', name: savedUser?.name || '', book_title: '', book_author: '', category_id: '', notes: '' });
+export default function BookRequest({ user }: { user: AuthUser }) {
+  const [form, setForm] = useState({ name: user.name || '', book_title: '', book_author: '', category_id: '', notes: '' });
   const [categories, setCategories] = useState<{ id: number; name: string }[]>([]);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState('');
@@ -19,18 +18,9 @@ export default function BookRequest() {
       .catch(() => {});
   }, []);
 
-  useEffect(() => {
-    const sync = () => {
-      const u = getSavedUser();
-      if (u) setForm(p => ({ ...p, email: p.email || u.email, name: p.name || u.name }));
-    };
-    window.addEventListener('userAuthUpdated', sync);
-    return () => window.removeEventListener('userAuthUpdated', sync);
-  }, []);
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.email || !form.book_title) { setError('Email dan judul kitab wajib diisi.'); return; }
+    if (!form.book_title) { setError('Judul kitab wajib diisi.'); return; }
     setLoading(true); setError(''); setSuccess('');
     try {
       const res = await fetch(`${API_BASE}/book-request`, {
@@ -40,10 +30,8 @@ export default function BookRequest() {
       });
       const data = await res.json();
       if (res.ok) {
-        if (!getUserToken()) saveLocalActivity('maktabah_local_book_requests', { book_title: form.book_title, book_author: form.book_author });
-        const u = getSavedUser();
         setSuccess(data.message);
-        setForm({ email: u?.email || '', name: u?.name || '', book_title: '', book_author: '', category_id: '', notes: '' });
+        setForm({ name: user.name || '', book_title: '', book_author: '', category_id: '', notes: '' });
       }
       else setError(data.error || 'Gagal mengirim permintaan');
     } catch { setError('Terjadi kesalahan koneksi'); }
@@ -76,11 +64,9 @@ export default function BookRequest() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-semibold text-[var(--app-text)] mb-1.5">
-                Email <span className="text-red-500">*</span>
+                Email akun
               </label>
-              <input type="email" required value={form.email}
-                onChange={e => setForm(p => ({ ...p, email: e.target.value }))}
-                placeholder="email@contoh.com"
+              <input type="email" readOnly value={user.email}
                 className="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 focus:outline-none focus:border-emerald-500 bg-white text-sm"
               />
             </div>

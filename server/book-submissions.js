@@ -101,7 +101,7 @@ export function parseBookSubmissionFile(fileData, fileName) {
  */
 export function registerBookSubmissions(
   app,
-  { getDb, getStateDb, getDbError, dbPath, uploadDir, requireAdmin, optionalUser }
+  { getDb, getStateDb, getDbError, dbPath, uploadDir, requireAdmin, requireUser }
 ) {
   const ensureDbReady = (res) => {
     if (!getDb() || !getStateDb()) {
@@ -111,11 +111,10 @@ export function registerBookSubmissions(
     return true;
   };
 
-  app.post('/api/book-submit', async (req, res) => {
+  app.post('/api/book-submit', requireUser, async (req, res) => {
     if (!ensureDbReady(res)) return;
     let savedFilePath = null;
     try {
-      const email = String(req.body?.email || '').trim();
       const name = String(req.body?.name || '').trim();
       const bookTitle = String(req.body?.book_title || '').trim();
       const bookAuthor = String(req.body?.book_author || '').trim();
@@ -124,8 +123,8 @@ export function registerBookSubmissions(
       const fileData = req.body?.file_data;
       const fileName = req.body?.file_name;
 
-      if (!email || !bookTitle) {
-        return res.status(400).json({ error: 'Email dan judul kitab wajib diisi' });
+      if (!bookTitle) {
+        return res.status(400).json({ error: 'Judul kitab wajib diisi' });
       }
 
       const parsedCategory = Number(rawCategoryId);
@@ -154,15 +153,15 @@ export function registerBookSubmissions(
         await fs.promises.writeFile(savedFilePath, parsed.buffer, { flag: 'wx' });
       }
 
-      const user = optionalUser ? optionalUser(req) : null;
+      const user = req.user;
       const stateDb = getStateDb();
       stateDb
         .prepare(
           'INSERT INTO book_submissions (email, name, book_title, book_author, category_id, file_path, file_name, file_type, notes, user_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
         )
         .run(
-          user?.email || email,
-          name || user?.name || null,
+          user.email,
+          name || user.name || null,
           bookTitle,
           bookAuthor || null,
           categoryId,
@@ -170,7 +169,7 @@ export function registerBookSubmissions(
           finalFileName,
           fileType,
           notes || null,
-          user?.id ?? null
+          user.id
         );
 
       res.json({ success: true, message: 'Kitab berhasil dikirimkan. Terima kasih atas kontribusinya!' });

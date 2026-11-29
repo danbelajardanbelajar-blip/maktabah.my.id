@@ -4188,3 +4188,71 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-11-29-19-11-10-3518d2.
 | 2026-11-29 19:10:42 +07:00 | `server/ai-retrieval.js` | 247–248 | 248–251 | export function retrieveAiCandidates(db, question, additional = false, catalogue | modified |
 | 2026-11-29 19:10:44 +07:00 | `server/ask-ai.js` | 228–228 | 228–228 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
 | 2026-11-29 19:10:44 +07:00 | `server/ask-ai.js` | 230–230 | 230–230 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+
+## [2026-11-29 23:05:37 +07:00] — Wajib login untuk kiriman kitab, feedback, dan permintaan kitab
+
+Waktu pencatatan: **2026-11-29 23:05:37 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `ec7652f`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --check lulus, 7 tes lulus, 3 endpoint diuji dengan basis data terisolasi, oxlint 0 error, npm run build lulus, git diff --check lulus
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-11-29-23-05-37-672c33.json](docs/change-audit/2026-11-29-23-05-37-672c33.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| waktu penghapusan tidak direkam | `dist/assets/index-CYeofT3k.css` | 1–2 | — | module/file | deleted |
+| 2026-11-29 23:04:22 +07:00 | `dist/assets/index-quKQNBLT.css` | — | 1–2 | module/file | added |
+| 2026-11-29 23:04:22 +07:00 | `dist/assets/index.dev-BCjIER-s.js` | — | 1–26 | t, n, m, v, which, y, b, C | added |
+| 2026-11-29 23:04:22 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-11-29 23:03:34 +07:00 | `server/book-submissions.js` | 104–104 | 104–104 | export function registerBookSubmissions( | modified |
+| 2026-11-29 23:03:34 +07:00 | `server/book-submissions.js` | 114–114 | 114–114 | export function registerBookSubmissions( | modified |
+| 2026-11-29 23:03:34 +07:00 | `server/book-submissions.js` | 118–118 | — | export function registerBookSubmissions( | modified |
+| 2026-11-29 23:03:34 +07:00 | `server/book-submissions.js` | 127–128 | 126–127 | export function registerBookSubmissions( | modified |
+| 2026-11-29 23:03:34 +07:00 | `server/book-submissions.js` | 157–157 | 156–156 | export function registerBookSubmissions( | modified |
+| 2026-11-29 23:03:34 +07:00 | `server/book-submissions.js` | 164–165 | 163–164 | export function registerBookSubmissions( | modified |
+| 2026-11-29 23:03:34 +07:00 | `server/book-submissions.js` | 173–173 | 172–172 | export function registerBookSubmissions( | modified |
+| 2026-11-29 23:04:04 +07:00 | `server/book-submissions.test.js` | — | 8–8 | import Database from 'better-sqlite3'; | modified |
+| 2026-11-29 23:04:04 +07:00 | `server/book-submissions.test.js` | — | 42–45 | async function createTestServer(t) { | modified |
+| 2026-11-29 23:04:04 +07:00 | `server/book-submissions.test.js` | 54–54 | 59–59 | async function createTestServer(t) { | modified |
+| 2026-11-29 23:04:04 +07:00 | `server/book-submissions.test.js` | 112–113 | 117–127 | test('HTTP submit, admin pagination, authenticated download, status update, and | modified |
+| 2026-11-29 23:04:04 +07:00 | `server/book-submissions.test.js` | 115–125 | 129–130 | test('HTTP submit, admin pagination, authenticated download, status update, and | modified |
+| 2026-11-29 23:04:04 +07:00 | `server/book-submissions.test.js` | — | 132–137 | test('HTTP submit, admin pagination, authenticated download, status update, and | modified |
+| 2026-11-29 23:04:04 +07:00 | `server/book-submissions.test.js` | — | 139–142 | test('HTTP submit, admin pagination, authenticated download, status update, and | modified |
+| 2026-11-29 23:03:34 +07:00 | `server/index.js` | 903–903 | 903–903 | registerBookSubmissions(app, { | modified |
+| 2026-11-29 23:03:34 +07:00 | `server/index.js` | 908–909 | 908–909 | registerBookSubmissions(app, { | modified |
+| 2026-11-29 23:03:34 +07:00 | `server/index.js` | 911–913 | 911–913 | app.post('/api/feedback', (req, res) => { | modified |
+| 2026-11-29 23:03:34 +07:00 | `server/index.js` | 915–915 | 915–915 | app.post('/api/feedback', (req, res) => { | modified |
+| 2026-11-29 23:03:34 +07:00 | `server/index.js` | 920–920 | 920–920 | app.post('/api/feedback', (req, res) => { | modified |
+| 2026-11-29 23:03:34 +07:00 | `server/index.js` | 922–924 | 922–924 | app.post('/api/book-request', (req, res) => { | modified |
+| 2026-11-29 23:03:34 +07:00 | `server/index.js` | 926–926 | 926–926 | app.post('/api/book-request', (req, res) => { | modified |
+| 2026-11-29 23:03:34 +07:00 | `src/App.tsx` | — | 20–20 | import BookSubmit from './components/BookSubmit'; | modified |
+| 2026-11-29 23:03:34 +07:00 | `src/App.tsx` | 559–564 | 560–573 | function App() { | modified |
+| 2026-11-29 23:03:34 +07:00 | `src/components/BookRequest.tsx` | 3–3 | 3–3 | import { BookPlus, Send } from 'lucide-react'; | modified |
+| 2026-11-29 23:03:34 +07:00 | `src/components/BookRequest.tsx` | 7–9 | 7–8 | const API_BASE = '/api'; | modified |
+| 2026-11-29 23:03:34 +07:00 | `src/components/BookRequest.tsx` | 22–30 | — | export default function BookRequest() { | modified |
+| 2026-11-29 23:03:34 +07:00 | `src/components/BookRequest.tsx` | 33–33 | 23–23 | export default function BookRequest() { | modified |
+| 2026-11-29 23:03:34 +07:00 | `src/components/BookRequest.tsx` | 43–44 | — | export default function BookRequest() { | modified |
+| 2026-11-29 23:03:34 +07:00 | `src/components/BookRequest.tsx` | 46–46 | 34–34 | export default function BookRequest() { | modified |
+| 2026-11-29 23:03:34 +07:00 | `src/components/BookRequest.tsx` | 79–79 | 67–67 | export default function BookRequest() { | modified |
+| 2026-11-29 23:03:34 +07:00 | `src/components/BookRequest.tsx` | 81–83 | 69–69 | export default function BookRequest() { | modified |
+| 2026-11-29 23:03:34 +07:00 | `src/components/BookSubmit.tsx` | 3–3 | 3–3 | import { Upload, Send, FileText, X } from 'lucide-react'; | modified |
+| 2026-11-29 23:03:34 +07:00 | `src/components/BookSubmit.tsx` | 7–9 | 7–8 | const API_BASE = '/api'; | modified |
+| 2026-11-29 23:03:34 +07:00 | `src/components/BookSubmit.tsx` | 24–32 | — | export default function BookSubmit() { | modified |
+| 2026-11-29 23:03:34 +07:00 | `src/components/BookSubmit.tsx` | 53–53 | 43–43 | export default function BookSubmit() { | modified |
+| 2026-11-29 23:03:34 +07:00 | `src/components/BookSubmit.tsx` | 80–81 | — | export default function BookSubmit() { | modified |
+| 2026-11-29 23:03:34 +07:00 | `src/components/BookSubmit.tsx` | 83–83 | 71–71 | export default function BookSubmit() { | modified |
+| 2026-11-29 23:03:34 +07:00 | `src/components/BookSubmit.tsx` | 126–126 | 114–114 | export default function BookSubmit() { | modified |
+| 2026-11-29 23:03:34 +07:00 | `src/components/BookSubmit.tsx` | 128–130 | 116–116 | export default function BookSubmit() { | modified |
+| 2026-11-29 23:03:34 +07:00 | `src/components/Feedback.tsx` | 1–1 | 1–1 | API_BASE, StarRating, Feedback, handleSubmit, res, data | modified |
+| 2026-11-29 23:03:34 +07:00 | `src/components/Feedback.tsx` | 3–3 | 3–3 | import { MessageSquare, Send } from 'lucide-react'; | modified |
+| 2026-11-29 23:03:34 +07:00 | `src/components/Feedback.tsx` | 15–17 | 15–16 | const StarRating = ({ value, onChange }: { value: number, onChange: (v: number) | modified |
+| 2026-11-29 23:03:34 +07:00 | `src/components/Feedback.tsx` | 22–30 | — | export default function Feedback() { | modified |
+| 2026-11-29 23:03:34 +07:00 | `src/components/Feedback.tsx` | 33–33 | 23–23 | export default function Feedback() { | modified |
+| 2026-11-29 23:03:34 +07:00 | `src/components/Feedback.tsx` | 43–44 | — | export default function Feedback() { | modified |
+| 2026-11-29 23:03:34 +07:00 | `src/components/Feedback.tsx` | 46–46 | 34–34 | export default function Feedback() { | modified |
+| 2026-11-29 23:03:34 +07:00 | `src/components/Feedback.tsx` | 79–79 | 67–67 | export default function Feedback() { | modified |
+| 2026-11-29 23:03:34 +07:00 | `src/components/Feedback.tsx` | 82–84 | 70–70 | export default function Feedback() { | modified |
+| 2026-11-29 23:03:34 +07:00 | `src/components/GoogleLoginButton.tsx` | — | 12–12 | interface Props { | modified |
+| 2026-11-29 23:03:34 +07:00 | `src/components/GoogleLoginButton.tsx` | 17–17 | 18–18 | const isMaktabahApp = () => typeof navigator !== 'undefined' && navigator.userAg | modified |
+| 2026-11-29 23:03:34 +07:00 | `src/components/GoogleLoginButton.tsx` | 55–55 | 56–56 | export function GoogleLoginButton({ onSuccess }: Props) { | modified |
+| 2026-11-29 23:03:34 +07:00 | `src/components/GoogleLoginButton.tsx` | 58–58 | 59–59 | export function GoogleLoginButton({ onSuccess }: Props) { | modified |
+| 2026-11-29 23:03:34 +07:00 | `src/components/GoogleLoginButton.tsx` | 104–104 | 105–105 | export function GoogleLoginButton({ onSuccess }: Props) { | modified |

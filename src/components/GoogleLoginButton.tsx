@@ -9,12 +9,13 @@ declare global {
 }
 
 interface Props {
+  stayOnPage?: boolean;
   onSuccess?: (result: { user: AuthUser; redirectTo: string; adminToken?: string | null }) => void;
 }
 
 const isMaktabahApp = () => typeof navigator !== 'undefined' && navigator.userAgent.includes('MaktabahApp/');
 
-export function GoogleLoginButton({ onSuccess }: Props) {
+export function GoogleLoginButton({ onSuccess, stayOnPage = false }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [config, setConfig] = useState<{ googleEnabled: boolean; appOAuthEnabled?: boolean; clientId: string } | null>(null);
   const [error, setError] = useState('');
@@ -52,10 +53,10 @@ export function GoogleLoginButton({ onSuccess }: Props) {
           adminToken: data.adminToken,
         });
         const target = data.redirectTo || (data.user?.role === 'admin' ? '#/admin' : '#/');
-        if (window.location.hash !== target) {
+        if (!stayOnPage && window.location.hash !== target) {
           window.location.hash = target;
         }
-        window.dispatchEvent(new Event('maktabah:navigate'));
+        if (!stayOnPage) window.dispatchEvent(new Event('maktabah:navigate'));
         onSuccess?.({ user: data.user, redirectTo: target, adminToken: data.adminToken });
       } catch (e) {
         setError(e instanceof Error ? e.message : 'Login Google gagal.');
@@ -101,7 +102,7 @@ export function GoogleLoginButton({ onSuccess }: Props) {
     script.onerror = () => { if (!cancelled) setError('Gagal memuat layanan Google Sign-In.'); };
     document.head.appendChild(script);
     return () => { cancelled = true; };
-  }, [config, inApp, onSuccess]);
+  }, [config, inApp, onSuccess, stayOnPage]);
 
   if (!config) {
     return <p className="text-xs text-gray-500">Memeriksa konfigurasi Google Sign-In…</p>;

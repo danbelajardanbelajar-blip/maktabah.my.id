@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { MessageSquare, Send } from 'lucide-react';
-import { getSavedUser, getUserToken, saveLocalActivity, userAuthHeaders } from '../lib/user-auth';
+import { userAuthHeaders, type AuthUser } from '../lib/user-auth';
 
 const API_BASE = '/api';
 
@@ -12,25 +12,15 @@ const StarRating = ({ value, onChange }: { value: number, onChange: (v: number) 
   </div>
 );
 
-export default function Feedback() {
-  const savedUser = getSavedUser();
-  const [form, setForm] = useState({ email: savedUser?.email || '', name: savedUser?.name || '', message: '', rating: 0 });
+export default function Feedback({ user }: { user: AuthUser }) {
+  const [form, setForm] = useState({ name: user.name || '', message: '', rating: 0 });
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState('');
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    const sync = () => {
-      const u = getSavedUser();
-      if (u) setForm(p => ({ ...p, email: p.email || u.email, name: p.name || u.name }));
-    };
-    window.addEventListener('userAuthUpdated', sync);
-    return () => window.removeEventListener('userAuthUpdated', sync);
-  }, []);
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.email || !form.message) { setError('Email dan pesan wajib diisi.'); return; }
+    if (!form.message) { setError('Pesan wajib diisi.'); return; }
     setLoading(true); setError(''); setSuccess('');
     try {
       const res = await fetch(`${API_BASE}/feedback`, {
@@ -40,10 +30,8 @@ export default function Feedback() {
       });
       const data = await res.json();
       if (res.ok) {
-        if (!getUserToken()) saveLocalActivity('maktabah_local_feedback', { message: form.message, rating: form.rating });
-        const u = getSavedUser();
         setSuccess(data.message);
-        setForm({ email: u?.email || '', name: u?.name || '', message: '', rating: 0 });
+        setForm({ name: user.name || '', message: '', rating: 0 });
       } else setError(data.error || 'Gagal mengirim feedback');
     } catch { setError('Terjadi kesalahan koneksi'); }
     setLoading(false);
@@ -76,12 +64,10 @@ export default function Feedback() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-semibold text-[var(--app-text)] mb-1.5">
-                Email <span className="text-red-500">*</span>
+                Email akun
               </label>
               <input
-                type="email" required value={form.email}
-                onChange={e => setForm(p => ({ ...p, email: e.target.value }))}
-                placeholder="email@contoh.com"
+                type="email" readOnly value={user.email}
                 className="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 focus:outline-none focus:border-[var(--app-primary)] bg-white text-sm"
               />
             </div>

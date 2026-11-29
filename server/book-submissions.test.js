@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import express from 'express';
 import Database from 'better-sqlite3';
+import { ensureGoogleAuthSchema, registerGoogleAuth } from './google-auth.js';
 import {
   MAX_BOOK_SUBMIT_BYTES,
   parseBookSubmissionFile,
@@ -38,6 +39,10 @@ async function createTestServer(t) {
 
   const app = express();
   app.use(express.json({ limit: '100mb' }));
+  ensureGoogleAuthSchema(db);
+  db.prepare('INSERT INTO users (id, google_sub, email) VALUES (?, ?, ?)').run(1, 'test-sub', 'akun@example.com');
+  db.prepare('INSERT INTO user_tokens (token, user_id) VALUES (?, ?)').run('test-user-token', 1);
+  const { requireUser } = registerGoogleAuth(app, { getStateDb: () => db, activeTokens: new Set(), env: {} });
   const requireAdmin = (req, res, next) => {
     if (req.headers.authorization !== 'Bearer secret-admin') {
       return res.status(401).json({ error: 'Unauthorized' });
@@ -51,7 +56,7 @@ async function createTestServer(t) {
     dbPath: ':memory:',
     uploadDir,
     requireAdmin,
-    optionalUser: () => null,
+    requireUser,
   });
 
   const server = app.listen(0, '127.0.0.1');
@@ -109,22 +114,32 @@ test('HTTP submit, admin pagination, authenticated download, status update, and 
   const pdfPayload = Buffer.from('%PDF-1.7\n%Test Arabic Kitab\n');
   const dataUrl = `data:application/pdf;base64,${pdfPayload.toString('base64')}`;
 
-  // Submit book with file
-  const submitRes = await fetch(`${base}/api/book-submit`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      email: 'pengirim@example.com',
-      name: 'Ahmad',
-      book_title: 'فتح المعين',
-      book_author: 'زين الدين المليباري',
-      category_id: 1,
-      notes: 'Naskah lengkap',
-      file_name: 'فتح المعين.pdf',
-      file_data: dataUrl,
-    }),
+  const body = JSON.stringify({
+    email: 'pengirim@example.com',
+    name: 'Ahmad',
+    book_title: 'فتح المعين',
+    book_author: 'زين الدين المليباري',
+    category_id: 1,
+    notes: 'Naskah lengkap',
+    file_name: 'فتح المعين.pdf',
+    file_data: dataUrl,
   });
+  const submit = (headers) => fetch(`${base}/api/book-submit`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...headers },
+    body,
+  });
+  assert.equal((await submit({})).status, 401);
+  assert.equal((await submit({ Authorization: 'Bearer invalid' })).status, 401);
+  assert.equal(db.prepare('SELECT COUNT(*) AS count FROM book_submissions').get().count, 0);
+  assert.equal(fs.existsSync(uploadDir), false);
+
+  const submitRes = await submit({ Authorization: 'Bearer test-user-token' });
   assert.equal(submitRes.status, 200);
+  assert.deepEqual(db.prepare('SELECT email, user_id FROM book_submissions').get(), {
+    email: 'akun@example.com',
+    user_id: 1,
+  });
   const submitJson = await submitRes.json();
   assert.equal(submitJson.success, true);
 

@@ -900,30 +900,30 @@ registerBookSubmissions(app, {
   dbPath,
   uploadDir,
   requireAdmin,
-  optionalUser: (req) => googleAuth.optionalUser(req),
+  requireUser: googleAuth.requireUser,
 });
 
 
 
-// ========= PUBLIC SUBMISSIONS =========
-app.post('/api/feedback', (req, res) => {
+// ========= USER SUBMISSIONS =========
+app.post('/api/feedback', googleAuth.requireUser, (req, res) => {
   if (!db) return res.status(500).json({ error: 'Database not loaded. Reason: ' + (dbError || 'Not found at ' + dbPath) });
-  const { email, name, message, rating } = req.body;
-  if (!email || !message) return res.status(400).json({ error: 'Email dan pesan wajib diisi' });
-  const user = googleAuth.optionalUser(req);
+  const { name, message, rating } = req.body || {};
+  if (!message) return res.status(400).json({ error: 'Pesan wajib diisi' });
+  const user = req.user;
   try {
-    stateDb.prepare('INSERT INTO feedback (email, name, message, rating, user_id) VALUES (?, ?, ?, ?, ?)').run(user?.email || email, name || user?.name || null, message, rating, user?.id ?? null);
+    stateDb.prepare('INSERT INTO feedback (email, name, message, rating, user_id) VALUES (?, ?, ?, ?, ?)').run(user.email, name || user.name || null, message, rating ?? 0, user.id);
     res.json({ message: 'Feedback berhasil dikirim' });
   } catch(e) { res.status(500).json({ error: e.message }); }
 });
 
-app.post('/api/book-request', (req, res) => {
+app.post('/api/book-request', googleAuth.requireUser, (req, res) => {
   if (!db) return res.status(500).json({ error: 'Database not loaded. Reason: ' + (dbError || 'Not found at ' + dbPath) });
-  const { email, name, book_title, book_author, category_id, notes } = req.body;
-  if (!email || !book_title) return res.status(400).json({ error: 'Email dan Judul Kitab wajib diisi' });
-  const user = googleAuth.optionalUser(req);
+  const { name, book_title, book_author, category_id, notes } = req.body || {};
+  if (!book_title) return res.status(400).json({ error: 'Judul kitab wajib diisi' });
+  const user = req.user;
   try {
-    stateDb.prepare('INSERT INTO book_requests (email, name, book_title, book_author, category_id, notes, user_id) VALUES (?, ?, ?, ?, ?, ?, ?)').run(user?.email || email, name || user?.name || null, book_title, book_author, category_id || null, notes, user?.id ?? null);
+    stateDb.prepare('INSERT INTO book_requests (email, name, book_title, book_author, category_id, notes, user_id) VALUES (?, ?, ?, ?, ?, ?, ?)').run(user.email, name || user.name || null, book_title, book_author, category_id || null, notes, user.id);
     res.json({ message: 'Request kitab berhasil dikirim' });
   } catch(e) { res.status(500).json({ error: e.message }); }
 });

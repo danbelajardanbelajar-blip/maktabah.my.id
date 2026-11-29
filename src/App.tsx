@@ -17,6 +17,7 @@ import { Admin } from './components/Admin';
 import Feedback from './components/Feedback';
 import BookRequest from './components/BookRequest';
 import BookSubmit from './components/BookSubmit';
+import { GoogleLoginButton } from './components/GoogleLoginButton';
 import Catalog from './components/Catalog';
 import AskAI from './components/AskAI';
 import { detectAiQuery } from './lib/ai-query-detector';
@@ -556,12 +557,20 @@ function App() {
           <Settings settings={settings} setSettings={setSettings} />
         ) : activeTab === 'donation' ? (
           <Donation />
-        ) : activeTab === 'feedback' ? (
-          <Feedback />
-        ) : activeTab === 'book_request' ? (
-          <BookRequest />
-        ) : activeTab === 'book_submit' ? (
-          <BookSubmit />
+        ) : activeTab === 'feedback' || activeTab === 'book_request' || activeTab === 'book_submit' ? (
+          authUser && getUserToken() ? (
+            activeTab === 'feedback' ? <Feedback user={authUser} key={authUser.id} /> :
+              activeTab === 'book_request' ? <BookRequest user={authUser} key={authUser.id} /> :
+                <BookSubmit user={authUser} key={authUser.id} />
+          ) : (
+            <section className="max-w-2xl mx-auto my-6 rounded-2xl border border-black/5 bg-[var(--reader-bg)] p-6 shadow-sm">
+              <h1 className="mb-2 text-2xl font-bold">{
+                activeTab === 'feedback' ? 'Feedback' : activeTab === 'book_request' ? 'Request Kitab' : 'Submit Kitab'
+              }</h1>
+              <p className="mb-4 text-sm">Masuk dengan akun Google untuk membuka formulir ini.</p>
+              <GoogleLoginButton stayOnPage />
+            </section>
+          )
         ) : activeTab === 'catalog' ? (
           <Catalog openBook={openBookInfo} readBook={(bookId) => openReader({ bookId })} />
         ) : activeTab === 'ask' ? (

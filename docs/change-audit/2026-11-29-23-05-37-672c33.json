@@ -1,0 +1,1634 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-29 23:05:37 +07:00",
+  "title": "Wajib login untuk kiriman kitab, feedback, dan permintaan kitab",
+  "baseCommit": "ec7652f36bad9be756452c2d9a438f2206948673",
+  "checks": "node --check lulus, 7 tes lulus, 3 endpoint diuji dengan basis data terisolasi, oxlint 0 error, npm run build lulus, git diff --check lulus",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "dist/assets/index-CYeofT3k.css",
+      "status": "deleted",
+      "lastFileModifiedAt": null,
+      "stagedSha256": null,
+      "diffSha256": "479af6e7eba3ab9f5b87e35cf662a3a684bbc724af1ac08910a8e91b47ae8cf8",
+      "symbols": [],
+      "hunks": [
+        {
+          "before": {
+            "line": 1,
+            "count": 2
+          },
+          "after": {
+            "line": 0,
+            "count": 0
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "dist/assets/index-quKQNBLT.css",
+      "status": "added",
+      "lastFileModifiedAt": "2026-11-29 23:04:22 +07:00",
+      "stagedSha256": "27c1130b00eeac9bffbff49c3c5cfea503f4f6663cfb1477119d29a1157aa601",
+      "diffSha256": "8ff705562d95d793aa76023e3775e8214e2315cca7ae2e873ab1583e0ce03c81",
+      "symbols": [],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 2
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "dist/assets/index.dev-BCjIER-s.js",
+      "status": "added",
+      "lastFileModifiedAt": "2026-11-29 23:04:22 +07:00",
+      "stagedSha256": "01e5e46d848be7fd8a24c2bf1a5859fa130af2fd33bce71e448225307dcc3b3e",
+      "diffSha256": "ff017f3c1eb928ce0bdd0f8381b8ae923b53bc401d2cd626aeec2275a43ae573",
+      "symbols": [
+        "t",
+        "n",
+        "m",
+        "v",
+        "which",
+        "y",
+        "b",
+        "C",
+        "E",
+        "D",
+        "O",
+        "k",
+        "j",
+        "M",
+        "N",
+        "P",
+        "F",
+        "r",
+        "o",
+        "c",
+        "ct",
+        "ut",
+        "dt",
+        "St",
+        "Ct",
+        "Et",
+        "Dt",
+        "Ot",
+        "kt",
+        "Mt",
+        "i",
+        "x",
+        "a",
+        "s",
+        "l",
+        "d",
+        "p",
+        "B",
+        "V",
+        "H",
+        "G",
+        "K",
+        "q",
+        "J",
+        "re",
+        "ae",
+        "oe",
+        "se",
+        "we",
+        "Oe",
+        "Me",
+        "Ne",
+        "Pe",
+        "Fe",
+        "Ie",
+        "Le",
+        "Re",
+        "ze",
+        "Be",
+        "Ve",
+        "He",
+        "Ue",
+        "We",
+        "Ge",
+        "Ke",
+        "nt",
+        "rt",
+        "it",
+        "at",
+        "ot",
+        "st",
+        "X",
+        "mt",
+        "ht",
+        "gt",
+        "_t",
+        "vt",
+        "yt",
+        "bt",
+        "xt",
+        "Tt",
+        "At",
+        "jt",
+        "Ft",
+        "It",
+        "Lt",
+        "Bt",
+        "Vt",
+        "Ut",
+        "Kt",
+        "Jt",
+        "Yt",
+        "nn",
+        "rn",
+        "an",
+        "on",
+        "sn",
+        "Tn",
+        "En",
+        "Z",
+        "Bn",
+        "Hn",
+        "Un",
+        "Q",
+        "Gn",
+        "Jn",
+        "Yn",
+        "Xn",
+        "tr",
+        "nr",
+        "rr",
+        "ir",
+        "ar",
+        "or",
+        "sr",
+        "lr",
+        "ur",
+        "dr",
+        "fr",
+        "pr",
+        "mr",
+        "br",
+        "xr",
+        "Tr",
+        "Fr",
+        "Br",
+        "Vr",
+        "Hr",
+        "Ur",
+        "Wr",
+        "Gr",
+        "qr",
+        "Jr",
+        "Yr",
+        "Xr",
+        "Zr",
+        "Qr",
+        "ei",
+        "ti",
+        "ni",
+        "ii",
+        "mi",
+        "hi",
+        "gi",
+        "_i",
+        "vi",
+        "Ti",
+        "Ei",
+        "Di",
+        "Oi",
+        "ki",
+        "Ai",
+        "ji",
+        "Fi",
+        "Ii",
+        "Li",
+        "Ri",
+        "zi",
+        "Bi",
+        "Vi",
+        "Hi",
+        "Ui",
+        "Wi",
+        "Yi",
+        "Xi",
+        "ta",
+        "na",
+        "ra",
+        "oa",
+        "sa",
+        "ca",
+        "pa",
+        "ma",
+        "ha",
+        "_a",
+        "va",
+        "xa",
+        "Sa",
+        "Ca",
+        "wa",
+        "u",
+        "f",
+        "h",
+        "Oa",
+        "ka",
+        "Aa",
+        "ja",
+        "Ma",
+        "Na",
+        "Fa",
+        "Ia",
+        "La",
+        "Ra",
+        "Va",
+        "Ha",
+        "Ua",
+        "Ka",
+        "qa",
+        "Ja",
+        "Ya",
+        "Xa",
+        "Qa",
+        "lo",
+        "uo",
+        "fo",
+        "po",
+        "mo",
+        "ho",
+        "go",
+        "_o",
+        "vo",
+        "yo",
+        "bo",
+        "xo",
+        "So",
+        "Co",
+        "wo",
+        "To",
+        "Eo",
+        "Do",
+        "Oo",
+        "ko",
+        "Ao",
+        "jo",
+        "Mo",
+        "No",
+        "Po",
+        "Fo",
+        "Io",
+        "Lo",
+        "Ro",
+        "zo",
+        "Bo",
+        "Vo",
+        "Ho",
+        "Uo",
+        "Wo",
+        "Go",
+        "Ko",
+        "qo",
+        "Jo",
+        "Yo",
+        "Xo",
+        "Zo",
+        "Qo",
+        "es",
+        "ts",
+        "ns",
+        "rs",
+        "is",
+        "as",
+        "os",
+        "ss",
+        "cs",
+        "ls",
+        "us",
+        "ds",
+        "fs",
+        "ps",
+        "ms",
+        "hs",
+        "gs",
+        "_s",
+        "vs",
+        "ys",
+        "bs",
+        "xs",
+        "Ss",
+        "Cs",
+        "ws",
+        "Ts",
+        "Es",
+        "Ds",
+        "Ms",
+        "Ps",
+        "Fs",
+        "Is",
+        "Ls",
+        "Rs",
+        "zs",
+        "Bs",
+        "Vs",
+        "Hs",
+        "Us",
+        "Ws",
+        "Gs",
+        "Js",
+        "Ys",
+        "Xs",
+        "Zs",
+        "Qs",
+        "ec",
+        "tc",
+        "nc",
+        "rc",
+        "ic",
+        "ac",
+        "oc",
+        "sc",
+        "cc",
+        "uc",
+        "dc",
+        "fc",
+        "pc",
+        "mc",
+        "hc",
+        "gc",
+        "_c",
+        "vc",
+        "yc",
+        "bc",
+        "xc",
+        "Sc",
+        "Cc",
+        "wc",
+        "Tc",
+        "Ec",
+        "Dc",
+        "Oc",
+        "kc",
+        "Ac",
+        "jc",
+        "Mc",
+        "Nc",
+        "Pc",
+        "Fc",
+        "Ic",
+        "Lc",
+        "Rc",
+        "zc",
+        "Bc",
+        "Vc",
+        "Hc",
+        "Uc",
+        "Wc",
+        "Xc",
+        "Zc",
+        "Qc",
+        "tl",
+        "nl",
+        "rl",
+        "il",
+        "al",
+        "ol",
+        "sl",
+        "ll",
+        "ul",
+        "dl",
+        "fl",
+        "pl",
+        "ml",
+        "hl",
+        "gl",
+        "_l",
+        "vl",
+        "yl",
+        "bl",
+        "Sl",
+        "Cl",
+        "wl",
+        "Tl",
+        "El",
+        "Dl",
+        "Ol",
+        "uu",
+        "du",
+        "fu",
+        "pu",
+        "mu",
+        "hu",
+        "gu",
+        "_u",
+        "vu",
+        "yu",
+        "bu",
+        "xu",
+        "Su",
+        "Cu",
+        "wu",
+        "Tu",
+        "Eu",
+        "Du",
+        "Ou",
+        "ku",
+        "Au",
+        "ju",
+        "Mu",
+        "Nu",
+        "Pu",
+        "Fu",
+        "Iu",
+        "Lu",
+        "Ru",
+        "zu",
+        "Bu",
+        "Vu",
+        "Hu",
+        "Uu",
+        "Wu",
+        "Gu",
+        "Ku",
+        "qu",
+        "Ju",
+        "td",
+        "nd",
+        "rd",
+        "id",
+        "ad",
+        "od",
+        "sd",
+        "cd",
+        "ld",
+        "ud",
+        "dd",
+        "fd",
+        "_d",
+        "vd",
+        "yd",
+        "xd",
+        "Sd",
+        "Cd",
+        "wd",
+        "Td",
+        "Ed",
+        "Dd",
+        "Ad",
+        "jd",
+        "Md",
+        "Nd",
+        "Pd",
+        "Fd",
+        "Id",
+        "Ld",
+        "Bd",
+        "Vd",
+        "Hd",
+        "Ud",
+        "Gd",
+        "Xd",
+        "Zd",
+        "Qd",
+        "ef",
+        "tf",
+        "nf",
+        "rf",
+        "af",
+        "of",
+        "sf",
+        "cf",
+        "uf",
+        "df",
+        "ff",
+        "pf",
+        "gf",
+        "vf",
+        "yf",
+        "xf",
+        "Sf",
+        "Cf",
+        "wf",
+        "Tf",
+        "Ef",
+        "Df",
+        "Of",
+        "kf",
+        "Af",
+        "jf",
+        "Mf",
+        "Nf",
+        "Pf",
+        "Ff",
+        "If",
+        "Lf",
+        "Rf",
+        "zf",
+        "Vf",
+        "Hf",
+        "Uf",
+        "Wf",
+        "Gf",
+        "qf",
+        "Jf",
+        "Xf",
+        "Zf",
+        "ep",
+        "tp",
+        "np",
+        "rp",
+        "ip",
+        "ap",
+        "op",
+        "cp",
+        "lp",
+        "up",
+        "dp",
+        "pp",
+        "mp",
+        "Cp",
+        "wp",
+        "Tp",
+        "Ep",
+        "Dp",
+        "Op",
+        "kp",
+        "Ap",
+        "Mp",
+        "Np",
+        "Pp",
+        "e",
+        "Fp",
+        "Ip",
+        "Rt",
+        "zt",
+        "Ht",
+        "Wt",
+        "qt",
+        "Xt",
+        "Zt",
+        "Qt",
+        "en",
+        "dn",
+        "fn",
+        "pn",
+        "mn",
+        "hn",
+        "gn",
+        "bn",
+        "xn",
+        "An",
+        "Mn",
+        "Nn",
+        "In",
+        "Ln",
+        "Rn",
+        "zn",
+        "Vn",
+        "Wn",
+        "er",
+        "cr",
+        "hr",
+        "gr",
+        "_r",
+        "vr",
+        "Cr",
+        "_",
+        "Dr",
+        "Or",
+        "kr",
+        "Mr",
+        "Ir",
+        "zr",
+        "ri",
+        "di",
+        "fi",
+        "pi",
+        "yi",
+        "bi",
+        "xi",
+        "Si",
+        "Ci",
+        "Ni",
+        "Pi",
+        "extends",
+        "Gi",
+        "Ki",
+        "qi",
+        "Ji",
+        "Zi",
+        "Qi",
+        "ea",
+        "ia",
+        "aa",
+        "ua",
+        "fa",
+        "Da",
+        "eo",
+        "no",
+        "ro",
+        "io",
+        "oo",
+        "so"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 26
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "dist/index.dev.html",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 23:04:22 +07:00",
+      "stagedSha256": "4dfdd9f51717ac89a071d25fb0a50e3362325cc5049ef85c81b367ffe9b7cf10",
+      "diffSha256": "66fcfd90829872f7215fd88796049155e2c8d71c5a516b07067c4880ac3bc15b",
+      "symbols": [],
+      "hunks": [
+        {
+          "before": {
+            "line": 63,
+            "count": 2
+          },
+          "after": {
+            "line": 63,
+            "count": 2
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "server/book-submissions.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 23:03:34 +07:00",
+      "stagedSha256": "2a99afe351152710c8b5633eba702ef2ceea8363b554fea006024abad24410ca",
+      "diffSha256": "2c844b07c393f07e98144ecc77270e8f01fdfef41560f976aa3af168aa2e6f41",
+      "symbols": [
+        "MAX_BOOK_SUBMIT_BYTES",
+        "ALLOWED_BOOK_SUBMIT_EXTS",
+        "VALID_SUBMISSION_STATUSES",
+        "startsWithBytes",
+        "isValidBookFileSignature",
+        "resolveSubmissionFilePath",
+        "baseName",
+        "root",
+        "full",
+        "parseBookSubmissionFile",
+        "ext",
+        "commaIndex",
+        "buffer",
+        "cleanName",
+        "registerBookSubmissions",
+        "ensureDbReady",
+        "name",
+        "bookTitle",
+        "bookAuthor",
+        "notes",
+        "rawCategoryId",
+        "fileData",
+        "fileName",
+        "parsedCategory",
+        "categoryId",
+        "parsed",
+        "diskFileName",
+        "user",
+        "stateDb",
+        "status",
+        "page",
+        "limit",
+        "offset",
+        "data",
+        "totalRow",
+        "statsRow",
+        "id",
+        "row",
+        "resolved",
+        "extKey",
+        "mime",
+        "downloadName"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 104,
+            "count": 1
+          },
+          "after": {
+            "line": 104,
+            "count": 1
+          },
+          "section": "export function registerBookSubmissions("
+        },
+        {
+          "before": {
+            "line": 114,
+            "count": 1
+          },
+          "after": {
+            "line": 114,
+            "count": 1
+          },
+          "section": "export function registerBookSubmissions("
+        },
+        {
+          "before": {
+            "line": 118,
+            "count": 1
+          },
+          "after": {
+            "line": 117,
+            "count": 0
+          },
+          "section": "export function registerBookSubmissions("
+        },
+        {
+          "before": {
+            "line": 127,
+            "count": 2
+          },
+          "after": {
+            "line": 126,
+            "count": 2
+          },
+          "section": "export function registerBookSubmissions("
+        },
+        {
+          "before": {
+            "line": 157,
+            "count": 1
+          },
+          "after": {
+            "line": 156,
+            "count": 1
+          },
+          "section": "export function registerBookSubmissions("
+        },
+        {
+          "before": {
+            "line": 164,
+            "count": 2
+          },
+          "after": {
+            "line": 163,
+            "count": 2
+          },
+          "section": "export function registerBookSubmissions("
+        },
+        {
+          "before": {
+            "line": 173,
+            "count": 1
+          },
+          "after": {
+            "line": 172,
+            "count": 1
+          },
+          "section": "export function registerBookSubmissions("
+        }
+      ]
+    },
+    {
+      "file": "server/book-submissions.test.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 23:04:04 +07:00",
+      "stagedSha256": "995ff937a3cd48bb21b4a20e58b3585746428881b7c7686c9418f956c1430303",
+      "diffSha256": "1e9d8516bc3ea4bba0782bb27e8a40e45ef7e22780878f20e3ac55592822da1c",
+      "symbols": [
+        "createTestServer",
+        "tmpDir",
+        "uploadDir",
+        "db",
+        "app",
+        "requireAdmin",
+        "server",
+        "addr",
+        "pdfBytes",
+        "parsedPdf",
+        "docxBytes",
+        "parsedDocx",
+        "oversizedBase64",
+        "root",
+        "pdfPayload",
+        "dataUrl",
+        "body",
+        "submit",
+        "submitRes",
+        "submitJson",
+        "adminHeaders",
+        "listRes",
+        "listJson",
+        "diskPath",
+        "dlRes",
+        "downloaded",
+        "putRes",
+        "delRes"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 7,
+            "count": 0
+          },
+          "after": {
+            "line": 8,
+            "count": 1
+          },
+          "section": "import Database from 'better-sqlite3';"
+        },
+        {
+          "before": {
+            "line": 40,
+            "count": 0
+          },
+          "after": {
+            "line": 42,
+            "count": 4
+          },
+          "section": "async function createTestServer(t) {"
+        },
+        {
+          "before": {
+            "line": 54,
+            "count": 1
+          },
+          "after": {
+            "line": 59,
+            "count": 1
+          },
+          "section": "async function createTestServer(t) {"
+        },
+        {
+          "before": {
+            "line": 112,
+            "count": 2
+          },
+          "after": {
+            "line": 117,
+            "count": 11
+          },
+          "section": "test('HTTP submit, admin pagination, authenticated download, status update, and"
+        },
+        {
+          "before": {
+            "line": 115,
+            "count": 11
+          },
+          "after": {
+            "line": 129,
+            "count": 2
+          },
+          "section": "test('HTTP submit, admin pagination, authenticated download, status update, and"
+        },
+        {
+          "before": {
+            "line": 126,
+            "count": 0
+          },
+          "after": {
+            "line": 132,
+            "count": 6
+          },
+          "section": "test('HTTP submit, admin pagination, authenticated download, status update, and"
+        },
+        {
+          "before": {
+            "line": 127,
+            "count": 0
+          },
+          "after": {
+            "line": 139,
+            "count": 4
+          },
+          "section": "test('HTTP submit, admin pagination, authenticated download, status update, and"
+        }
+      ]
+    },
+    {
+      "file": "server/index.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 23:03:34 +07:00",
+      "stagedSha256": "cfae8e778e363d173a7376fb144acdff98acc23688051e8137b555a877fcced3",
+      "diffSha256": "b919d246736195db49bca7f9490fb0bd1b9c8013ddb8d1a565722faaf18ffedd",
+      "symbols": [
+        "__filename",
+        "__dirname",
+        "logPath",
+        "stripHarakat",
+        "generateWordVariations",
+        "chars",
+        "alefs",
+        "ya",
+        "ha",
+        "buildFtsMatch",
+        "cleanQuery",
+        "isQuoted",
+        "safeQuery",
+        "words",
+        "getPhraseVariations",
+        "vars",
+        "phrases",
+        "andParts",
+        "buildLikeMatch",
+        "app",
+        "port",
+        "localExportMode",
+        "transferRuntime",
+        "rootDir",
+        "path3",
+        "path1",
+        "tambDbPath",
+        "tafsirDbPath",
+        "askCache",
+        "invalidateLibraryCache",
+        "scheduleSearchPolicyScan",
+        "insert",
+        "safeTambPath",
+        "row",
+        "safeTafsirPath",
+        "logTables",
+        "booksMeta",
+        "libraryActivity",
+        "authorsUnion",
+        "pagesUnion",
+        "titlesUnion",
+        "totalBooks",
+        "totalCategories",
+        "limit",
+        "data",
+        "unique",
+        "result",
+        "q",
+        "activeTokens",
+        "requireAdmin",
+        "authHeader",
+        "token",
+        "googleAuth",
+        "placeholders",
+        "stats",
+        "today",
+        "todayStartSql",
+        "count",
+        "days",
+        "dailyMap",
+        "sevenDaysStartSql",
+        "rows",
+        "visitorMessages",
+        "cats",
+        "id",
+        "info",
+        "page",
+        "offset",
+        "catId",
+        "query",
+        "total",
+        "rowaStore",
+        "authorStore",
+        "authorService",
+        "bookId",
+        "pageNum",
+        "pageId",
+        "uploadDir",
+        "user",
+        "status",
+        "scope",
+        "rawQuery",
+        "targetBookId",
+        "excludedBookIds",
+        "results",
+        "bookStmt",
+        "book",
+        "pagesStmt",
+        "pages",
+        "buffer",
+        "handlePdfExport",
+        "html",
+        "stmt",
+        "countStmt",
+        "totalRow",
+        "currentPageId",
+        "current",
+        "nextPartRow",
+        "prevPartRow",
+        "asMatn",
+        "asSharh",
+        "relations",
+        "surahId",
+        "rowaDb",
+        "rowaId",
+        "rowaExists",
+        "selected",
+        "titleBooks",
+        "url",
+        "response",
+        "dataArray",
+        "archiveQ",
+        "bookSeoService",
+        "directorySeo",
+        "sitemapSeo",
+        "distPath",
+        "httpServer"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 903,
+            "count": 1
+          },
+          "after": {
+            "line": 903,
+            "count": 1
+          },
+          "section": "registerBookSubmissions(app, {"
+        },
+        {
+          "before": {
+            "line": 908,
+            "count": 2
+          },
+          "after": {
+            "line": 908,
+            "count": 2
+          },
+          "section": "registerBookSubmissions(app, {"
+        },
+        {
+          "before": {
+            "line": 911,
+            "count": 3
+          },
+          "after": {
+            "line": 911,
+            "count": 3
+          },
+          "section": "app.post('/api/feedback', (req, res) => {"
+        },
+        {
+          "before": {
+            "line": 915,
+            "count": 1
+          },
+          "after": {
+            "line": 915,
+            "count": 1
+          },
+          "section": "app.post('/api/feedback', (req, res) => {"
+        },
+        {
+          "before": {
+            "line": 920,
+            "count": 1
+          },
+          "after": {
+            "line": 920,
+            "count": 1
+          },
+          "section": "app.post('/api/feedback', (req, res) => {"
+        },
+        {
+          "before": {
+            "line": 922,
+            "count": 3
+          },
+          "after": {
+            "line": 922,
+            "count": 3
+          },
+          "section": "app.post('/api/book-request', (req, res) => {"
+        },
+        {
+          "before": {
+            "line": 926,
+            "count": 1
+          },
+          "after": {
+            "line": 926,
+            "count": 1
+          },
+          "section": "app.post('/api/book-request', (req, res) => {"
+        }
+      ]
+    },
+    {
+      "file": "src/App.tsx",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 23:03:34 +07:00",
+      "stagedSha256": "82626ac59b8e5acd32adc432c0c5cb6506a972a7d631b2deb3383a2f71a0d861",
+      "diffSha256": "19035accd9fba1b27ecb3915f7cce698c7ae9251966c37d9994765ad4000ffe5",
+      "symbols": [
+        "App",
+        "navigationHandler",
+        "loadedSearch",
+        "lastTabLocations",
+        "pendingSearch",
+        "searchRequest",
+        "openAiQuestion",
+        "cancelAiRedirect",
+        "q",
+        "update",
+        "handler",
+        "syncAuth",
+        "syncUserBooks",
+        "token",
+        "localPos",
+        "localRecent",
+        "byId",
+        "prev",
+        "mergedLocal",
+        "res",
+        "data",
+        "nextPositions",
+        "limit",
+        "setSearchScope",
+        "setActiveTab",
+        "hash",
+        "goBack",
+        "bookDialogRef",
+        "openReader",
+        "saved",
+        "closeReader",
+        "handlePopState",
+        "parts",
+        "scrollRef",
+        "theme",
+        "root",
+        "homeHistoryVisible",
+        "executeSearch",
+        "detection",
+        "requestId",
+        "scope",
+        "key",
+        "targetTab",
+        "isAdvanced",
+        "combinedResults",
+        "route",
+        "mode",
+        "page",
+        "previous",
+        "known",
+        "handle",
+        "y",
+        "handleSearch",
+        "targetQuery",
+        "resultsEl",
+        "handleNextPage",
+        "handlePrevPage",
+        "openBookInfo",
+        "infoRes",
+        "tocRes",
+        "totalPages",
+        "next",
+        "url",
+        "authorById",
+        "mergedItems"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 19,
+            "count": 0
+          },
+          "after": {
+            "line": 20,
+            "count": 1
+          },
+          "section": "import BookSubmit from './components/BookSubmit';"
+        },
+        {
+          "before": {
+            "line": 559,
+            "count": 6
+          },
+          "after": {
+            "line": 560,
+            "count": 14
+          },
+          "section": "function App() {"
+        }
+      ]
+    },
+    {
+      "file": "src/components/BookRequest.tsx",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 23:03:34 +07:00",
+      "stagedSha256": "38d1af3727044c77101d498d74b44ac21b09147af9df88e67f8b784eb4a4933f",
+      "diffSha256": "d7624ec1631c112e28c42ad6b0111b82a0aded85e2f512e87efa1c98991054cf",
+      "symbols": [
+        "API_BASE",
+        "BookRequest",
+        "handleSubmit",
+        "res",
+        "data"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 3,
+            "count": 1
+          },
+          "after": {
+            "line": 3,
+            "count": 1
+          },
+          "section": "import { BookPlus, Send } from 'lucide-react';"
+        },
+        {
+          "before": {
+            "line": 7,
+            "count": 3
+          },
+          "after": {
+            "line": 7,
+            "count": 2
+          },
+          "section": "const API_BASE = '/api';"
+        },
+        {
+          "before": {
+            "line": 22,
+            "count": 9
+          },
+          "after": {
+            "line": 20,
+            "count": 0
+          },
+          "section": "export default function BookRequest() {"
+        },
+        {
+          "before": {
+            "line": 33,
+            "count": 1
+          },
+          "after": {
+            "line": 23,
+            "count": 1
+          },
+          "section": "export default function BookRequest() {"
+        },
+        {
+          "before": {
+            "line": 43,
+            "count": 2
+          },
+          "after": {
+            "line": 32,
+            "count": 0
+          },
+          "section": "export default function BookRequest() {"
+        },
+        {
+          "before": {
+            "line": 46,
+            "count": 1
+          },
+          "after": {
+            "line": 34,
+            "count": 1
+          },
+          "section": "export default function BookRequest() {"
+        },
+        {
+          "before": {
+            "line": 79,
+            "count": 1
+          },
+          "after": {
+            "line": 67,
+            "count": 1
+          },
+          "section": "export default function BookRequest() {"
+        },
+        {
+          "before": {
+            "line": 81,
+            "count": 3
+          },
+          "after": {
+            "line": 69,
+            "count": 1
+          },
+          "section": "export default function BookRequest() {"
+        }
+      ]
+    },
+    {
+      "file": "src/components/BookSubmit.tsx",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 23:03:34 +07:00",
+      "stagedSha256": "3f1b00b1aa8d415142341d9635396b74b8c5414bba28c2a7f49016c32c262c59",
+      "diffSha256": "758cfafdb02cb82348a9d72dfa900fa7f3c8ad64e0729edd459ce0a8a5aa1cfb",
+      "symbols": [
+        "API_BASE",
+        "BookSubmit",
+        "fileRef",
+        "handleFileChange",
+        "f",
+        "ext",
+        "toBase64",
+        "reader",
+        "handleSubmit",
+        "payload",
+        "res",
+        "rawText",
+        "fileSizeStr"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 3,
+            "count": 1
+          },
+          "after": {
+            "line": 3,
+            "count": 1
+          },
+          "section": "import { Upload, Send, FileText, X } from 'lucide-react';"
+        },
+        {
+          "before": {
+            "line": 7,
+            "count": 3
+          },
+          "after": {
+            "line": 7,
+            "count": 2
+          },
+          "section": "const API_BASE = '/api';"
+        },
+        {
+          "before": {
+            "line": 24,
+            "count": 9
+          },
+          "after": {
+            "line": 22,
+            "count": 0
+          },
+          "section": "export default function BookSubmit() {"
+        },
+        {
+          "before": {
+            "line": 53,
+            "count": 1
+          },
+          "after": {
+            "line": 43,
+            "count": 1
+          },
+          "section": "export default function BookSubmit() {"
+        },
+        {
+          "before": {
+            "line": 80,
+            "count": 2
+          },
+          "after": {
+            "line": 69,
+            "count": 0
+          },
+          "section": "export default function BookSubmit() {"
+        },
+        {
+          "before": {
+            "line": 83,
+            "count": 1
+          },
+          "after": {
+            "line": 71,
+            "count": 1
+          },
+          "section": "export default function BookSubmit() {"
+        },
+        {
+          "before": {
+            "line": 126,
+            "count": 1
+          },
+          "after": {
+            "line": 114,
+            "count": 1
+          },
+          "section": "export default function BookSubmit() {"
+        },
+        {
+          "before": {
+            "line": 128,
+            "count": 3
+          },
+          "after": {
+            "line": 116,
+            "count": 1
+          },
+          "section": "export default function BookSubmit() {"
+        }
+      ]
+    },
+    {
+      "file": "src/components/Feedback.tsx",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 23:03:34 +07:00",
+      "stagedSha256": "8946032b2c15ca92caed826279aed8743b0d7b50be1c2b63c34f61ea61d0198b",
+      "diffSha256": "4b7637dc62be443d5ec536401387319baea7883fb10b17be7106fedf571bba92",
+      "symbols": [
+        "API_BASE",
+        "StarRating",
+        "Feedback",
+        "handleSubmit",
+        "res",
+        "data"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 1,
+            "count": 1
+          },
+          "after": {
+            "line": 1,
+            "count": 1
+          },
+          "section": "module/file"
+        },
+        {
+          "before": {
+            "line": 3,
+            "count": 1
+          },
+          "after": {
+            "line": 3,
+            "count": 1
+          },
+          "section": "import { MessageSquare, Send } from 'lucide-react';"
+        },
+        {
+          "before": {
+            "line": 15,
+            "count": 3
+          },
+          "after": {
+            "line": 15,
+            "count": 2
+          },
+          "section": "const StarRating = ({ value, onChange }: { value: number, onChange: (v: number)"
+        },
+        {
+          "before": {
+            "line": 22,
+            "count": 9
+          },
+          "after": {
+            "line": 20,
+            "count": 0
+          },
+          "section": "export default function Feedback() {"
+        },
+        {
+          "before": {
+            "line": 33,
+            "count": 1
+          },
+          "after": {
+            "line": 23,
+            "count": 1
+          },
+          "section": "export default function Feedback() {"
+        },
+        {
+          "before": {
+            "line": 43,
+            "count": 2
+          },
+          "after": {
+            "line": 32,
+            "count": 0
+          },
+          "section": "export default function Feedback() {"
+        },
+        {
+          "before": {
+            "line": 46,
+            "count": 1
+          },
+          "after": {
+            "line": 34,
+            "count": 1
+          },
+          "section": "export default function Feedback() {"
+        },
+        {
+          "before": {
+            "line": 79,
+            "count": 1
+          },
+          "after": {
+            "line": 67,
+            "count": 1
+          },
+          "section": "export default function Feedback() {"
+        },
+        {
+          "before": {
+            "line": 82,
+            "count": 3
+          },
+          "after": {
+            "line": 70,
+            "count": 1
+          },
+          "section": "export default function Feedback() {"
+        }
+      ]
+    },
+    {
+      "file": "src/components/GoogleLoginButton.tsx",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 23:03:34 +07:00",
+      "stagedSha256": "fea17a068978c10b11e60187bb45d3daa4afc29a88edf33e603faff17fc3315c",
+      "diffSha256": "3e2cd111dd6dd7942a3bdf5274c08279e89f50de09eef3e4b51135af66c96eb5",
+      "symbols": [
+        "isMaktabahApp",
+        "GoogleLoginButton",
+        "containerRef",
+        "inApp",
+        "handleCredential",
+        "res",
+        "data",
+        "target",
+        "renderButton",
+        "existing",
+        "script"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 11,
+            "count": 0
+          },
+          "after": {
+            "line": 12,
+            "count": 1
+          },
+          "section": "interface Props {"
+        },
+        {
+          "before": {
+            "line": 17,
+            "count": 1
+          },
+          "after": {
+            "line": 18,
+            "count": 1
+          },
+          "section": "const isMaktabahApp = () => typeof navigator !== 'undefined' && navigator.userAg"
+        },
+        {
+          "before": {
+            "line": 55,
+            "count": 1
+          },
+          "after": {
+            "line": 56,
+            "count": 1
+          },
+          "section": "export function GoogleLoginButton({ onSuccess }: Props) {"
+        },
+        {
+          "before": {
+            "line": 58,
+            "count": 1
+          },
+          "after": {
+            "line": 59,
+            "count": 1
+          },
+          "section": "export function GoogleLoginButton({ onSuccess }: Props) {"
+        },
+        {
+          "before": {
+            "line": 104,
+            "count": 1
+          },
+          "after": {
+            "line": 105,
+            "count": 1
+          },
+          "section": "export function GoogleLoginButton({ onSuccess }: Props) {"
+        }
+      ]
+    }
+  ]
+}
