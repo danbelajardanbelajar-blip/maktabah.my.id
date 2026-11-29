@@ -25,6 +25,8 @@ import { LogIn, Edit2, Trash2, Save, X, Search, ChevronLeft, ChevronRight, LogOu
 import { CategoryMergeModal } from './CategoryMergeModal';
 import { AdminDailyChart } from './AdminDailyChart';
 import { GoogleLoginButton } from './GoogleLoginButton';
+import { SubmissionConversationAction } from './SubmissionConversation';
+import type { SubmissionKind } from '../lib/submission-conversations';
 
 // ==================== TYPES ====================
 interface Category { id: number; name: string; catord: number; lvl: number; book_count: number; }
@@ -980,6 +982,20 @@ const EditPageView = ({ token, onLogout, book, pageRow, onSaved }: { token: stri
 };
 
 
+function AdminSubmissionReply({ item, kind, token, reload }: {
+  item: { id: number; email: string; can_reply: boolean; unread_replies: number; book_title?: string; message?: string; notes?: string; file_name?: string };
+  kind: SubmissionKind;
+  token: string;
+  reload: () => void;
+}) {
+  if (!item.can_reply) {
+    return <a href={`mailto:${encodeURIComponent(item.email || '').replace('%40', '@')}`} className="whitespace-nowrap rounded-lg px-2 py-1 text-sm font-semibold text-emerald-800 underline">Balas via email</a>;
+  }
+  const context = [item.message || item.notes, item.file_name].filter(Boolean).join('\n');
+  return <SubmissionConversationAction kind={kind} id={item.id} title={item.book_title || 'Feedback pengguna'}
+    context={context} unread={item.unread_replies} adminToken={token} onClose={reload} />;
+}
+
 // ==================== FEEDBACK VIEW ====================
 const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void }) => {
   const [data, setData] = useState<any[]>([]);
@@ -1000,15 +1016,21 @@ const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void
 
   const [currentPage, setCurrentPage] = useState(1);
   const [limit, setLimit] = useState(15);
+  const [stats, setStats] = useState({ total: 0, average: null as number | null, positive: 0, recent: 0 });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true);
-    const res = await adminFetch(token, () => webAPI.getFeedback(token), onLogout, setError);
-    if (res) setData(res.data || []);
+    const res = await adminFetch(token, () => webAPI.getFeedback(token, currentPage, limit), onLogout, setError);
+    if (res) {
+      setData(res.data || []);
+      if (res.stats) setStats(res.stats);
+      const lastPage = Math.max(1, Math.ceil((res.total || 0) / limit));
+      if (currentPage > lastPage) setCurrentPage(lastPage);
+    }
     setLoading(false);
-  }, [token]);
+  }, [token, currentPage, limit]);
   useEffect(() => { load(); }, [load]);
 
   const handleDelete = async (id: number) => {
@@ -1017,7 +1039,7 @@ const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void
     if (res && res.success) load();
   };
 
-  const paginated = data.slice((currentPage - 1) * limit, currentPage * limit);
+  const paginated = data;
   return (
     <div className="bg-white rounded-2xl shadow-sm border overflow-hidden">
       <div className="p-4 border-b bg-gray-50 font-bold flex items-center gap-2"><MessageSquare size={18} className="text-gray-500" /> Feedback Pengguna</div>
@@ -1025,19 +1047,19 @@ const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 p-4 border-b bg-white">
         <div className="flex items-center gap-3 p-3 rounded-xl border shadow-2xs bg-blue-50/50 border-blue-100">
           <div className="p-2.5 bg-blue-100 text-blue-700 rounded-lg"><MessageSquare size={20} /></div>
-          <div><div className="text-xs text-gray-500 font-medium">Total Feedback</div><div className="text-xl font-bold text-gray-800">{data.length}</div></div>
+          <div><div className="text-xs text-gray-500 font-medium">Total Feedback</div><div className="text-xl font-bold text-gray-800">{stats.total}</div></div>
         </div>
         <div className="flex items-center gap-3 p-3 rounded-xl border shadow-2xs bg-amber-50/50 border-amber-100">
           <div className="p-2.5 bg-amber-100 text-amber-700 rounded-lg"><Star size={20} /></div>
-          <div><div className="text-xs text-gray-500 font-medium">Rating Rata-rata</div><div className="text-xl font-bold text-gray-800">{data.length ? (data.reduce((acc, d) => acc + (Number(d.rating) || 0), 0) / data.length).toFixed(1) + ' / 5' : '-'}</div></div>
+          <div><div className="text-xs text-gray-500 font-medium">Rating Rata-rata</div><div className="text-xl font-bold text-gray-800">{stats.average === null ? '-' : stats.average.toFixed(1) + ' / 5'}</div></div>
         </div>
         <div className="flex items-center gap-3 p-3 rounded-xl border shadow-2xs bg-emerald-50/50 border-emerald-100">
           <div className="p-2.5 bg-emerald-100 text-emerald-700 rounded-lg"><ThumbsUp size={20} /></div>
-          <div><div className="text-xs text-gray-500 font-medium">Rating Positif (4-5★)</div><div className="text-xl font-bold text-gray-800">{data.filter(d => Number(d.rating) >= 4).length}</div></div>
+          <div><div className="text-xs text-gray-500 font-medium">Rating Positif (4-5★)</div><div className="text-xl font-bold text-gray-800">{stats.positive}</div></div>
         </div>
         <div className="flex items-center gap-3 p-3 rounded-xl border shadow-2xs bg-purple-50/50 border-purple-100">
           <div className="p-2.5 bg-purple-100 text-purple-700 rounded-lg"><Calendar size={20} /></div>
-          <div><div className="text-xs text-gray-500 font-medium">30 Hari Terakhir</div><div className="text-xl font-bold text-gray-800">{data.filter(d => { const t = new Date((d.created_at || '').replace(' ', 'T') + 'Z').getTime(); return !isNaN(t) && t >= Date.now() - 30 * 24 * 3600 * 1000; }).length}</div></div>
+          <div><div className="text-xs text-gray-500 font-medium">30 Hari Terakhir</div><div className="text-xl font-bold text-gray-800">{stats.recent}</div></div>
         </div>
       </div>
       {error && <div className="p-4"><ErrorBanner msg={error} onClose={() => setError('')} /></div>}
@@ -1054,7 +1076,7 @@ const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void
                   <td className="p-3">{d.email}</td>
                   <td className="p-3 font-bold text-amber-500">{d.rating}/5</td>
                   <td className="p-3 min-w-[300px]">{d.message}</td>
-                  <td className="p-3 text-center"><button onClick={() => handleDelete(d.id)} className="p-2 text-red-500 hover:bg-red-50 rounded-lg" title="Hapus"><Trash2 size={16}/></button></td>
+                  <td className="p-3 text-center whitespace-nowrap"><AdminSubmissionReply item={d} kind="feedback" token={token} reload={load} /><button aria-label="Hapus kiriman" onClick={() => handleDelete(d.id)} className="p-2 text-red-500 hover:bg-red-50 rounded-lg" title="Hapus"><Trash2 size={16}/></button></td>
                 </tr>
               ))}
               {data.length === 0 && <tr><td colSpan={5} className="p-8 text-center text-gray-500">Belum ada feedback.</td></tr>}
@@ -1064,7 +1086,7 @@ const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void
       </>
       )}
     
-      <Pagination page={currentPage} total={data.length} limit={limit} onLimitChange={(l: any) => { setLimit(l); setCurrentPage(1); }} onChange={(p: number) => setCurrentPage(p)} loading={loading} />
+      <Pagination page={currentPage} total={stats.total} limit={limit} onLimitChange={(l: any) => { setLimit(l); setCurrentPage(1); }} onChange={(p: number) => setCurrentPage(p)} loading={loading} />
     </div>
   );
 };
@@ -1089,15 +1111,21 @@ const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void
 
   const [currentPage, setCurrentPage] = useState(1);
   const [limit, setLimit] = useState(15);
+  const [stats, setStats] = useState({ total: 0, pending: 0, approved: 0, rejected: 0 });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true);
-    const res = await adminFetch(token, () => webAPI.getBookRequests(token), onLogout, setError);
-    if (res) setData(res.data || []);
+    const res = await adminFetch(token, () => webAPI.getBookRequests(token, currentPage, limit), onLogout, setError);
+    if (res) {
+      setData(res.data || []);
+      if (res.stats) setStats(res.stats);
+      const lastPage = Math.max(1, Math.ceil((res.total || 0) / limit));
+      if (currentPage > lastPage) setCurrentPage(lastPage);
+    }
     setLoading(false);
-  }, [token]);
+  }, [token, currentPage, limit]);
   useEffect(() => { load(); }, [load]);
 
   const handleDelete = async (id: number) => {
@@ -1110,7 +1138,7 @@ const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void
     if (res && res.success) load();
   };
 
-  const paginated = data.slice((currentPage - 1) * limit, currentPage * limit);
+  const paginated = data;
   return (
     <div className="bg-white rounded-2xl shadow-sm border overflow-hidden">
       <div className="p-4 border-b bg-gray-50 font-bold flex items-center gap-2"><BookPlus size={18} className="text-gray-500" /> Request Kitab</div>
@@ -1118,19 +1146,19 @@ const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 p-4 border-b bg-white">
         <div className="flex items-center gap-3 p-3 rounded-xl border shadow-2xs bg-blue-50/50 border-blue-100">
           <div className="p-2.5 bg-blue-100 text-blue-700 rounded-lg"><BookPlus size={20} /></div>
-          <div><div className="text-xs text-gray-500 font-medium">Total Permintaan</div><div className="text-xl font-bold text-gray-800">{data.length}</div></div>
+          <div><div className="text-xs text-gray-500 font-medium">Total Permintaan</div><div className="text-xl font-bold text-gray-800">{stats.total}</div></div>
         </div>
         <div className="flex items-center gap-3 p-3 rounded-xl border shadow-2xs bg-amber-50/50 border-amber-100">
           <div className="p-2.5 bg-amber-100 text-amber-700 rounded-lg"><Clock size={20} /></div>
-          <div><div className="text-xs text-gray-500 font-medium">Menunggu (Pending)</div><div className="text-xl font-bold text-amber-800">{data.filter(d => (d.status || 'pending') === 'pending').length}</div></div>
+          <div><div className="text-xs text-gray-500 font-medium">Menunggu (Pending)</div><div className="text-xl font-bold text-amber-800">{stats.pending}</div></div>
         </div>
         <div className="flex items-center gap-3 p-3 rounded-xl border shadow-2xs bg-emerald-50/50 border-emerald-100">
           <div className="p-2.5 bg-emerald-100 text-emerald-700 rounded-lg"><CheckCircle2 size={20} /></div>
-          <div><div className="text-xs text-gray-500 font-medium">Disetujui</div><div className="text-xl font-bold text-emerald-800">{data.filter(d => d.status === 'approved').length}</div></div>
+          <div><div className="text-xs text-gray-500 font-medium">Disetujui</div><div className="text-xl font-bold text-emerald-800">{stats.approved}</div></div>
         </div>
         <div className="flex items-center gap-3 p-3 rounded-xl border shadow-2xs bg-red-50/50 border-red-100">
           <div className="p-2.5 bg-red-100 text-red-700 rounded-lg"><XCircle size={20} /></div>
-          <div><div className="text-xs text-gray-500 font-medium">Ditolak</div><div className="text-xl font-bold text-red-800">{data.filter(d => d.status === 'rejected').length}</div></div>
+          <div><div className="text-xs text-gray-500 font-medium">Ditolak</div><div className="text-xl font-bold text-red-800">{stats.rejected}</div></div>
         </div>
       </div>
       {error && <div className="p-4"><ErrorBanner msg={error} onClose={() => setError('')} /></div>}
@@ -1154,7 +1182,7 @@ const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void
                       <option value="rejected">Ditolak</option>
                     </select>
                   </td>
-                  <td className="p-3 text-center"><button onClick={() => handleDelete(d.id)} className="p-2 text-red-500 hover:bg-red-50 rounded-lg"><Trash2 size={16}/></button></td>
+                  <td className="p-3 text-center whitespace-nowrap"><AdminSubmissionReply item={d} kind="book-request" token={token} reload={load} /><button aria-label="Hapus kiriman" onClick={() => handleDelete(d.id)} className="p-2 text-red-500 hover:bg-red-50 rounded-lg"><Trash2 size={16}/></button></td>
                 </tr>
               ))}
               {data.length === 0 && <tr><td colSpan={6} className="p-8 text-center text-gray-500">Belum ada request.</td></tr>}
@@ -1164,7 +1192,7 @@ const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void
       </>
       )}
     
-      <Pagination page={currentPage} total={data.length} limit={limit} onLimitChange={(l: any) => { setLimit(l); setCurrentPage(1); }} onChange={(p: number) => setCurrentPage(p)} loading={loading} />
+      <Pagination page={currentPage} total={stats.total} limit={limit} onLimitChange={(l: any) => { setLimit(l); setCurrentPage(1); }} onChange={(p: number) => setCurrentPage(p)} loading={loading} />
     </div>
   );
 };
@@ -1202,6 +1230,8 @@ const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v
       setData(res.data || []);
       setTotal(res.total ?? (res.data?.length || 0));
       if (res.stats) setStats(res.stats);
+      const lastPage = Math.max(1, Math.ceil((res.total || 0) / limit));
+      if (currentPage > lastPage) setCurrentPage(lastPage);
     }
     setLoading(false);
   }, [token, currentPage, limit]);
@@ -1280,7 +1310,7 @@ const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v
                       <option value="rejected">Ditolak</option>
                     </select>
                   </td>
-                  <td className="p-3 text-center"><button onClick={() => handleDelete(d.id)} className="p-2 text-red-500 hover:bg-red-50 rounded-lg"><Trash2 size={16}/></button></td>
+                  <td className="p-3 text-center whitespace-nowrap"><AdminSubmissionReply item={d} kind="book-submit" token={token} reload={load} /><button aria-label="Hapus kiriman" onClick={() => handleDelete(d.id)} className="p-2 text-red-500 hover:bg-red-50 rounded-lg"><Trash2 size={16}/></button></td>
                 </tr>
               ))}
               {data.length === 0 && <tr><td colSpan={7} className="p-8 text-center text-gray-500">Belum ada kiriman file.</td></tr>}

@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { cleanAttachmentName, contentDisposition, FILE_TYPES } from './message-attachments.js';
+import { submissionAdminColumns } from './submission-conversations.js';
 
 export const MAX_BOOK_SUBMIT_BYTES = 50 * 1024 * 1024;
 export const ALLOWED_BOOK_SUBMIT_EXTS = new Set(['.pdf', '.docx', '.doc']);
@@ -192,7 +193,9 @@ export function registerBookSubmissions(
 
       const data = stateDb
         .prepare(
-          'SELECT s.*, c.name as category_name FROM book_submissions s LEFT JOIN categories c ON s.category_id = c.id ORDER BY s.created_at DESC, s.id DESC LIMIT ? OFFSET ?'
+          `SELECT s.*, c.name AS category_name, ${submissionAdminColumns('book-submit', 's')}
+          FROM book_submissions s LEFT JOIN categories c ON s.category_id = c.id
+          ORDER BY unread_replies DESC, s.created_at DESC, s.id DESC LIMIT ? OFFSET ?`
         )
         .all(limit, offset);
       const totalRow = stateDb.prepare('SELECT COUNT(*) as total FROM book_submissions').get();

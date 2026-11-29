@@ -147,7 +147,7 @@ export function DesktopAccountMenu({ onNavigate, onReadBook }: Props) {
         document.body
       )}
 
-      <UserActivityModal open={activityOpen} user={user} onClose={() => setActivityOpen(false)} onReadBook={onReadBook} />
+      <UserActivityModal key={user?.id} open={activityOpen} user={user} onClose={() => setActivityOpen(false)} onReadBook={onReadBook} />
     </div>
   );
 }

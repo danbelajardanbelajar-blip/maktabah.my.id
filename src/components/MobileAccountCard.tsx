@@ -91,7 +91,7 @@ export function MobileAccountCard({ onNavigate, onReadBook }: Props) {
           </div>
         </div>
       )}
-      <UserActivityModal open={activityOpen} user={user} onClose={() => setActivityOpen(false)} onReadBook={onReadBook} />
+      <UserActivityModal key={user?.id} open={activityOpen} user={user} onClose={() => setActivityOpen(false)} onReadBook={onReadBook} />
     </section>
   );
 }

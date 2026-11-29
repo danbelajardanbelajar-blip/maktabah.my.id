@@ -4256,3 +4256,75 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-11-29-23-05-37-672c33.
 | 2026-11-29 23:03:34 +07:00 | `src/components/GoogleLoginButton.tsx` | 55–55 | 56–56 | export function GoogleLoginButton({ onSuccess }: Props) { | modified |
 | 2026-11-29 23:03:34 +07:00 | `src/components/GoogleLoginButton.tsx` | 58–58 | 59–59 | export function GoogleLoginButton({ onSuccess }: Props) { | modified |
 | 2026-11-29 23:03:34 +07:00 | `src/components/GoogleLoginButton.tsx` | 104–104 | 105–105 | export function GoogleLoginButton({ onSuccess }: Props) { | modified |
+
+## [2026-11-29 23:41:32 +07:00] — Balasan admin dan percakapan privat pada tiga jenis kiriman
+
+Waktu pencatatan: **2026-11-29 23:41:32 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `5f76e72`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --check lulus, 346 tes server lulus, oxlint modul baru lulus, TypeScript dan build produksi lulus, git diff --check lulus, uji HTTP terisolasi lulus untuk ketiga jenis kiriman (akses akun, balasan dua arah, status, dan tanda belum dibaca)
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-11-29-23-41-32-733343.json](docs/change-audit/2026-11-29-23-41-32-733343.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-11-29 23:40:05 +07:00 | `dist/assets/index-B709yPwg.css` | — | 1–2 | module/file | added |
+| waktu penghapusan tidak direkam | `dist/assets/index-quKQNBLT.css` | 1–2 | — | module/file | deleted |
+| 2026-11-29 23:40:05 +07:00 | `dist/assets/index.dev-BNz3stlK.js` | — | 1–27 | t, n, m, v, which, y, b, C | added |
+| 2026-11-29 23:40:05 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-11-29 23:34:53 +07:00 | `server/book-submissions.js` | — | 5–5 | import { cleanAttachmentName, contentDisposition, FILE_TYPES } from './message-a | modified |
+| 2026-11-29 23:34:53 +07:00 | `server/book-submissions.js` | 195–195 | 196–198 | export function registerBookSubmissions( | modified |
+| 2026-11-29 23:34:53 +07:00 | `server/google-auth.js` | — | 2–2 | import crypto from 'node:crypto'; | modified |
+| 2026-11-29 23:34:53 +07:00 | `server/google-auth.js` | — | 54–54 | export function ensureGoogleAuthSchema(stateDb) { | modified |
+| 2026-11-29 23:34:53 +07:00 | `server/google-auth.js` | 378–389 | 380–392 | export function registerGoogleAuth(app, { | modified |
+| 2026-11-29 23:34:53 +07:00 | `server/index.js` | — | 53–53 | import { registerBookSubmissions } from './book-submissions.js'; | modified |
+| 2026-11-29 23:34:53 +07:00 | `server/index.js` | — | 908–908 | registerBookSubmissions(app, { | modified |
+| 2026-11-29 23:34:53 +07:00 | `server/index.js` | 935–936 | 937–938 | app.get('/api/admin/feedback', requireAdmin, (req, res) => { | modified |
+| 2026-11-29 23:34:53 +07:00 | `server/index.js` | 938–940 | 940–946 | app.get('/api/admin/feedback', requireAdmin, (req, res) => { | modified |
+| 2026-11-29 23:34:53 +07:00 | `server/index.js` | 956–957 | 962–963 | app.get('/api/admin/book-requests', requireAdmin, (req, res) => { | modified |
+| 2026-11-29 23:34:53 +07:00 | `server/index.js` | 959–961 | 965–971 | app.get('/api/admin/book-requests', requireAdmin, (req, res) => { | modified |
+| 2026-11-29 23:39:48 +07:00 | `server/submission-conversations.js` | — | 1–180 | submissions, statuses, MAX_SUBMISSION_REPLY, MESSAGE_PAGE, ACTIVITY_PAGE, ensureSubmissionConversationSchema, deleteReplies, submissionUnreadColumn | added |
+| 2026-11-29 23:39:48 +07:00 | `server/submission-conversations.test.js` | — | 1–155 | kinds, tables, fixture, db, app, requireAdmin, server, call | added |
+| 2026-11-29 23:34:53 +07:00 | `src/api.ts` | 138–138 | 138–138 | export const webAPI = { | modified |
+| 2026-11-29 23:34:53 +07:00 | `src/api.ts` | 140–140 | 140–140 | export const webAPI = { | modified |
+| 2026-11-29 23:39:48 +07:00 | `src/components/Admin.tsx` | — | 28–29 | import { GoogleLoginButton } from './GoogleLoginButton'; | modified |
+| 2026-11-29 23:39:48 +07:00 | `src/components/Admin.tsx` | — | 985–998 | const EditPageView = ({ token, onLogout, book, pageRow, onSaved }: { token: stri | modified |
+| 2026-11-29 23:39:48 +07:00 | `src/components/Admin.tsx` | — | 1019–1019 | const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void | modified |
+| 2026-11-29 23:39:48 +07:00 | `src/components/Admin.tsx` | 1008–1009 | 1025–1031 | const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void | modified |
+| 2026-11-29 23:39:48 +07:00 | `src/components/Admin.tsx` | 1011–1011 | 1033–1033 | const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void | modified |
+| 2026-11-29 23:39:48 +07:00 | `src/components/Admin.tsx` | 1020–1020 | 1042–1042 | const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void | modified |
+| 2026-11-29 23:39:48 +07:00 | `src/components/Admin.tsx` | 1028–1028 | 1050–1050 | const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void | modified |
+| 2026-11-29 23:39:48 +07:00 | `src/components/Admin.tsx` | 1032–1032 | 1054–1054 | const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void | modified |
+| 2026-11-29 23:39:48 +07:00 | `src/components/Admin.tsx` | 1036–1036 | 1058–1058 | const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void | modified |
+| 2026-11-29 23:39:48 +07:00 | `src/components/Admin.tsx` | 1040–1040 | 1062–1062 | const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void | modified |
+| 2026-11-29 23:39:48 +07:00 | `src/components/Admin.tsx` | 1057–1057 | 1079–1079 | const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void | modified |
+| 2026-11-29 23:39:48 +07:00 | `src/components/Admin.tsx` | 1067–1067 | 1089–1089 | const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void | modified |
+| 2026-11-29 23:39:48 +07:00 | `src/components/Admin.tsx` | — | 1114–1114 | const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void | modified |
+| 2026-11-29 23:39:48 +07:00 | `src/components/Admin.tsx` | 1097–1098 | 1120–1126 | const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void | modified |
+| 2026-11-29 23:39:48 +07:00 | `src/components/Admin.tsx` | 1100–1100 | 1128–1128 | const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void | modified |
+| 2026-11-29 23:39:48 +07:00 | `src/components/Admin.tsx` | 1113–1113 | 1141–1141 | const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void | modified |
+| 2026-11-29 23:39:48 +07:00 | `src/components/Admin.tsx` | 1121–1121 | 1149–1149 | const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void | modified |
+| 2026-11-29 23:39:48 +07:00 | `src/components/Admin.tsx` | 1125–1125 | 1153–1153 | const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void | modified |
+| 2026-11-29 23:39:48 +07:00 | `src/components/Admin.tsx` | 1129–1129 | 1157–1157 | const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void | modified |
+| 2026-11-29 23:39:48 +07:00 | `src/components/Admin.tsx` | 1133–1133 | 1161–1161 | const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void | modified |
+| 2026-11-29 23:39:48 +07:00 | `src/components/Admin.tsx` | 1157–1157 | 1185–1185 | const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void | modified |
+| 2026-11-29 23:39:48 +07:00 | `src/components/Admin.tsx` | 1167–1167 | 1195–1195 | const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void | modified |
+| 2026-11-29 23:39:48 +07:00 | `src/components/Admin.tsx` | — | 1233–1234 | const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v | modified |
+| 2026-11-29 23:39:48 +07:00 | `src/components/Admin.tsx` | 1283–1283 | 1313–1313 | const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v | modified |
+| 2026-11-29 23:36:54 +07:00 | `src/components/DesktopAccountMenu.tsx` | 150–150 | 150–150 | export function DesktopAccountMenu({ onNavigate, onReadBook }: Props) { | modified |
+| 2026-11-29 23:36:54 +07:00 | `src/components/MobileAccountCard.tsx` | 94–94 | 94–94 | export function MobileAccountCard({ onNavigate, onReadBook }: Props) { | modified |
+| 2026-11-29 23:39:48 +07:00 | `src/components/SubmissionConversation.tsx` | — | 1–203 | MAX_REPLY, SubmissionConversation, dialog, bottom, titleId, url, token, previousSend | added |
+| 2026-11-29 23:38:44 +07:00 | `src/components/UserActivityModal.tsx` | 4–4 | 4–4 | import { X } from 'lucide-react'; | modified |
+| 2026-11-29 23:38:44 +07:00 | `src/components/UserActivityModal.tsx` | — | 6–8 | import type { AuthUser } from '../lib/user-auth'; | modified |
+| 2026-11-29 23:38:44 +07:00 | `src/components/UserActivityModal.tsx` | — | 17–93 | interface Props { | modified |
+| 2026-11-29 23:38:44 +07:00 | `src/components/UserActivityModal.tsx` | 15–15 | 95–97 | export function UserActivityModal({ open, user, onClose, onReadBook }: Props) { | modified |
+| 2026-11-29 23:38:44 +07:00 | `src/components/UserActivityModal.tsx` | 18–19 | 100–101 | export function UserActivityModal({ open, user, onClose, onReadBook }: Props) { | modified |
+| 2026-11-29 23:38:44 +07:00 | `src/components/UserActivityModal.tsx` | 21–38 | 103–113 | export function UserActivityModal({ open, user, onClose, onReadBook }: Props) { | modified |
+| 2026-11-29 23:38:44 +07:00 | `src/components/UserActivityModal.tsx` | 40–40 | 115–115 | export function UserActivityModal({ open, user, onClose, onReadBook }: Props) { | modified |
+| 2026-11-29 23:38:44 +07:00 | `src/components/UserActivityModal.tsx` | 43–45 | 118–120 | export function UserActivityModal({ open, user, onClose, onReadBook }: Props) { | modified |
+| 2026-11-29 23:38:44 +07:00 | `src/components/UserActivityModal.tsx` | 48–48 | 123–123 | export function UserActivityModal({ open, user, onClose, onReadBook }: Props) { | modified |
+| 2026-11-29 23:38:44 +07:00 | `src/components/UserActivityModal.tsx` | 50–50 | 125–125 | export function UserActivityModal({ open, user, onClose, onReadBook }: Props) { | modified |
+| 2026-11-29 23:38:44 +07:00 | `src/components/UserActivityModal.tsx` | 54–57 | 129–132 | export function UserActivityModal({ open, user, onClose, onReadBook }: Props) { | modified |
+| 2026-11-29 23:38:44 +07:00 | `src/components/UserActivityModal.tsx` | 59–118 | 134–136 | export function UserActivityModal({ open, user, onClose, onReadBook }: Props) { | modified |
+| 2026-11-29 23:38:44 +07:00 | `src/components/UserActivityModal.tsx` | — | 139–150 | export function UserActivityModal({ open, user, onClose, onReadBook }: Props) { | modified |
+| 2026-11-29 23:38:44 +07:00 | `src/components/UserActivityModal.tsx` | 124–124 | 154–154 | export function UserActivityModal({ open, user, onClose, onReadBook }: Props) { | modified |
+| 2026-11-29 23:38:44 +07:00 | `src/lib/submission-conversations.ts` | — | 1–41 | submissionFetch, response, result | added |

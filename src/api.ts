@@ -135,9 +135,9 @@ export const webAPI = {
     return waitForDeletion(token, await res.json(), onProgress);
   },
   // ===== ADMIN SUBMISSIONS =====
-  getFeedback: async (token: string, page = 1) => { const r = await fetch(`${API_BASE}/admin/feedback?page=${page}`, { headers: { 'Authorization': `Bearer ${token}` } }); return r.json(); },
+  getFeedback: async (token: string, page = 1, limit = 20) => { const r = await fetch(`${API_BASE}/admin/feedback?page=${page}&limit=${limit}`, { headers: { 'Authorization': `Bearer ${token}` } }); return r.json(); },
   deleteFeedback: async (token: string, id: number) => { const r = await fetch(`${API_BASE}/admin/feedback/${id}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } }); return r.json(); },
-  getBookRequests: async (token: string, page = 1) => { const r = await fetch(`${API_BASE}/admin/book-requests?page=${page}`, { headers: { 'Authorization': `Bearer ${token}` } }); return r.json(); },
+  getBookRequests: async (token: string, page = 1, limit = 20) => { const r = await fetch(`${API_BASE}/admin/book-requests?page=${page}&limit=${limit}`, { headers: { 'Authorization': `Bearer ${token}` } }); return r.json(); },
   updateBookRequestStatus: async (token: string, id: number, status: string) => { const r = await fetch(`${API_BASE}/admin/book-request/${id}`, { method: 'PUT', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ status }) }); return r.json(); },
   deleteBookRequest: async (token: string, id: number) => { const r = await fetch(`${API_BASE}/admin/book-request/${id}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } }); return r.json(); },
   getBookSubmissions: async (token: string, page = 1, limit = 20) => { const r = await fetch(`${API_BASE}/admin/book-submissions?page=${page}&limit=${limit}`, { headers: { 'Authorization': `Bearer ${token}` } }); return r.json(); },

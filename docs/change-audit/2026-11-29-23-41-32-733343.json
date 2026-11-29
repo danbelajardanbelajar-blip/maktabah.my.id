@@ -1,0 +1,1896 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-29 23:41:32 +07:00",
+  "title": "Balasan admin dan percakapan privat pada tiga jenis kiriman",
+  "baseCommit": "5f76e72edbd542dc2f65a4f8dad4384b2fcc30e3",
+  "checks": "node --check lulus, 346 tes server lulus, oxlint modul baru lulus, TypeScript dan build produksi lulus, git diff --check lulus, uji HTTP terisolasi lulus untuk ketiga jenis kiriman (akses akun, balasan dua arah, status, dan tanda belum dibaca)",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "dist/assets/index-B709yPwg.css",
+      "status": "added",
+      "lastFileModifiedAt": "2026-11-29 23:40:05 +07:00",
+      "stagedSha256": "3814bd396423bcb4886fe002948ee7b7e8d0388a3898acc48dd80e5b7bbac928",
+      "diffSha256": "8ff4cc5014ccf201b834ebdd1f18f16bbb227278510e78f68a88f4e6e65b1f24",
+      "symbols": [],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 2
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "dist/assets/index-quKQNBLT.css",
+      "status": "deleted",
+      "lastFileModifiedAt": null,
+      "stagedSha256": null,
+      "diffSha256": "45371dfeef6de0c7b78adc4a99402c566514a32cfb6a60bc1281658898b61065",
+      "symbols": [],
+      "hunks": [
+        {
+          "before": {
+            "line": 1,
+            "count": 2
+          },
+          "after": {
+            "line": 0,
+            "count": 0
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "dist/assets/index.dev-BNz3stlK.js",
+      "status": "added",
+      "lastFileModifiedAt": "2026-11-29 23:40:05 +07:00",
+      "stagedSha256": "2b780f5f38c7d70d742b6f7a1eae9ecb22f479303afa13d9bb5b94ddce63fec5",
+      "diffSha256": "ccc66419cb3d26a6ba6975122343c2b2a8dbe0aab83d739a93e4b839f57b503f",
+      "symbols": [
+        "t",
+        "n",
+        "m",
+        "v",
+        "which",
+        "y",
+        "b",
+        "C",
+        "E",
+        "D",
+        "O",
+        "k",
+        "j",
+        "M",
+        "N",
+        "P",
+        "F",
+        "r",
+        "o",
+        "c",
+        "ct",
+        "ut",
+        "dt",
+        "St",
+        "Ct",
+        "Et",
+        "Dt",
+        "Ot",
+        "kt",
+        "Mt",
+        "i",
+        "x",
+        "a",
+        "s",
+        "l",
+        "d",
+        "p",
+        "B",
+        "V",
+        "H",
+        "G",
+        "K",
+        "q",
+        "J",
+        "re",
+        "ae",
+        "oe",
+        "se",
+        "we",
+        "Oe",
+        "Me",
+        "Ne",
+        "Pe",
+        "Fe",
+        "Ie",
+        "Le",
+        "Re",
+        "ze",
+        "Be",
+        "Ve",
+        "He",
+        "Ue",
+        "We",
+        "Ge",
+        "Ke",
+        "nt",
+        "rt",
+        "it",
+        "at",
+        "ot",
+        "st",
+        "X",
+        "mt",
+        "ht",
+        "gt",
+        "_t",
+        "vt",
+        "yt",
+        "bt",
+        "xt",
+        "Tt",
+        "At",
+        "jt",
+        "Ft",
+        "It",
+        "Lt",
+        "Bt",
+        "Vt",
+        "Ut",
+        "Kt",
+        "Jt",
+        "Yt",
+        "nn",
+        "rn",
+        "an",
+        "on",
+        "sn",
+        "Tn",
+        "En",
+        "Z",
+        "Bn",
+        "Hn",
+        "Un",
+        "Q",
+        "Gn",
+        "Jn",
+        "Yn",
+        "Xn",
+        "tr",
+        "nr",
+        "rr",
+        "ir",
+        "ar",
+        "or",
+        "sr",
+        "lr",
+        "ur",
+        "dr",
+        "fr",
+        "pr",
+        "mr",
+        "br",
+        "xr",
+        "Tr",
+        "Fr",
+        "Br",
+        "Vr",
+        "Hr",
+        "Ur",
+        "Wr",
+        "Gr",
+        "qr",
+        "Jr",
+        "Yr",
+        "Xr",
+        "Zr",
+        "Qr",
+        "ei",
+        "ti",
+        "ni",
+        "ii",
+        "mi",
+        "hi",
+        "gi",
+        "_i",
+        "vi",
+        "Ti",
+        "Ei",
+        "Di",
+        "Oi",
+        "ki",
+        "Ai",
+        "ji",
+        "Fi",
+        "Ii",
+        "Li",
+        "Ri",
+        "zi",
+        "Bi",
+        "Vi",
+        "Hi",
+        "Ui",
+        "Wi",
+        "Yi",
+        "Xi",
+        "ta",
+        "na",
+        "ra",
+        "oa",
+        "sa",
+        "ca",
+        "pa",
+        "ma",
+        "ha",
+        "_a",
+        "va",
+        "xa",
+        "Sa",
+        "Ca",
+        "wa",
+        "u",
+        "f",
+        "h",
+        "Oa",
+        "ka",
+        "Aa",
+        "ja",
+        "Ma",
+        "Na",
+        "Fa",
+        "Ia",
+        "La",
+        "Ra",
+        "Va",
+        "Ha",
+        "Ua",
+        "Ka",
+        "qa",
+        "Ja",
+        "Ya",
+        "Xa",
+        "Qa",
+        "lo",
+        "uo",
+        "fo",
+        "po",
+        "mo",
+        "ho",
+        "go",
+        "_o",
+        "vo",
+        "yo",
+        "bo",
+        "xo",
+        "So",
+        "Co",
+        "wo",
+        "To",
+        "Eo",
+        "Do",
+        "Oo",
+        "ko",
+        "Ao",
+        "jo",
+        "Mo",
+        "No",
+        "Po",
+        "Fo",
+        "Io",
+        "Lo",
+        "Ro",
+        "zo",
+        "Bo",
+        "Vo",
+        "Ho",
+        "Uo",
+        "Wo",
+        "Go",
+        "Ko",
+        "qo",
+        "Jo",
+        "Yo",
+        "Xo",
+        "Zo",
+        "Qo",
+        "es",
+        "ts",
+        "ns",
+        "rs",
+        "is",
+        "as",
+        "os",
+        "ss",
+        "cs",
+        "ls",
+        "us",
+        "ds",
+        "fs",
+        "ps",
+        "ms",
+        "hs",
+        "gs",
+        "_s",
+        "vs",
+        "ys",
+        "bs",
+        "xs",
+        "Ss",
+        "Cs",
+        "ws",
+        "Ts",
+        "Es",
+        "Ds",
+        "Ms",
+        "Ps",
+        "Fs",
+        "Is",
+        "Ls",
+        "Rs",
+        "zs",
+        "Bs",
+        "Vs",
+        "Hs",
+        "Us",
+        "Ws",
+        "Gs",
+        "Js",
+        "Ys",
+        "Xs",
+        "Zs",
+        "Qs",
+        "ec",
+        "tc",
+        "nc",
+        "rc",
+        "ic",
+        "ac",
+        "oc",
+        "sc",
+        "cc",
+        "uc",
+        "dc",
+        "fc",
+        "pc",
+        "mc",
+        "hc",
+        "gc",
+        "_c",
+        "vc",
+        "yc",
+        "bc",
+        "xc",
+        "Sc",
+        "Cc",
+        "wc",
+        "Tc",
+        "Ec",
+        "Dc",
+        "Oc",
+        "kc",
+        "Ac",
+        "jc",
+        "Mc",
+        "Nc",
+        "Pc",
+        "Fc",
+        "Ic",
+        "Lc",
+        "Rc",
+        "zc",
+        "Bc",
+        "Vc",
+        "Hc",
+        "Uc",
+        "Wc",
+        "Xc",
+        "Zc",
+        "Qc",
+        "tl",
+        "nl",
+        "rl",
+        "il",
+        "al",
+        "ol",
+        "sl",
+        "ll",
+        "ul",
+        "dl",
+        "fl",
+        "pl",
+        "ml",
+        "hl",
+        "gl",
+        "_l",
+        "vl",
+        "yl",
+        "bl",
+        "Sl",
+        "Cl",
+        "wl",
+        "Tl",
+        "El",
+        "Dl",
+        "Ol",
+        "uu",
+        "du",
+        "fu",
+        "pu",
+        "mu",
+        "hu",
+        "gu",
+        "_u",
+        "vu",
+        "yu",
+        "bu",
+        "xu",
+        "Su",
+        "Cu",
+        "wu",
+        "Tu",
+        "Eu",
+        "Du",
+        "Ou",
+        "ku",
+        "Au",
+        "ju",
+        "Mu",
+        "Nu",
+        "Pu",
+        "Fu",
+        "Iu",
+        "Lu",
+        "Ru",
+        "zu",
+        "Bu",
+        "Vu",
+        "Hu",
+        "Uu",
+        "Wu",
+        "Gu",
+        "Ku",
+        "qu",
+        "Ju",
+        "td",
+        "nd",
+        "rd",
+        "id",
+        "ad",
+        "od",
+        "sd",
+        "cd",
+        "ld",
+        "ud",
+        "dd",
+        "fd",
+        "_d",
+        "vd",
+        "yd",
+        "xd",
+        "Sd",
+        "Cd",
+        "wd",
+        "Td",
+        "Ed",
+        "Dd",
+        "Ad",
+        "jd",
+        "Md",
+        "Nd",
+        "Pd",
+        "Fd",
+        "Id",
+        "Ld",
+        "Bd",
+        "Vd",
+        "Hd",
+        "Ud",
+        "Gd",
+        "Xd",
+        "Zd",
+        "Qd",
+        "ef",
+        "tf",
+        "nf",
+        "rf",
+        "af",
+        "of",
+        "sf",
+        "cf",
+        "uf",
+        "df",
+        "ff",
+        "pf",
+        "gf",
+        "vf",
+        "yf",
+        "xf",
+        "Sf",
+        "Cf",
+        "wf",
+        "Tf",
+        "Ef",
+        "Df",
+        "Of",
+        "kf",
+        "Af",
+        "jf",
+        "Mf",
+        "Nf",
+        "Pf",
+        "Ff",
+        "If",
+        "Lf",
+        "Rf",
+        "zf",
+        "Vf",
+        "Hf",
+        "Uf",
+        "Wf",
+        "Gf",
+        "qf",
+        "Jf",
+        "Xf",
+        "Zf",
+        "ep",
+        "tp",
+        "np",
+        "rp",
+        "ip",
+        "ap",
+        "op",
+        "cp",
+        "lp",
+        "up",
+        "dp",
+        "pp",
+        "mp",
+        "Cp",
+        "wp",
+        "Tp",
+        "Ep",
+        "Dp",
+        "Op",
+        "kp",
+        "Ap",
+        "Mp",
+        "Np",
+        "Pp",
+        "e",
+        "Fp",
+        "Ip",
+        "Rt",
+        "zt",
+        "Ht",
+        "Wt",
+        "qt",
+        "Xt",
+        "Zt",
+        "Qt",
+        "en",
+        "dn",
+        "fn",
+        "pn",
+        "mn",
+        "hn",
+        "gn",
+        "bn",
+        "xn",
+        "An",
+        "Mn",
+        "Nn",
+        "In",
+        "Ln",
+        "Rn",
+        "zn",
+        "Vn",
+        "Wn",
+        "er",
+        "cr",
+        "hr",
+        "gr",
+        "_r",
+        "vr",
+        "Cr",
+        "_",
+        "Dr",
+        "Or",
+        "kr",
+        "Mr",
+        "Ir",
+        "zr",
+        "ri",
+        "di",
+        "fi",
+        "pi",
+        "yi",
+        "bi",
+        "xi",
+        "Si",
+        "Ci",
+        "Ni",
+        "Pi",
+        "extends",
+        "Gi",
+        "Ki",
+        "qi",
+        "Ji",
+        "Zi",
+        "Qi",
+        "ea",
+        "ia",
+        "aa",
+        "ua",
+        "fa",
+        "Da",
+        "Pa",
+        "io",
+        "oo",
+        "co"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 27
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "dist/index.dev.html",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 23:40:05 +07:00",
+      "stagedSha256": "ee5c686931730f49391ffac850a371b62ce037a1d3bb0bbaf1ac9d2ea20e6ed2",
+      "diffSha256": "cc4034063b2c4a7e86438d01284288726eb4bc5eed6d4ee2d632d05fd743d12c",
+      "symbols": [],
+      "hunks": [
+        {
+          "before": {
+            "line": 63,
+            "count": 2
+          },
+          "after": {
+            "line": 63,
+            "count": 2
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "server/book-submissions.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 23:34:53 +07:00",
+      "stagedSha256": "8f7077db478c5e5b3e5e6267d8ce7e81c1f1f978656b2db2713a22c2e563656a",
+      "diffSha256": "a78f8561584d81f4736b484a7c294f84b0238d6006bffaf180b7abef27e340ac",
+      "symbols": [
+        "MAX_BOOK_SUBMIT_BYTES",
+        "ALLOWED_BOOK_SUBMIT_EXTS",
+        "VALID_SUBMISSION_STATUSES",
+        "startsWithBytes",
+        "isValidBookFileSignature",
+        "resolveSubmissionFilePath",
+        "baseName",
+        "root",
+        "full",
+        "parseBookSubmissionFile",
+        "ext",
+        "commaIndex",
+        "buffer",
+        "cleanName",
+        "registerBookSubmissions",
+        "ensureDbReady",
+        "name",
+        "bookTitle",
+        "bookAuthor",
+        "notes",
+        "rawCategoryId",
+        "fileData",
+        "fileName",
+        "parsedCategory",
+        "categoryId",
+        "parsed",
+        "diskFileName",
+        "user",
+        "stateDb",
+        "status",
+        "page",
+        "limit",
+        "offset",
+        "data",
+        "totalRow",
+        "statsRow",
+        "id",
+        "row",
+        "resolved",
+        "extKey",
+        "mime",
+        "downloadName"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 4,
+            "count": 0
+          },
+          "after": {
+            "line": 5,
+            "count": 1
+          },
+          "section": "import { cleanAttachmentName, contentDisposition, FILE_TYPES } from './message-a"
+        },
+        {
+          "before": {
+            "line": 195,
+            "count": 1
+          },
+          "after": {
+            "line": 196,
+            "count": 3
+          },
+          "section": "export function registerBookSubmissions("
+        }
+      ]
+    },
+    {
+      "file": "server/google-auth.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 23:34:53 +07:00",
+      "stagedSha256": "95b7d1bbbd3725d3e8d35bfaedb65218128f52ff254abe4dfaceaacb1ac3394b",
+      "diffSha256": "17fb201ac4c1b69d84be76a2e1cd525346c05892c42936957b0e2f0bb3a8c802",
+      "symbols": [
+        "DEFAULT_ADMIN_EMAILS",
+        "parseAdminEmails",
+        "list",
+        "ensureGoogleAuthSchema",
+        "verifyGoogleCredential",
+        "err",
+        "url",
+        "res",
+        "info",
+        "registerGoogleAuth",
+        "getClientId",
+        "getClientSecret",
+        "getAdminEmails",
+        "oauthStates",
+        "appAuthCodes",
+        "pruneExpired",
+        "now",
+        "issueSessionForProfile",
+        "existing",
+        "isEnvAdmin",
+        "role",
+        "isAdmin",
+        "user",
+        "userToken",
+        "resolveCallbackUrl",
+        "configured",
+        "host",
+        "proto",
+        "resolveUserFromToken",
+        "stateDb",
+        "extractBearer",
+        "header",
+        "optionalUser",
+        "requireUser",
+        "clientId",
+        "clientSecret",
+        "state",
+        "redirectUri",
+        "authUrl",
+        "code",
+        "tokenRes",
+        "tokenData",
+        "detail",
+        "profile",
+        "session",
+        "exchangeCode",
+        "deepLink",
+        "entry",
+        "token",
+        "adminToken",
+        "rows",
+        "incoming",
+        "upsert",
+        "bookId",
+        "title",
+        "author",
+        "rawPageId",
+        "pageId",
+        "part",
+        "page",
+        "ts",
+        "userId",
+        "result",
+        "feedback",
+        "requests",
+        "submissions"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 1,
+            "count": 0
+          },
+          "after": {
+            "line": 2,
+            "count": 1
+          },
+          "section": "import crypto from 'node:crypto';"
+        },
+        {
+          "before": {
+            "line": 52,
+            "count": 0
+          },
+          "after": {
+            "line": 54,
+            "count": 1
+          },
+          "section": "export function ensureGoogleAuthSchema(stateDb) {"
+        },
+        {
+          "before": {
+            "line": 378,
+            "count": 12
+          },
+          "after": {
+            "line": 380,
+            "count": 13
+          },
+          "section": "export function registerGoogleAuth(app, {"
+        }
+      ]
+    },
+    {
+      "file": "server/index.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 23:34:53 +07:00",
+      "stagedSha256": "90fa737220947e261e007bc3399d6deb00a63024fa8a9acab15f92fd61448be3",
+      "diffSha256": "555b67abaab64038ba5436e0679a1f622272f8bcc9683c1a3f1ee6ad68aec681",
+      "symbols": [
+        "__filename",
+        "__dirname",
+        "logPath",
+        "stripHarakat",
+        "generateWordVariations",
+        "chars",
+        "alefs",
+        "ya",
+        "ha",
+        "buildFtsMatch",
+        "cleanQuery",
+        "isQuoted",
+        "safeQuery",
+        "words",
+        "getPhraseVariations",
+        "vars",
+        "phrases",
+        "andParts",
+        "buildLikeMatch",
+        "app",
+        "port",
+        "localExportMode",
+        "transferRuntime",
+        "rootDir",
+        "path3",
+        "path1",
+        "tambDbPath",
+        "tafsirDbPath",
+        "askCache",
+        "invalidateLibraryCache",
+        "scheduleSearchPolicyScan",
+        "insert",
+        "safeTambPath",
+        "row",
+        "safeTafsirPath",
+        "logTables",
+        "booksMeta",
+        "libraryActivity",
+        "authorsUnion",
+        "pagesUnion",
+        "titlesUnion",
+        "totalBooks",
+        "totalCategories",
+        "limit",
+        "data",
+        "unique",
+        "result",
+        "q",
+        "activeTokens",
+        "requireAdmin",
+        "authHeader",
+        "token",
+        "googleAuth",
+        "placeholders",
+        "stats",
+        "today",
+        "todayStartSql",
+        "count",
+        "days",
+        "dailyMap",
+        "sevenDaysStartSql",
+        "rows",
+        "visitorMessages",
+        "cats",
+        "id",
+        "info",
+        "page",
+        "offset",
+        "catId",
+        "query",
+        "total",
+        "rowaStore",
+        "authorStore",
+        "authorService",
+        "bookId",
+        "pageNum",
+        "pageId",
+        "uploadDir",
+        "user",
+        "status",
+        "scope",
+        "rawQuery",
+        "targetBookId",
+        "excludedBookIds",
+        "results",
+        "bookStmt",
+        "book",
+        "pagesStmt",
+        "pages",
+        "buffer",
+        "handlePdfExport",
+        "html",
+        "stmt",
+        "countStmt",
+        "totalRow",
+        "currentPageId",
+        "current",
+        "nextPartRow",
+        "prevPartRow",
+        "asMatn",
+        "asSharh",
+        "relations",
+        "surahId",
+        "rowaDb",
+        "rowaId",
+        "rowaExists",
+        "selected",
+        "titleBooks",
+        "url",
+        "response",
+        "dataArray",
+        "archiveQ",
+        "bookSeoService",
+        "directorySeo",
+        "sitemapSeo",
+        "distPath",
+        "httpServer"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 52,
+            "count": 0
+          },
+          "after": {
+            "line": 53,
+            "count": 1
+          },
+          "section": "import { registerBookSubmissions } from './book-submissions.js';"
+        },
+        {
+          "before": {
+            "line": 906,
+            "count": 0
+          },
+          "after": {
+            "line": 908,
+            "count": 1
+          },
+          "section": "registerBookSubmissions(app, {"
+        },
+        {
+          "before": {
+            "line": 935,
+            "count": 2
+          },
+          "after": {
+            "line": 937,
+            "count": 2
+          },
+          "section": "app.get('/api/admin/feedback', requireAdmin, (req, res) => {"
+        },
+        {
+          "before": {
+            "line": 938,
+            "count": 3
+          },
+          "after": {
+            "line": 940,
+            "count": 7
+          },
+          "section": "app.get('/api/admin/feedback', requireAdmin, (req, res) => {"
+        },
+        {
+          "before": {
+            "line": 956,
+            "count": 2
+          },
+          "after": {
+            "line": 962,
+            "count": 2
+          },
+          "section": "app.get('/api/admin/book-requests', requireAdmin, (req, res) => {"
+        },
+        {
+          "before": {
+            "line": 959,
+            "count": 3
+          },
+          "after": {
+            "line": 965,
+            "count": 7
+          },
+          "section": "app.get('/api/admin/book-requests', requireAdmin, (req, res) => {"
+        }
+      ]
+    },
+    {
+      "file": "server/submission-conversations.js",
+      "status": "added",
+      "lastFileModifiedAt": "2026-11-29 23:39:48 +07:00",
+      "stagedSha256": "7b90f0e2085e4714e942dd06ff34878ab8b572f8177fae70c759584fd6ce016f",
+      "diffSha256": "f94548d2be697d4a4f23e324814834b03beb7b1cd2fec152110e24d1050e4354",
+      "symbols": [
+        "submissions",
+        "statuses",
+        "MAX_SUBMISSION_REPLY",
+        "MESSAGE_PAGE",
+        "ACTIVITY_PAGE",
+        "ensureSubmissionConversationSchema",
+        "deleteReplies",
+        "submissionUnreadColumn",
+        "submissionAdminColumns",
+        "submissionPage",
+        "page",
+        "listSubmissionActivity",
+        "data",
+        "total",
+        "positiveId",
+        "id",
+        "registerSubmissionConversations",
+        "isAdmin",
+        "otherSide",
+        "base",
+        "authenticate",
+        "withSubmission",
+        "db",
+        "submission",
+        "legacy",
+        "before",
+        "thread",
+        "messages",
+        "hasMore",
+        "canReply",
+        "through",
+        "bound",
+        "body",
+        "status",
+        "requestId",
+        "send",
+        "current",
+        "existing",
+        "message",
+        "result"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 180
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "server/submission-conversations.test.js",
+      "status": "added",
+      "lastFileModifiedAt": "2026-11-29 23:39:48 +07:00",
+      "stagedSha256": "b82dcf7bf1886a532b30f1f37a0f880231c17a94e7effa3db5a677805813384b",
+      "diffSha256": "289c863868e93f577121e7474bbcd3beab4cf92d392818237c05d5bca9a18a98",
+      "symbols": [
+        "kinds",
+        "tables",
+        "fixture",
+        "db",
+        "app",
+        "requireAdmin",
+        "server",
+        "call",
+        "response",
+        "thread",
+        "reply",
+        "userPath",
+        "adminPath",
+        "status",
+        "send",
+        "adminReply",
+        "activity",
+        "current",
+        "userThread",
+        "secondAdminReply",
+        "visitorReply",
+        "adminSummary",
+        "admin",
+        "user",
+        "first",
+        "insert",
+        "insertReply",
+        "path",
+        "page1",
+        "page2"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 155
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "src/api.ts",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 23:34:53 +07:00",
+      "stagedSha256": "45a844aec54a469546c30ed16e8d6ba3206b75fa3879d7e4abfa744728730a75",
+      "diffSha256": "f5c3c530c3dd26907b9e47311bfc560ae1e17a3e234e3e6a9d91457387be63ac",
+      "symbols": [
+        "API_BASE",
+        "fetchAPI",
+        "headers",
+        "res",
+        "errObj",
+        "fetchQuran",
+        "controller",
+        "cancel",
+        "timer",
+        "deletionStorageKey",
+        "rememberDeletion",
+        "waitForDeletion",
+        "progress",
+        "response",
+        "webAPI",
+        "json",
+        "err",
+        "r",
+        "blob",
+        "disp",
+        "utf8Match",
+        "plainMatch",
+        "url",
+        "a",
+        "params",
+        "data",
+        "qs",
+        "o"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 138,
+            "count": 1
+          },
+          "after": {
+            "line": 138,
+            "count": 1
+          },
+          "section": "export const webAPI = {"
+        },
+        {
+          "before": {
+            "line": 140,
+            "count": 1
+          },
+          "after": {
+            "line": 140,
+            "count": 1
+          },
+          "section": "export const webAPI = {"
+        }
+      ]
+    },
+    {
+      "file": "src/components/Admin.tsx",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 23:39:48 +07:00",
+      "stagedSha256": "8e3b28b030c623df4620494007ef650c51c6111afc30a4c935c2f7f6ed773719",
+      "diffSha256": "613baea680e4a70f1904821d5a7c13f1299509ee5a5de88ab1bd19dab63e3f5c",
+      "symbols": [
+        "downloadCSV",
+        "keys",
+        "csvContent",
+        "blob",
+        "link",
+        "url",
+        "SelectionBar",
+        "adminFetch",
+        "Pagination",
+        "totalPages",
+        "ErrorBanner",
+        "LoginForm",
+        "dialogRef",
+        "handleSubmit",
+        "res",
+        "useDeletionFeedback",
+        "locked",
+        "run",
+        "message",
+        "recoveryCallback",
+        "feedback",
+        "CategoriesView",
+        "toggleAll",
+        "newSel",
+        "toggleOne",
+        "n",
+        "deletion",
+        "current",
+        "load",
+        "filtered",
+        "handleEdit",
+        "handleDelete",
+        "paginated",
+        "handleBulkDelete",
+        "ids",
+        "bookCount",
+        "handleCreateCategory",
+        "BooksView",
+        "handleBulkMove",
+        "handleSearch",
+        "handleCreateBook",
+        "PagesView",
+        "handleDeletePage",
+        "handleCreatePage",
+        "nextPageNum",
+        "EditPageView",
+        "fetch",
+        "handleSave",
+        "AdminSubmissionReply",
+        "context",
+        "FeedbackView",
+        "lastPage",
+        "RequestsView",
+        "handleStatus",
+        "SubmissionsView",
+        "handleDownload",
+        "getAskLogStatus",
+        "stage",
+        "stageLabel",
+        "refCount",
+        "resp",
+        "surrenderPhrases",
+        "isSurrender",
+        "LogsView",
+        "filters",
+        "filterKey",
+        "readyPreview",
+        "hasFilter",
+        "timer",
+        "controller",
+        "remove",
+        "count",
+        "choose",
+        "reset",
+        "askStatus",
+        "AdminDashboard",
+        "drawerRef",
+        "requestId",
+        "restoreRef",
+        "route",
+        "nested",
+        "setView",
+        "previous",
+        "category",
+        "book",
+        "page",
+        "old",
+        "hash",
+        "restore",
+        "fetchStats",
+        "inbox",
+        "breadcrumb",
+        "goBack",
+        "Admin",
+        "sync"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 27,
+            "count": 0
+          },
+          "after": {
+            "line": 28,
+            "count": 2
+          },
+          "section": "import { GoogleLoginButton } from './GoogleLoginButton';"
+        },
+        {
+          "before": {
+            "line": 982,
+            "count": 0
+          },
+          "after": {
+            "line": 985,
+            "count": 14
+          },
+          "section": "const EditPageView = ({ token, onLogout, book, pageRow, onSaved }: { token: stri"
+        },
+        {
+          "before": {
+            "line": 1002,
+            "count": 0
+          },
+          "after": {
+            "line": 1019,
+            "count": 1
+          },
+          "section": "const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void"
+        },
+        {
+          "before": {
+            "line": 1008,
+            "count": 2
+          },
+          "after": {
+            "line": 1025,
+            "count": 7
+          },
+          "section": "const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void"
+        },
+        {
+          "before": {
+            "line": 1011,
+            "count": 1
+          },
+          "after": {
+            "line": 1033,
+            "count": 1
+          },
+          "section": "const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void"
+        },
+        {
+          "before": {
+            "line": 1020,
+            "count": 1
+          },
+          "after": {
+            "line": 1042,
+            "count": 1
+          },
+          "section": "const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void"
+        },
+        {
+          "before": {
+            "line": 1028,
+            "count": 1
+          },
+          "after": {
+            "line": 1050,
+            "count": 1
+          },
+          "section": "const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void"
+        },
+        {
+          "before": {
+            "line": 1032,
+            "count": 1
+          },
+          "after": {
+            "line": 1054,
+            "count": 1
+          },
+          "section": "const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void"
+        },
+        {
+          "before": {
+            "line": 1036,
+            "count": 1
+          },
+          "after": {
+            "line": 1058,
+            "count": 1
+          },
+          "section": "const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void"
+        },
+        {
+          "before": {
+            "line": 1040,
+            "count": 1
+          },
+          "after": {
+            "line": 1062,
+            "count": 1
+          },
+          "section": "const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void"
+        },
+        {
+          "before": {
+            "line": 1057,
+            "count": 1
+          },
+          "after": {
+            "line": 1079,
+            "count": 1
+          },
+          "section": "const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void"
+        },
+        {
+          "before": {
+            "line": 1067,
+            "count": 1
+          },
+          "after": {
+            "line": 1089,
+            "count": 1
+          },
+          "section": "const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void"
+        },
+        {
+          "before": {
+            "line": 1091,
+            "count": 0
+          },
+          "after": {
+            "line": 1114,
+            "count": 1
+          },
+          "section": "const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void"
+        },
+        {
+          "before": {
+            "line": 1097,
+            "count": 2
+          },
+          "after": {
+            "line": 1120,
+            "count": 7
+          },
+          "section": "const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void"
+        },
+        {
+          "before": {
+            "line": 1100,
+            "count": 1
+          },
+          "after": {
+            "line": 1128,
+            "count": 1
+          },
+          "section": "const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void"
+        },
+        {
+          "before": {
+            "line": 1113,
+            "count": 1
+          },
+          "after": {
+            "line": 1141,
+            "count": 1
+          },
+          "section": "const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void"
+        },
+        {
+          "before": {
+            "line": 1121,
+            "count": 1
+          },
+          "after": {
+            "line": 1149,
+            "count": 1
+          },
+          "section": "const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void"
+        },
+        {
+          "before": {
+            "line": 1125,
+            "count": 1
+          },
+          "after": {
+            "line": 1153,
+            "count": 1
+          },
+          "section": "const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void"
+        },
+        {
+          "before": {
+            "line": 1129,
+            "count": 1
+          },
+          "after": {
+            "line": 1157,
+            "count": 1
+          },
+          "section": "const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void"
+        },
+        {
+          "before": {
+            "line": 1133,
+            "count": 1
+          },
+          "after": {
+            "line": 1161,
+            "count": 1
+          },
+          "section": "const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void"
+        },
+        {
+          "before": {
+            "line": 1157,
+            "count": 1
+          },
+          "after": {
+            "line": 1185,
+            "count": 1
+          },
+          "section": "const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void"
+        },
+        {
+          "before": {
+            "line": 1167,
+            "count": 1
+          },
+          "after": {
+            "line": 1195,
+            "count": 1
+          },
+          "section": "const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void"
+        },
+        {
+          "before": {
+            "line": 1204,
+            "count": 0
+          },
+          "after": {
+            "line": 1233,
+            "count": 2
+          },
+          "section": "const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v"
+        },
+        {
+          "before": {
+            "line": 1283,
+            "count": 1
+          },
+          "after": {
+            "line": 1313,
+            "count": 1
+          },
+          "section": "const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v"
+        }
+      ]
+    },
+    {
+      "file": "src/components/DesktopAccountMenu.tsx",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 23:36:54 +07:00",
+      "stagedSha256": "842e04ee677e12063ed5127d9feb8962c33759ca594c292a893cf26a6e580af4",
+      "diffSha256": "d53cd21062f09c7a33f484672a704a8af3d28abdfaa5243ae9fdf93991f5e0b6",
+      "symbols": [
+        "DesktopAccountMenu",
+        "menuRef",
+        "sync",
+        "token",
+        "onDown",
+        "handleLogout",
+        "adminToken"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 150,
+            "count": 1
+          },
+          "after": {
+            "line": 150,
+            "count": 1
+          },
+          "section": "export function DesktopAccountMenu({ onNavigate, onReadBook }: Props) {"
+        }
+      ]
+    },
+    {
+      "file": "src/components/MobileAccountCard.tsx",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 23:36:54 +07:00",
+      "stagedSha256": "be21b559085a908f53b544a0d2adc89b4faaa2ab559e1823d0d7a3cc9b4fdcd7",
+      "diffSha256": "5832a04dd50b30e4e06c16b4f8f5e282a6c8d378c1e0ca82b5083765d98035f9",
+      "symbols": [
+        "MobileAccountCard",
+        "sync",
+        "handleLogout",
+        "token",
+        "adminToken"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 94,
+            "count": 1
+          },
+          "after": {
+            "line": 94,
+            "count": 1
+          },
+          "section": "export function MobileAccountCard({ onNavigate, onReadBook }: Props) {"
+        }
+      ]
+    },
+    {
+      "file": "src/components/SubmissionConversation.tsx",
+      "status": "added",
+      "lastFileModifiedAt": "2026-11-29 23:39:48 +07:00",
+      "stagedSha256": "54d6559ab614fff1f8ab6b7cdbe7bb17f418349006a09c1af4364d4e0a048a1d",
+      "diffSha256": "f60c65da2431c671ff119fe6dd83e2cb6262d0f3adbf7408518a71c8713e44ac",
+      "symbols": [
+        "MAX_REPLY",
+        "SubmissionConversation",
+        "dialog",
+        "bottom",
+        "titleId",
+        "url",
+        "token",
+        "previousSend",
+        "onMarkedRead",
+        "latestMessageId",
+        "node",
+        "controller",
+        "through",
+        "loadEarlier",
+        "before",
+        "earlier",
+        "send",
+        "body",
+        "nextStatus",
+        "key",
+        "requestId",
+        "result",
+        "SubmissionConversationAction"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 203
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "src/components/UserActivityModal.tsx",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-11-29 23:38:44 +07:00",
+      "stagedSha256": "b81fe467fb957485acf23b0f9c49a1e182b5fa9c40e4382cb038cfe61ec4af01",
+      "diffSha256": "b6be28397f90a7379db58248d8188b2585db677e56f1b149479ec50ee5bfe4b7",
+      "symbols": [
+        "PAGE_SIZE",
+        "SubmissionHistory",
+        "loadPage",
+        "result",
+        "markRead",
+        "UserActivityModal",
+        "controller"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 4,
+            "count": 1
+          },
+          "after": {
+            "line": 4,
+            "count": 1
+          },
+          "section": "import { X } from 'lucide-react';"
+        },
+        {
+          "before": {
+            "line": 5,
+            "count": 0
+          },
+          "after": {
+            "line": 6,
+            "count": 3
+          },
+          "section": "import type { AuthUser } from '../lib/user-auth';"
+        },
+        {
+          "before": {
+            "line": 13,
+            "count": 0
+          },
+          "after": {
+            "line": 17,
+            "count": 77
+          },
+          "section": "interface Props {"
+        },
+        {
+          "before": {
+            "line": 15,
+            "count": 1
+          },
+          "after": {
+            "line": 95,
+            "count": 3
+          },
+          "section": "export function UserActivityModal({ open, user, onClose, onReadBook }: Props) {"
+        },
+        {
+          "before": {
+            "line": 18,
+            "count": 2
+          },
+          "after": {
+            "line": 100,
+            "count": 2
+          },
+          "section": "export function UserActivityModal({ open, user, onClose, onReadBook }: Props) {"
+        },
+        {
+          "before": {
+            "line": 21,
+            "count": 18
+          },
+          "after": {
+            "line": 103,
+            "count": 11
+          },
+          "section": "export function UserActivityModal({ open, user, onClose, onReadBook }: Props) {"
+        },
+        {
+          "before": {
+            "line": 40,
+            "count": 1
+          },
+          "after": {
+            "line": 115,
+            "count": 1
+          },
+          "section": "export function UserActivityModal({ open, user, onClose, onReadBook }: Props) {"
+        },
+        {
+          "before": {
+            "line": 43,
+            "count": 3
+          },
+          "after": {
+            "line": 118,
+            "count": 3
+          },
+          "section": "export function UserActivityModal({ open, user, onClose, onReadBook }: Props) {"
+        },
+        {
+          "before": {
+            "line": 48,
+            "count": 1
+          },
+          "after": {
+            "line": 123,
+            "count": 1
+          },
+          "section": "export function UserActivityModal({ open, user, onClose, onReadBook }: Props) {"
+        },
+        {
+          "before": {
+            "line": 50,
+            "count": 1
+          },
+          "after": {
+            "line": 125,
+            "count": 1
+          },
+          "section": "export function UserActivityModal({ open, user, onClose, onReadBook }: Props) {"
+        },
+        {
+          "before": {
+            "line": 54,
+            "count": 4
+          },
+          "after": {
+            "line": 129,
+            "count": 4
+          },
+          "section": "export function UserActivityModal({ open, user, onClose, onReadBook }: Props) {"
+        },
+        {
+          "before": {
+            "line": 59,
+            "count": 60
+          },
+          "after": {
+            "line": 134,
+            "count": 3
+          },
+          "section": "export function UserActivityModal({ open, user, onClose, onReadBook }: Props) {"
+        },
+        {
+          "before": {
+            "line": 120,
+            "count": 0
+          },
+          "after": {
+            "line": 139,
+            "count": 12
+          },
+          "section": "export function UserActivityModal({ open, user, onClose, onReadBook }: Props) {"
+        },
+        {
+          "before": {
+            "line": 124,
+            "count": 1
+          },
+          "after": {
+            "line": 154,
+            "count": 1
+          },
+          "section": "export function UserActivityModal({ open, user, onClose, onReadBook }: Props) {"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/submission-conversations.ts",
+      "status": "added",
+      "lastFileModifiedAt": "2026-11-29 23:38:44 +07:00",
+      "stagedSha256": "cdcf69eeba82b44f31c105c7811b1a2be2f45a91fbb785d7e9fa56e6c8e88585",
+      "diffSha256": "3cf8185dc7e57837c74b8101dcba33f6f86f725e9e787424aff749a40f4e0c00",
+      "symbols": [
+        "submissionFetch",
+        "response",
+        "result"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 41
+          },
+          "section": "module/file"
+        }
+      ]
+    }
+  ]
+}

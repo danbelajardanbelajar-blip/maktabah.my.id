@@ -50,6 +50,7 @@ import { ensureGoogleAuthSchema, registerGoogleAuth } from './google-auth.js';
 import { registerAdminUsers } from './admin-users.js';
 import { mergeCategories } from './category-merge.js';
 import { registerBookSubmissions } from './book-submissions.js';
+import { registerSubmissionConversations, submissionAdminColumns, submissionPage } from './submission-conversations.js';
 
 
 const __filename = fileURLToPath(import.meta.url);
@@ -904,6 +905,7 @@ registerBookSubmissions(app, {
 });
 
 
+registerSubmissionConversations(app, { getStateDb: () => stateDb, requireAdmin, requireUser: googleAuth.requireUser });
 
 // ========= USER SUBMISSIONS =========
 app.post('/api/feedback', googleAuth.requireUser, (req, res) => {
@@ -932,12 +934,16 @@ app.post('/api/book-request', googleAuth.requireUser, (req, res) => {
 app.get('/api/admin/feedback', requireAdmin, (req, res) => {
   if (!db) return res.status(500).json({ error: 'Database not loaded. Reason: ' + (dbError || 'Not found at ' + dbPath) });
   try {
-    const page = parseInt(req.query.page) || 1;
-    const limit = 20;
+    const page = submissionPage(req.query.page, 1);
+    const limit = Math.min(100, submissionPage(req.query.limit, 20));
     const offset = (page - 1) * limit;
-    const data = stateDb.prepare('SELECT * FROM feedback ORDER BY created_at DESC LIMIT ? OFFSET ?').all(limit, offset);
-    const total = stateDb.prepare('SELECT COUNT(*) as total FROM feedback').get().total;
-    res.json({ data, total, page, limit });
+    const data = stateDb.prepare(`SELECT f.*, ${submissionAdminColumns('feedback', 'f')}
+      FROM feedback f ORDER BY unread_replies DESC, f.created_at DESC, f.id DESC LIMIT ? OFFSET ?`).all(limit, offset);
+    const stats = stateDb.prepare(`SELECT COUNT(*) AS total, AVG(COALESCE(rating, 0)) AS average,
+      COUNT(*) FILTER (WHERE rating >= 4) AS positive,
+      COUNT(*) FILTER (WHERE created_at >= datetime('now', '-30 days')) AS recent
+      FROM feedback`).get();
+    res.json({ data, total: stats.total, page, limit, stats });
   } catch (error) { res.status(500).json({ error: error.message }); }
 });
 
@@ -953,12 +959,16 @@ app.delete('/api/admin/feedback/:id', requireAdmin, (req, res) => {
 app.get('/api/admin/book-requests', requireAdmin, (req, res) => {
   if (!db) return res.status(500).json({ error: 'Database not loaded. Reason: ' + (dbError || 'Not found at ' + dbPath) });
   try {
-    const page = parseInt(req.query.page) || 1;
-    const limit = 20;
+    const page = submissionPage(req.query.page, 1);
+    const limit = Math.min(100, submissionPage(req.query.limit, 20));
     const offset = (page - 1) * limit;
-    const data = stateDb.prepare('SELECT r.*, c.name as category_name FROM book_requests r LEFT JOIN categories c ON r.category_id = c.id ORDER BY r.created_at DESC LIMIT ? OFFSET ?').all(limit, offset);
-    const total = stateDb.prepare('SELECT COUNT(*) as total FROM book_requests').get().total;
-    res.json({ data, total, page, limit });
+    const data = stateDb.prepare(`SELECT r.*, c.name AS category_name, ${submissionAdminColumns('book-request', 'r')}
+      FROM book_requests r LEFT JOIN categories c ON r.category_id = c.id ORDER BY unread_replies DESC, r.created_at DESC, r.id DESC LIMIT ? OFFSET ?`).all(limit, offset);
+    const stats = stateDb.prepare(`SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE COALESCE(status, 'pending') = 'pending') AS pending,
+      COUNT(*) FILTER (WHERE status = 'approved') AS approved,
+      COUNT(*) FILTER (WHERE status = 'rejected') AS rejected
+      FROM book_requests`).get();
+    res.json({ data, total: stats.total, page, limit, stats });
   } catch (error) { res.status(500).json({ error: error.message }); }
 });
 

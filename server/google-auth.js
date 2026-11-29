@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { ensureSubmissionConversationSchema, listSubmissionActivity, submissionPage } from './submission-conversations.js';
 
 const DEFAULT_ADMIN_EMAILS = ['zenhkm@gmail.com'];
 
@@ -50,6 +51,7 @@ export function ensureGoogleAuthSchema(stateDb) {
       stateDb.exec(`ALTER TABLE ${tbl} ADD COLUMN user_id INTEGER;`);
     } catch {}
   }
+  ensureSubmissionConversationSchema(stateDb);
 }
 
 export async function verifyGoogleCredential(credential, { clientId, fetchImpl = fetch }) {
@@ -375,18 +377,19 @@ export function registerGoogleAuth(app, {
 
   app.get('/api/user/activity', requireUser, (req, res) => {
     const stateDb = getStateDb();
-    const uid = req.user.id;
-    const email = req.user.email;
-    const feedback = stateDb.prepare(
-      'SELECT id, message, rating, created_at FROM feedback WHERE user_id = ? OR lower(email) = ? ORDER BY created_at DESC LIMIT 30'
-    ).all(uid, email);
-    const book_requests = stateDb.prepare(
-      'SELECT id, book_title, book_author, status, created_at FROM book_requests WHERE user_id = ? OR lower(email) = ? ORDER BY created_at DESC LIMIT 30'
-    ).all(uid, email);
-    const book_submissions = stateDb.prepare(
-      'SELECT id, book_title, book_author, file_name, status, created_at FROM book_submissions WHERE user_id = ? OR lower(email) = ? ORDER BY created_at DESC LIMIT 30'
-    ).all(uid, email);
-    res.json({ feedback, book_requests, book_submissions });
+    const userId = req.user.id;
+    res.set('Cache-Control', 'no-store');
+    if (req.query.kind !== undefined) {
+      const result = listSubmissionActivity(stateDb, req.query.kind, userId, submissionPage(req.query.page, 1));
+      return result ? res.json(result) : res.status(400).json({ error: 'Jenis kiriman tidak valid.' });
+    }
+    const feedback = listSubmissionActivity(stateDb, 'feedback', userId);
+    const requests = listSubmissionActivity(stateDb, 'book-request', userId);
+    const submissions = listSubmissionActivity(stateDb, 'book-submit', userId);
+    res.json({
+      feedback: feedback.data, book_requests: requests.data, book_submissions: submissions.data,
+      totals: { feedback: feedback.total, 'book-request': requests.total, 'book-submit': submissions.total },
+    });
   });
 
   return { optionalUser, requireUser };
