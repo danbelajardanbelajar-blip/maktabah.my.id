@@ -189,6 +189,7 @@ export function retrieveAiCandidates(db, question, additional = false, catalogue
   };
   const statements = Object.fromEntries(schemas.map(schema => [schema, {
     rank: db.prepare(`SELECT rowid,bm25(pages_fts) AS score FROM ${schema}.pages_fts WHERE pages_fts MATCH ?${within(schema)} ORDER BY bm25(pages_fts) LIMIT ${AI_CANDIDATE_LIMIT}`),
+    rankFast: db.prepare(`SELECT rowid,0 AS score FROM ${schema}.pages_fts WHERE pages_fts MATCH ?${within(schema)} LIMIT ${AI_CANDIDATE_LIMIT}`),
     detail: db.prepare(`SELECT b.bkid,b.bk AS title,p.id AS pageId,p.part AS juz,p.page,p.nass FROM ${schema}.pages p JOIN ${schema}.books_meta b ON b.bkid=p.book_id WHERE p.rowid=?`),
     next: db.prepare(`SELECT b.bkid,b.bk AS title,p.id AS pageId,p.part AS juz,p.page,p.nass FROM ${schema}.pages p JOIN ${schema}.books_meta b ON b.bkid=p.book_id WHERE p.book_id=? AND p.id>? ORDER BY p.id LIMIT 1`),
   }]));
@@ -202,11 +203,11 @@ export function retrieveAiCandidates(db, question, additional = false, catalogue
   // mentions him inside another scholar's biography (al-Tirmidhi's teachers) ranks below it.
   const entryPattern = anchors.length ? new RegExp(`(?:هو|ترجمة|اسمه|نسبه)\\s*:?\\s*(?:\\S+\\s+){0,4}?(?:${anchorSource})`, 'u') : null;
   // Excerpts are passages of the stored page text (no FTS snippet), so verifiedReferences can match them exactly.
-  const search = (match, { requireAnchor = false } = {}) => {
+  const search = (match, { requireAnchor = false, fast = false } = {}) => {
     const found = [];
     for (const schema of schemas) {
-      const { rank, detail, next } = statements[schema];
-      for (const { rowid, score } of rank.all(match)) {
+      const { rank, rankFast, detail, next } = statements[schema];
+      for (const { rowid, score } of (fast ? rankFast : rank).all(match)) {
         const row = detail.get(rowid);
         if (!row) continue;
         const text = sourceText(row.nass), quality = pageQuality(text);
@@ -244,8 +245,10 @@ export function retrieveAiCandidates(db, question, additional = false, catalogue
   // NEAR keeps the aspect word next to the topic (حكم صلاة الجماعة), not anywhere on a long page.
   if (aspects.length) passes.push(search('(' + aspects.map(word => `NEAR(${quoted([...terms, word]).join(' ')}, 10)`).join(' OR ') + ')' + (constraint ? ' AND ' + constraint : ''), { requireAnchor }));
   let pages = search(base(' AND '), { requireAnchor });
-  // Inside one named book any of the words is a useful hit.
-  if (!pages.length && (terms.length > 1 || focus)) pages = search(base(' OR '), { requireAnchor });
+  // Only run unranked fast OR when there are Arabic terms or a topic constraint (skips slow Indonesian-only OR scans).
+  if (!pages.length && terms.length > 1 && (constraint || terms.some(t => /[\u0600-\u06ff]/.test(t)))) {
+    pages = search(base(' OR '), { requireAnchor, fast: true });
+  }
   passes.push(pages);
   const seen = new Set();
   const ranked = passes.flat().filter(r => { const id = `${r.bkid}:${r.pageId}`; if (seen.has(id)) return false; seen.add(id); return true; });

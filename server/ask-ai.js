@@ -225,9 +225,9 @@ export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd
         const { direct, turats } = parseDualKeywords(translated.text);
         const directRefs = direct ? await retrieveEligible(direct) : [];
         const turatsRefs = turats && turats !== direct && searchRemaining() > 3000 ? await retrieveEligible(turats) : [];
-        const expanded = [...directRefs, ...turatsRefs].filter((r,i,all)=>all.findIndex(x=>x.bkid===r.bkid&&x.pageId===r.pageId)===i);
+        const expanded = [...turatsRefs, ...directRefs].filter((r,i,all)=>all.findIndex(x=>x.bkid===r.bkid&&x.pageId===r.pageId)===i);
         arabicReferences=expanded;
-        references=[...directRefs.slice(0,4),...turatsRefs.slice(0,4),...references.slice(0,4),...expanded,...references].filter((r,i,all)=>all.findIndex(x=>x.bkid===r.bkid&&x.pageId===r.pageId)===i).slice(0,8);
+        references=[...turatsRefs.slice(0,4),...directRefs.slice(0,4),...references.slice(0,4),...expanded,...references].filter((r,i,all)=>all.findIndex(x=>x.bkid===r.bkid&&x.pageId===r.pageId)===i).slice(0,8);
       }
       // Arabic question whose wording is not the books' own term (صلاة بلا إمام → صلاة المنفرد): one search with
       // standard fiqh/hadith terms written by the model. Searched at most once; a failure here keeps the first result.

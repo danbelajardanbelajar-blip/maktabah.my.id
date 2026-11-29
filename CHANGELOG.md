@@ -4147,3 +4147,20 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-11-29-18-56-41-722ade.
 |---|---|---|---|---|---|
 | 2026-11-29 18:56:21 +07:00 | `server/ai-retrieval.js` | — | 148–151 | export function retrieveAiCandidates(db, question, additional = false, catalogue | modified |
 | 2026-11-29 18:56:21 +07:00 | `server/ai-retrieval.js` | — | 154–182 | export function retrieveAiCandidates(db, question, additional = false, catalogue | modified |
+
+## [2026-11-29 19:11:10 +07:00] — Tanya AI: hindari bm25 pada fallback OR global dan prioritaskan istilah turats
+
+Waktu pencatatan: **2026-11-29 19:11:10 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `c225250`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: 60/60 test AI lulus, lint 0 error
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-11-29-19-11-10-3518d2.json](docs/change-audit/2026-11-29-19-11-10-3518d2.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-11-29 19:10:42 +07:00 | `server/ai-retrieval.js` | — | 192–192 | export function retrieveAiCandidates(db, question, additional = false, catalogue | modified |
+| 2026-11-29 19:10:42 +07:00 | `server/ai-retrieval.js` | 205–205 | 206–206 | export function retrieveAiCandidates(db, question, additional = false, catalogue | modified |
+| 2026-11-29 19:10:42 +07:00 | `server/ai-retrieval.js` | 208–209 | 209–210 | export function retrieveAiCandidates(db, question, additional = false, catalogue | modified |
+| 2026-11-29 19:10:42 +07:00 | `server/ai-retrieval.js` | 247–248 | 248–251 | export function retrieveAiCandidates(db, question, additional = false, catalogue | modified |
+| 2026-11-29 19:10:44 +07:00 | `server/ask-ai.js` | 228–228 | 228–228 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-11-29 19:10:44 +07:00 | `server/ask-ai.js` | 230–230 | 230–230 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
