@@ -4384,3 +4384,28 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-11-30-07-05-13-1d850e.
 | 2026-11-30 07:02:13 +07:00 | `src/components/SearchAutocompleteInput.tsx` | 388–388 | — | export const SearchAutocompleteInput: React.FC<SearchAutocompleteInputProps> = ( | modified |
 | 2026-11-30 07:02:42 +07:00 | `src/components/SearchHistoryPanel.tsx` | — | 1–32 | SearchHistoryPanel | added |
 | 2026-11-30 07:02:42 +07:00 | `src/lib/search-history.ts` | — | 1–53 | STORAGE_KEY, UPDATE_EVENT, getLocalSearches, raw, parsed, setLocalSearches, saveLocalSearch, clean | added |
+
+## [2026-11-30 20:35:41 +07:00] — Buka detail Tinjau Relasi Penulis dalam modal
+
+Waktu pencatatan: **2026-11-30 20:35:41 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `fa7a831`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: TypeScript dan build produksi lulus, sintaks aset JS dan whitespace staged lulus, lint 0 error (1 peringatan lama), 25 tes regresi lulus, Chrome headless 390/1280 px dengan API uji memverifikasi modal, Escape, posisi daftar dan fokus, pemuatan, galat dan muat ulang, respons lama, pencarian penulis, serta simpan keputusan.
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-11-30-20-35-41-0b0100.json](docs/change-audit/2026-11-30-20-35-41-0b0100.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| waktu penghapusan tidak direkam | `dist/assets/index-CEW03TC3.css` | 1–2 | — | module/file | deleted |
+| 2026-11-30 20:34:20 +07:00 | `dist/assets/index-U2PPoXpw.css` | — | 1–2 | module/file | added |
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-BTSaXLTL.js` | 1–27 | — | module/file | deleted |
+| 2026-11-30 20:34:20 +07:00 | `dist/assets/index.dev-CRz1LBVM.js` | — | 1–27 | t, n, m, v, which, y, b, C | added |
+| 2026-11-30 20:34:20 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-11-30 20:33:54 +07:00 | `src/components/AuthorReview.tsx` | 1–1 | 1–1 | date, AuthorReview, detailId, dialogRef, openerRef, titleId, dialog, request | modified |
+| 2026-11-30 20:33:54 +07:00 | `src/components/AuthorReview.tsx` | 14–14 | 14–27 | export function AuthorReview({token,onLogout}:{token:string;onLogout:()=>void}) | modified |
+| 2026-11-30 20:33:54 +07:00 | `src/components/AuthorReview.tsx` | 36–38 | 49–74 | export function AuthorReview({token,onLogout}:{token:string;onLogout:()=>void}) | modified |
+| 2026-11-30 20:33:54 +07:00 | `src/components/AuthorReview.tsx` | 41–42 | 77–88 | export function AuthorReview({token,onLogout}:{token:string;onLogout:()=>void}) | modified |
+| 2026-11-30 20:33:54 +07:00 | `src/components/AuthorReview.tsx` | 45–47 | 91–121 | export function AuthorReview({token,onLogout}:{token:string;onLogout:()=>void}) | modified |
+| 2026-11-30 20:33:54 +07:00 | `src/components/AuthorReview.tsx` | 50–50 | 124–128 | export function AuthorReview({token,onLogout}:{token:string;onLogout:()=>void}) | modified |
+| 2026-11-30 20:33:54 +07:00 | `src/components/AuthorReview.tsx` | 86–86 | 164–164 | export function AuthorReview({token,onLogout}:{token:string;onLogout:()=>void}) | modified |
+| 2026-11-30 20:33:54 +07:00 | `src/components/AuthorReview.tsx` | 121–121 | 199–199 | export function AuthorReview({token,onLogout}:{token:string;onLogout:()=>void}) | modified |
+| 2026-11-30 20:33:54 +07:00 | `src/components/AuthorReview.tsx` | 160–172 | 238–268 | export function AuthorReview({token,onLogout}:{token:string;onLogout:()=>void}) | modified |
