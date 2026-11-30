@@ -4409,3 +4409,20 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-11-30-20-35-41-0b0100.
 | 2026-11-30 20:33:54 +07:00 | `src/components/AuthorReview.tsx` | 86–86 | 164–164 | export function AuthorReview({token,onLogout}:{token:string;onLogout:()=>void}) | modified |
 | 2026-11-30 20:33:54 +07:00 | `src/components/AuthorReview.tsx` | 121–121 | 199–199 | export function AuthorReview({token,onLogout}:{token:string;onLogout:()=>void}) | modified |
 | 2026-11-30 20:33:54 +07:00 | `src/components/AuthorReview.tsx` | 160–172 | 238–268 | export function AuthorReview({token,onLogout}:{token:string;onLogout:()=>void}) | modified |
+
+## [2026-12-01 06:34:12 +07:00] — Hapus dua teks petunjuk dari bilah tindakan pembaca kitab
+
+Waktu pencatatan: **2026-12-01 06:34:12 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `6915d4f`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: TypeScript dan build produksi lulus, node --check aset JS dan git diff --check lulus, lint 0 error (8 peringatan lama), 14 tes regresi lulus, Chrome headless 390/1280 px dengan API uji memeriksa tiga tombol, kedua cara membuka bithaqah, serta jelaskan dan terjemahkan teks pilihan dan seluruh halaman.
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-01-06-34-12-6fc0c3.json](docs/change-audit/2026-12-01-06-34-12-6fc0c3.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-01 06:32:48 +07:00 | `dist/assets/index-Dqx2mBVG.css` | — | 1–2 | module/file | added |
+| waktu penghapusan tidak direkam | `dist/assets/index-U2PPoXpw.css` | 1–2 | — | module/file | deleted |
+| 2026-12-01 06:32:48 +07:00 | `dist/assets/index.dev-BCbBgbLc.js` | — | 1–27 | t, n, m, v, which, y, b, C | added |
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-CRz1LBVM.js` | 1–27 | — | module/file | deleted |
+| 2026-12-01 06:32:48 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-01 06:32:24 +07:00 | `src/components/ReaderModal.tsx` | 516–517 | — | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |

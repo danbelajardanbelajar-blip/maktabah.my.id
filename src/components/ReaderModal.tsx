@@ -513,8 +513,6 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
               <button type="button" disabled={loading||aiBusy} onMouseDown={e=>e.preventDefault()} onClick={()=>askPage('explain')} className="min-h-11 rounded-xl px-4 py-2 bg-emerald-700 text-white text-sm font-semibold disabled:opacity-40">Jelaskan halaman ini</button>
               <button type="button" disabled={loading||aiBusy} onMouseDown={e=>e.preventDefault()} onClick={()=>askPage('translate')} className="min-h-11 rounded-xl px-4 py-2 border border-emerald-700 text-emerald-800 text-sm font-semibold disabled:opacity-40">Terjemahkan halaman ini</button>
               <button type="button" disabled={!selectedNarrator||loading} onMouseDown={e=>e.preventDefault()} onClick={()=>openRowa(selectedNarrator)} className="min-h-11 rounded-xl border px-4 py-2 text-sm font-semibold disabled:opacity-40">Bithaqah perawi pilihan</button>
-              <p className="basis-full text-xs text-gray-500">Nama bergaris bawah membuka bithaqah. Untuk nama pendek yang belum tertaut, pilih namanya lalu tekan Bithaqah perawi pilihan.</p>
-              <p className="basis-full text-xs text-gray-500">Pilih teks untuk membahas bagian tertentu, atau gunakan seluruh halaman.</p>
             </div>
             {aiRequest&&!loading&&aiRequest.source?.bookId===bookId&&aiRequest.source?.pageId===currentPage.id&&<ReaderAiPanel request={aiRequest} onBusyChange={onAiBusy} onClose={closeAi} onShowSource={()=>readingTextRef.current?.scrollIntoView({block:'start'})}/>}
             <div className="p-4 md:p-8 lg:p-12 flex-1">
