@@ -833,8 +833,11 @@ app.put('/api/admin/book/:id', requireAdmin, (req, res) => {
     const { bk, cat, inf } = req.body;
     const bookId = parseInt(req.params.id);
     const info = db.prepare(`UPDATE books_meta SET bk = ?, cat = ?, inf = ? WHERE bkid = ?`).run(bk, cat || null, inf || null, bookId);
-    if (info.changes > 0) res.json({ success: true });
-    else res.status(404).json({ error: 'Book not found' });
+    if (info.changes > 0) {
+      invalidateBookSeo();
+      invalidateSitemapSeo();
+      res.json({ success: true });
+    } else res.status(404).json({ error: 'Book not found' });
   } catch (error) { res.status(500).json({ error: error.message }); }
 });
 

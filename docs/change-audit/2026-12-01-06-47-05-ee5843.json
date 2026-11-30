@@ -1,0 +1,425 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-01 06:47:05 +07:00",
+  "title": "Sitemap kitab mengikuti katalog secara otomatis dan menambah file per 40.000 judul",
+  "baseCommit": "6d1488cb1368dad05de746ae7ee3209874216920",
+  "checks": "Sintaks Node.js, TypeScript, dan git diff --check lulus. Lint 0 error dengan peringatan lama pada server/index.js. Total 60 tes SEO dan mutasi katalog lulus, termasuk tambah/edit/hapus tanpa restart, refresh cache lima menit, deduplikasi edisi, pembagian 40.002 judul, dan status maintenance.",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "server/index.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-01 06:45:18 +07:00",
+      "stagedSha256": "0cba7ae965b8909ecb7506ab2cf408df7c3d5f6a59c9d7d1aa6094c7a370e604",
+      "diffSha256": "ff0e752c94d9c7efc8877fdee4182b48039d69a8e1589e2038dae5d48196ff65",
+      "symbols": [
+        "__filename",
+        "__dirname",
+        "logPath",
+        "stripHarakat",
+        "generateWordVariations",
+        "chars",
+        "alefs",
+        "ya",
+        "ha",
+        "buildFtsMatch",
+        "cleanQuery",
+        "isQuoted",
+        "safeQuery",
+        "words",
+        "getPhraseVariations",
+        "vars",
+        "phrases",
+        "andParts",
+        "buildLikeMatch",
+        "app",
+        "port",
+        "localExportMode",
+        "transferRuntime",
+        "rootDir",
+        "path3",
+        "path1",
+        "tambDbPath",
+        "tafsirDbPath",
+        "askCache",
+        "invalidateLibraryCache",
+        "scheduleSearchPolicyScan",
+        "insert",
+        "safeTambPath",
+        "row",
+        "safeTafsirPath",
+        "logTables",
+        "booksMeta",
+        "libraryActivity",
+        "authorsUnion",
+        "pagesUnion",
+        "titlesUnion",
+        "totalBooks",
+        "totalCategories",
+        "limit",
+        "data",
+        "unique",
+        "result",
+        "q",
+        "activeTokens",
+        "requireAdmin",
+        "authHeader",
+        "token",
+        "googleAuth",
+        "placeholders",
+        "stats",
+        "today",
+        "todayStartSql",
+        "count",
+        "days",
+        "dailyMap",
+        "sevenDaysStartSql",
+        "rows",
+        "visitorMessages",
+        "cats",
+        "id",
+        "info",
+        "page",
+        "offset",
+        "catId",
+        "query",
+        "total",
+        "rowaStore",
+        "authorStore",
+        "authorService",
+        "bookId",
+        "pageNum",
+        "pageId",
+        "uploadDir",
+        "user",
+        "status",
+        "scope",
+        "rawQuery",
+        "targetBookId",
+        "excludedBookIds",
+        "results",
+        "bookStmt",
+        "book",
+        "pagesStmt",
+        "pages",
+        "buffer",
+        "handlePdfExport",
+        "html",
+        "stmt",
+        "countStmt",
+        "totalRow",
+        "currentPageId",
+        "current",
+        "nextPartRow",
+        "prevPartRow",
+        "asMatn",
+        "asSharh",
+        "relations",
+        "surahId",
+        "rowaDb",
+        "rowaId",
+        "rowaExists",
+        "selected",
+        "titleBooks",
+        "url",
+        "response",
+        "dataArray",
+        "archiveQ",
+        "bookSeoService",
+        "directorySeo",
+        "sitemapSeo",
+        "distPath",
+        "httpServer"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 836,
+            "count": 2
+          },
+          "after": {
+            "line": 836,
+            "count": 5
+          },
+          "section": "app.put('/api/admin/book/:id', requireAdmin, (req, res) => {"
+        }
+      ]
+    },
+    {
+      "file": "server/seo-sitemap.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-01 06:45:18 +07:00",
+      "stagedSha256": "933b1b8d44fb87931283ce91eb7987cb98a70e923eff1198cc47d8bc847637ff",
+      "diffSha256": "bbb2a4caddfb6c7979d6acbc78c5a5fcefbeef7d2977437faee95e6964b2f3db",
+      "symbols": [
+        "escapeXml",
+        "buildSitemapIndexXml",
+        "base",
+        "body",
+        "BOOKS_PER_SITEMAP",
+        "BOOK_CACHE_MS",
+        "FIRST_BOOK_SITEMAP",
+        "registerSitemapRoutes",
+        "cache",
+        "assertReady",
+        "err",
+        "respondXml",
+        "xml",
+        "sendXml",
+        "getBookSitemaps",
+        "now",
+        "books",
+        "seen",
+        "urls",
+        "files",
+        "total",
+        "path",
+        "start",
+        "db",
+        "bookFiles",
+        "resAuthors",
+        "curated",
+        "list",
+        "rowaDb",
+        "rows",
+        "fallback",
+        "name",
+        "cats"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 1,
+            "count": 1
+          },
+          "after": {
+            "line": 0,
+            "count": 0
+          },
+          "section": "module/file"
+        },
+        {
+          "before": {
+            "line": 35,
+            "count": 22
+          },
+          "after": {
+            "line": 34,
+            "count": 3
+          },
+          "section": "export function buildSitemapIndexXml(siteUrl = DEFAULT_SITE_URL, paths = []) {"
+        },
+        {
+          "before": {
+            "line": 58,
+            "count": 7
+          },
+          "after": {
+            "line": 37,
+            "count": 0
+          },
+          "section": "const POPULAR_CURATED_PATTERNS = ["
+        },
+        {
+          "before": {
+            "line": 74,
+            "count": 0
+          },
+          "after": {
+            "line": 48,
+            "count": 1
+          },
+          "section": "export function registerSitemapRoutes(app, {"
+        },
+        {
+          "before": {
+            "line": 89,
+            "count": 1
+          },
+          "after": {
+            "line": 63,
+            "count": 1
+          },
+          "section": "export function registerSitemapRoutes(app, {"
+        },
+        {
+          "before": {
+            "line": 91,
+            "count": 3
+          },
+          "after": {
+            "line": 65,
+            "count": 2
+          },
+          "section": "export function registerSitemapRoutes(app, {"
+        },
+        {
+          "before": {
+            "line": 95,
+            "count": 1
+          },
+          "after": {
+            "line": 68,
+            "count": 1
+          },
+          "section": "export function registerSitemapRoutes(app, {"
+        },
+        {
+          "before": {
+            "line": 97,
+            "count": 1
+          },
+          "after": {
+            "line": 70,
+            "count": 1
+          },
+          "section": "export function registerSitemapRoutes(app, {"
+        },
+        {
+          "before": {
+            "line": 107,
+            "count": 11
+          },
+          "after": {
+            "line": 80,
+            "count": 45
+          },
+          "section": "export function registerSitemapRoutes(app, {"
+        },
+        {
+          "before": {
+            "line": 132,
+            "count": 63
+          },
+          "after": {
+            "line": 139,
+            "count": 3
+          },
+          "section": "export function registerSitemapRoutes(app, {"
+        },
+        {
+          "before": {
+            "line": 261,
+            "count": 1
+          },
+          "after": {
+            "line": 208,
+            "count": 4
+          },
+          "section": "export function registerSitemapRoutes(app, {"
+        }
+      ]
+    },
+    {
+      "file": "server/seo-sitemap.test.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-01 06:46:01 +07:00",
+      "stagedSha256": "975fd9a3f1d0f353a991a219c11dfd58f0c8b7af68e2ff904d3bdf2b221f6370",
+      "diffSha256": "c91a1a766b31e1c821a81065f38a6231856ac4eb3b9cb02c572ba1c394fbd60f",
+      "symbols": [
+        "createSitemapFixture",
+        "db",
+        "rowaDb",
+        "authorService",
+        "app",
+        "ctrl",
+        "server",
+        "base",
+        "fixture",
+        "get",
+        "indexRes",
+        "indexXml",
+        "subRes",
+        "initialBooks",
+        "updatedBooks",
+        "clock",
+        "readBooks",
+        "response",
+        "updated",
+        "index",
+        "first",
+        "second",
+        "booksRes"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 11,
+            "count": 0
+          },
+          "after": {
+            "line": 12,
+            "count": 1
+          },
+          "section": "function createSitemapFixture(t, { maintenance = false } = {}) {"
+        },
+        {
+          "before": {
+            "line": 32,
+            "count": 1
+          },
+          "after": {
+            "line": 33,
+            "count": 1
+          },
+          "section": "function createSitemapFixture(t, { maintenance = false } = {}) {"
+        },
+        {
+          "before": {
+            "line": 57,
+            "count": 1
+          },
+          "after": {
+            "line": 58,
+            "count": 1
+          },
+          "section": "function createSitemapFixture(t, { maintenance = false } = {}) {"
+        },
+        {
+          "before": {
+            "line": 82,
+            "count": 2
+          },
+          "after": {
+            "line": 83,
+            "count": 3
+          },
+          "section": "test('sitemap index and all 5 curated pilot sub-sitemaps return valid XML and in"
+        },
+        {
+          "before": {
+            "line": 84,
+            "count": 0
+          },
+          "after": {
+            "line": 87,
+            "count": 20
+          },
+          "section": "test('dynamic sub-sitemaps return 503 during maintenance', async (t) => {"
+        },
+        {
+          "before": {
+            "line": 85,
+            "count": 0
+          },
+          "after": {
+            "line": 108,
+            "count": 34
+          },
+          "section": "test('dynamic sub-sitemaps return 503 during maintenance', async (t) => {"
+        },
+        {
+          "before": {
+            "line": 88,
+            "count": 0
+          },
+          "after": {
+            "line": 145,
+            "count": 1
+          },
+          "section": "test('dynamic sub-sitemaps return 503 during maintenance', async (t) => {"
+        }
+      ]
+    }
+  ]
+}

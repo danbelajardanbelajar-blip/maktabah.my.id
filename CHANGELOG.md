@@ -4426,3 +4426,33 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-01-06-34-12-6fc0c3.
 | waktu penghapusan tidak direkam | `dist/assets/index.dev-CRz1LBVM.js` | 1–27 | — | module/file | deleted |
 | 2026-12-01 06:32:48 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
 | 2026-12-01 06:32:24 +07:00 | `src/components/ReaderModal.tsx` | 516–517 | — | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+
+## [2026-12-01 06:47:05 +07:00] — Sitemap kitab mengikuti katalog secara otomatis dan menambah file per 40.000 judul
+
+Waktu pencatatan: **2026-12-01 06:47:05 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `6d1488c`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: Sintaks Node.js, TypeScript, dan git diff --check lulus. Lint 0 error dengan peringatan lama pada server/index.js. Total 60 tes SEO dan mutasi katalog lulus, termasuk tambah/edit/hapus tanpa restart, refresh cache lima menit, deduplikasi edisi, pembagian 40.002 judul, dan status maintenance.
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-01-06-47-05-ee5843.json](docs/change-audit/2026-12-01-06-47-05-ee5843.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-01 06:45:18 +07:00 | `server/index.js` | 836–837 | 836–840 | app.put('/api/admin/book/:id', requireAdmin, (req, res) => { | modified |
+| 2026-12-01 06:45:18 +07:00 | `server/seo-sitemap.js` | 1–1 | — | escapeXml, buildSitemapIndexXml, base, body, BOOKS_PER_SITEMAP, BOOK_CACHE_MS, FIRST_BOOK_SITEMAP, registerSitemapRoutes | modified |
+| 2026-12-01 06:45:18 +07:00 | `server/seo-sitemap.js` | 35–56 | 34–36 | export function buildSitemapIndexXml(siteUrl = DEFAULT_SITE_URL, paths = []) { | modified |
+| 2026-12-01 06:45:18 +07:00 | `server/seo-sitemap.js` | 58–64 | — | const POPULAR_CURATED_PATTERNS = [ | modified |
+| 2026-12-01 06:45:18 +07:00 | `server/seo-sitemap.js` | — | 48–48 | export function registerSitemapRoutes(app, { | modified |
+| 2026-12-01 06:45:18 +07:00 | `server/seo-sitemap.js` | 89–89 | 63–63 | export function registerSitemapRoutes(app, { | modified |
+| 2026-12-01 06:45:18 +07:00 | `server/seo-sitemap.js` | 91–93 | 65–66 | export function registerSitemapRoutes(app, { | modified |
+| 2026-12-01 06:45:18 +07:00 | `server/seo-sitemap.js` | 95–95 | 68–68 | export function registerSitemapRoutes(app, { | modified |
+| 2026-12-01 06:45:18 +07:00 | `server/seo-sitemap.js` | 97–97 | 70–70 | export function registerSitemapRoutes(app, { | modified |
+| 2026-12-01 06:45:18 +07:00 | `server/seo-sitemap.js` | 107–117 | 80–124 | export function registerSitemapRoutes(app, { | modified |
+| 2026-12-01 06:45:18 +07:00 | `server/seo-sitemap.js` | 132–194 | 139–141 | export function registerSitemapRoutes(app, { | modified |
+| 2026-12-01 06:45:18 +07:00 | `server/seo-sitemap.js` | 261–261 | 208–211 | export function registerSitemapRoutes(app, { | modified |
+| 2026-12-01 06:46:01 +07:00 | `server/seo-sitemap.test.js` | — | 12–12 | function createSitemapFixture(t, { maintenance = false } = {}) { | modified |
+| 2026-12-01 06:46:01 +07:00 | `server/seo-sitemap.test.js` | 32–32 | 33–33 | function createSitemapFixture(t, { maintenance = false } = {}) { | modified |
+| 2026-12-01 06:46:01 +07:00 | `server/seo-sitemap.test.js` | 57–57 | 58–58 | function createSitemapFixture(t, { maintenance = false } = {}) { | modified |
+| 2026-12-01 06:46:01 +07:00 | `server/seo-sitemap.test.js` | 82–83 | 83–85 | test('sitemap index and all 5 curated pilot sub-sitemaps return valid XML and in | modified |
+| 2026-12-01 06:46:01 +07:00 | `server/seo-sitemap.test.js` | — | 87–106 | test('dynamic sub-sitemaps return 503 during maintenance', async (t) => { | modified |
+| 2026-12-01 06:46:01 +07:00 | `server/seo-sitemap.test.js` | — | 108–141 | test('dynamic sub-sitemaps return 503 during maintenance', async (t) => { | modified |
+| 2026-12-01 06:46:01 +07:00 | `server/seo-sitemap.test.js` | — | 145–145 | test('dynamic sub-sitemaps return 503 during maintenance', async (t) => { | modified |
