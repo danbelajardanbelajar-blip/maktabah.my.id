@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { BookOpen, Clock, Loader2, Search, X } from 'lucide-react';
 import { webAPI } from '../api';
+import { removeLocalSearch, useLocalSearches } from '../lib/search-history';
 
 export interface AutocompleteBook {
   bkid: number;
@@ -18,42 +19,8 @@ interface AutocompleteResult {
   queries: AutocompleteQuery[];
 }
 
-const LOCAL_HISTORY_KEY = 'maktabah_local_searches_v2';
 const clientCache = new Map<string, { at: number; data: AutocompleteResult }>();
 const CACHE_TTL = 2 * 60 * 1000;
-
-export function getLocalSearches(): string[] {
-  try {
-    const raw = localStorage.getItem(LOCAL_HISTORY_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.filter((s) => typeof s === 'string') : [];
-  } catch {
-    return [];
-  }
-}
-
-export function saveLocalSearch(query: string) {
-  const clean = String(query || '').trim();
-  if (clean.length < 2) return;
-  try {
-    const prev = getLocalSearches();
-    const next = [clean, ...prev.filter((item) => item.toLowerCase() !== clean.toLowerCase())].slice(0, 20);
-    localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify(next));
-  } catch {
-    // Ignore storage quota / private mode errors
-  }
-}
-
-export function removeLocalSearch(query: string) {
-  const target = String(query || '').trim().toLowerCase();
-  if (!target) return;
-  try {
-    const next = getLocalSearches().filter((item) => item.toLowerCase() !== target);
-    localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify(next));
-  } catch {
-    // Ignore storage quota / private mode errors
-  }
-}
 
 function renderHighlightedText(text: string, query: string): React.ReactNode {
   const cleanQuery = query.trim();
@@ -97,7 +64,7 @@ export const SearchAutocompleteInput: React.FC<SearchAutocompleteInputProps> = (
   const [loading, setLoading] = useState(false);
   const [remote, setRemote] = useState<AutocompleteResult>({ books: [], queries: [] });
   const [activeIndex, setActiveIndex] = useState(-1);
-  const [historyVersion, setHistoryVersion] = useState(0);
+  const localSearches = useLocalSearches();
   const containerRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const listboxId = useId();
@@ -106,15 +73,13 @@ export const SearchAutocompleteInput: React.FC<SearchAutocompleteInputProps> = (
 
   // Match local search history immediately (0ms), or show recent items when focused empty
   const localMatches = useMemo(() => {
-    void historyVersion;
-    const all = getLocalSearches();
-    if (trimmed.length === 0) return all.slice(0, 5);
+    if (trimmed.length === 0) return localSearches.slice(0, 5);
     if (trimmed.length < 2) return [];
     const lower = trimmed.toLowerCase();
-    return all
+    return localSearches
       .filter((item) => item.toLowerCase().includes(lower) && item.toLowerCase() !== lower)
       .slice(0, 2);
-  }, [trimmed, historyVersion]);
+  }, [trimmed, localSearches]);
 
   // Fetch remote suggestions with debounce (250ms), AbortController, and client cache
   useEffect(() => {
@@ -268,7 +233,7 @@ export const SearchAutocompleteInput: React.FC<SearchAutocompleteInputProps> = (
               type="button"
               onClick={() => {
                 onChange('');
-                setOpen(getLocalSearches().length > 0);
+                setOpen(localSearches.length > 0);
               }}
               aria-label="Hapus teks pencarian"
               className="p-1 text-[var(--app-text)]/55 hover:text-[var(--app-text)] rounded-full hover:bg-[var(--app-text)]/10 transition-colors"
@@ -290,11 +255,11 @@ export const SearchAutocompleteInput: React.FC<SearchAutocompleteInputProps> = (
           onChange={(e) => {
             const nextVal = e.target.value;
             onChange(nextVal);
-            setOpen(nextVal.trim().length >= 2 || (nextVal.trim().length === 0 && getLocalSearches().length > 0));
+            setOpen(nextVal.trim().length >= 2 || (nextVal.trim().length === 0 && localSearches.length > 0));
           }}
           onFocus={() => {
             setFocused(true);
-            if (trimmed.length >= 2 || (trimmed.length === 0 && getLocalSearches().length > 0)) {
+            if (trimmed.length >= 2 || (trimmed.length === 0 && localSearches.length > 0)) {
               setOpen(true);
             }
           }}
@@ -385,7 +350,6 @@ export const SearchAutocompleteInput: React.FC<SearchAutocompleteInputProps> = (
                             e.preventDefault();
                             e.stopPropagation();
                             removeLocalSearch(item.text);
-                            setHistoryVersion((v) => v + 1);
                           }}
                           className="mr-3 p-1.5 rounded-full text-[var(--app-text)]/45 hover:text-[var(--app-text)] hover:bg-[var(--app-text)]/10 transition-colors shrink-0"
                         >

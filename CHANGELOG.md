@@ -4346,3 +4346,41 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-11-30-06-55-06-128196.
 | 2026-11-30 06:52:20 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
 | 2026-11-30 06:51:51 +07:00 | `src/App.tsx` | 622–669 | — | function App() { | modified |
 | 2026-11-30 06:51:51 +07:00 | `src/App.tsx` | — | 662–708 | function App() { | modified |
+
+## [2026-11-30 07:05:13 +07:00] — Tampilkan pencarian terakhir, terpopuler, dan lokal di halaman Cari
+
+Waktu pencatatan: **2026-11-30 07:05:13 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `5138253`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: TypeScript dan build produksi lulus, sintaks aset JS dan whitespace staged lulus, lint 0 error (2 peringatan lama), 38 tes regresi lulus, Chrome headless 390/640/1024 px memverifikasi ketiga panel, batas 5 entri, klik untuk mengulang pencarian, pembaruan riwayat lokal saat hasil ditemukan atau entri dihapus, dan riwayat di Beranda.
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-11-30-07-05-13-1d850e.json](docs/change-audit/2026-11-30-07-05-13-1d850e.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| waktu penghapusan tidak direkam | `dist/assets/index-C1yaUtZl.css` | 1–2 | — | module/file | deleted |
+| 2026-11-30 07:03:08 +07:00 | `dist/assets/index-CEW03TC3.css` | — | 1–2 | module/file | added |
+| 2026-11-30 07:03:08 +07:00 | `dist/assets/index.dev-BTSaXLTL.js` | — | 1–27 | t, n, m, v, which, y, b, C | added |
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-CfdSEiNM.js` | 1–27 | — | module/file | deleted |
+| 2026-11-30 07:03:08 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-11-30 07:02:42 +07:00 | `src/App.tsx` | 25–25 | 25–27 | import { SearchSuggestions } from './components/SearchSuggestions'; | modified |
+| 2026-11-30 07:02:42 +07:00 | `src/App.tsx` | 83–83 | 85–86 | function App() { | modified |
+| 2026-11-30 07:02:42 +07:00 | `src/App.tsx` | 311–313 | — | function App() { | modified |
+| 2026-11-30 07:02:42 +07:00 | `src/App.tsx` | — | 319–330 | function App() { | modified |
+| 2026-11-30 07:02:42 +07:00 | `src/App.tsx` | 323–323 | — | function App() { | modified |
+| 2026-11-30 07:02:42 +07:00 | `src/App.tsx` | — | 428–431 | function App() { | modified |
+| 2026-11-30 07:02:42 +07:00 | `src/App.tsx` | — | 748–758 | function App() { | modified |
+| 2026-11-30 07:02:42 +07:00 | `src/App.tsx` | 741–760 | 767–768 | function App() { | modified |
+| 2026-11-30 07:02:42 +07:00 | `src/App.tsx` | 777–796 | 785–786 | function App() { | modified |
+| 2026-11-30 07:02:13 +07:00 | `src/components/SearchAutocompleteInput.tsx` | — | 4–4 | import { webAPI } from '../api'; | modified |
+| 2026-11-30 07:02:13 +07:00 | `src/components/SearchAutocompleteInput.tsx` | 21–21 | — | interface AutocompleteResult { | modified |
+| 2026-11-30 07:02:13 +07:00 | `src/components/SearchAutocompleteInput.tsx` | 25–57 | — | const CACHE_TTL = 2 * 60 * 1000; | modified |
+| 2026-11-30 07:02:13 +07:00 | `src/components/SearchAutocompleteInput.tsx` | 100–100 | 67–67 | export const SearchAutocompleteInput: React.FC<SearchAutocompleteInputProps> = ( | modified |
+| 2026-11-30 07:02:13 +07:00 | `src/components/SearchAutocompleteInput.tsx` | 109–111 | 76–76 | export const SearchAutocompleteInput: React.FC<SearchAutocompleteInputProps> = ( | modified |
+| 2026-11-30 07:02:13 +07:00 | `src/components/SearchAutocompleteInput.tsx` | 114–114 | 79–79 | export const SearchAutocompleteInput: React.FC<SearchAutocompleteInputProps> = ( | modified |
+| 2026-11-30 07:02:13 +07:00 | `src/components/SearchAutocompleteInput.tsx` | 117–117 | 82–82 | export const SearchAutocompleteInput: React.FC<SearchAutocompleteInputProps> = ( | modified |
+| 2026-11-30 07:02:13 +07:00 | `src/components/SearchAutocompleteInput.tsx` | 271–271 | 236–236 | export const SearchAutocompleteInput: React.FC<SearchAutocompleteInputProps> = ( | modified |
+| 2026-11-30 07:02:13 +07:00 | `src/components/SearchAutocompleteInput.tsx` | 293–293 | 258–258 | export const SearchAutocompleteInput: React.FC<SearchAutocompleteInputProps> = ( | modified |
+| 2026-11-30 07:02:13 +07:00 | `src/components/SearchAutocompleteInput.tsx` | 297–297 | 262–262 | export const SearchAutocompleteInput: React.FC<SearchAutocompleteInputProps> = ( | modified |
+| 2026-11-30 07:02:13 +07:00 | `src/components/SearchAutocompleteInput.tsx` | 388–388 | — | export const SearchAutocompleteInput: React.FC<SearchAutocompleteInputProps> = ( | modified |
+| 2026-11-30 07:02:42 +07:00 | `src/components/SearchHistoryPanel.tsx` | — | 1–32 | SearchHistoryPanel | added |
+| 2026-11-30 07:02:42 +07:00 | `src/lib/search-history.ts` | — | 1–53 | STORAGE_KEY, UPDATE_EVENT, getLocalSearches, raw, parsed, setLocalSearches, saveLocalSearch, clean | added |

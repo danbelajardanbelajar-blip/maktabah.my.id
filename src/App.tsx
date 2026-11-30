@@ -22,7 +22,9 @@ import Catalog from './components/Catalog';
 import AskAI from './components/AskAI';
 import { detectAiQuery } from './lib/ai-query-detector';
 import { SearchSuggestions } from './components/SearchSuggestions';
-import { SearchAutocompleteInput, saveLocalSearch } from './components/SearchAutocompleteInput';
+import { SearchAutocompleteInput } from './components/SearchAutocompleteInput';
+import { SearchHistoryPanel } from './components/SearchHistoryPanel';
+import { saveLocalSearch, useLocalSearches } from './lib/search-history';
 import {SearchScopePicker} from './components/SearchScopePicker';
 import {SearchCategoryLabel} from './components/SearchCategoryLabel';
 import {emptySearchScope,loadSearchScope,saveSearchScope,scopeParams,scopeKey,scopeFromParams,scopeDescription,unrestrictedScope,type SearchScope} from './lib/search-scope';
@@ -80,7 +82,8 @@ function App() {
       .then(data => setStats(data))
       .catch(err => console.error("Failed to load stats:", err));
   }, []);
-  const [recentSearches, setRecentSearches] = useState<AiHistoryItem[]>([]);
+  const [recentSearches, setRecentSearches] = useState<{ query: string }[]>([]);
+  const localSearches = useLocalSearches();
   const [recentAiQuestions, setRecentAiQuestions] = useState<AiHistoryItem[]>([]);
   const [aiRequest,setAiRequest]=useState<AiRequest>({});
   const [aiQuestion, setAiQuestion] = useState('');
@@ -308,19 +311,27 @@ function App() {
   useEffect(() => loadSelectedFonts(settings.arabicFont,settings.latinFont),[settings.arabicFont,settings.latinFont]);
 
   useEffect(() => {
-    fetch('/api/popular-searches').then(r => r.json()).then(res => {
-      if (res && res.data) setPopularSearches(res.data);
-    }).catch(()=>{});
     fetch('/api/popular-books').then(r => r.json()).then(res => {
       if (res && res.data) setPopularBooks(res.data);
     }).catch(()=>{});
   }, []);
 
+  useEffect(() => {
+    if (activeTab !== 'home' && activeTab !== 'search') return;
+    let current = true;
+    webAPI.getRecentSearches().then(res => {
+      if (current && Array.isArray(res.data)) setRecentSearches(res.data);
+    }).catch(() => {});
+    fetch('/api/popular-searches').then(res => res.json()).then(res => {
+      if (current && Array.isArray(res.data)) setPopularSearches(res.data);
+    }).catch(() => {});
+    return () => { current = false; };
+  }, [activeTab]);
+
   const homeHistoryVisible = activeTab === 'home';
   useEffect(() => {
     if (!homeHistoryVisible) return;
     let current = true;
-    webAPI.getRecentSearches().then(res => { if (current && res.data) setRecentSearches(res.data); }).catch(() => {});
     webAPI.getRecentQuestions('global').then(res => { if (current && res.data) setRecentAiQuestions(res.data); }).catch(() => {});
     webAPI.getLatestBooks(6).then(res => { if (current && res.data) setLatestBooks(res.data); }).catch(() => {});
     return () => { current = false; };
@@ -413,6 +424,10 @@ function App() {
     window.addEventListener('popstate',handle); window.addEventListener('hashchange',handle); window.addEventListener('maktabah:navigate',handle);
     return () => { window.removeEventListener('popstate',handle); window.removeEventListener('hashchange',handle); window.removeEventListener('maktabah:navigate',handle); };
   }, []);
+
+  const repeatSearch = (term: string) => {
+    void executeSearch(term, 1, searchMode, 'push', searchScope, true);
+  };
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -730,6 +745,17 @@ function App() {
             </div>}
 
 
+            {activeTab === 'search' && (
+              <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <SearchHistoryPanel title="Pencarian Terakhir" entries={recentSearches}
+                  emptyMessage="Belum ada riwayat pencarian." onSearch={repeatSearch} />
+                <SearchHistoryPanel title="Pencarian Terbanyak (Global)" entries={popularSearches}
+                  emptyMessage="Belum ada data pencarian terbanyak." onSearch={repeatSearch} />
+                <SearchHistoryPanel title="Pencarian Lokal Terakhir" entries={localSearches.map(query => ({ query }))}
+                  emptyMessage="Belum ada riwayat pencarian di peramban ini." onSearch={repeatSearch} />
+              </div>
+            )}
+
             <div id="search-results">
               {activeTab !== 'home' && error && <div className="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded-r-xl mb-6 shadow-sm">{error}</div>}
 
@@ -738,26 +764,8 @@ function App() {
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 xl:grid-cols-2 gap-4">
-                  {/* Pencarian Terakhir */}
-                  <div className="p-4 sm:p-5 min-w-0 bg-[var(--reader-bg)] rounded-2xl border border-black/10 shadow-sm">
-                    <h3 className="text-gray-700 font-semibold text-base mb-3 flex items-center gap-2"><Search size={17} className="text-[var(--app-primary)]" /> Pencarian Terakhir</h3>
-                    {recentSearches.length > 0 ? (
-                      <div className="flex flex-wrap gap-2">
-                        {recentSearches.slice(0, 5).map((rs, idx) => (
-                          <button 
-                            key={idx}
-                            onClick={() => { setQuery(rs.query); executeSearch(rs.query, 1); }}
-                            className="max-w-full break-words text-left bg-white border border-gray-200 hover:border-[var(--app-primary)] hover:bg-emerald-50/40 hover:text-[var(--app-primary)] text-gray-700 px-3.5 py-1.5 rounded-full text-sm transition-all shadow-sm"
-                            dir="auto"
-                          >
-                            {rs.query}
-                          </button>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="text-sm text-gray-400 italic">Belum ada riwayat pencarian.</p>
-                    )}
-                  </div>
+                    <SearchHistoryPanel title="Pencarian Terakhir" entries={recentSearches}
+                      emptyMessage="Belum ada riwayat pencarian." onSearch={term => { void executeSearch(term, 1); }} />
 
                   <div className="p-4 sm:p-5 min-w-0 bg-[var(--reader-bg)] rounded-2xl border border-black/10 shadow-sm">
                     <h3 className="text-gray-700 font-semibold text-base mb-3 flex items-center gap-2"><Bot size={17} className="shrink-0 text-[var(--app-primary)]" /> Riwayat Tanya AI</h3>
@@ -774,26 +782,8 @@ function App() {
                   </div>
                   </div>
 
-                  {/* Pencarian Terbanyak */}
-                  <div className="p-4 sm:p-5 bg-[var(--reader-bg)] rounded-2xl border border-black/10 shadow-sm">
-                    <h3 className="text-gray-700 font-semibold text-base mb-3 flex items-center gap-2"><Search size={17} className="text-[var(--app-primary)]" /> Pencarian Terbanyak (Global)</h3>
-                    {popularSearches.length > 0 ? (
-                      <div className="flex flex-wrap gap-2">
-                        {popularSearches.slice(0, 5).map((rs, idx) => (
-                          <button 
-                            key={idx}
-                            onClick={() => { setQuery(rs.query); executeSearch(rs.query, 1); }}
-                            className="bg-white border border-gray-200 hover:border-[var(--app-primary)] hover:bg-emerald-50/40 hover:text-[var(--app-primary)] text-gray-700 px-3.5 py-1.5 rounded-full text-sm transition-all shadow-sm flex items-center gap-2"
-                            dir="auto"
-                          >
-                            {rs.query} <span className="bg-gray-100 text-xs px-2 py-0.5 rounded-full text-gray-600">{rs.count}x</span>
-                          </button>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="text-sm text-gray-400 italic">Belum ada data pencarian terbanyak.</p>
-                    )}
-                  </div>
+                  <SearchHistoryPanel title="Pencarian Terbanyak (Global)" entries={popularSearches}
+                    emptyMessage="Belum ada data pencarian terbanyak." onSearch={term => { void executeSearch(term, 1); }} />
                 </div>
 
                 {/* Sering Dibuka & Postingan Terakhir (berdampingan, 5 item) */}
