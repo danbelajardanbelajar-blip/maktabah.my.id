@@ -232,6 +232,7 @@ const ShortBooksView = ({ token, onLogout, onChanged }: {
     return { threshold: Number.isInteger(saved) && saved >= 1 && saved <= 5000 ? saved : 1500, page: routePage(params.get('sp')) };
   });
   const [draft, setDraft] = useState(String(criteria.threshold));
+  const [selected, setSelected] = useState<Set<number>>(() => new Set());
   const [editing, setEditing] = useState<Book | null>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
   const [result, setResult] = useState<Awaited<ReturnType<typeof webAPI.getAdminShortBooks>> | null>(null);
@@ -248,7 +249,24 @@ const ShortBooksView = ({ token, onLogout, onChanged }: {
     setEditing(null);
     requestAnimationFrame(() => button?.focus({ preventScroll: true }));
   };
-  const deletion = useDeletionFeedback(token, onLogout, setError, reload);
+  const deletion = useDeletionFeedback(token, onLogout, setError, () => {
+    setSelected(new Set());
+    reload();
+  });
+  const pageIds = result?.data.filter(book => book.editable).map(book => book.bkid) ?? [];
+  const selectedOnPage = pageIds.filter(id => selected.has(id)).length;
+  const blocked = loading || deletion.pending;
+
+  const selectBooks = (ids: number[], checked: boolean) => {
+    setSelected(current => {
+      const next = new Set(current);
+      for (const id of ids) {
+        if (checked) next.add(id);
+        else next.delete(id);
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     const controller = new AbortController();
@@ -276,7 +294,16 @@ const ShortBooksView = ({ token, onLogout, onChanged }: {
     if (deletion.pending || !window.confirm('Hapus kitab "' + (book.bk || 'ID ' + book.bkid) + '" beserta halaman, daftar isi, dan relasinya? Tindakan ini tidak dapat dibatalkan.')) return;
     await deletion.run(progress => webAPI.deleteAdminBook(token, book.bkid, progress),
       response => `Kitab #${book.bkid} dihapus beserta ${response.deleted.pages} halaman.`,
-      reload);
+      () => { selectBooks([book.bkid], false); reload(); });
+  };
+
+  const removeSelected = async () => {
+    if (blocked || !selected.size) return;
+    const ids = Array.from(selected);
+    if (!window.confirm('Hapus ' + ids.length + ' kitab terpilih beserta seluruh halaman, daftar isi, dan relasinya? Tindakan ini tidak dapat dibatalkan.')) return;
+    await deletion.run(progress => webAPI.bulkDeleteBooks(token, ids, progress),
+      response => `${response.deleted.books} kitab berhasil dihapus beserta ${response.deleted.pages} halaman.`,
+      () => { selectBooks(ids, false); reload(); });
   };
 
   return <section className="space-y-4">
@@ -287,7 +314,9 @@ const ShortBooksView = ({ token, onLogout, onChanged }: {
     </header>
     <form className="flex flex-wrap items-end gap-3 rounded-xl border bg-white p-4" onSubmit={event => {
       event.preventDefault();
-      setCriteria({ threshold: Number(draft), page: 1 });
+      const threshold = Number(draft);
+      if (threshold !== criteria.threshold) setSelected(new Set());
+      setCriteria({ threshold, page: 1 });
     }}>
       <label className="text-sm font-semibold">Ambang karakter
         <input type="number" min="1" max="5000" required value={draft} onChange={event => setDraft(event.target.value)} className="mt-1 block w-36 rounded-lg border p-2" />
@@ -298,15 +327,40 @@ const ShortBooksView = ({ token, onLogout, onChanged }: {
     {loading && <p role="status" className="text-sm text-gray-600">Memindai teks kitab. Mohon tunggu…</p>}
     {!error && result && <>
       {!loading && <p role="status" className="text-sm font-semibold">{result.total.toLocaleString('id-ID')} kitab di bawah {criteria.threshold.toLocaleString('id-ID')} karakter</p>}
+      {(pageIds.length > 0 || selected.size > 0) && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white px-4 py-3">
+          <label className="flex items-center gap-2 text-sm font-semibold">
+            <input type="checkbox" className="size-4"
+              checked={pageIds.length > 0 && selectedOnPage === pageIds.length}
+              ref={input => { if (input) input.indeterminate = selectedOnPage > 0 && selectedOnPage < pageIds.length; }}
+              onChange={event => selectBooks(pageIds, event.currentTarget.checked)} disabled={blocked || !pageIds.length} />
+            Pilih semua di halaman ini
+          </label>
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span aria-live="polite">{selected.size.toLocaleString('id-ID')} dipilih</span>
+            {selected.size > 0 && <>
+              <button type="button" onClick={() => setSelected(new Set())} disabled={deletion.pending} className="rounded-lg border px-3 py-2 disabled:opacity-50">Batalkan pilihan</button>
+              <button type="button" onClick={() => void removeSelected()} disabled={blocked}
+                className="rounded-lg bg-red-700 px-3 py-2 font-semibold text-white disabled:opacity-50">Hapus terpilih</button>
+            </>}
+          </div>
+        </div>
+      )}
       {!result.data.length ? (!loading && <p className="rounded-xl border bg-white p-4 text-sm text-gray-600">Tidak ada kitab yang sesuai.</p>) :
         <ul className="divide-y rounded-xl border bg-white">
           {result.data.map(book => {
             const description = <>ID {book.bkid} · {book.cat_name || 'Tanpa kategori'} · {book.characters.toLocaleString('id-ID')} karakter · {book.pages.toLocaleString('id-ID')} halaman tersimpan</>;
-            return <li key={book.bkid} className="flex flex-wrap items-stretch justify-between">
+            return <li key={book.bkid} className={`flex flex-wrap items-stretch justify-between ${selected.has(book.bkid) ? 'bg-amber-50' : ''}`}>
               {book.editable ? <>
+                <label className="flex shrink-0 cursor-pointer items-center pl-4 pr-1">
+                  <input type="checkbox" className="size-4"
+                    aria-label={'Pilih ' + (book.bk || 'kitab #' + book.bkid)}
+                    checked={selected.has(book.bkid)} disabled={blocked}
+                    onChange={event => selectBooks([book.bkid], event.currentTarget.checked)} />
+                </label>
                 <button type="button" aria-haspopup="dialog" disabled={deletion.pending}
                   onClick={event => openEditor(book, event.currentTarget)}
-                  className="min-w-0 flex-1 basis-48 px-4 py-3 text-start transition-colors hover:bg-emerald-50 disabled:opacity-50">
+                  className="min-w-0 flex-1 basis-32 px-4 py-3 text-start transition-colors hover:bg-emerald-50 disabled:opacity-50">
                   <span className="block font-bold wrap-anywhere" dir="auto">{book.bk || 'Tanpa judul'}</span>
                   <span className="mt-1 block text-sm text-gray-600">{description}</span>
                 </button>
@@ -328,7 +382,7 @@ const ShortBooksView = ({ token, onLogout, onChanged }: {
         onChange={(page: number) => setCriteria({ ...criteria, page })} loading={loading || deletion.pending} />}
     </>}
     {editing && <ShortBookEditModal token={token} onLogout={onLogout} book={editing}
-      onClose={closeEditor} onSaved={() => { closeEditor(); reload(); }} />}
+      onClose={closeEditor} onSaved={() => { selectBooks([editing.bkid], false); closeEditor(); reload(); }} />}
   </section>;
 };
 

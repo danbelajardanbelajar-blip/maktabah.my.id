@@ -4634,3 +4634,28 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-01-16-22-34-e11b96.
 | 2026-12-01 16:21:06 +07:00 | `src/components/Admin.tsx` | 1063–1064 | 1112–1113 | const EditPageView = ({ token, onLogout, book, pageRow, onSaved }: { token: stri | modified |
 | 2026-12-01 16:21:06 +07:00 | `src/components/Admin.tsx` | — | 1122–1199 | const EditPageView = ({ token, onLogout, book, pageRow, onSaved }: { token: stri | modified |
 | 2026-12-01 16:21:06 +07:00 | `src/components/Admin.tsx` | 1946–1946 | 2073–2073 | const AdminDashboard = ({ token, onLogout, onClose }: { token: string, onLogout: | modified |
+
+## [2026-12-01 16:58:59 +07:00] — Tambah pilihan centang dan hapus massal di Deteksi Kitab Pendek
+
+Waktu pencatatan: **2026-12-01 16:58:59 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `758962b`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: TypeScript dan build produksi, sintaks bundle, lint tanpa error dengan peringatan lama, serta diff staged lulus. 20 tes regresi lulus. Chrome headless pada 390 px dengan data uji memverifikasi centang individu dan seluruh halaman, pilihan lintas halaman, kitab hanya-baca, ganti ambang, batal konfirmasi, satu permintaan penghapusan massal, pembaruan daftar, dan regresi modal editor.
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-01-16-58-59-212583.json](docs/change-audit/2026-12-01-16-58-59-212583.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| waktu penghapusan tidak direkam | `dist/assets/index-CG95J-Ey.css` | 1–2 | — | module/file | deleted |
+| 2026-12-01 16:57:24 +07:00 | `dist/assets/index-DKMUfB3R.css` | — | 1–2 | module/file | added |
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-BIaVeOnK.js` | 1–27 | — | module/file | deleted |
+| 2026-12-01 16:57:24 +07:00 | `dist/assets/index.dev-De21NvCL.js` | — | 1–27 | t, n, m, v, which, y, b, C | added |
+| 2026-12-01 16:57:24 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-01 16:56:52 +07:00 | `src/components/Admin.tsx` | — | 235–235 | const ShortBooksView = ({ token, onLogout, onChanged }: { | modified |
+| 2026-12-01 16:56:52 +07:00 | `src/components/Admin.tsx` | 251–251 | 252–269 | const ShortBooksView = ({ token, onLogout, onChanged }: { | modified |
+| 2026-12-01 16:56:52 +07:00 | `src/components/Admin.tsx` | 279–279 | 297–306 | const ShortBooksView = ({ token, onLogout, onChanged }: { | modified |
+| 2026-12-01 16:56:52 +07:00 | `src/components/Admin.tsx` | 290–290 | 317–319 | const ShortBooksView = ({ token, onLogout, onChanged }: { | modified |
+| 2026-12-01 16:56:52 +07:00 | `src/components/Admin.tsx` | — | 330–348 | const ShortBooksView = ({ token, onLogout, onChanged }: { | modified |
+| 2026-12-01 16:56:52 +07:00 | `src/components/Admin.tsx` | 305–305 | 353–353 | const ShortBooksView = ({ token, onLogout, onChanged }: { | modified |
+| 2026-12-01 16:56:52 +07:00 | `src/components/Admin.tsx` | — | 355–360 | const ShortBooksView = ({ token, onLogout, onChanged }: { | modified |
+| 2026-12-01 16:56:52 +07:00 | `src/components/Admin.tsx` | 309–309 | 363–363 | const ShortBooksView = ({ token, onLogout, onChanged }: { | modified |
+| 2026-12-01 16:56:52 +07:00 | `src/components/Admin.tsx` | 331–331 | 385–385 | const ShortBooksView = ({ token, onLogout, onChanged }: { | modified |
