@@ -4497,3 +4497,24 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-01-09-03-48-0c74ff.
 | 2026-12-01 09:01:30 +07:00 | `src/components/AskAI.tsx` | 382–382 | 390–390 | export default function AskAI({ openBook, initialQuestion = '', questionVersion | modified |
 | 2026-12-01 09:01:30 +07:00 | `src/components/AskAI.tsx` | 393–393 | 401–401 | export default function AskAI({ openBook, initialQuestion = '', questionVersion | modified |
 | 2026-12-01 09:01:51 +07:00 | `src/lib/use-mobile-keyboard-viewport.ts` | — | 1–60 | KEYBOARD_MIN_HEIGHT, useMobileKeyboardViewport, mobile, viewport, update, height, focused, next | added |
+
+## [2026-12-01 09:08:34 +07:00] — Aktifkan mode ringkas Tanya AI ketika keyboard ponsel tidak melaporkan ukuran viewport
+
+Waktu pencatatan: **2026-12-01 09:08:34 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `354d817`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: TypeScript, build produksi, pemeriksaan sintaks JS, lint 0 error dan 0 warning, serta diff staged lulus. 14 tes regresi lulus. Chrome headless menguji fokus dan blur pada layar sempit tanpa resize dan tanpa pointer sentuh, pemulihan ketika viewport kembali penuh tanpa blur, serta kategori, kirim, Kembali, pinch zoom, dan desktop.
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-01-09-08-34-d27879.json](docs/change-audit/2026-12-01-09-08-34-d27879.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-01 09:07:50 +07:00 | `dist/assets/index.dev-B5-D2jBJ.js` | — | 1–27 | t, n, m, v, which, y, b, C | added |
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-C--lBEBg.js` | 1–27 | — | module/file | deleted |
+| 2026-12-01 09:07:50 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-01 09:07:20 +07:00 | `src/lib/use-mobile-keyboard-viewport.ts` | 15–15 | 15–15 | export function useMobileKeyboardViewport(enabled: boolean, inputRef: RefObject< | modified |
+| 2026-12-01 09:07:20 +07:00 | `src/lib/use-mobile-keyboard-viewport.ts` | — | 20–21 | export function useMobileKeyboardViewport(enabled: boolean, inputRef: RefObject< | modified |
+| 2026-12-01 09:07:20 +07:00 | `src/lib/use-mobile-keyboard-viewport.ts` | — | 26–27 | export function useMobileKeyboardViewport(enabled: boolean, inputRef: RefObject< | modified |
+| 2026-12-01 09:07:20 +07:00 | `src/lib/use-mobile-keyboard-viewport.ts` | 28–28 | 32–32 | export function useMobileKeyboardViewport(enabled: boolean, inputRef: RefObject< | modified |
+| 2026-12-01 09:07:20 +07:00 | `src/lib/use-mobile-keyboard-viewport.ts` | 37–39 | 41–47 | export function useMobileKeyboardViewport(enabled: boolean, inputRef: RefObject< | modified |
+| 2026-12-01 09:07:20 +07:00 | `src/lib/use-mobile-keyboard-viewport.ts` | — | 58–58 | export function useMobileKeyboardViewport(enabled: boolean, inputRef: RefObject< | modified |
+| 2026-12-01 09:07:20 +07:00 | `src/lib/use-mobile-keyboard-viewport.ts` | — | 65–65 | export function useMobileKeyboardViewport(enabled: boolean, inputRef: RefObject< | modified |
