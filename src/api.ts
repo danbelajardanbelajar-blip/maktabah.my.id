@@ -98,11 +98,18 @@ export const webAPI = {
   getAdminShortBooks: async (token: string, threshold: number, page: number, signal?: AbortSignal):
     Promise<{ data: ShortBookMatch[]; total: number; page: number; limit: number }> => {
     const params = new URLSearchParams({ threshold: String(threshold), page: String(page) });
-    const res = await fetch(`${API_BASE}/admin/short-books?${params}`, { headers: { Authorization: `Bearer ${token}` }, signal });
-    if (res.status === 401) throw new Error('401');
-    const result = await res.json();
-    if (!res.ok) throw new Error(result.error || 'Gagal memuat daftar kitab.');
-    return result;
+    const requestSignal = AbortSignal.any([AbortSignal.timeout(330_000), ...(signal ? [signal] : [])]);
+    for (;;) {
+      const res = await fetch(`${API_BASE}/admin/short-books?${params}`, { headers: { Authorization: `Bearer ${token}` }, signal: requestSignal });
+      if (res.status === 401) throw new Error('401');
+      const result = await res.json();
+      if (res.status === 202) {
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        continue;
+      }
+      if (!res.ok) throw new Error(result.error || 'Gagal memuat daftar kitab.');
+      return result;
+    }
   },
 
   // ===== ADMIN CATEGORIES =====

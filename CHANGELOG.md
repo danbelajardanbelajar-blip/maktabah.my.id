@@ -4561,3 +4561,35 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-01-16-01-56-abbe3c.
 | 2026-12-01 15:57:52 +07:00 | `src/lib/admin-navigation.ts` | 13–13 | 13–13 | const titles: Record<AdminView,string> = { | modified |
 | 2026-12-01 15:57:52 +07:00 | `src/lib/admin-navigation.ts` | 20–20 | 20–20 | export const adminGroups: {label:string;views:AdminView[]}[] = [ | modified |
 | 2026-12-01 15:57:52 +07:00 | `src/lib/admin-navigation.ts` | 29–29 | 29–30 | export function adminLocation(hash:string) { | modified |
+
+## [2026-12-01 16:06:13 +07:00] — Jalankan deteksi kitab pendek di latar belakang dengan polling
+
+Waktu pencatatan: **2026-12-01 16:06:13 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `abafc52`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: TypeScript, build produksi, sintaks Node.js, lint tanpa error, dan diff staged lulus. 25 tes regresi lulus. Uji Chrome headless memastikan status pemindaian dan polling 202 ke hasil, lalu Edit, Hapus, dan pembaruan daftar berjalan. Pemindaian pada katalog server dengan batas awal 60 detik menunjukkan kebutuhan polling.
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-01-16-06-13-a4f045.json](docs/change-audit/2026-12-01-16-06-13-a4f045.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-C8WwrSh3.js` | 1–27 | — | module/file | deleted |
+| 2026-12-01 16:05:08 +07:00 | `dist/assets/index.dev-WZwennoK.js` | — | 1–27 | t, n, m, v, which, y, b, C | added |
+| 2026-12-01 16:05:08 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-01 16:04:38 +07:00 | `server/short-book-review.js` | 4–4 | 4–4 | const DEFAULT_THRESHOLD = 1500; | modified |
+| 2026-12-01 16:04:38 +07:00 | `server/short-book-review.js` | 6–6 | 6–8 | const PAGE_SIZE = 30; | modified |
+| 2026-12-01 16:04:38 +07:00 | `server/short-book-review.js` | — | 14–14 | export function registerShortBookReview(app, { getDb, requireAdmin, isBusy }) { | modified |
+| 2026-12-01 16:04:38 +07:00 | `server/short-book-review.js` | 13–15 | 16–16 | export function registerShortBookReview(app, { getDb, requireAdmin, isBusy }) { | modified |
+| 2026-12-01 16:04:38 +07:00 | `server/short-book-review.js` | 22–22 | 23–23 | export function registerShortBookReview(app, { getDb, requireAdmin, isBusy }) { | modified |
+| 2026-12-01 16:04:38 +07:00 | `server/short-book-review.js` | 24–24 | 25–25 | export function registerShortBookReview(app, { getDb, requireAdmin, isBusy }) { | modified |
+| 2026-12-01 16:04:38 +07:00 | `server/short-book-review.js` | 32–33 | 33–38 | export function registerShortBookReview(app, { getDb, requireAdmin, isBusy }) { | modified |
+| 2026-12-01 16:04:38 +07:00 | `server/short-book-review.js` | 35–36 | — | export function registerShortBookReview(app, { getDb, requireAdmin, isBusy }) { | modified |
+| 2026-12-01 16:04:38 +07:00 | `server/short-book-review.js` | 38–38 | — | export function registerShortBookReview(app, { getDb, requireAdmin, isBusy }) { | modified |
+| 2026-12-01 16:04:38 +07:00 | `server/short-book-review.js` | 41–41 | 43–43 | export function registerShortBookReview(app, { getDb, requireAdmin, isBusy }) { | modified |
+| 2026-12-01 16:04:38 +07:00 | `server/short-book-review.js` | 51–52 | 53–54 | export function registerShortBookReview(app, { getDb, requireAdmin, isBusy }) { | modified |
+| 2026-12-01 16:04:38 +07:00 | `server/short-book-review.js` | 55–56 | — | export function registerShortBookReview(app, { getDb, requireAdmin, isBusy }) { | modified |
+| 2026-12-01 16:04:38 +07:00 | `server/short-book-review.js` | — | 58–60 | export function registerShortBookReview(app, { getDb, requireAdmin, isBusy }) { | modified |
+| 2026-12-01 16:04:38 +07:00 | `server/short-book-review.js` | 60–60 | 63–63 | export function registerShortBookReview(app, { getDb, requireAdmin, isBusy }) { | modified |
+| 2026-12-01 16:04:38 +07:00 | `server/short-book-review.test.js` | 48–48 | 48–59 | test('admin review scans both sources, clamps pages, excludes the boundary and r | modified |
+| 2026-12-01 16:04:38 +07:00 | `server/short-book-review.test.js` | 58–58 | 69–69 | test('admin review scans both sources, clamps pages, excludes the boundary and r | modified |
+| 2026-12-01 16:04:38 +07:00 | `server/short-book-review.test.js` | 66–66 | 77–77 | test('admin review scans both sources, clamps pages, excludes the boundary and r | modified |
+| 2026-12-01 16:04:38 +07:00 | `src/api.ts` | 101–105 | 101–112 | export const webAPI = { | modified |

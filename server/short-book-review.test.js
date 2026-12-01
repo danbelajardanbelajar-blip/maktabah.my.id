@@ -45,7 +45,18 @@ test('admin review scans both sources, clamps pages, excludes the boundary and r
   assert.equal((await get('', 'wrong')).status, 401);
   assert.equal((await get('?threshold=5001')).status, 400);
   assert.equal((await get('?page=0')).status, 400);
-  const first = await get('?threshold=6&page=5');
+  const completed = async query => {
+    for (let attempt = 0; attempt < 100; attempt++) {
+      const response = await get(query);
+      if (response.status !== 202) return response;
+      assert.equal(response.headers.get('retry-after'), '2');
+      await response.text();
+      await new Promise(resolve => setTimeout(resolve, 25));
+    }
+    throw Error('Scan did not complete');
+  };
+  assert.equal((await get('?threshold=6')).status, 202);
+  const first = await completed('?threshold=6&page=5');
   assert.equal(first.status, 200);
   assert.equal(first.headers.get('cache-control'), 'no-store');
   const initial = await first.json();
@@ -55,7 +66,7 @@ test('admin review scans both sources, clamps pages, excludes the boundary and r
     [3,0,0,true],[4,2,2,false],[6,2,1,false],[1,5,2,true],
   ]);
   assert.equal(initial.data.at(-1).cat_name, 'Fiqih');
-  assert.equal((await (await get()).json()).total, 6);
+  assert.equal((await (await completed()).json()).total, 6);
 
   db.exec(`UPDATE pages SET nass = 'long enough' WHERE book_id=1;
     DELETE FROM books_meta WHERE bkid=3;
@@ -63,7 +74,7 @@ test('admin review scans both sources, clamps pages, excludes the boundary and r
     WITH RECURSIVE ids(n) AS (SELECT 100 UNION ALL SELECT n+1 FROM ids WHERE n<129)
     INSERT INTO books_meta (bkid,bk) SELECT n, 'Kitab ' || n FROM ids;`);
   invalidate();
-  const refreshed = await (await get('?threshold=6')).json();
+  const refreshed = await (await completed('?threshold=6')).json();
   assert.equal(refreshed.total, 33);
   assert.equal(refreshed.data.length, 30);
   assert.equal(refreshed.data[0].bkid, 7);
