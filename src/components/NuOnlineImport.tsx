@@ -62,6 +62,8 @@ export function NuOnlineImport({
   const [importing, setImporting] = useState(false);
   const [selectedUrls, setSelectedUrls] = useState<Set<string>>(new Set());
   const [batchImporting, setBatchImporting] = useState(false);
+  const [incompleteCount, setIncompleteCount] = useState(0);
+  const [repairing, setRepairing] = useState(false);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
 
@@ -115,6 +117,19 @@ export function NuOnlineImport({
       if (preferred) setImportCatId(String(preferred.id));
     }).catch(() => {});
   }, [token]);
+
+  const loadIncompleteCount = useCallback(async () => {
+    try {
+      const res = await apiCall('/api/admin/nu-online/incomplete');
+      setIncompleteCount(Number(res?.total) || 0);
+    } catch {
+      // Non-fatal
+    }
+  }, [apiCall]);
+
+  useEffect(() => {
+    void loadIncompleteCount();
+  }, [loadIncompleteCount]);
 
   const handleIndex = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -212,6 +227,39 @@ export function NuOnlineImport({
     }
   };
 
+  const handleRepairIncomplete = async () => {
+    if (repairing) return;
+    setRepairing(true);
+    setError('');
+    setSuccessMsg('');
+    setIndexNotice('');
+    let totalRepaired = 0;
+    let totalFailed = 0;
+    try {
+      while (true) {
+        const res = await apiCall('/api/admin/nu-online/repair', {
+          method: 'POST',
+          body: JSON.stringify({ limit: 30 }),
+        });
+        totalRepaired += Number(res.repairedCount) || 0;
+        totalFailed += Number(res.failedCount) || 0;
+        setIncompleteCount(Number(res.remainingCount) || 0);
+        if (!res.remainingCount || (res.repairedCount === 0 && res.failedCount > 0)) break;
+      }
+      setIndexNotice(
+        `Perbaikan selesai: ${totalRepaired} kitab berhasil diisi ulang dari NU Online` +
+        (totalFailed ? `, ${totalFailed} gagal` : '') + '.'
+      );
+      await loadIncompleteCount();
+      await loadPosts(page, q, status);
+      if (totalRepaired > 0) onChanged();
+    } catch (e: any) {
+      setError(e.message);
+    } finally {
+      setRepairing(false);
+    }
+  };
+
   const unimportedOnPage = posts.filter((p) => !p.imported_bkid);
   const allUnimportedSelected = unimportedOnPage.length > 0 && unimportedOnPage.every((p) => selectedUrls.has(p.url));
 
@@ -303,6 +351,22 @@ export function NuOnlineImport({
             {indexing ? <><Loader2 size={16} className="animate-spin" /> Mengindeks...</> : <><RefreshCw size={16} /> Index NU Online</>}
           </button>
         </form>
+
+        {incompleteCount > 0 && (
+          <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-3">
+            <div className="text-xs text-amber-900">
+              <span className="font-bold">{incompleteCount} kitab NU Online</span> terdeteksi hanya berisi 1–2 baris nama tanpa isi artikel.
+            </div>
+            <button
+              type="button"
+              onClick={handleRepairIncomplete}
+              disabled={repairing}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 disabled:opacity-50"
+            >
+              {repairing ? <><Loader2 size={14} className="animate-spin" /> Memperbaiki...</> : <><RefreshCw size={14} /> Perbaiki Semua ({incompleteCount})</>}
+            </button>
+          </div>
+        )}
 
         {indexNotice && (
           <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-center gap-2">

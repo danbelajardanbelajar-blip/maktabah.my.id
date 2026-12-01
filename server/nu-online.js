@@ -84,6 +84,54 @@ export function parseNuOnlineListHtml(html) {
   return posts;
 }
 
+function isCreditOnlyLine(text) {
+  return /^:\s*\S+/.test(text) || /^(?:Editor|Penulis|Kolumnis|Pewawancara|Reporter)\s*:/i.test(text);
+}
+
+function hasSubstantialArticleBody(paragraphs) {
+  const bodyChars = (paragraphs || [])
+    .filter((p) => !isCreditOnlyLine(p))
+    .join(' ')
+    .replace(/\s+/g, ' ')
+    .trim().length;
+  return bodyChars >= 60;
+}
+
+function extractParagraphsFromDetailHtml(bodyHtml) {
+  const cleaned = String(bodyHtml || '')
+    .replace(/^<div[^>]+id="detail-content"[^>]*>/i, '')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<svg[\s\S]*?<\/svg>/gi, ' ')
+    .replace(/<noscript[\s\S]*?<\/noscript>/gi, ' ')
+    .replace(/<div[^>]*>\s*<div[^>]*>\s*<p[^>]*>\s*Baca Juga\s*<\/p>[\s\S]*?<\/div>\s*<\/div>\s*<a[\s\S]*?<\/a>/gi, ' ')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(?:td|th)>/gi, ' ')
+    .replace(/<\/?(?:p|div|h[1-6]|li|blockquote|tr|section|article)(?:\s[^>]*)?>/gi, '\n\n')
+    .replace(/<[^>]+>/g, '');
+
+  const decoded = decodeHtmlEntities(cleaned)
+    .replace(/\u00a0/g, ' ')
+    .replace(/\r\n?/g, '\n');
+
+  const paragraphs = [];
+  for (const rawBlock of decoded.split(/\n{2,}/)) {
+    const lines = rawBlock
+      .split('\n')
+      .map((line) => line.replace(/[ \t]+/g, ' ').trim())
+      .filter(Boolean);
+    const text = lines.join('\n').trim();
+    if (!text) continue;
+    if (/^(?:Tags|Tag|Terpopuler|Artikel Terkait|Berita Terkait|Download Aplikasi NU Online)$/i.test(text)) break;
+    if (/^(Baca Juga|Lihat Semua|Kolumnis|Editor|Penulis|Bagikan:?)$/i.test(text)) continue;
+    if (/^:\s*\S+/.test(text) || /^:\s*$/.test(text)) continue;
+    if (paragraphs.length && paragraphs[paragraphs.length - 1] === text) continue;
+    paragraphs.push(text);
+  }
+  return paragraphs;
+}
+
 export function parseNuOnlineArticleHtml(html, url = '') {
   const raw = String(html || '');
   const jsonLds = [];
@@ -114,33 +162,31 @@ export function parseNuOnlineArticleHtml(html, url = '') {
   }
 
   // Extract body from #detail-content if present
-  let bodyHtml = '';
   const detailStart = raw.search(/<div[^>]+id="detail-content"[^>]*>/i);
+  let paragraphs = [];
   if (detailStart >= 0) {
     const slice = raw.slice(detailStart);
-    // Stop before Tags section, share/tags/related, or footer
-    const endMarker = slice.search(/<(?:nav\b[^>]*>[\s\S]{0,160}>\s*Tags\s*<|div[^>]+id="(?:share|tags|related)|footer\b)/i);
-    bodyHtml = endMarker > 0 ? slice.slice(0, endMarker) : slice.slice(0, 120000);
+    // Stop before author/editor credit block, gliaplayer, Tags section, share/tags/related, or footer
+    const endMarker = slice.search(/<(?:div[^>]+class="[^"]*\b(?:mt-3\s+pt-3\s+border-t|gliaplayer-container)\b|nav\b[^>]*>[\s\S]{0,160}>\s*Tags\s*<|div[^>]+id="(?:share|tags|related)|footer\b)/i);
+    const bodyHtml = endMarker > 0 ? slice.slice(0, endMarker) : slice.slice(0, 120000);
+    paragraphs = extractParagraphsFromDetailHtml(bodyHtml);
   } else {
-    bodyHtml = raw;
-  }
-
-  // Strip scripts, styles, SVGs, and inline "Baca Juga" recommendation blocks
-  bodyHtml = bodyHtml
-    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<svg[\s\S]*?<\/svg>/gi, ' ')
-    .replace(/<div[^>]*>\s*<div[^>]*>\s*<p[^>]*>\s*Baca Juga\s*<\/p>[\s\S]*?<\/div>\s*<\/div>\s*<a[\s\S]*?<\/a>/gi, ' ');
-
-  const paragraphs = [];
-  const blockRegex = /<(p|h2|h3|h4|li|blockquote)[^>]*>([\s\S]*?)<\/\1>/gi;
-  for (const m of bodyHtml.matchAll(blockRegex)) {
-    const text = stripTags(m[2]);
-    if (!text) continue;
-    if (/^(?:Tags|Tag|Terpopuler|Artikel Terkait|Berita Terkait|Download Aplikasi NU Online)$/i.test(text)) break;
-    if (/^(Baca Juga|Lihat Semua|Kolumnis|Editor|Penulis|Bagikan:?)$/i.test(text)) continue;
-    if (paragraphs.length && paragraphs[paragraphs.length - 1] === text) continue;
-    paragraphs.push(text);
+    // Fallback when #detail-content is absent: only extract explicit semantic text blocks
+    const bodyHtml = raw
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<svg[\s\S]*?<\/svg>/gi, ' ')
+      .replace(/<div[^>]*>\s*<div[^>]*>\s*<p[^>]*>\s*Baca Juga\s*<\/p>[\s\S]*?<\/div>\s*<\/div>\s*<a[\s\S]*?<\/a>/gi, ' ');
+    const blockRegex = /<(p|h2|h3|h4|li|blockquote)[^>]*>([\s\S]*?)<\/\1>/gi;
+    for (const m of bodyHtml.matchAll(blockRegex)) {
+      const text = stripTags(m[2]);
+      if (!text) continue;
+      if (/^(?:Tags|Tag|Terpopuler|Artikel Terkait|Berita Terkait|Download Aplikasi NU Online)$/i.test(text)) break;
+      if (/^(Baca Juga|Lihat Semua|Kolumnis|Editor|Penulis|Bagikan:?)$/i.test(text)) continue;
+      if (/^:\s*\S+/.test(text) || /^:\s*$/.test(text)) continue;
+      if (paragraphs.length && paragraphs[paragraphs.length - 1] === text) continue;
+      paragraphs.push(text);
+    }
   }
 
   const fullText = paragraphs.join('\n\n');
@@ -265,7 +311,7 @@ export async function previewNuOnlineArticle({ stateDb, url, fetchImpl = fetch }
   if (!res.ok) throw fail(`Gagal membuka artikel NU Online (HTTP ${res.status}).`, 502);
   const html = await res.text();
   const article = parseNuOnlineArticleHtml(html, safeUrl);
-  if (!article.title || !article.fullText) {
+  if (!article.title || !hasSubstantialArticleBody(article.paragraphs)) {
     throw fail('Isi artikel NU Online tidak dapat diekstrak.', 422);
   }
 
@@ -299,7 +345,9 @@ export async function previewNuOnlineArticle({ stateDb, url, fetchImpl = fetch }
 export function importNuOnlineArticle(db, stateDb, { url, title, author, catId, content, publishedAt }, { hasAdditional = false } = {}) {
   const safeUrl = validateNuOnlineUrl(url);
   const pages = splitArticleIntoPages(content);
-  if (!pages.length) throw fail('Isi artikel kosong, tidak dapat di-import.');
+  if (!pages.length || !hasSubstantialArticleBody(String(content || '').split(/\n{2,}/))) {
+    throw fail('Isi artikel kosong atau hanya berisi nama penulis, tidak dapat di-import.');
+  }
 
   const infoParts = [`Sumber: NU Online (${safeUrl})`];
   if (publishedAt) infoParts.push(`Tanggal: ${publishedAt.slice(0, 10)}`);
@@ -328,6 +376,84 @@ export function importNuOnlineArticle(db, stateDb, { url, title, author, catId, 
   }
 
   return { ...created, pagesCount: pages.length, url: safeUrl };
+}
+
+export function extractNuOnlineSourceUrl(inf) {
+  const match = String(inf || '').match(/Sumber:\s*NU Online\s*\((https:\/\/[^)\s]+)\)/i);
+  if (!match) return null;
+  try {
+    return validateNuOnlineUrl(match[1]);
+  } catch {
+    return null;
+  }
+}
+
+export function findIncompleteNuOnlineBooks(db, { maxChars = 220 } = {}) {
+  const rows = db.prepare(`
+    SELECT
+      b.bkid,
+      b.bk AS title,
+      b.inf,
+      COUNT(p.id) AS page_count,
+      COALESCE(SUM(LENGTH(TRIM(COALESCE(p.nass, '')))), 0) AS text_len,
+      MIN(p.nass) AS sample_text
+    FROM main.books_meta b
+    LEFT JOIN main.pages p ON p.book_id = b.bkid
+    WHERE b.inf LIKE 'Sumber: NU Online (%'
+    GROUP BY b.bkid, b.bk, b.inf
+    HAVING COUNT(p.id) = 0 OR (COUNT(p.id) <= 1 AND COALESCE(SUM(LENGTH(TRIM(COALESCE(p.nass, '')))), 0) < ?)
+    ORDER BY b.bkid ASC
+  `).all(maxChars);
+
+  return rows
+    .map((row) => ({
+      bkid: row.bkid,
+      title: row.title,
+      url: extractNuOnlineSourceUrl(row.inf),
+      pageCount: row.page_count,
+      textLen: row.text_len,
+      sampleText: row.sample_text || '',
+    }))
+    .filter((item) => Boolean(item.url));
+}
+
+export async function repairIncompleteNuOnlineBooks(db, stateDb, { fetchImpl = fetch, limit = 50, maxChars = 220 } = {}) {
+  const candidates = findIncompleteNuOnlineBooks(db, { maxChars });
+  const batch = candidates.slice(0, Math.max(1, Math.min(200, Number(limit) || 50)));
+  const results = [];
+  let repairedCount = 0;
+  let failedCount = 0;
+
+  const replacePages = db.transaction((bkid, pages) => {
+    db.prepare('DELETE FROM main.pages WHERE book_id = ?').run(bkid);
+    const insert = db.prepare('INSERT INTO main.pages (id, book_id, part, page, seal, nass) VALUES (?, ?, 1, ?, NULL, ?)');
+    for (let i = 0; i < pages.length; i++) {
+      insert.run(i + 1, bkid, i + 1, pages[i]);
+    }
+  });
+
+  for (const item of batch) {
+    try {
+      const article = await previewNuOnlineArticle({ stateDb, url: item.url, fetchImpl });
+      const pages = splitArticleIntoPages(article.fullText);
+      if (!pages.length) throw fail('Hasil ekstraksi artikel kosong.', 422);
+      replacePages(item.bkid, pages);
+      repairedCount++;
+      results.push({ bkid: item.bkid, title: item.title, url: item.url, status: 'repaired', pagesCount: pages.length });
+    } catch (error) {
+      failedCount++;
+      results.push({ bkid: item.bkid, title: item.title, url: item.url, status: 'failed', error: error.message });
+    }
+  }
+
+  return {
+    totalIncomplete: candidates.length,
+    processedCount: batch.length,
+    remainingCount: Math.max(0, candidates.length - batch.length),
+    repairedCount,
+    failedCount,
+    results,
+  };
 }
 
 export function registerNuOnline(app, { getDb, getStateDb, requireAdmin, hasAdditional, invalidateCache, onBookCreated, fetchImpl = fetch }) {
@@ -460,5 +586,32 @@ export function registerNuOnline(app, { getDb, getStateDb, requireAdmin, hasAddi
       failedCount,
       results,
     });
+  });
+
+  app.get('/api/admin/nu-online/incomplete', requireAdmin, (req, res) => {
+    const db = getDb();
+    if (!db) return res.status(503).json({ error: 'Database belum tersedia.' });
+    try {
+      const items = findIncompleteNuOnlineBooks(db);
+      res.json({ success: true, total: items.length, items: items.slice(0, 100) });
+    } catch (error) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post('/api/admin/nu-online/repair', requireAdmin, async (req, res) => {
+    const db = getDb();
+    const stateDb = getStateDb();
+    if (!db) return res.status(503).json({ error: 'Database belum tersedia.' });
+    try {
+      const result = await repairIncompleteNuOnlineBooks(db, stateDb, {
+        fetchImpl,
+        limit: req.body?.limit ?? 50,
+      });
+      if (result.repairedCount > 0) invalidateCache?.();
+      res.json({ success: true, ...result });
+    } catch (error) {
+      res.status(error.status || 500).json({ error: error.message });
+    }
   });
 }

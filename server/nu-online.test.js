@@ -196,3 +196,143 @@ test('registerNuOnline indexes, previews, and imports article as 1 new book', as
   assert.equal(batchJson.failedCount, 0);
   assert.equal(db.prepare('SELECT COUNT(*) AS c FROM books_meta').get().c, 2);
 });
+
+test('parseNuOnlineArticleHtml extracts legacy div-wrapped and br-separated articles without external credit block', () => {
+  const divArticleHtml = `
+    <html><body>
+      <h1>Hukum Menandai Makam</h1>
+      <div class="w-full detail-style" id="detail-content">
+        <div><span style="font-style: italic;">Assalamu alaikum wr. wb.</span><br></div>
+        <div>Redaksi Bahtsul Masail NU Online, bagaimana hukum menandai makam dengan batu nisan?</div>
+        <div><br></div>
+        <div><span style="font-weight: bold;">Jawaban</span></div>
+        <div>Peletakan papan atau batu nisan di atas makam tidak bertentangan dengan syariat Islam.</div>
+        <div>(<span style="font-weight: bold;">Alhafiz Kurniawan</span>)</div></p>
+      </div>
+      <div class="mt-3 pt-3 border-t border-gray-200">
+        <a href="https://nu.or.id/author/alhafiz-kurniawan"><p>: <strong>Alhafiz Kurniawan</strong></p></a>
+        <a href="https://nu.or.id/author/alhafiz-kurniawan"><p>Editor: <strong>Alhafiz Kurniawan</strong></p></a>
+      </div>
+    </body></html>
+  `;
+  const divParsed = parseNuOnlineArticleHtml(divArticleHtml, 'https://islam.nu.or.id/bahtsul-masail/test-div');
+  assert.ok(divParsed.fullText.includes('bagaimana hukum menandai makam'));
+  assert.ok(divParsed.fullText.includes('tidak bertentangan dengan syariat Islam'));
+  assert.ok(!divParsed.fullText.includes(': Alhafiz Kurniawan'));
+  assert.ok(!divParsed.fullText.includes('Editor: Alhafiz Kurniawan'));
+
+  const brArticleHtml = `
+    <html><body>
+      <h1>Hukum Melihat Foto</h1>
+      <div class="w-full detail-style" id="detail-content">
+        Assalamu 'alaikum wr. wb.<br>Redaksi bahtsul masail NU Online, saya mau bertanya soal melihat foto.<br><br>
+        <span style="font-weight: bold;">Jawaban</span><br>
+        Penanya dan pembaca yang budiman, ulama menjelaskan hukum memandang lawan jenis secara rinci.<br><br>
+        <div class="arabic" style="text-align: right;">اتَّفَقَ الْفُقَهَاءُ عَلَى أَنَّهُ يَحْرُمُ نَظَرُ الرَّجُلِ</div>
+      </div>
+      <div class="mt-3 pt-3 border-t border-gray-200">
+        <a href="https://nu.or.id/author/alhafiz-kurniawan"><p>: <strong>Alhafiz Kurniawan</strong></p></a>
+      </div>
+    </body></html>
+  `;
+  const brParsed = parseNuOnlineArticleHtml(brArticleHtml, 'https://islam.nu.or.id/bahtsul-masail/test-br');
+  assert.ok(brParsed.fullText.includes('saya mau bertanya soal melihat foto'));
+  assert.ok(brParsed.fullText.includes('اتَّفَقَ الْفُقَهَاءُ'));
+  assert.ok(!brParsed.fullText.includes(': Alhafiz Kurniawan'));
+});
+
+test('registerNuOnline rejects credit-only articles and repairs previously imported incomplete books', async (t) => {
+  const db = new Database(':memory:');
+  const stateDb = new Database(':memory:');
+  t.after(() => {
+    db.close();
+    stateDb.close();
+  });
+
+  db.exec(`
+    CREATE TABLE categories (id INTEGER PRIMARY KEY, name TEXT, catord INTEGER, lvl INTEGER);
+    CREATE TABLE authors (authid INTEGER PRIMARY KEY, auth TEXT, inf TEXT, HigriD TEXT, AD TEXT);
+    CREATE TABLE books_meta (bkid INTEGER PRIMARY KEY, bk TEXT, cat INTEGER, authno INTEGER, inf TEXT, betaka TEXT);
+    CREATE TABLE pages (id INTEGER, book_id INTEGER, part INTEGER, page INTEGER, seal TEXT, nass TEXT, PRIMARY KEY(book_id, id));
+    INSERT INTO categories VALUES (335, 'NU Online', 1, 0);
+    INSERT INTO books_meta VALUES (
+      109402,
+      'Hukum Menandai Makam',
+      335,
+      NULL,
+      'Sumber: NU Online (https://islam.nu.or.id/bahtsul-masail/makam-ccs4X) | Tanggal: 2018-10-04',
+      NULL
+    );
+    INSERT INTO pages VALUES (1, 109402, 1, 1, NULL, ': Alhafiz Kurniawan\n\nEditor: Alhafiz Kurniawan');
+  `);
+
+  const mockFetch = async (url) => {
+    if (String(url).includes('empty-only')) {
+      return new Response(`
+        <html><body>
+          <h1>Judul Kosong</h1>
+          <div id="detail-content"></div>
+          <div class="mt-3 pt-3 border-t border-gray-200">
+            <p>: <strong>Alhafiz Kurniawan</strong></p>
+            <p>Editor: <strong>Alhafiz Kurniawan</strong></p>
+          </div>
+        </body></html>
+      `, { status: 200 });
+    }
+    return new Response(`
+      <html><body>
+        <h1>Hukum Menandai Makam</h1>
+        <div id="detail-content">
+          <div>Redaksi Bahtsul Masail NU Online, kubur-kubur lazimnya dibuatkan patok kuburan dengan nisan kayu atau batu.</div>
+          <div>Jawaban: Peletakan papan atau batu nisan di atas makam tidak bertentangan dengan syariat Islam.</div>
+        </div>
+        <div class="mt-3 pt-3 border-t border-gray-200">
+          <p>: <strong>Alhafiz Kurniawan</strong></p>
+        </div>
+      </body></html>
+    `, { status: 200 });
+  };
+
+  const app = express();
+  app.use(express.json());
+  let invalidated = 0;
+  registerNuOnline(app, {
+    getDb: () => db,
+    getStateDb: () => stateDb,
+    requireAdmin: (req, res, next) => next(),
+    hasAdditional: () => false,
+    invalidateCache: () => { invalidated++; },
+    fetchImpl: mockFetch,
+  });
+
+  const server = app.listen(0);
+  t.after(() => server.close());
+  const port = server.address().port;
+
+  // Rejects empty/credit-only preview
+  const emptyPrev = await fetch(`http://127.0.0.1:${port}/api/admin/nu-online/preview?url=${encodeURIComponent('https://islam.nu.or.id/bahtsul-masail/empty-only')}`);
+  assert.equal(emptyPrev.status, 422);
+
+  // Detects incomplete book
+  const incRes = await fetch(`http://127.0.0.1:${port}/api/admin/nu-online/incomplete`);
+  assert.equal(incRes.status, 200);
+  const incJson = await incRes.json();
+  assert.equal(incJson.total, 1);
+  assert.equal(incJson.items[0].bkid, 109402);
+
+  // Repairs incomplete book
+  const repRes = await fetch(`http://127.0.0.1:${port}/api/admin/nu-online/repair`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ limit: 10 }),
+  });
+  assert.equal(repRes.status, 200);
+  const repJson = await repRes.json();
+  assert.equal(repJson.repairedCount, 1);
+  assert.equal(repJson.failedCount, 0);
+  assert.equal(invalidated, 1);
+
+  const repairedPage = db.prepare('SELECT nass FROM pages WHERE book_id = 109402 AND id = 1').get();
+  assert.ok(repairedPage.nass.includes('kubur-kubur lazimnya dibuatkan patok'));
+  assert.ok(!repairedPage.nass.includes(': Alhafiz Kurniawan'));
+});

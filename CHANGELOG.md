@@ -4329,6 +4329,41 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-11-29-23-41-32-733343.
 | 2026-11-29 23:38:44 +07:00 | `src/components/UserActivityModal.tsx` | 124–124 | 154–154 | export function UserActivityModal({ open, user, onClose, onReadBook }: Props) { | modified |
 | 2026-11-29 23:38:44 +07:00 | `src/lib/submission-conversations.ts` | — | 1–41 | submissionFetch, response, result | added |
 
+## [2026-11-29 22:52:54 +07:00] — Perbaikan fitur submit dan unduh file kitab
+
+Waktu pencatatan: **2026-11-29 22:52:54 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `59ff2a4`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --check, node --test (8/8 lulus), oxlint (0 error), tsc -b & vite build sukses
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-11-29-22-52-54-269c54.json](docs/change-audit/2026-11-29-22-52-54-269c54.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-11-29 22:51:58 +07:00 | `dist/assets/index.dev-wdevR6n4.js` | — | 1–26 | t, n, m, v, which, y, b, C | added |
+| 2026-11-29 22:51:58 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-11-29 22:50:25 +07:00 | `server/book-submissions.js` | — | 1–296 | MAX_BOOK_SUBMIT_BYTES, ALLOWED_BOOK_SUBMIT_EXTS, VALID_SUBMISSION_STATUSES, startsWithBytes, isValidBookFileSignature, resolveSubmissionFilePath, baseName, root | added |
+| 2026-11-29 22:52:00 +07:00 | `server/book-submissions.test.js` | — | 1–175 | createTestServer, tmpDir, uploadDir, db, app, requireAdmin, server, addr | added |
+| 2026-11-29 22:50:41 +07:00 | `server/index.js` | — | 52–52 | import { mergeCategories } from './category-merge.js'; | modified |
+| 2026-11-29 22:50:41 +07:00 | `server/index.js` | 892–892 | 893–893 | app.delete('/api/admin/page/:bookId/:pageId', requireAdmin, (req, res) => { | modified |
+| 2026-11-29 22:50:41 +07:00 | `server/index.js` | 895–932 | 896–903 | if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true }); | modified |
+| 2026-11-29 22:50:41 +07:00 | `server/index.js` | 1011–1042 | — | app.delete('/api/admin/book-request/:id', requireAdmin, (req, res) => { | modified |
+| 2026-11-29 22:51:11 +07:00 | `src/api.ts` | 143–143 | 143–171 | export const webAPI = { | modified |
+| 2026-11-29 22:51:16 +07:00 | `src/components/Admin.tsx` | — | 1192–1194 | const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v | modified |
+| 2026-11-29 22:51:16 +07:00 | `src/components/Admin.tsx` | 1197–1198 | 1200–1205 | const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v | modified |
+| 2026-11-29 22:51:16 +07:00 | `src/components/Admin.tsx` | 1200–1200 | 1207–1207 | const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v | modified |
+| 2026-11-29 22:51:16 +07:00 | `src/components/Admin.tsx` | — | 1219–1230 | const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v | modified |
+| 2026-11-29 22:51:16 +07:00 | `src/components/Admin.tsx` | 1213–1213 | 1232–1232 | const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v | modified |
+| 2026-11-29 22:51:16 +07:00 | `src/components/Admin.tsx` | 1221–1221 | 1240–1240 | const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v | modified |
+| 2026-11-29 22:51:16 +07:00 | `src/components/Admin.tsx` | 1225–1225 | 1244–1244 | const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v | modified |
+| 2026-11-29 22:51:16 +07:00 | `src/components/Admin.tsx` | 1229–1229 | 1248–1248 | const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v | modified |
+| 2026-11-29 22:51:16 +07:00 | `src/components/Admin.tsx` | 1233–1233 | 1252–1252 | const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v | modified |
+| 2026-11-29 22:51:16 +07:00 | `src/components/Admin.tsx` | 1253–1253 | 1272–1272 | const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v | modified |
+| 2026-11-29 22:51:16 +07:00 | `src/components/Admin.tsx` | 1267–1267 | 1286–1286 | const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v | modified |
+| 2026-11-29 22:51:16 +07:00 | `src/components/Admin.tsx` | 1274–1274 | 1293–1293 | const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v | modified |
+| 2026-11-29 22:51:14 +07:00 | `src/components/BookSubmit.tsx` | 38–38 | 38–38 | export default function BookSubmit() { | modified |
+| 2026-11-29 22:51:14 +07:00 | `src/components/BookSubmit.tsx` | 76–76 | 76–78 | export default function BookSubmit() { | modified |
+| 2026-11-29 22:51:14 +07:00 | `src/components/BookSubmit.tsx` | 84–84 | 86–90 | export default function BookSubmit() { | modified |
+
 ## [2026-11-30 06:55:06 +07:00] — Letakkan pencarian di atas Lanjutkan Membaca dan batasi pratinjau menjadi 2/4/6 kitab
 
 Waktu pencatatan: **2026-11-30 06:55:06 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `8ecd264`; baris sesudah mengacu pada isi staged commit ini.
@@ -4659,3 +4694,31 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-01-16-58-59-212583.
 | 2026-12-01 16:56:52 +07:00 | `src/components/Admin.tsx` | — | 355–360 | const ShortBooksView = ({ token, onLogout, onChanged }: { | modified |
 | 2026-12-01 16:56:52 +07:00 | `src/components/Admin.tsx` | 309–309 | 363–363 | const ShortBooksView = ({ token, onLogout, onChanged }: { | modified |
 | 2026-12-01 16:56:52 +07:00 | `src/components/Admin.tsx` | 331–331 | 385–385 | const ShortBooksView = ({ token, onLogout, onChanged }: { | modified |
+
+## [2026-12-01 22:47:21 +07:00] — Import NU Online: dukung format paragraf div/br lama, filter kredit eksternal, dan tambah perbaikan kitab kosong
+
+Waktu pencatatan: **2026-12-01 22:47:21 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `02b2ced`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --check server/nu-online.js OK; node --test server/nu-online.test.js 7/7 lulus; npm run build OK
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-01-22-47-21-adf64d.json](docs/change-audit/2026-12-01-22-47-21-adf64d.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-De21NvCL.js` | 1–27 | — | module/file | deleted |
+| 2026-12-01 22:46:40 +07:00 | `dist/assets/index.dev-DxRriJWE.js` | — | 1–27 | t, n, m, v, which, y, b, C | added |
+| 2026-12-01 22:46:40 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-01 22:44:50 +07:00 | `server/nu-online.js` | — | 87–134 | export function parseNuOnlineListHtml(html) { | modified |
+| 2026-12-01 22:44:50 +07:00 | `server/nu-online.js` | 117–117 | — | export function parseNuOnlineArticleHtml(html, url = '') { | modified |
+| 2026-12-01 22:44:50 +07:00 | `server/nu-online.js` | — | 166–166 | export function parseNuOnlineArticleHtml(html, url = '') { | modified |
+| 2026-12-01 22:44:50 +07:00 | `server/nu-online.js` | 121–123 | 169–172 | export function parseNuOnlineArticleHtml(html, url = '') { | modified |
+| 2026-12-01 22:44:50 +07:00 | `server/nu-online.js` | 125–143 | 174–189 | export function parseNuOnlineArticleHtml(html, url = '') { | modified |
+| 2026-12-01 22:44:50 +07:00 | `server/nu-online.js` | 268–268 | 314–314 | export async function previewNuOnlineArticle({ stateDb, url, fetchImpl = fetch } | modified |
+| 2026-12-01 22:44:50 +07:00 | `server/nu-online.js` | 302–302 | 348–350 | export function importNuOnlineArticle(db, stateDb, { url, title, author, catId, | modified |
+| 2026-12-01 22:44:50 +07:00 | `server/nu-online.js` | — | 381–458 | export function importNuOnlineArticle(db, stateDb, { url, title, author, catId, | modified |
+| 2026-12-01 22:44:50 +07:00 | `server/nu-online.js` | — | 590–616 | export function registerNuOnline(app, { getDb, getStateDb, requireAdmin, hasAddi | modified |
+| 2026-12-01 22:45:39 +07:00 | `server/nu-online.test.js` | — | 199–338 | test('registerNuOnline indexes, previews, and imports article as 1 new book', as | modified |
+| 2026-12-01 22:45:24 +07:00 | `src/components/NuOnlineImport.tsx` | — | 65–66 | export function NuOnlineImport({ | modified |
+| 2026-12-01 22:45:24 +07:00 | `src/components/NuOnlineImport.tsx` | — | 121–133 | export function NuOnlineImport({ | modified |
+| 2026-12-01 22:45:24 +07:00 | `src/components/NuOnlineImport.tsx` | — | 230–262 | export function NuOnlineImport({ | modified |
+| 2026-12-01 22:45:24 +07:00 | `src/components/NuOnlineImport.tsx` | — | 355–370 | export function NuOnlineImport({ | modified |
