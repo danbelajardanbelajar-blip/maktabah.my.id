@@ -20,7 +20,7 @@ const FOLLOWUP_SUGGESTIONS = [
   'Apa syarat dan ketentuannya?',
 ];
 
-export default function AskAI({ openBook, initialQuestion = '', questionVersion = 0, initialSource, initialIntent, initialPreviousQuestions, onBusyChange, redirectNotice = '', onCancelRedirect }: { openBook: (id: number, pageId?: number) => void; initialSource?:AiPageSource; initialIntent?:AiIntent; initialPreviousQuestions?:string[]; initialQuestion?: string; questionVersion?: number; onBusyChange?: (busy:boolean)=>void; redirectNotice?: string; onCancelRedirect?: () => void }) {
+export default function AskAI({ openBook, initialQuestion = '', questionVersion = 0, initialSource, initialIntent, initialPreviousQuestions, onBusyChange, redirectNotice = '', onCancelRedirect, inputRef, compactBack }: { inputRef: React.RefObject<HTMLInputElement | null>; compactBack?: React.ReactNode; openBook: (id: number, pageId?: number) => void; initialSource?:AiPageSource; initialIntent?:AiIntent; initialPreviousQuestions?:string[]; initialQuestion?: string; questionVersion?: number; onBusyChange?: (busy:boolean)=>void; redirectNotice?: string; onCancelRedirect?: () => void }) {
   const [restored] = useState(() => readAiSession(sessionStorage));
   const welcome: Message[] = [
     { role: "ai", content: "Assalamu'alaikum. Saya Maktabah Bot, asisten AI Anda. Tanyakan apa saja seputar ilmu agama, dan saya akan mencarikannya di dalam ribuan kitab database ini." }
@@ -50,12 +50,12 @@ export default function AskAI({ openBook, initialQuestion = '', questionVersion 
   },[messages,input,source,intent,categoryId,loading]);
   useEffect(() => { onBusyChange?.(loading); },[loading,onBusyChange]);
   const endRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const compact = Boolean(compactBack);
   useEffect(() => {
     if (initialQuestion) setInput(initialQuestion);
     if(questionVersion>0 && initialQuestion){setSource(initialSource);setIntent(initialIntent || 'explain');}
     if (initialQuestion) inputRef.current?.focus({ preventScroll: true });
-  }, [initialQuestion, questionVersion, initialSource, initialIntent]);
+  }, [initialQuestion, questionVersion, initialSource, initialIntent, inputRef]);
 
   useEffect(() => {
     let disposed=false;let controller:AbortController|null=null;
@@ -147,11 +147,17 @@ export default function AskAI({ openBook, initialQuestion = '', questionVersion 
     } catch { /* Non-blocking feedback update. */ }
   };
 
+  const availabilityNotice = available !== true && (
+    <p role="status" className="bg-amber-50 text-amber-900 text-sm p-4 border-b">
+      {available === null ? 'Memeriksa ketersediaan Tanya AI…' : availabilityMessage}
+    </p>
+  );
+
   return (
-    <div className="flex flex-col h-[calc(100dvh-150px)] xl:h-[calc(100dvh-140px)] min-h-[22rem] bg-gray-50 max-w-4xl mx-auto w-full border-x border-gray-200">
+    <div className={`flex flex-col bg-gray-50 max-w-4xl mx-auto w-full border-x border-gray-200 ${compact ? 'h-full min-h-0' : 'h-[calc(100dvh-150px)] xl:h-[calc(100dvh-140px)] min-h-[22rem]'}`}>
       
       {/* Header */}
-      <div className="bg-white p-4 border-b border-gray-200 flex items-center gap-3 shrink-0 shadow-sm">
+      {!compact && <div className="bg-white p-4 border-b border-gray-200 flex items-center gap-3 shrink-0 shadow-sm">
         <div className="bg-emerald-100 p-2 rounded-full text-emerald-600">
           <Bot size={24} />
         </div>
@@ -162,9 +168,9 @@ export default function AskAI({ openBook, initialQuestion = '', questionVersion 
           </div>
           <p className="text-xs text-gray-500">Gemini AI + Rujukan Kitab Perpustakaan</p>
         </div>
-      </div>
+      </div>}
 
-      {redirectNotice && showNotice && (
+      {!compact && redirectNotice && showNotice && (
         <div role="status" className="bg-emerald-50 border-b border-emerald-200 px-4 py-3 text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm">
           <div className="flex items-center gap-2 text-emerald-900">
             <Bot size={18} className="text-emerald-700 shrink-0" />
@@ -191,12 +197,13 @@ export default function AskAI({ openBook, initialQuestion = '', questionVersion 
           </div>
         </div>
       )}
-      {available !== true && <p role="status" className="bg-amber-50 text-amber-900 text-sm p-4 border-b">{available===null?'Memeriksa ketersediaan Tanya AI…':availabilityMessage}</p>}
-      {loading && initialQuestion.trim() && questionVersion > handledQuestionVersion.current && <p role="status" className="bg-emerald-50 text-emerald-800 text-sm p-4 border-b">Pertanyaan yang dipilih akan dikirim otomatis setelah jawaban sebelumnya selesai.</p>}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 bg-white border-b">
+      {!compact && availabilityNotice}
+      {!compact && loading && initialQuestion.trim() && questionVersion > handledQuestionVersion.current && <p role="status" className="bg-emerald-50 text-emerald-800 text-sm p-4 border-b">Pertanyaan yang dipilih akan dikirim otomatis setelah jawaban sebelumnya selesai.</p>}
+      <div className={`flex shrink-0 items-center gap-2 bg-white border-b py-2 ${compact ? 'px-3' : 'flex-wrap justify-between px-4'}`}>
+        {compact && <div className="shrink-0">{compactBack}</div>}
         {!source && categories.length > 0 ? (
           <div className="flex items-center gap-2 min-w-0">
-            <label htmlFor="ai-category-filter" className="text-xs font-medium text-gray-600 shrink-0">Cakupan:</label>
+            {!compact && <label htmlFor="ai-category-filter" className="text-xs font-medium text-gray-600 shrink-0">Cakupan:</label>}
             <select
               id="ai-category-filter"
               aria-label="Filter kategori kitab"
@@ -204,14 +211,14 @@ export default function AskAI({ openBook, initialQuestion = '', questionVersion 
               value={categoryId ?? ''}
               onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : undefined)}
               dir="auto"
-              className="max-w-[220px] sm:max-w-xs truncate rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1.5 text-xs text-gray-700 focus:border-[var(--app-primary)] focus:outline-none disabled:opacity-50"
+              className="min-w-0 max-w-[220px] sm:max-w-xs truncate rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1.5 text-xs text-gray-700 focus:border-[var(--app-primary)] focus:outline-none disabled:opacity-50"
             >
               <option value="">Semua Kategori Kitab</option>
               {categories.map((cat) => (
                 <option key={cat.id} value={cat.id}>{cat.name}</option>
               ))}
             </select>
-            {categoryId !== undefined && (
+            {!compact && categoryId !== undefined && (
               <button
                 type="button"
                 disabled={loading}
@@ -223,15 +230,16 @@ export default function AskAI({ openBook, initialQuestion = '', questionVersion 
             )}
           </div>
         ) : <span />}
-        <button type="button" disabled={loading} onClick={() => { if (messages.length>1 && !window.confirm('Mulai percakapan baru? Percakapan pada sesi ini akan dikosongkan.')) return; setMessages(welcome); setInput(''); setSource(undefined); setCategoryId(undefined); }} className="text-sm font-semibold text-emerald-700 disabled:opacity-40">Percakapan baru</button>
+        {!compact && <button type="button" disabled={loading} onClick={() => { if (messages.length>1 && !window.confirm('Mulai percakapan baru? Percakapan pada sesi ini akan dikosongkan.')) return; setMessages(welcome); setInput(''); setSource(undefined); setCategoryId(undefined); }} className="text-sm font-semibold text-emerald-700 disabled:opacity-40">Percakapan baru</button>}
       </div>
-      {source && <section aria-label="Halaman sumber" className="bg-emerald-50 border-b border-emerald-200 px-4 py-3 text-sm shrink-0 max-h-44 overflow-y-auto">
+      {!compact && source && <section aria-label="Halaman sumber" className="bg-emerald-50 border-b border-emerald-200 px-4 py-3 text-sm shrink-0 max-h-44 overflow-y-auto">
         <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="font-semibold text-emerald-900" dir="auto">{source.title}</p><p className="text-xs text-emerald-800">Jilid {source.part ?? '—'} · Halaman {source.page ?? '—'} · {source.text?'Teks pilihan':'Seluruh halaman'}</p></div><button type="button" disabled={loading} onClick={()=>setSource(undefined)} className="min-h-11 px-2 text-emerald-800 underline disabled:opacity-40">Lepas sumber</button></div>
         {source.text && <p dir="auto" className="truncate mt-1">{source.text}</p>}
         <label className="flex items-center gap-2 mt-2">Tindakan <select aria-label="Tindakan halaman" value={intent} disabled={loading} onChange={e=>setIntent(e.target.value as AiIntent)} className="rounded-lg border border-emerald-300 bg-white p-2"><option value="explain">Jelaskan</option><option value="translate">Terjemahkan</option></select></label>
       </section>}
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-6">
+      <div className={`min-h-0 flex-1 overflow-y-auto overscroll-contain space-y-6 ${compact ? 'p-3' : 'p-4 md:p-6'}`}>
+        {compact && availabilityNotice}
         {messages.map((m, i) => (
           <div key={i} className={`flex gap-3 ${m.role === 'user' ? 'flex-row-reverse' : 'flex-row'}`}>
             <div className={`shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${m.role === 'user' ? 'bg-[var(--app-primary)] text-white' : m.role === 'error' ? 'bg-red-100 text-red-500' : 'bg-emerald-100 text-emerald-600'}`}>
@@ -369,7 +377,7 @@ export default function AskAI({ openBook, initialQuestion = '', questionVersion 
       </div>
 
       {/* Input */}
-      <form onSubmit={handleSubmit} className="p-3 md:p-4 bg-white border-t border-gray-200">
+      <form onSubmit={handleSubmit} className="shrink-0 p-3 md:p-4 bg-white border-t border-gray-200">
         <div className="relative flex items-center">
           <input 
             ref={inputRef}
@@ -379,7 +387,7 @@ export default function AskAI({ openBook, initialQuestion = '', questionVersion 
             onChange={(e) => setInput(e.target.value)}
             disabled={loading}
             placeholder="Tanya soal fiqih, hadits, atau akidah..."
-            className="w-full bg-gray-100 border-transparent focus:bg-white focus:border-[var(--app-primary)] focus:ring-2 focus:ring-[var(--app-primary)]/20 rounded-full py-3 md:py-4 pl-6 pr-14 text-sm md:text-base outline-none transition-all disabled:opacity-50"
+            className="w-full bg-gray-100 border-transparent focus:bg-white focus:border-[var(--app-primary)] focus:ring-2 focus:ring-[var(--app-primary)]/20 rounded-full py-3 md:py-4 pl-6 pr-14 text-base outline-none transition-all disabled:opacity-50"
           />
           <button 
             type="submit"
@@ -390,7 +398,7 @@ export default function AskAI({ openBook, initialQuestion = '', questionVersion 
             <Send size={18} className={input.trim() && !loading ? "translate-x-0.5" : ""} />
           </button>
         </div>
-        <p className="text-[10px] text-center text-gray-400 mt-2">AI dapat membuat kesalahan. Selalu periksa kembali rujukan aslinya.</p>
+        {!compact && <p className="text-[10px] text-center text-gray-400 mt-2">AI dapat membuat kesalahan. Selalu periksa kembali rujukan aslinya.</p>}
       </form>
     </div>
   );

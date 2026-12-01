@@ -34,6 +34,7 @@ import { syncDocumentSeo } from './lib/seo-client';
 import { readingPositions } from './lib/reading-position';
 import { MoreDropdown, MoreLinks } from './components/MoreMenu';
 import { useModalFocus } from './lib/use-modal-focus';
+import { useMobileKeyboardViewport } from './lib/use-mobile-keyboard-viewport';
 import { Collection } from './components/Collection';
 import { MessageWidget } from './components/MessageWidget';
 import { DesktopAccountMenu } from './components/DesktopAccountMenu';
@@ -483,6 +484,8 @@ function App() {
   };
 
   const totalPages = Math.ceil(totalResults / limit);
+  const askInputRef = useRef<HTMLInputElement>(null);
+  const keyboardViewport = useMobileKeyboardViewport(activeTab === 'ask' && !readingConfig, askInputRef);
 
   return (
     <div className="flex flex-col min-h-screen font-sans pb-[calc(70px+env(safe-area-inset-bottom))] xl:pb-0 transition-colors duration-300" dir="ltr" style={{ backgroundColor: 'var(--app-bg)', color: 'var(--app-text)', fontFamily: 'var(--latin-font)' }}>
@@ -543,12 +546,31 @@ function App() {
         </div>
       </header>
       
-      <main className="flex-1 w-full mx-auto p-4 md:px-8 md:py-6 max-w-7xl relative">
-        {activeTab !== 'home' && activeTab !== 'admin' && <nav aria-label="Navigasi halaman" className="flex items-center gap-3 mb-5">
+      <main
+        className={keyboardViewport
+          ? 'fixed inset-x-0 z-[55] flex flex-col overflow-hidden bg-[var(--app-bg)]'
+          : 'flex-1 w-full mx-auto p-4 md:px-8 md:py-6 max-w-7xl relative'}
+        style={keyboardViewport ?? undefined}
+      >
+        {!keyboardViewport && activeTab !== 'home' && activeTab !== 'admin' && <nav aria-label="Navigasi halaman" className="flex items-center gap-3 mb-5">
           <BackButton onClick={goBack} title="Kembali ke halaman sebelumnya"/>
           <span className="text-sm font-semibold text-[var(--app-text)] opacity-70 truncate">{pageTitles[activeTab]}</span>
         </nav>}
-        <div hidden={activeTab !== 'ask'}><AskAI initialPreviousQuestions={aiRequest.previousQuestions} initialSource={aiRequest.source} initialIntent={aiRequest.intent} initialQuestion={aiQuestion} questionVersion={aiQuestionVersion} onBusyChange={setAiBusy} openBook={(bookId,pageId)=>openReader({bookId,pageId})} redirectNotice={aiRedirectNotice} onCancelRedirect={cancelAiRedirect} /></div>
+        <div hidden={activeTab !== 'ask'} className={keyboardViewport ? 'min-h-0 flex-1' : undefined}>
+          <AskAI
+            inputRef={askInputRef}
+            compactBack={keyboardViewport ? <BackButton onClick={goBack} title="Kembali ke halaman sebelumnya" /> : undefined}
+            initialPreviousQuestions={aiRequest.previousQuestions}
+            initialSource={aiRequest.source}
+            initialIntent={aiRequest.intent}
+            initialQuestion={aiQuestion}
+            questionVersion={aiQuestionVersion}
+            onBusyChange={setAiBusy}
+            openBook={(bookId, pageId) => openReader({bookId, pageId})}
+            redirectNotice={aiRedirectNotice}
+            onCancelRedirect={cancelAiRedirect}
+          />
+        </div>
         {activeTab === 'quran' ? (
           <QuranReader />
         ) : activeTab === 'rowa' ? (
@@ -1031,7 +1053,7 @@ function App() {
       {aiBusy && activeTab !== 'ask' && <button onClick={() => openAiQuestion()} role="status" className="fixed bottom-20 lg:bottom-4 left-4 z-40 rounded-xl bg-emerald-800 text-white shadow-lg px-4 py-3 text-sm">Tanya AI sedang menyiapkan jawaban… Buka percakapan</button>}
 
       {/* Footer (Hidden on mobile because it's replaced by Lainnya menu) */}
-      {activeTab !== 'quran' && <footer className="hidden md:block bg-[var(--app-primary)] text-white py-6 md:py-8 mt-auto shadow-[inset_0_2px_10px_rgba(0,0,0,0.1)] transition-colors duration-300">
+      {!keyboardViewport && activeTab !== 'quran' && <footer className="hidden md:block bg-[var(--app-primary)] text-white py-6 md:py-8 mt-auto shadow-[inset_0_2px_10px_rgba(0,0,0,0.1)] transition-colors duration-300">
         <div className="max-w-7xl mx-auto px-4 md:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="text-sm md:text-base font-medium opacity-90 flex items-center gap-2">
             &copy; {new Date().getFullYear()} al Maktabah as Sunniyyah.
@@ -1054,7 +1076,7 @@ function App() {
       </footer>}
 
       {/* Mobile Bottom Navigation */}
-      <div data-app-bottom-nav role="navigation" aria-label="Navigasi utama" dir="ltr" className="xl:hidden fixed bottom-0 left-0 w-full bg-[var(--reader-bg)] border-t border-black/10 shadow-[0_-4px_20px_rgba(0,0,0,0.05)] z-50 h-[calc(70px+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] flex justify-around items-center transition-colors duration-300">
+      <div hidden={Boolean(keyboardViewport)} data-app-bottom-nav role="navigation" aria-label="Navigasi utama" dir="ltr" className="xl:hidden fixed bottom-0 left-0 w-full bg-[var(--reader-bg)] border-t border-black/10 shadow-[0_-4px_20px_rgba(0,0,0,0.05)] z-50 h-[calc(70px+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] flex justify-around items-center transition-colors duration-300">
         <button 
           onClick={() => { setActiveTab('home'); window.scrollTo(0,0); }}
           className={`flex flex-col items-center justify-center flex-1 h-full transition-all duration-300 ${activeTab === 'home' ? 'text-[var(--app-primary)] transform -translate-y-1' : 'text-gray-400 hover:text-gray-600'}`}

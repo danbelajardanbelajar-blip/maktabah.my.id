@@ -4456,3 +4456,44 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-01-06-47-05-ee5843.
 | 2026-12-01 06:46:01 +07:00 | `server/seo-sitemap.test.js` | — | 87–106 | test('dynamic sub-sitemaps return 503 during maintenance', async (t) => { | modified |
 | 2026-12-01 06:46:01 +07:00 | `server/seo-sitemap.test.js` | — | 108–141 | test('dynamic sub-sitemaps return 503 during maintenance', async (t) => { | modified |
 | 2026-12-01 06:46:01 +07:00 | `server/seo-sitemap.test.js` | — | 145–145 | test('dynamic sub-sitemaps return 503 during maintenance', async (t) => { | modified |
+
+## [2026-12-01 09:03:48 +07:00] — Ringkas Tanya AI di ponsel saat keyboard terlihat
+
+Waktu pencatatan: **2026-12-01 09:03:48 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `92c0037`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: TypeScript, build produksi, node --check bundle JS dan diff staged lulus. Lint 0 error dengan 2 peringatan lama. 14 tes regresi lulus. Chrome headless mensimulasikan VisualViewport keyboard pada lebar 320/390 px dan memeriksa bilah ringkas, posisi kolom ketik, gulir percakapan, kategori, kirim, Kembali, pemulihan, skala zoom, dan desktop 1280 px.
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-01-09-03-48-0c74ff.json](docs/change-audit/2026-12-01-09-03-48-0c74ff.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| waktu penghapusan tidak direkam | `dist/assets/index-Dqx2mBVG.css` | 1–2 | — | module/file | deleted |
+| 2026-12-01 09:02:31 +07:00 | `dist/assets/index-GN5Nhk7V.css` | — | 1–2 | module/file | added |
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-BCbBgbLc.js` | 1–27 | — | module/file | deleted |
+| 2026-12-01 09:02:31 +07:00 | `dist/assets/index.dev-C--lBEBg.js` | — | 1–27 | t, n, m, v, which, y, b, C | added |
+| 2026-12-01 09:02:31 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-01 09:02:10 +07:00 | `src/App.tsx` | — | 37–37 | import { useModalFocus } from './lib/use-modal-focus'; | modified |
+| 2026-12-01 09:02:10 +07:00 | `src/App.tsx` | — | 487–488 | function App() { | modified |
+| 2026-12-01 09:02:10 +07:00 | `src/App.tsx` | 546–547 | 549–555 | function App() { | modified |
+| 2026-12-01 09:02:10 +07:00 | `src/App.tsx` | 551–551 | 559–573 | function App() { | modified |
+| 2026-12-01 09:02:10 +07:00 | `src/App.tsx` | 1034–1034 | 1056–1056 | function App() { | modified |
+| 2026-12-01 09:02:10 +07:00 | `src/App.tsx` | 1057–1057 | 1079–1079 | function App() { | modified |
+| 2026-12-01 09:01:30 +07:00 | `src/components/AskAI.tsx` | 23–23 | 23–23 | const FOLLOWUP_SUGGESTIONS = [ | modified |
+| 2026-12-01 09:01:30 +07:00 | `src/components/AskAI.tsx` | 53–53 | 53–53 | export default function AskAI({ openBook, initialQuestion = '', questionVersion | modified |
+| 2026-12-01 09:01:30 +07:00 | `src/components/AskAI.tsx` | 58–58 | 58–58 | export default function AskAI({ openBook, initialQuestion = '', questionVersion | modified |
+| 2026-12-01 09:01:30 +07:00 | `src/components/AskAI.tsx` | — | 150–155 | export default function AskAI({ openBook, initialQuestion = '', questionVersion | modified |
+| 2026-12-01 09:01:30 +07:00 | `src/components/AskAI.tsx` | 151–151 | 157–157 | export default function AskAI({ openBook, initialQuestion = '', questionVersion | modified |
+| 2026-12-01 09:01:30 +07:00 | `src/components/AskAI.tsx` | 154–154 | 160–160 | export default function AskAI({ openBook, initialQuestion = '', questionVersion | modified |
+| 2026-12-01 09:01:30 +07:00 | `src/components/AskAI.tsx` | 165–165 | 171–171 | export default function AskAI({ openBook, initialQuestion = '', questionVersion | modified |
+| 2026-12-01 09:01:30 +07:00 | `src/components/AskAI.tsx` | 167–167 | 173–173 | export default function AskAI({ openBook, initialQuestion = '', questionVersion | modified |
+| 2026-12-01 09:01:30 +07:00 | `src/components/AskAI.tsx` | 194–196 | 200–203 | export default function AskAI({ openBook, initialQuestion = '', questionVersion | modified |
+| 2026-12-01 09:01:30 +07:00 | `src/components/AskAI.tsx` | 199–199 | 206–206 | export default function AskAI({ openBook, initialQuestion = '', questionVersion | modified |
+| 2026-12-01 09:01:30 +07:00 | `src/components/AskAI.tsx` | 207–207 | 214–214 | export default function AskAI({ openBook, initialQuestion = '', questionVersion | modified |
+| 2026-12-01 09:01:30 +07:00 | `src/components/AskAI.tsx` | 214–214 | 221–221 | export default function AskAI({ openBook, initialQuestion = '', questionVersion | modified |
+| 2026-12-01 09:01:30 +07:00 | `src/components/AskAI.tsx` | 226–226 | 233–233 | export default function AskAI({ openBook, initialQuestion = '', questionVersion | modified |
+| 2026-12-01 09:01:30 +07:00 | `src/components/AskAI.tsx` | 228–228 | 235–235 | export default function AskAI({ openBook, initialQuestion = '', questionVersion | modified |
+| 2026-12-01 09:01:30 +07:00 | `src/components/AskAI.tsx` | 234–234 | 241–242 | export default function AskAI({ openBook, initialQuestion = '', questionVersion | modified |
+| 2026-12-01 09:01:30 +07:00 | `src/components/AskAI.tsx` | 372–372 | 380–380 | export default function AskAI({ openBook, initialQuestion = '', questionVersion | modified |
+| 2026-12-01 09:01:30 +07:00 | `src/components/AskAI.tsx` | 382–382 | 390–390 | export default function AskAI({ openBook, initialQuestion = '', questionVersion | modified |
+| 2026-12-01 09:01:30 +07:00 | `src/components/AskAI.tsx` | 393–393 | 401–401 | export default function AskAI({ openBook, initialQuestion = '', questionVersion | modified |
+| 2026-12-01 09:01:51 +07:00 | `src/lib/use-mobile-keyboard-viewport.ts` | — | 1–60 | KEYBOARD_MIN_HEIGHT, useMobileKeyboardViewport, mobile, viewport, update, height, focused, next | added |
