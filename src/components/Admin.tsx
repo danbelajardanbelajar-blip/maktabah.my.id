@@ -30,7 +30,7 @@ import type { SubmissionKind } from '../lib/submission-conversations';
 
 // ==================== TYPES ====================
 interface Category { id: number; name: string; catord: number; lvl: number; book_count: number; }
-interface Book { bkid: number; bk: string; cat: number; cat_name: string; }
+interface Book { bkid: number; bk: string | null; cat: number | null; cat_name: string; }
 interface PageRow { id: number; book_id: number; part: number; page: number; preview: string; }
 
 // ==================== HELPERS ====================
@@ -219,6 +219,94 @@ const useDeletionFeedback = (token: string, onLogout: () => void, setError: (mes
     </div>
   );
   return { pending, run, feedback };
+};
+
+const ShortBooksView = ({ token, onLogout, onEdit, onChanged }: {
+  token: string;
+  onLogout: () => void;
+  onEdit: (book: Book) => void;
+  onChanged: () => void;
+}) => {
+  const params = parseNavigation(window.location.hash).params;
+  const [criteria, setCriteria] = useState(() => {
+    const saved = Number(params.get('chars'));
+    return { threshold: Number.isInteger(saved) && saved >= 1 && saved <= 5000 ? saved : 1500, page: routePage(params.get('sp')) };
+  });
+  const [draft, setDraft] = useState(String(criteria.threshold));
+  const [result, setResult] = useState<Awaited<ReturnType<typeof webAPI.getAdminShortBooks>> | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [version, setVersion] = useState(0);
+  const reload = () => { setVersion(value => value + 1); onChanged(); };
+  const deletion = useDeletionFeedback(token, onLogout, setError, reload);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    setError('');
+    webAPI.getAdminShortBooks(token, criteria.threshold, criteria.page, controller.signal)
+      .then(data => {
+        if (controller.signal.aborted) return;
+        setResult(data);
+        const route = parseNavigation(window.location.hash);
+        if (route.tab === 'admin' && route.params.get('view') === 'short_books') {
+          route.params.set('chars', String(criteria.threshold));
+          route.params.set('sp', String(data.page));
+          window.history.replaceState(window.history.state, '', '#/admin?' + route.params);
+        }
+      }).catch(reason => {
+        if (controller.signal.aborted) return;
+        if (reason.message === '401') onLogout();
+        else setError(reason.message || 'Gagal memuat daftar kitab.');
+      }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [token, criteria, version, onLogout]);
+
+  const remove = async (book: Book) => {
+    if (deletion.pending || !window.confirm('Hapus kitab "' + (book.bk || 'ID ' + book.bkid) + '" beserta halaman, daftar isi, dan relasinya? Tindakan ini tidak dapat dibatalkan.')) return;
+    await deletion.run(progress => webAPI.deleteAdminBook(token, book.bkid, progress),
+      response => `Kitab #${book.bkid} dihapus beserta ${response.deleted.pages} halaman.`,
+      reload);
+  };
+
+  return <section className="space-y-4">
+    {deletion.feedback}
+    <header>
+      <h1 className="text-2xl font-bold">Deteksi Kitab Pendek</h1>
+      <p className="mt-2 text-sm text-gray-600">Daftar ini menandai kitab yang seluruh isi teksnya di bawah ambang. Angka 1.500 karakter adalah perkiraan satu halaman A4. Periksa isi sebelum mengedit atau menghapus.</p>
+    </header>
+    <form className="flex flex-wrap items-end gap-3 rounded-xl border bg-white p-4" onSubmit={event => {
+      event.preventDefault();
+      setCriteria({ threshold: Number(draft), page: 1 });
+    }}>
+      <label className="text-sm font-semibold">Ambang karakter
+        <input type="number" min="1" max="5000" required value={draft} onChange={event => setDraft(event.target.value)} className="mt-1 block w-36 rounded-lg border p-2" />
+      </label>
+      <button type="submit" disabled={loading || deletion.pending} className="rounded-lg bg-[var(--app-primary)] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Periksa kitab</button>
+    </form>
+    {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p>}
+    {loading && <p role="status" className="text-sm text-gray-600">Memindai teks kitab. Mohon tunggu…</p>}
+    {!loading && !error && result && <>
+      <p role="status" className="text-sm font-semibold">{result.total.toLocaleString('id-ID')} kitab di bawah {criteria.threshold.toLocaleString('id-ID')} karakter</p>
+      {!result.data.length ? <p className="rounded-xl border bg-white p-4 text-sm text-gray-600">Tidak ada kitab yang sesuai.</p> :
+        <ul className="divide-y rounded-xl border bg-white">
+          {result.data.map(book => <li key={book.bkid} className="flex flex-wrap items-center justify-between gap-3 p-4">
+            <div className="min-w-0">
+              <h2 className="font-bold wrap-anywhere" dir="auto">{book.bk || 'Tanpa judul'}</h2>
+              <p className="mt-1 text-sm text-gray-600">
+                ID {book.bkid} · {book.cat_name || 'Tanpa kategori'} · {book.characters.toLocaleString('id-ID')} karakter · {book.pages.toLocaleString('id-ID')} halaman tersimpan
+              </p>
+            </div>
+            {book.editable ? <div className="flex gap-2">
+              <button type="button" disabled={deletion.pending} onClick={() => onEdit(book)} className="rounded-lg border px-3 py-2 text-sm font-semibold disabled:opacity-50">Edit</button>
+              <button type="button" disabled={deletion.pending} onClick={() => void remove(book)} className="rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-700 disabled:opacity-50">Hapus</button>
+            </div> : <span className="text-xs text-gray-600">Sumber tambahan · hanya baca</span>}
+          </li>)}
+        </ul>}
+      {result.total > result.limit && <Pagination page={result.page} total={result.total} limit={result.limit}
+        onChange={(page: number) => setCriteria({ ...criteria, page })} loading={deletion.pending} />}
+    </>}
+  </section>;
 };
 
 // ==================== CATEGORIES VIEW ====================
@@ -552,7 +640,7 @@ const BooksView = ({ token, onLogout, category, onSelectBook, onChanged }: { tok
       if (res?.success) { setEditingId(null); load(page); }
     } else {
       setEditingId(book.bkid);
-      setEditTitle(book.bk);
+      setEditTitle(book.bk ?? '');
     }
   };
 
@@ -1748,12 +1836,19 @@ const AdminDashboard = ({ token, onLogout, onClose }: { token: string, onLogout:
     const book = context.book || selectedBook;
     const page = context.page || selectedPage;
     const params:Record<string,string|number|undefined> = {view:next};
+    const fromShortBooks = previous.view === 'short_books' || previous.fromShortBooks;
+    const shortEditor = fromShortBooks && (next === 'pages' || next === 'edit_page');
+    if (shortEditor || (fromShortBooks && next === 'short_books')) {
+      const old = parseNavigation(window.location.hash).params;
+      for (const key of ['chars', 'sp']) params[key] = old.get(key) ?? undefined;
+      if (shortEditor) params.from = 'short_books';
+    }
     if (nested || next === 'categories') {
       const old=parseNavigation(window.location.hash).params;
       for (const key of ['cq','cpage','csize']) params[key]=old.get(key) ?? undefined;
     }
     if (nested) {
-      params.cat = category?.id ?? previous.categoryId;
+      params.cat = category?.id ?? book?.cat ?? previous.categoryId;
       if (next !== 'books') params.book = book?.bkid ?? previous.bookId;
       if (next === 'edit_page') params.pid = page?.id ?? previous.pageId;
       if (params.cat === previous.categoryId) {
@@ -1801,7 +1896,8 @@ const AdminDashboard = ({ token, onLogout, onClose }: { token: string, onLogout:
     ...(['pages','edit_page'].includes(view) && selectedBook ? [{label:selectedBook.bk,onClick:() => setView('pages')}] : []),
     ...(view === 'edit_page' && selectedPage ? [{label:`Juz ${selectedPage.part} Hal ${selectedPage.page}`,onClick:() => {}}] : []),
   ];
-  const goBack = () => setView(adminParent(view));
+  const parentView = view === 'pages' && adminLocation(restoredHash).fromShortBooks ? 'short_books' : adminParent(view);
+  const goBack = () => setView(parentView);
 
   return (
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Panel administrator" tabIndex={-1} className="fixed inset-0 bg-gray-100 text-gray-800 flex flex-col z-[80] overflow-hidden font-sans">
@@ -1809,7 +1905,7 @@ const AdminDashboard = ({ token, onLogout, onClose }: { token: string, onLogout:
       <div className="bg-white border-b px-3 md:px-6 py-3 flex flex-wrap justify-between items-center gap-2 shadow-sm flex-shrink-0">
         <div className="flex items-center gap-2 min-w-0">
           <button onClick={() => setMenuOpen(true)} aria-expanded={menuOpen} aria-controls="admin-menu" className="lg:hidden px-3 py-2 rounded-lg bg-gray-100 text-sm font-semibold">Menu</button>
-          <BackButton onClick={view==='categories'?onClose:goBack} title={view==='categories'?'Kembali ke beranda':`Kembali ke ${adminTitle(adminParent(view))}`}/>
+          <BackButton onClick={view==='categories'?onClose:goBack} title={view==='categories'?'Kembali ke beranda':`Kembali ke ${adminTitle(parentView)}`}/>
           {/* Breadcrumb */}
           <nav aria-label="Lokasi administrator" className="hidden sm:flex items-center gap-1 text-sm overflow-x-auto min-w-0">
             {breadcrumb.map((b, i) => (
@@ -1847,6 +1943,7 @@ const AdminDashboard = ({ token, onLogout, onClose }: { token: string, onLogout:
           {view === 'transfer' && <BookTransfer token={token} onLogout={onLogout} onBack={() => setView('categories')} onChanged={fetchStats} onStorage={() => setView('storage')} />}
           {view === 'nu_online' && <NuOnlineImport token={token} onLogout={onLogout} onBack={() => setView('categories')} onChanged={fetchStats} />}
           {view === 'rowa_database' && <RowaDatabase token={token} onLogout={onLogout} />}
+          {view === 'short_books' && <ShortBooksView token={token} onLogout={onLogout} onChanged={fetchStats} onEdit={book => setView('pages',{book})} />}
           {view === 'authors_database' && <AuthorDatabase token={token} onLogout={onLogout} onReview={()=>setView('authors_review')} />}
           {view === 'authors_review' && <AuthorReview token={token} onLogout={onLogout} />}
           {view === 'categories' && (

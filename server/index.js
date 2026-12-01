@@ -39,6 +39,7 @@ import { createBookSeoService, registerBookSeoRoutes } from './seo-books.js';
 import { registerDirectorySeoRoutes } from './seo-directory.js';
 import { registerSearchSeoRoutes } from './seo-search.js';
 import { registerSitemapRoutes } from './seo-sitemap.js';
+import { registerShortBookReview } from './short-book-review.js';
 import { searchRowa } from './rowa-search.js';
 import { searchPagesOffThread, SEARCH_COUNT_CAP, MAX_SEARCH_BOOKS } from './text-search.js';
 import { ensureSearchPolicySchema, syncMetadataExclusions, startSearchPolicyScan, searchPolicyScanStatus, forgetSearchPolicyBook, getExcludedBookIds } from './search-policy.js';
@@ -215,7 +216,8 @@ let invalidateHadithIndex=()=>{};
 let invalidateBookSeo=()=>{};
 let invalidateDirectorySeo=()=>{};
 let invalidateSitemapSeo=()=>{};
-const invalidateLibraryCache=()=>{askCache.clear();invalidateAiBookPolicy(db);invalidateHadithIndex();invalidateBookSeo();invalidateDirectorySeo();invalidateSitemapSeo();scheduleSearchPolicyScan();};
+let invalidateShortBookReview=()=>{};
+const invalidateLibraryCache=()=>{askCache.clear();invalidateAiBookPolicy(db);invalidateHadithIndex();invalidateBookSeo();invalidateDirectorySeo();invalidateSitemapSeo();invalidateShortBookReview();scheduleSearchPolicyScan();};
 // Search policy (search-policy.js): a background worker decides every book new, changed or decided under an older
 // policy version. Runs shortly after start, a minute after library changes, and every 6 hours as a safety net;
 // it waits while an import, deletion or compact transfer is running.
@@ -611,6 +613,7 @@ app.put('/api/admin/books/bulk-move', requireAdmin, (req, res) => {
     try {
         const placeholders = bookIds.map(() => '?').join(',');
         db.prepare(`UPDATE books_meta SET cat = ? WHERE bkid IN (${placeholders})`).run(newCategoryId, ...bookIds);
+        invalidateShortBookReview();
         res.json({success: true});
     } catch(e) { res.status(500).json({error: e.message}); }
 });
@@ -618,6 +621,11 @@ app.put('/api/admin/books/bulk-move', requireAdmin, (req, res) => {
 registerBookDeletion(app, { getDb: () => db, requireAdmin, clearCache: () => invalidateLibraryCache(),
   hasAdditional: () => hasTambahan, hasTafsir: () => hasTafsir, runtime: transferRuntime,
   directory: path.join(rootDir, 'dev-data', 'deletion-jobs'), getTafsirPath: () => tafsirDbPath });
+
+invalidateShortBookReview = registerShortBookReview(app, {
+  getDb: () => db, requireAdmin,
+  isBusy: () => Boolean(transferRuntime.importing || transferRuntime.deleting || transferRuntime.compactSession || transferRuntime.compactExport),
+});
 
 // ========= ADMIN: CATEGORIES =========
 
@@ -836,6 +844,7 @@ app.put('/api/admin/book/:id', requireAdmin, (req, res) => {
     if (info.changes > 0) {
       invalidateBookSeo();
       invalidateSitemapSeo();
+      invalidateShortBookReview();
       res.json({ success: true });
     } else res.status(404).json({ error: 'Book not found' });
   } catch (error) { res.status(500).json({ error: error.message }); }
@@ -874,7 +883,7 @@ app.put('/api/admin/page/:bookId/:pageId', requireAdmin, (req, res) => {
     const pageId = parseInt(req.params.pageId);
     const { nass, part, page } = req.body;
     const info = db.prepare(`UPDATE pages SET nass = ?, part = ?, page = ? WHERE book_id = ? AND id = ?`).run(nass, part, page, bookId, pageId);
-    if (info.changes > 0) { askCache.clear(); invalidateAiBookPolicy(db); forgetSearchPolicyBook(stateDb, bookId); scheduleSearchPolicyScan(); }
+    if (info.changes > 0) { askCache.clear(); invalidateAiBookPolicy(db); forgetSearchPolicyBook(stateDb, bookId); scheduleSearchPolicyScan(); invalidateShortBookReview(); }
     if (info.changes > 0) res.json({ success: true });
     else res.status(404).json({ error: 'Page not found' });
   } catch (error) { res.status(500).json({ error: error.message }); }
@@ -886,7 +895,7 @@ app.delete('/api/admin/page/:bookId/:pageId', requireAdmin, (req, res) => {
     const bookId = parseInt(req.params.bookId);
     const pageId = parseInt(req.params.pageId);
     const info = db.prepare(`DELETE FROM pages WHERE book_id = ? AND id = ?`).run(bookId, pageId);
-    if (info.changes > 0) { askCache.clear(); invalidateAiBookPolicy(db); forgetSearchPolicyBook(stateDb, bookId); scheduleSearchPolicyScan(); }
+    if (info.changes > 0) { askCache.clear(); invalidateAiBookPolicy(db); forgetSearchPolicyBook(stateDb, bookId); scheduleSearchPolicyScan(); invalidateShortBookReview(); }
     if (info.changes > 0) res.json({ success: true });
     else res.status(404).json({ error: 'Page not found' });
   } catch (error) { res.status(500).json({ error: error.message }); }

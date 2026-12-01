@@ -1,6 +1,16 @@
 import {readAiResponse} from './lib/ai-stream.ts';
 import type {AiRequest} from './lib/ai-source';
 import {userAuthHeaders} from './lib/user-auth.ts';
+export interface ShortBookMatch {
+  bkid: number;
+  bk: string | null;
+  cat: number | null;
+  cat_name: string;
+  characters: number;
+  pages: number;
+  editable: boolean;
+}
+
 const API_BASE = '/api'; // Use relative path for production (served by Express) or proxy in dev
 import {scopeParams,type SearchScope} from './lib/search-scope.ts';
 
@@ -83,6 +93,16 @@ export const webAPI = {
     const res = await fetch(`${API_BASE}/admin/stats`, { headers: { 'Authorization': `Bearer ${token}` } });
     if (!res.ok) throw new Error(`${res.status}`);
     return res.json();
+  },
+
+  getAdminShortBooks: async (token: string, threshold: number, page: number, signal?: AbortSignal):
+    Promise<{ data: ShortBookMatch[]; total: number; page: number; limit: number }> => {
+    const params = new URLSearchParams({ threshold: String(threshold), page: String(page) });
+    const res = await fetch(`${API_BASE}/admin/short-books?${params}`, { headers: { Authorization: `Bearer ${token}` }, signal });
+    if (res.status === 401) throw new Error('401');
+    const result = await res.json();
+    if (!res.ok) throw new Error(result.error || 'Gagal memuat daftar kitab.');
+    return result;
   },
 
   // ===== ADMIN CATEGORIES =====

@@ -4518,3 +4518,46 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-01-09-08-34-d27879.
 | 2026-12-01 09:07:20 +07:00 | `src/lib/use-mobile-keyboard-viewport.ts` | 37–39 | 41–47 | export function useMobileKeyboardViewport(enabled: boolean, inputRef: RefObject< | modified |
 | 2026-12-01 09:07:20 +07:00 | `src/lib/use-mobile-keyboard-viewport.ts` | — | 58–58 | export function useMobileKeyboardViewport(enabled: boolean, inputRef: RefObject< | modified |
 | 2026-12-01 09:07:20 +07:00 | `src/lib/use-mobile-keyboard-viewport.ts` | — | 65–65 | export function useMobileKeyboardViewport(enabled: boolean, inputRef: RefObject< | modified |
+
+## [2026-12-01 16:01:56 +07:00] — Tambah Deteksi Kitab Pendek di admin dengan ambang A4, Edit, dan Hapus
+
+Waktu pencatatan: **2026-12-01 16:01:56 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `4ea8bac`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: TypeScript dan build produksi, sintaks Node.js, lint tanpa error, serta diff staged lulus. 25 tes regresi lulus. Chrome headless dengan data uji memeriksa menu admin, tampilan 390 px, ambang 1.500 yang dapat diubah, sumber hanya-baca, Edit dan Simpan, navigasi kembali, batal/konfirmasi Hapus, polling, dan pembaruan daftar.
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-01-16-01-56-abbe3c.json](docs/change-audit/2026-12-01-16-01-56-abbe3c.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-B5-D2jBJ.js` | 1–27 | — | module/file | deleted |
+| 2026-12-01 15:59:30 +07:00 | `dist/assets/index.dev-C8WwrSh3.js` | — | 1–27 | t, n, m, v, which, y, b, C | added |
+| 2026-12-01 15:59:30 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-01 15:56:42 +07:00 | `server/index.js` | — | 42–42 | import { registerSitemapRoutes } from './seo-sitemap.js'; | modified |
+| 2026-12-01 15:56:42 +07:00 | `server/index.js` | 218–218 | 219–220 | let invalidateSitemapSeo=()=>{}; | modified |
+| 2026-12-01 15:56:42 +07:00 | `server/index.js` | — | 616–616 | app.put('/api/admin/books/bulk-move', requireAdmin, (req, res) => { | modified |
+| 2026-12-01 15:56:42 +07:00 | `server/index.js` | — | 625–629 | registerBookDeletion(app, { getDb: () => db, requireAdmin, clearCache: () => inv | modified |
+| 2026-12-01 15:56:42 +07:00 | `server/index.js` | — | 847–847 | app.put('/api/admin/book/:id', requireAdmin, (req, res) => { | modified |
+| 2026-12-01 15:56:42 +07:00 | `server/index.js` | 877–877 | 886–886 | app.put('/api/admin/page/:bookId/:pageId', requireAdmin, (req, res) => { | modified |
+| 2026-12-01 15:56:42 +07:00 | `server/index.js` | 889–889 | 898–898 | app.delete('/api/admin/page/:bookId/:pageId', requireAdmin, (req, res) => { | modified |
+| 2026-12-01 15:56:42 +07:00 | `server/short-book-review.js` | — | 1–61 | DEFAULT_THRESHOLD, MAX_SHORT_BOOK_CHARS, PAGE_SIZE, CACHE_MS, registerShortBookReview, scan, startedAtRevision, sources | added |
+| 2026-12-01 15:59:11 +07:00 | `server/short-book-review.test.js` | — | 1–87 | dir, db, extra, init, app, invalidate, server, get | added |
+| 2026-12-01 15:59:39 +07:00 | `server/short-book-worker.js` | — | 1–61 | countPageCharacters, text, visible, scanShortBooks, byId, db, pages, books | added |
+| 2026-12-01 15:57:52 +07:00 | `src/api.ts` | — | 4–13 | import {userAuthHeaders} from './lib/user-auth.ts'; | modified |
+| 2026-12-01 15:57:52 +07:00 | `src/api.ts` | — | 98–107 | export const webAPI = { | modified |
+| 2026-12-01 15:57:52 +07:00 | `src/components/Admin.tsx` | 33–33 | 33–33 | interface Category { id: number; name: string; catord: number; lvl: number; book | modified |
+| 2026-12-01 15:57:52 +07:00 | `src/components/Admin.tsx` | — | 224–311 | const useDeletionFeedback = (token: string, onLogout: () => void, setError: (mes | modified |
+| 2026-12-01 15:57:52 +07:00 | `src/components/Admin.tsx` | 555–555 | 643–643 | const BooksView = ({ token, onLogout, category, onSelectBook, onChanged }: { tok | modified |
+| 2026-12-01 15:57:52 +07:00 | `src/components/Admin.tsx` | — | 1839–1845 | const AdminDashboard = ({ token, onLogout, onClose }: { token: string, onLogout: | modified |
+| 2026-12-01 15:57:52 +07:00 | `src/components/Admin.tsx` | 1756–1756 | 1851–1851 | const AdminDashboard = ({ token, onLogout, onClose }: { token: string, onLogout: | modified |
+| 2026-12-01 15:57:52 +07:00 | `src/components/Admin.tsx` | 1804–1804 | 1899–1900 | const AdminDashboard = ({ token, onLogout, onClose }: { token: string, onLogout: | modified |
+| 2026-12-01 15:57:52 +07:00 | `src/components/Admin.tsx` | 1812–1812 | 1908–1908 | const AdminDashboard = ({ token, onLogout, onClose }: { token: string, onLogout: | modified |
+| 2026-12-01 15:57:52 +07:00 | `src/components/Admin.tsx` | — | 1946–1946 | const AdminDashboard = ({ token, onLogout, onClose }: { token: string, onLogout: | modified |
+| 2026-12-01 15:57:52 +07:00 | `src/lib/admin-loader.ts` | 4–4 | 4–4 | export interface AdminCategory { id:number; name:string; catord:number; lvl:numb | modified |
+| 2026-12-01 15:57:52 +07:00 | `src/lib/admin-loader.ts` | 25–26 | 25–26 | export async function restoreAdminEntities(route:ReturnType<typeof adminLocation | modified |
+| 2026-12-01 15:57:52 +07:00 | `src/lib/admin-loader.ts` | 28–28 | 28–28 | export async function restoreAdminEntities(route:ReturnType<typeof adminLocation | modified |
+| 2026-12-01 15:57:52 +07:00 | `src/lib/admin-loader.ts` | 38–38 | 38–38 | export async function restoreAdminEntities(route:ReturnType<typeof adminLocation | modified |
+| 2026-12-01 15:57:52 +07:00 | `src/lib/admin-navigation.ts` | 1–1 | 1–1 | adminParent, adminTitle, adminGroup, adminLocation, p, raw, id, v | modified |
+| 2026-12-01 15:57:52 +07:00 | `src/lib/admin-navigation.ts` | 6–6 | 6–6 | const parents: Record<AdminView, AdminView> = { | modified |
+| 2026-12-01 15:57:52 +07:00 | `src/lib/admin-navigation.ts` | 13–13 | 13–13 | const titles: Record<AdminView,string> = { | modified |
+| 2026-12-01 15:57:52 +07:00 | `src/lib/admin-navigation.ts` | 20–20 | 20–20 | export const adminGroups: {label:string;views:AdminView[]}[] = [ | modified |
+| 2026-12-01 15:57:52 +07:00 | `src/lib/admin-navigation.ts` | 29–29 | 29–30 | export function adminLocation(hash:string) { | modified |

@@ -1,7 +1,7 @@
 import type { adminLocation } from './admin-navigation';
 
 export interface AdminCategory { id:number; name:string; catord:number; lvl:number; book_count:number; }
-export interface AdminBook { bkid:number; bk:string; cat:number; cat_name:string; }
+export interface AdminBook { bkid:number; bk:string | null; cat:number | null; cat_name:string; }
 export interface AdminPage { id:number; book_id:number; part:number; page:number; preview:string; }
 export type AdminContext = {category?:AdminCategory; book?:AdminBook; page?:AdminPage};
 type API = {
@@ -22,10 +22,10 @@ export async function restoreAdminEntities(route:ReturnType<typeof adminLocation
     }
   } else book=undefined;
   const categoryId=book?.cat ?? route.categoryId;
-  if (categoryId === undefined) throw new Error('Tautan tidak memuat kategori.');
-  if (!category || category.id !== categoryId) {
+  if (categoryId === undefined && !route.fromShortBooks) throw new Error('Tautan tidak memuat kategori.');
+  if (categoryId !== undefined && (!category || category.id !== categoryId)) {
     category=(await api.categories()).data?.find(item=>item.id===categoryId);
-    if (!category) throw new Error('Kategori tidak ditemukan atau telah dihapus.');
+    if (!category && !route.fromShortBooks) throw new Error('Kategori tidak ditemukan atau telah dihapus.');
   }
   if (route.view === 'edit_page') {
     if (route.pageId === undefined) throw new Error('Tautan tidak memuat ID halaman.');
@@ -35,5 +35,5 @@ export async function restoreAdminEntities(route:ReturnType<typeof adminLocation
       page={...result.data,preview:String(result.data.nass || '').slice(0,200)};
     }
   } else page=undefined;
-  return {category:category!,book:book || null,page:page || null};
+  return {category:category ?? null,book:book || null,page:page || null};
 }
