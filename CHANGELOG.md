@@ -4593,3 +4593,44 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-01-16-06-13-a4f045.
 | 2026-12-01 16:04:38 +07:00 | `server/short-book-review.test.js` | 58–58 | 69–69 | test('admin review scans both sources, clamps pages, excludes the boundary and r | modified |
 | 2026-12-01 16:04:38 +07:00 | `server/short-book-review.test.js` | 66–66 | 77–77 | test('admin review scans both sources, clamps pages, excludes the boundary and r | modified |
 | 2026-12-01 16:04:38 +07:00 | `src/api.ts` | 101–105 | 101–112 | export const webAPI = { | modified |
+
+## [2026-12-01 16:22:34 +07:00] — Buka editor halaman kitab langsung dari daftar Deteksi Kitab Pendek dalam modal
+
+Waktu pencatatan: **2026-12-01 16:22:34 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `5e573d0`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: TypeScript dan build produksi, sintaks bundle, lint tanpa error dengan peringatan lama, serta diff staged lulus. 25 tes regresi lulus. Chrome headless pada 390 dan 1280 px dengan data uji mengonfirmasi klik baris dan tombol Edit, Escape dan fokus kembali, perpindahan halaman dan konfirmasi draf, simpan, tambah halaman pertama, serta pembaruan daftar dengan URL filter tetap.
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-01-16-22-34-e11b96.json](docs/change-audit/2026-12-01-16-22-34-e11b96.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-01 16:21:25 +07:00 | `dist/assets/index-CG95J-Ey.css` | — | 1–2 | module/file | added |
+| waktu penghapusan tidak direkam | `dist/assets/index-GN5Nhk7V.css` | 1–2 | — | module/file | deleted |
+| 2026-12-01 16:21:25 +07:00 | `dist/assets/index.dev-BIaVeOnK.js` | — | 1–27 | t, n, m, v, which, y, b, C | added |
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-WZwennoK.js` | 1–27 | — | module/file | deleted |
+| 2026-12-01 16:21:25 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-01 16:21:06 +07:00 | `src/components/Admin.tsx` | 2–2 | 2–2 | import { pushLocation } from '../lib/back-navigation'; | modified |
+| 2026-12-01 16:21:06 +07:00 | `src/components/Admin.tsx` | 224–224 | 224–224 | const useDeletionFeedback = (token: string, onLogout: () => void, setError: (mes | modified |
+| 2026-12-01 16:21:06 +07:00 | `src/components/Admin.tsx` | 227–227 | — | const ShortBooksView = ({ token, onLogout, onEdit, onChanged }: { | modified |
+| 2026-12-01 16:21:06 +07:00 | `src/components/Admin.tsx` | — | 235–236 | const ShortBooksView = ({ token, onLogout, onEdit, onChanged }: { | modified |
+| 2026-12-01 16:21:06 +07:00 | `src/components/Admin.tsx` | — | 242–250 | const ShortBooksView = ({ token, onLogout, onEdit, onChanged }: { | modified |
+| 2026-12-01 16:21:06 +07:00 | `src/components/Admin.tsx` | 289–291 | 299–301 | const ShortBooksView = ({ token, onLogout, onEdit, onChanged }: { | modified |
+| 2026-12-01 16:21:06 +07:00 | `src/components/Admin.tsx` | 293–304 | 303–325 | const ShortBooksView = ({ token, onLogout, onEdit, onChanged }: { | modified |
+| 2026-12-01 16:21:06 +07:00 | `src/components/Admin.tsx` | 307–307 | 328–328 | const ShortBooksView = ({ token, onLogout, onEdit, onChanged }: { | modified |
+| 2026-12-01 16:21:06 +07:00 | `src/components/Admin.tsx` | — | 330–331 | const ShortBooksView = ({ token, onLogout, onEdit, onChanged }: { | modified |
+| 2026-12-01 16:21:06 +07:00 | `src/components/Admin.tsx` | 1005–1006 | 1028–1039 | const PagesView = ({ token, onLogout, book, onEditPage }: { token: string, onLog | modified |
+| 2026-12-01 16:21:06 +07:00 | `src/components/Admin.tsx` | 1009–1011 | 1042–1044 | const EditPageView = ({ token, onLogout, book, pageRow, onSaved }: { token: stri | modified |
+| 2026-12-01 16:21:06 +07:00 | `src/components/Admin.tsx` | 1014–1020 | 1047–1057 | const EditPageView = ({ token, onLogout, book, pageRow, onSaved }: { token: stri | modified |
+| 2026-12-01 16:21:06 +07:00 | `src/components/Admin.tsx` | — | 1059–1059 | const EditPageView = ({ token, onLogout, book, pageRow, onSaved }: { token: stri | modified |
+| 2026-12-01 16:21:06 +07:00 | `src/components/Admin.tsx` | — | 1061–1062 | const EditPageView = ({ token, onLogout, book, pageRow, onSaved }: { token: stri | modified |
+| 2026-12-01 16:21:06 +07:00 | `src/components/Admin.tsx` | 1024–1026 | 1064–1074 | const EditPageView = ({ token, onLogout, book, pageRow, onSaved }: { token: stri | modified |
+| 2026-12-01 16:21:06 +07:00 | `src/components/Admin.tsx` | 1036–1036 | 1084–1084 | const EditPageView = ({ token, onLogout, book, pageRow, onSaved }: { token: stri | modified |
+| 2026-12-01 16:21:06 +07:00 | `src/components/Admin.tsx` | 1038–1038 | 1086–1086 | const EditPageView = ({ token, onLogout, book, pageRow, onSaved }: { token: stri | modified |
+| 2026-12-01 16:21:06 +07:00 | `src/components/Admin.tsx` | 1041–1041 | 1089–1089 | const EditPageView = ({ token, onLogout, book, pageRow, onSaved }: { token: stri | modified |
+| 2026-12-01 16:21:06 +07:00 | `src/components/Admin.tsx` | 1045–1045 | 1093–1093 | const EditPageView = ({ token, onLogout, book, pageRow, onSaved }: { token: stri | modified |
+| 2026-12-01 16:21:06 +07:00 | `src/components/Admin.tsx` | 1051–1051 | 1099–1099 | const EditPageView = ({ token, onLogout, book, pageRow, onSaved }: { token: stri | modified |
+| 2026-12-01 16:21:06 +07:00 | `src/components/Admin.tsx` | 1053–1054 | 1101–1103 | const EditPageView = ({ token, onLogout, book, pageRow, onSaved }: { token: stri | modified |
+| 2026-12-01 16:21:06 +07:00 | `src/components/Admin.tsx` | 1056–1056 | 1105–1105 | const EditPageView = ({ token, onLogout, book, pageRow, onSaved }: { token: stri | modified |
+| 2026-12-01 16:21:06 +07:00 | `src/components/Admin.tsx` | 1063–1064 | 1112–1113 | const EditPageView = ({ token, onLogout, book, pageRow, onSaved }: { token: stri | modified |
+| 2026-12-01 16:21:06 +07:00 | `src/components/Admin.tsx` | — | 1122–1199 | const EditPageView = ({ token, onLogout, book, pageRow, onSaved }: { token: stri | modified |
+| 2026-12-01 16:21:06 +07:00 | `src/components/Admin.tsx` | 1946–1946 | 2073–2073 | const AdminDashboard = ({ token, onLogout, onClose }: { token: string, onLogout: | modified |

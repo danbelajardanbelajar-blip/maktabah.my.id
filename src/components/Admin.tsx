@@ -1,5 +1,5 @@
 import { pushLocation } from '../lib/back-navigation';
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useId } from 'react';
 import { webAPI } from '../api';
 import { BookTransfer } from './BookTransfer';
 import { NuOnlineImport } from './NuOnlineImport';
@@ -221,10 +221,9 @@ const useDeletionFeedback = (token: string, onLogout: () => void, setError: (mes
   return { pending, run, feedback };
 };
 
-const ShortBooksView = ({ token, onLogout, onEdit, onChanged }: {
+const ShortBooksView = ({ token, onLogout, onChanged }: {
   token: string;
   onLogout: () => void;
-  onEdit: (book: Book) => void;
   onChanged: () => void;
 }) => {
   const params = parseNavigation(window.location.hash).params;
@@ -233,11 +232,22 @@ const ShortBooksView = ({ token, onLogout, onEdit, onChanged }: {
     return { threshold: Number.isInteger(saved) && saved >= 1 && saved <= 5000 ? saved : 1500, page: routePage(params.get('sp')) };
   });
   const [draft, setDraft] = useState(String(criteria.threshold));
+  const [editing, setEditing] = useState<Book | null>(null);
+  const opener = useRef<HTMLButtonElement | null>(null);
   const [result, setResult] = useState<Awaited<ReturnType<typeof webAPI.getAdminShortBooks>> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [version, setVersion] = useState(0);
   const reload = () => { setVersion(value => value + 1); onChanged(); };
+  const openEditor = (book: Book, button: HTMLButtonElement) => {
+    opener.current = button;
+    setEditing(book);
+  };
+  const closeEditor = () => {
+    const button = opener.current;
+    setEditing(null);
+    requestAnimationFrame(() => button?.focus({ preventScroll: true }));
+  };
   const deletion = useDeletionFeedback(token, onLogout, setError, reload);
 
   useEffect(() => {
@@ -286,26 +296,39 @@ const ShortBooksView = ({ token, onLogout, onEdit, onChanged }: {
     </form>
     {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p>}
     {loading && <p role="status" className="text-sm text-gray-600">Memindai teks kitab. Mohon tunggu…</p>}
-    {!loading && !error && result && <>
-      <p role="status" className="text-sm font-semibold">{result.total.toLocaleString('id-ID')} kitab di bawah {criteria.threshold.toLocaleString('id-ID')} karakter</p>
-      {!result.data.length ? <p className="rounded-xl border bg-white p-4 text-sm text-gray-600">Tidak ada kitab yang sesuai.</p> :
+    {!error && result && <>
+      {!loading && <p role="status" className="text-sm font-semibold">{result.total.toLocaleString('id-ID')} kitab di bawah {criteria.threshold.toLocaleString('id-ID')} karakter</p>}
+      {!result.data.length ? (!loading && <p className="rounded-xl border bg-white p-4 text-sm text-gray-600">Tidak ada kitab yang sesuai.</p>) :
         <ul className="divide-y rounded-xl border bg-white">
-          {result.data.map(book => <li key={book.bkid} className="flex flex-wrap items-center justify-between gap-3 p-4">
-            <div className="min-w-0">
-              <h2 className="font-bold wrap-anywhere" dir="auto">{book.bk || 'Tanpa judul'}</h2>
-              <p className="mt-1 text-sm text-gray-600">
-                ID {book.bkid} · {book.cat_name || 'Tanpa kategori'} · {book.characters.toLocaleString('id-ID')} karakter · {book.pages.toLocaleString('id-ID')} halaman tersimpan
-              </p>
-            </div>
-            {book.editable ? <div className="flex gap-2">
-              <button type="button" disabled={deletion.pending} onClick={() => onEdit(book)} className="rounded-lg border px-3 py-2 text-sm font-semibold disabled:opacity-50">Edit</button>
-              <button type="button" disabled={deletion.pending} onClick={() => void remove(book)} className="rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-700 disabled:opacity-50">Hapus</button>
-            </div> : <span className="text-xs text-gray-600">Sumber tambahan · hanya baca</span>}
-          </li>)}
+          {result.data.map(book => {
+            const description = <>ID {book.bkid} · {book.cat_name || 'Tanpa kategori'} · {book.characters.toLocaleString('id-ID')} karakter · {book.pages.toLocaleString('id-ID')} halaman tersimpan</>;
+            return <li key={book.bkid} className="flex flex-wrap items-stretch justify-between">
+              {book.editable ? <>
+                <button type="button" aria-haspopup="dialog" disabled={deletion.pending}
+                  onClick={event => openEditor(book, event.currentTarget)}
+                  className="min-w-0 flex-1 basis-48 px-4 py-3 text-start transition-colors hover:bg-emerald-50 disabled:opacity-50">
+                  <span className="block font-bold wrap-anywhere" dir="auto">{book.bk || 'Tanpa judul'}</span>
+                  <span className="mt-1 block text-sm text-gray-600">{description}</span>
+                </button>
+                <div className="flex shrink-0 items-center gap-2 px-4 py-3">
+                  <button type="button" aria-haspopup="dialog" disabled={deletion.pending} onClick={event => openEditor(book, event.currentTarget)}
+                    className="rounded-lg border px-3 py-2 text-sm font-semibold disabled:opacity-50">Edit</button>
+                  <button type="button" disabled={loading || deletion.pending} onClick={() => void remove(book)}
+                    className="rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-700 disabled:opacity-50">Hapus</button>
+                </div>
+              </> : <div className="p-4">
+                <h2 className="font-bold wrap-anywhere" dir="auto">{book.bk || 'Tanpa judul'}</h2>
+                <p className="mt-1 text-sm text-gray-600">{description}</p>
+                <p className="mt-1 text-xs text-gray-600">Sumber tambahan · hanya baca</p>
+              </div>}
+            </li>;
+          })}
         </ul>}
       {result.total > result.limit && <Pagination page={result.page} total={result.total} limit={result.limit}
-        onChange={(page: number) => setCriteria({ ...criteria, page })} loading={deletion.pending} />}
+        onChange={(page: number) => setCriteria({ ...criteria, page })} loading={loading || deletion.pending} />}
     </>}
+    {editing && <ShortBookEditModal token={token} onLogout={onLogout} book={editing}
+      onClose={closeEditor} onSaved={() => { closeEditor(); reload(); }} />}
   </section>;
 };
 
@@ -1002,28 +1025,53 @@ const PagesView = ({ token, onLogout, book, onEditPage }: { token: string, onLog
 };
 
 // ==================== EDIT PAGE VIEW ====================
-const EditPageView = ({ token, onLogout, book, pageRow, onSaved }: { token: string, onLogout: () => void, book: Book, pageRow: PageRow, onSaved: () => void }) => {
-  const [loading, setLoading] = useState(true);
+const EditPageView = ({ token, onLogout, book, pageRow, onSaved, onCancel, onDirtyChange, onSavingChange }: {
+  token: string;
+  onLogout: () => void;
+  book: Book;
+  pageRow: PageRow | null;
+  onSaved: () => void;
+  onCancel?: () => void;
+  onDirtyChange?: (dirty: boolean) => void;
+  onSavingChange?: (saving: boolean) => void;
+}) => {
+  const pageId = pageRow?.id;
+  const [loading, setLoading] = useState(pageId !== undefined);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [nass, setNass] = useState('');
-  const [part, setPart] = useState(pageRow.part);
-  const [pageno, setPageno] = useState(pageRow.page);
+  const [nass, setNass] = useState<string | null>(pageId === undefined ? '' : null);
+  const [part, setPart] = useState(pageRow?.part ?? 1);
+  const [pageno, setPageno] = useState(pageRow?.page ?? 1);
 
   useEffect(() => {
-    const fetch = async () => {
-      const res = await adminFetch(token, () => webAPI.getAdminPage(token, book.bkid, pageRow.id), onLogout, setError);
-      if (res) setNass(res.data.nass || '');
-      setLoading(false);
-    };
-    fetch();
-  }, [pageRow.id]);
+    if (pageId === undefined) return;
+    let active = true;
+    adminFetch(token, () => webAPI.getAdminPage(token, book.bkid, pageId), onLogout, message => { if (active) setError(message); })
+      .then(response => {
+        if (!active) return;
+        if (response?.data) setNass(response.data.nass || '');
+        else setError(message => message || 'Halaman belum dapat dimuat.');
+        setLoading(false);
+      });
+    return () => { active = false; };
+  }, [book.bkid, onLogout, pageId, token]);
 
+  const invalid = nass === null || (pageId === undefined && !nass.trim());
   const handleSave = async () => {
+    if (invalid || saving) return;
+    setError('');
     setSaving(true);
-    const res = await adminFetch(token, () => webAPI.updateAdminPage(token, book.bkid, pageRow.id, { nass, part, page: pageno }), onLogout, setError);
-    if (res?.success) onSaved();
-    setSaving(false);
+    onSavingChange?.(true);
+    try {
+      const fields = { nass, part, page: pageno };
+      const response = await adminFetch(token, () => pageId === undefined
+        ? webAPI.createAdminPage(token, book.bkid, fields)
+        : webAPI.updateAdminPage(token, book.bkid, pageId, fields), onLogout, setError);
+      if (response?.success) onSaved();
+    } finally {
+      setSaving(false);
+      onSavingChange?.(false);
+    }
   };
 
   if (loading) return <div className="p-16 text-center text-gray-400">Memuat konten halaman...</div>;
@@ -1033,35 +1081,36 @@ const EditPageView = ({ token, onLogout, book, pageRow, onSaved }: { token: stri
       <div className="p-5 border-b bg-gray-50/50 flex flex-col md:flex-row gap-3 justify-between items-center">
         <h2 className="font-bold text-gray-800 flex items-center gap-2 text-sm">
           <Edit2 size={18} className="text-[var(--app-primary)]" />
-          Edit Halaman — Juz {pageRow.part}, Hal {pageRow.page}
+          {pageRow ? 'Edit Halaman — Juz ' + pageRow.part + ', Hal ' + pageRow.page : 'Tambah Halaman Pertama'}
         </h2>
-        <div className="flex gap-3 items-center">
+        <div className="flex flex-wrap gap-3 items-center">
           <div className="flex items-center gap-2 text-sm">
             <label className="text-gray-600">Juz:</label>
-            <input type="number" value={part} onChange={e => setPart(+e.target.value)} className="border rounded-lg px-2 py-1 w-16 focus:outline-none focus:border-[var(--app-primary)]" />
+            <input type="number" value={part} disabled={saving || nass === null} onChange={e => { setPart(+e.target.value); onDirtyChange?.(true); }} className="border rounded-lg px-2 py-1 w-16 focus:outline-none focus:border-[var(--app-primary)]" />
           </div>
           <div className="flex items-center gap-2 text-sm">
             <label className="text-gray-600">Hal:</label>
-            <input type="number" value={pageno} onChange={e => setPageno(+e.target.value)} className="border rounded-lg px-2 py-1 w-16 focus:outline-none focus:border-[var(--app-primary)]" />
+            <input type="number" value={pageno} disabled={saving || nass === null} onChange={e => { setPageno(+e.target.value); onDirtyChange?.(true); }} className="border rounded-lg px-2 py-1 w-16 focus:outline-none focus:border-[var(--app-primary)]" />
           </div>
         </div>
       </div>
       {error && <div className="p-4"><ErrorBanner msg={error} onClose={() => setError('')} /></div>}
       <div className="p-4">
-        <div className="text-xs text-gray-500 mb-2 text-right">Isi konten halaman (nass) — {nass.length} karakter</div>
+        <div className="text-xs text-gray-500 mb-2 text-right">Isi konten halaman (nass) — {nass?.length ?? 0} karakter</div>
         <textarea
-          value={nass}
-          onChange={e => setNass(e.target.value)}
+          value={nass ?? ''}
+          disabled={nass === null || saving}
+          onChange={e => { setNass(e.target.value); onDirtyChange?.(true); }}
           dir="rtl"
-          rows={20}
+          rows={onCancel ? 10 : 20}
           className="w-full border-2 border-gray-200 rounded-xl p-4 text-right text-lg leading-loose focus:outline-none focus:border-[var(--app-primary)] resize-y"
           style={{ fontFamily: 'var(--arabic-font)', lineHeight: '2.2' }}
           placeholder="Isi konten halaman..."
         />
       </div>
       <div className="p-4 border-t flex justify-end gap-3">
-        <button onClick={onSaved} className="px-6 py-2 border rounded-xl text-gray-600 hover:bg-gray-50 font-semibold">Batal</button>
-        <button onClick={handleSave} disabled={saving} className="px-6 py-2 bg-[var(--app-primary)] text-white rounded-xl font-bold hover:bg-[var(--app-primary-hover)] disabled:opacity-50 flex items-center gap-2">
+        <button onClick={onCancel ?? onSaved} disabled={saving} className="px-6 py-2 border rounded-xl text-gray-600 hover:bg-gray-50 font-semibold">Batal</button>
+        <button onClick={handleSave} disabled={saving || invalid} className="px-6 py-2 bg-[var(--app-primary)] text-white rounded-xl font-bold hover:bg-[var(--app-primary-hover)] disabled:opacity-50 flex items-center gap-2">
           {saving ? 'Menyimpan...' : <><Save size={16} /> Simpan Perubahan</>}
         </button>
       </div>
@@ -1069,6 +1118,84 @@ const EditPageView = ({ token, onLogout, book, pageRow, onSaved }: { token: stri
   );
 };
 
+
+const ShortBookEditModal = ({ token, onLogout, book, onClose, onSaved }: {
+  token: string;
+  onLogout: () => void;
+  book: Book;
+  onClose: () => void;
+  onSaved: () => void;
+}) => {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const [position, setPosition] = useState(1);
+  const [result, setResult] = useState<{ page: PageRow | null; total: number } | null>(null);
+  const [error, setError] = useState('');
+  const [retry, setRetry] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [dirty, setDirty] = useState(false);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    webAPI.getAdminBookPages(token, book.bkid, position, 1).then(response => {
+      if (!active) return;
+      const page = response.data[0] ?? null;
+      if (!page && response.total > 0) {
+        if (position > response.total) setPosition(response.total);
+        else setError('Halaman kitab belum dapat dimuat.');
+        return;
+      }
+      setResult({ page, total: response.total });
+    }).catch(reason => {
+      if (!active) return;
+      if (reason.message === '401') onLogout();
+      else setError(reason.message || 'Halaman kitab belum dapat dimuat.');
+    });
+    return () => { active = false; };
+  }, [token, book.bkid, position, retry, onLogout]);
+
+  const canLeaveEditor = () => !saving && (!dirty || window.confirm('Buang perubahan yang belum disimpan?'));
+  const close = () => { if (canLeaveEditor()) onClose(); };
+  const turn = (next: number) => {
+    if (!canLeaveEditor()) return;
+    setResult(null);
+    setError('');
+    setDirty(false);
+    setPosition(next);
+  };
+
+  return <dialog ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId}
+    onCancel={event => { event.preventDefault(); close(); }}
+    className="m-auto max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] max-w-3xl flex-col overflow-hidden rounded-2xl border bg-white text-gray-800 shadow-xl open:flex backdrop:bg-black/50">
+    <header className="flex shrink-0 items-start justify-between gap-3 border-b bg-gray-50 px-4 py-3">
+      <h2 id={titleId} className="min-w-0 text-lg font-bold">
+        Edit Kitab <span className="block text-sm font-semibold wrap-anywhere" dir="auto">{book.bk || 'Kitab #' + book.bkid}</span>
+      </h2>
+      <button type="button" onClick={close} disabled={saving} className="shrink-0 rounded-lg border bg-white px-3 py-2 text-sm font-semibold disabled:opacity-50">Tutup editor</button>
+    </header>
+    <div className="min-h-0 overflow-y-auto overscroll-contain p-3 sm:p-4">
+      {error ? <div role="alert" className="rounded-xl bg-red-50 p-4 text-red-800">
+        <p>{error}</p>
+        <button type="button" className="mt-2 underline" onClick={() => { setError(''); setRetry(value => value + 1); }}>Muat ulang halaman</button>
+      </div> : !result ? <p role="status" className="p-4 text-sm text-gray-600">Memuat halaman kitab…</p> : <>
+        {result.total > 1 && <nav aria-label="Halaman kitab" className="mb-3 flex flex-wrap items-center gap-2 text-sm">
+          <button type="button" onClick={() => turn(position - 1)} disabled={saving || position === 1} className="rounded-lg border px-3 py-2 disabled:opacity-50">Sebelumnya</button>
+          <span>Halaman {position} dari {result.total}</span>
+          <button type="button" onClick={() => turn(position + 1)} disabled={saving || position >= result.total} className="rounded-lg border px-3 py-2 disabled:opacity-50">Berikutnya</button>
+        </nav>}
+        <EditPageView key={result.page?.id ?? 'new'} token={token} onLogout={onLogout} book={book} pageRow={result.page}
+          onSaved={onSaved} onCancel={close} onDirtyChange={setDirty} onSavingChange={setSaving} />
+      </>}
+    </div>
+  </dialog>;
+};
 
 function AdminSubmissionReply({ item, kind, token, reload }: {
   item: { id: number; email: string; can_reply: boolean; unread_replies: number; book_title?: string; message?: string; notes?: string; file_name?: string };
@@ -1943,7 +2070,7 @@ const AdminDashboard = ({ token, onLogout, onClose }: { token: string, onLogout:
           {view === 'transfer' && <BookTransfer token={token} onLogout={onLogout} onBack={() => setView('categories')} onChanged={fetchStats} onStorage={() => setView('storage')} />}
           {view === 'nu_online' && <NuOnlineImport token={token} onLogout={onLogout} onBack={() => setView('categories')} onChanged={fetchStats} />}
           {view === 'rowa_database' && <RowaDatabase token={token} onLogout={onLogout} />}
-          {view === 'short_books' && <ShortBooksView token={token} onLogout={onLogout} onChanged={fetchStats} onEdit={book => setView('pages',{book})} />}
+          {view === 'short_books' && <ShortBooksView token={token} onLogout={onLogout} onChanged={fetchStats} />}
           {view === 'authors_database' && <AuthorDatabase token={token} onLogout={onLogout} onReview={()=>setView('authors_review')} />}
           {view === 'authors_review' && <AuthorReview token={token} onLogout={onLogout} />}
           {view === 'categories' && (
