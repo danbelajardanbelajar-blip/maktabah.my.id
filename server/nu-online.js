@@ -456,12 +456,32 @@ export async function repairIncompleteNuOnlineBooks(db, stateDb, { fetchImpl = f
   };
 }
 
+export function syncNuOnlineImportedStatus(db, stateDb) {
+  if (!db || !stateDb) return 0;
+  ensureNuOnlineSchema(stateDb);
+  const rows = stateDb.prepare('SELECT imported_bkid FROM nu_online_index WHERE imported_bkid IS NOT NULL').all();
+  if (!rows.length) return 0;
+
+  const existsStmt = db.prepare('SELECT 1 FROM main.books_meta WHERE bkid = ?');
+  const staleIds = [...new Set(rows.filter((r) => !existsStmt.get(r.imported_bkid)).map((r) => r.imported_bkid))];
+  if (!staleIds.length) return 0;
+
+  const clearStmt = stateDb.prepare('UPDATE nu_online_index SET imported_bkid = NULL WHERE imported_bkid = ?');
+  const clearAll = stateDb.transaction((ids) => {
+    let cleared = 0;
+    for (const id of ids) cleared += clearStmt.run(id).changes;
+    return cleared;
+  });
+  return clearAll(staleIds);
+}
+
 export function registerNuOnline(app, { getDb, getStateDb, requireAdmin, hasAdditional, invalidateCache, onBookCreated, fetchImpl = fetch }) {
   app.get('/api/admin/nu-online/posts', requireAdmin, (req, res) => {
     const stateDb = getStateDb();
     if (!stateDb) return res.status(503).json({ error: 'Database state belum tersedia.' });
     try {
       ensureNuOnlineSchema(stateDb);
+      syncNuOnlineImportedStatus(getDb(), stateDb);
       const q = String(req.query.q || '').trim();
       const status = String(req.query.status || 'all');
       const page = Math.max(1, parseInt(String(req.query.page || '1'), 10) || 1);
@@ -507,8 +527,10 @@ export function registerNuOnline(app, { getDb, getStateDb, requireAdmin, hasAddi
 
   app.get('/api/admin/nu-online/preview', requireAdmin, async (req, res) => {
     try {
+      const stateDb = getStateDb();
+      syncNuOnlineImportedStatus(getDb(), stateDb);
       const article = await previewNuOnlineArticle({
-        stateDb: getStateDb(),
+        stateDb,
         url: req.query.url,
         fetchImpl,
       });
@@ -520,9 +542,18 @@ export function registerNuOnline(app, { getDb, getStateDb, requireAdmin, hasAddi
 
   app.post('/api/admin/nu-online/import', requireAdmin, (req, res) => {
     const db = getDb();
+    const stateDb = getStateDb();
     if (!db) return res.status(503).json({ error: 'Database belum tersedia.' });
     try {
-      const book = importNuOnlineArticle(db, getStateDb(), req.body || {}, { hasAdditional: hasAdditional() });
+      if (stateDb && req.body?.url) {
+        const safeUrl = validateNuOnlineUrl(req.body.url);
+        syncNuOnlineImportedStatus(db, stateDb);
+        const existing = stateDb.prepare('SELECT imported_bkid FROM nu_online_index WHERE url = ?').get(safeUrl);
+        if (existing?.imported_bkid != null) {
+          throw fail(`Artikel NU Online ini sudah di-import (kitab #${existing.imported_bkid}).`, 409);
+        }
+      }
+      const book = importNuOnlineArticle(db, stateDb, req.body || {}, { hasAdditional: hasAdditional() });
       try { onBookCreated?.({ bookId: book.bkid, title: book.bk, authorName: req.body?.author, sourceRef: 'Import NU Online' }); } catch { /* Non-fatal */ }
       invalidateCache?.();
       res.status(201).json({ success: true, book });
@@ -541,6 +572,8 @@ export function registerNuOnline(app, { getDb, getStateDb, requireAdmin, hasAddi
     const authorFallback = String(req.body?.authorFallback || 'Redaksi NU Online').trim() || 'Redaksi NU Online';
     if (!urls.length) return res.status(400).json({ error: 'Pilih minimal 1 artikel untuk di-import.' });
     if (!Number.isSafeInteger(catId) || catId < 1) return res.status(400).json({ error: 'Kategori kitab wajib dipilih.' });
+
+    syncNuOnlineImportedStatus(db, stateDb);
 
     const results = [];
     let importedCount = 0;

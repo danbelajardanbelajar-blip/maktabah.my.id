@@ -75,6 +75,9 @@ export function deleteCatalogue(db, { bookIds, categoryId, categoryIds, hasAddit
         }
       }
       total.pages += db.prepare(`DELETE FROM main.pages WHERE book_id IN (${marks})`).run(...batch).changes;
+      if (tables.has('nu_online_index')) {
+        db.prepare(`UPDATE main.nu_online_index SET imported_bkid=NULL WHERE imported_bkid IN (${marks})`).run(...batch);
+      }
       total.books += db.prepare(`DELETE FROM main.books_meta WHERE bkid IN (${marks})`).run(...batch).changes;
       progress({ totalBooks: ids.length, booksDone: Math.min(offset + batch.length, ids.length), pagesDone: total.pages });
     }

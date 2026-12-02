@@ -1,0 +1,317 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-02 21:19:43 +07:00",
+  "title": "Sinkronkan nu_online_index saat kitab dihapus dan cegah duplikat single import",
+  "baseCommit": "e489d48b6bb0d2ac0f87786aef41017a27f53e71",
+  "checks": "node --check: lulus; node --test server/nu-online.test.js: 8/8 lulus; oxlint: 0 warnings 0 errors",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "server/book-deletion.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-02 21:19:14 +07:00",
+      "stagedSha256": "5ff94af5b79148eca69effc3275e7063433efec7c9f3165e1f02138da1614ff8",
+      "diffSha256": "b0708e51fd64678a88139cdc219db895794653cb447d97a418db2a37433964d1",
+      "symbols": [
+        "error",
+        "validId",
+        "validCategoryIds",
+        "parseId",
+        "relations",
+        "deleteCatalogue",
+        "ids",
+        "batch",
+        "total",
+        "deleted",
+        "tables",
+        "registerBookDeletion",
+        "db",
+        "folder",
+        "jobs",
+        "persist",
+        "filename",
+        "receipt",
+        "row",
+        "result",
+        "job",
+        "handle",
+        "options",
+        "tafsirPath",
+        "worker",
+        "finish",
+        "committed"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 77,
+            "count": 0
+          },
+          "after": {
+            "line": 78,
+            "count": 3
+          },
+          "section": "export function deleteCatalogue(db, { bookIds, categoryId, categoryIds, hasAddit"
+        }
+      ]
+    },
+    {
+      "file": "server/nu-online.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-02 21:19:19 +07:00",
+      "stagedSha256": "89ff85082b903f1a388a5be83331ee66ebbc4d9afe2678eb2d725778ac618a55",
+      "diffSha256": "6c150acfed77058d64043ae098cff44d2ee0fd255ee0691b37014d8950fc8ae6",
+      "symbols": [
+        "fail",
+        "ALLOWED_HOSTS",
+        "validateNuOnlineUrl",
+        "decodeHtmlEntities",
+        "code",
+        "stripTags",
+        "normalizeKeywordMatch",
+        "parseNuOnlineListHtml",
+        "seen",
+        "posts",
+        "anchorRegex",
+        "rawHref",
+        "slug",
+        "url",
+        "inner",
+        "altMatch",
+        "headingMatch",
+        "title",
+        "isCreditOnlyLine",
+        "hasSubstantialArticleBody",
+        "bodyChars",
+        "extractParagraphsFromDetailHtml",
+        "cleaned",
+        "decoded",
+        "paragraphs",
+        "lines",
+        "text",
+        "parseNuOnlineArticleHtml",
+        "raw",
+        "jsonLds",
+        "parsed",
+        "newsLd",
+        "h1Match",
+        "publishedAt",
+        "description",
+        "byline",
+        "detailStart",
+        "slice",
+        "endMarker",
+        "bodyHtml",
+        "blockRegex",
+        "fullText",
+        "norm",
+        "containsBahtsulMasail",
+        "splitArticleIntoPages",
+        "clean",
+        "pages",
+        "ensureNuOnlineSchema",
+        "indexNuOnlinePages",
+        "start",
+        "count",
+        "normKw",
+        "indexedPosts",
+        "upsert",
+        "candidates",
+        "res",
+        "matchesKeyword",
+        "existing",
+        "previewNuOnlineArticle",
+        "safeUrl",
+        "html",
+        "article",
+        "row",
+        "importNuOnlineArticle",
+        "infoParts",
+        "created",
+        "extractNuOnlineSourceUrl",
+        "match",
+        "findIncompleteNuOnlineBooks",
+        "rows",
+        "repairIncompleteNuOnlineBooks",
+        "batch",
+        "results",
+        "replacePages",
+        "insert",
+        "syncNuOnlineImportedStatus",
+        "existsStmt",
+        "staleIds",
+        "clearStmt",
+        "clearAll",
+        "registerNuOnline",
+        "stateDb",
+        "q",
+        "status",
+        "page",
+        "limit",
+        "offset",
+        "conds",
+        "params",
+        "pat",
+        "where",
+        "total",
+        "stats",
+        "data",
+        "result",
+        "db",
+        "book",
+        "rawUrls",
+        "urls",
+        "catId",
+        "authorFallback",
+        "author",
+        "items"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 458,
+            "count": 0
+          },
+          "after": {
+            "line": 459,
+            "count": 19
+          },
+          "section": "export async function repairIncompleteNuOnlineBooks(db, stateDb, { fetchImpl = f"
+        },
+        {
+          "before": {
+            "line": 464,
+            "count": 0
+          },
+          "after": {
+            "line": 484,
+            "count": 1
+          },
+          "section": "export function registerNuOnline(app, { getDb, getStateDb, requireAdmin, hasAddi"
+        },
+        {
+          "before": {
+            "line": 509,
+            "count": 0
+          },
+          "after": {
+            "line": 530,
+            "count": 2
+          },
+          "section": "export function registerNuOnline(app, { getDb, getStateDb, requireAdmin, hasAddi"
+        },
+        {
+          "before": {
+            "line": 511,
+            "count": 1
+          },
+          "after": {
+            "line": 533,
+            "count": 1
+          },
+          "section": "export function registerNuOnline(app, { getDb, getStateDb, requireAdmin, hasAddi"
+        },
+        {
+          "before": {
+            "line": 522,
+            "count": 0
+          },
+          "after": {
+            "line": 545,
+            "count": 1
+          },
+          "section": "export function registerNuOnline(app, { getDb, getStateDb, requireAdmin, hasAddi"
+        },
+        {
+          "before": {
+            "line": 525,
+            "count": 1
+          },
+          "after": {
+            "line": 548,
+            "count": 9
+          },
+          "section": "export function registerNuOnline(app, { getDb, getStateDb, requireAdmin, hasAddi"
+        },
+        {
+          "before": {
+            "line": 544,
+            "count": 0
+          },
+          "after": {
+            "line": 576,
+            "count": 2
+          },
+          "section": "export function registerNuOnline(app, { getDb, getStateDb, requireAdmin, hasAddi"
+        }
+      ]
+    },
+    {
+      "file": "server/nu-online.test.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-02 21:19:20 +07:00",
+      "stagedSha256": "e4f137ea5f8e22a1058e1fd585a29e747752497ffec0c190712a0b450c8d473a",
+      "diffSha256": "b3dbbebedea73b66c990331ed8c250da40071304bcaf69de4eaa8f18c40f22bf",
+      "symbols": [
+        "SAMPLE_LIST_HTML",
+        "SAMPLE_ARTICLE_HTML",
+        "posts",
+        "article",
+        "html",
+        "longText",
+        "pages",
+        "db",
+        "stateDb",
+        "mockFetch",
+        "app",
+        "server",
+        "port",
+        "auth",
+        "idxRes",
+        "idxJson",
+        "listRes",
+        "listJson",
+        "targetUrl",
+        "prevRes",
+        "prevJson",
+        "impRes",
+        "impJson",
+        "books",
+        "listAfter",
+        "secondUrl",
+        "batchRes",
+        "batchJson",
+        "divArticleHtml",
+        "divParsed",
+        "brArticleHtml",
+        "brParsed",
+        "emptyPrev",
+        "incRes",
+        "incJson",
+        "repRes",
+        "repJson",
+        "repairedPage",
+        "url",
+        "firstImport",
+        "firstBook",
+        "dupImport",
+        "postsRes",
+        "postsJson",
+        "reImport"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 338,
+            "count": 0
+          },
+          "after": {
+            "line": 339,
+            "count": 89
+          },
+          "section": "test('registerNuOnline rejects credit-only articles and repairs previously impor"
+        }
+      ]
+    }
+  ]
+}

@@ -336,3 +336,92 @@ test('registerNuOnline rejects credit-only articles and repairs previously impor
   assert.ok(repairedPage.nass.includes('kubur-kubur lazimnya dibuatkan patok'));
   assert.ok(!repairedPage.nass.includes(': Alhafiz Kurniawan'));
 });
+
+test('syncNuOnlineImportedStatus clears deleted books and single import blocks active duplicates', async (t) => {
+  const db = new Database(':memory:');
+  const stateDb = new Database(':memory:');
+  t.after(() => {
+    db.close();
+    stateDb.close();
+  });
+
+  db.exec(`
+    CREATE TABLE categories (id INTEGER PRIMARY KEY, name TEXT, catord INTEGER, lvl INTEGER);
+    CREATE TABLE authors (authid INTEGER PRIMARY KEY, auth TEXT, inf TEXT, HigriD TEXT, AD TEXT);
+    CREATE TABLE books_meta (bkid INTEGER PRIMARY KEY, bk TEXT, cat INTEGER, authno INTEGER, inf TEXT, betaka TEXT);
+    CREATE TABLE pages (id INTEGER, book_id INTEGER, part INTEGER, page INTEGER, seal TEXT, nass TEXT, PRIMARY KEY(book_id, id));
+    INSERT INTO categories VALUES (1, 'Hasil Bahtsul Masail', 1, 0);
+  `);
+
+  const url = 'https://islam.nu.or.id/bahtsul-masail/hukum-shalat-jumat-tanah-nonwakaf-abc12';
+  const mockFetch = async () => new Response(SAMPLE_ARTICLE_HTML, { status: 200, headers: { 'Content-Type': 'text/html' } });
+  const app = express();
+  app.use(express.json());
+  registerNuOnline(app, {
+    getDb: () => db,
+    getStateDb: () => stateDb,
+    requireAdmin: (req, res, next) => next(),
+    hasAdditional: () => false,
+    invalidateCache: () => {},
+    fetchImpl: mockFetch,
+  });
+
+  const server = app.listen(0);
+  t.after(() => server.close());
+  const port = server.address().port;
+
+  // Initial import succeeds
+  const firstImport = await fetch(`http://127.0.0.1:${port}/api/admin/nu-online/import`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      url,
+      title: 'Hukum Shalat Jumat',
+      author: 'Penulis',
+      catId: 1,
+      content: 'Dalam kitab disebutkan hukum shalat Jumat di atas tanah desa yang bukan wakaf secara rinci dan jelas.',
+    }),
+  });
+  assert.equal(firstImport.status, 201);
+  const firstBook = (await firstImport.json()).book;
+
+  // Duplicate single import while book still exists is blocked (409)
+  const dupImport = await fetch(`http://127.0.0.1:${port}/api/admin/nu-online/import`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      url,
+      title: 'Hukum Shalat Jumat',
+      author: 'Penulis',
+      catId: 1,
+      content: 'Dalam kitab disebutkan hukum shalat Jumat di atas tanah desa yang bukan wakaf secara rinci dan jelas.',
+    }),
+  });
+  assert.equal(dupImport.status, 409);
+
+  // Delete the book from books_meta without touching nu_online_index
+  db.prepare('DELETE FROM books_meta WHERE bkid = ?').run(firstBook.bkid);
+  db.prepare('DELETE FROM pages WHERE book_id = ?').run(firstBook.bkid);
+
+  // GET /posts syncs stale imported_bkid back to NULL
+  const postsRes = await fetch(`http://127.0.0.1:${port}/api/admin/nu-online/posts`);
+  assert.equal(postsRes.status, 200);
+  const postsJson = await postsRes.json();
+  assert.equal(postsJson.stats.total, 1);
+  assert.equal(postsJson.stats.imported, 0);
+  assert.equal(postsJson.data[0].imported_bkid, null);
+
+  // Re-import now succeeds after deletion
+  const reImport = await fetch(`http://127.0.0.1:${port}/api/admin/nu-online/import`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      url,
+      title: 'Hukum Shalat Jumat',
+      author: 'Penulis',
+      catId: 1,
+      content: 'Dalam kitab disebutkan hukum shalat Jumat di atas tanah desa yang bukan wakaf secara rinci dan jelas.',
+    }),
+  });
+  assert.equal(reImport.status, 201);
+});

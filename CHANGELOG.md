@@ -4809,3 +4809,23 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-02-20-08-46-663d4e.
 | 2026-12-02 20:08:01 +07:00 | `src/components/SearchScopePicker.tsx` | — | 64–64 | export function SearchScopePicker({value,onApply,disabled=false}:{value:SearchSc | modified |
 | 2026-12-02 20:08:01 +07:00 | `src/components/SearchScopePicker.tsx` | 58–58 | 70–70 | export function SearchScopePicker({value,onApply,disabled=false}:{value:SearchSc | modified |
 | 2026-12-02 20:08:01 +07:00 | `src/components/SearchScopePicker.tsx` | 61–61 | 73–73 | export function SearchScopePicker({value,onApply,disabled=false}:{value:SearchSc | modified |
+
+## [2026-12-02 21:19:43 +07:00] — Sinkronkan nu_online_index saat kitab dihapus dan cegah duplikat single import
+
+Waktu pencatatan: **2026-12-02 21:19:43 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `e489d48`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --check: lulus; node --test server/nu-online.test.js: 8/8 lulus; oxlint: 0 warnings 0 errors
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-02-21-19-43-272671.json](docs/change-audit/2026-12-02-21-19-43-272671.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-02 21:19:14 +07:00 | `server/book-deletion.js` | — | 78–80 | export function deleteCatalogue(db, { bookIds, categoryId, categoryIds, hasAddit | modified |
+| 2026-12-02 21:19:19 +07:00 | `server/nu-online.js` | — | 459–477 | export async function repairIncompleteNuOnlineBooks(db, stateDb, { fetchImpl = f | modified |
+| 2026-12-02 21:19:19 +07:00 | `server/nu-online.js` | — | 484–484 | export function registerNuOnline(app, { getDb, getStateDb, requireAdmin, hasAddi | modified |
+| 2026-12-02 21:19:19 +07:00 | `server/nu-online.js` | — | 530–531 | export function registerNuOnline(app, { getDb, getStateDb, requireAdmin, hasAddi | modified |
+| 2026-12-02 21:19:19 +07:00 | `server/nu-online.js` | 511–511 | 533–533 | export function registerNuOnline(app, { getDb, getStateDb, requireAdmin, hasAddi | modified |
+| 2026-12-02 21:19:19 +07:00 | `server/nu-online.js` | — | 545–545 | export function registerNuOnline(app, { getDb, getStateDb, requireAdmin, hasAddi | modified |
+| 2026-12-02 21:19:19 +07:00 | `server/nu-online.js` | 525–525 | 548–556 | export function registerNuOnline(app, { getDb, getStateDb, requireAdmin, hasAddi | modified |
+| 2026-12-02 21:19:19 +07:00 | `server/nu-online.js` | — | 576–577 | export function registerNuOnline(app, { getDb, getStateDb, requireAdmin, hasAddi | modified |
+| 2026-12-02 21:19:20 +07:00 | `server/nu-online.test.js` | — | 339–427 | test('registerNuOnline rejects credit-only articles and repairs previously impor | modified |
