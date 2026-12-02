@@ -4722,3 +4722,27 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-01-22-47-21-adf64d.
 | 2026-12-01 22:45:24 +07:00 | `src/components/NuOnlineImport.tsx` | — | 121–133 | export function NuOnlineImport({ | modified |
 | 2026-12-01 22:45:24 +07:00 | `src/components/NuOnlineImport.tsx` | — | 230–262 | export function NuOnlineImport({ | modified |
 | 2026-12-01 22:45:24 +07:00 | `src/components/NuOnlineImport.tsx` | — | 355–370 | export function NuOnlineImport({ | modified |
+
+## [2026-12-02 19:56:52 +07:00] — Optimasi indeks kutipan Tanya AI
+
+Waktu pencatatan: **2026-12-02 19:56:52 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `b36169e`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: 62 pengujian AI, kutipan, cache, dan streaming lulus. Pemeriksaan sintaks dan git diff --check lulus.
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-02-19-56-52-e88c1b.json](docs/change-audit/2026-12-02-19-56-52-e88c1b.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-02 19:55:42 +07:00 | `server/ai-evidence.js` | 1–2 | 1–2 | sourceMatchers, invalid, answerSchema, verifiedReferences, book, row, pieces, matchSource | modified |
+| 2026-12-02 19:55:42 +07:00 | `server/ai-evidence.js` | 18–18 | 18–19 | export function verifiedReferences(db,refs,additional=false) { | modified |
+| 2026-12-02 19:55:42 +07:00 | `server/ai-evidence.js` | 20–20 | 21–21 | export function verifiedReferences(db,refs,additional=false) { | modified |
+| 2026-12-02 19:55:42 +07:00 | `server/ai-evidence.js` | 48–48 | 49–49 | export function quoteCatalog(refs){ | modified |
+| 2026-12-02 19:55:42 +07:00 | `server/ai-evidence.js` | 50–50 | 51–51 | export function quoteCatalog(refs){ | modified |
+| 2026-12-02 19:55:42 +07:00 | `server/ai-evidence.js` | 53–53 | 54–54 | export function quoteCatalog(refs){ | modified |
+| 2026-12-02 19:55:42 +07:00 | `server/ai-evidence.js` | — | 64–70 | export function verifyAnswer(text,refs,catalog){ | modified |
+| 2026-12-02 19:55:42 +07:00 | `server/ai-evidence.js` | 72–74 | 80–82 | export function verifyAnswer(text,refs,catalog){ | modified |
+| 2026-12-02 19:55:42 +07:00 | `server/ai-source.js` | 5–5 | 5–5 | function indexed(text,compact=false) { | modified |
+| 2026-12-02 19:55:42 +07:00 | `server/ai-source.js` | 11–13 | 11–13 | function indexed(text,compact=false) { | modified |
+| 2026-12-02 19:55:42 +07:00 | `server/ai-source.js` | 15–15 | 15–15 | function indexed(text,compact=false) { | modified |
+| 2026-12-02 19:55:42 +07:00 | `server/ai-source.js` | 17–17 | 17–30 | function indexed(text,compact=false) { | modified |
+| 2026-12-02 19:55:42 +07:00 | `server/ai-source.js` | 20–25 | 33–33 | export function exactSourceQuote(original,quote) { | modified |

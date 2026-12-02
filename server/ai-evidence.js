@@ -1,5 +1,5 @@
-import {loadAiPage,exactSourceQuote} from './ai-source.js';
-const sourcePages=new WeakMap();
+import {loadAiPage,createSourceQuoteMatcher} from './ai-source.js';
+const sourceMatchers=new WeakMap();
 const invalid=()=>Object.assign(new Error('Jawaban belum dapat diverifikasi terhadap teks kitab. Coba kirim kembali atau pilih bagian halaman yang lebih spesifik.'),{status:502,code:'UNVERIFIED_ANSWER'});
 export const answerSchema={type:'OBJECT',properties:{answer:{type:'STRING'},quotes:{type:'ARRAY',items:{type:'OBJECT',properties:{source:{type:'INTEGER'},quoteId:{type:'STRING'}},required:['source','quoteId']}}},required:['answer','quotes']};
 export function verifiedReferences(db,refs,additional=false) {
@@ -15,9 +15,10 @@ export function verifiedReferences(db,refs,additional=false) {
   const row=loadAiPage(db,r.bkid,r.pageId,additional);
   const pieces=String(r.excerpt||'').split(/\s*…\s*/).filter(p=>p.trim());
   if(!pieces.length)throw invalid();
-  const excerpt=pieces.map(p=>{const matched=exactSourceQuote(row.text,p);if(!matched)throw invalid();return matched;}).join(' … ');
+  const matchSource=createSourceQuoteMatcher(row.text);
+  const excerpt=pieces.map(p=>{const matched=matchSource(p);if(!matched)throw invalid();return matched;}).join(' … ');
   const reference={bkid:row.bkid,title:row.title,pageId:row.pageId,juz:row.juz,page:row.page,excerpt};
-  sourcePages.set(reference,row.text);return reference;
+  sourceMatchers.set(reference,{matchSource,matchExcerpt:createSourceQuoteMatcher(excerpt)});return reference;
  });
 }
 /**
@@ -45,12 +46,12 @@ export function quoteCatalog(refs){
  const catalog=new Map();
  refs.forEach((ref,index)=>{
   if(ref.pageId==null)return;
-  const original=sourcePages.get(ref)||ref.excerpt;let count=0;
+  const matchSource=sourceMatchers.get(ref)?.matchSource??createSourceQuoteMatcher(ref.excerpt);let count=0;
   for(const fragment of ref.excerpt.split(/\s*…\s*/)){
-   const matched=exactSourceQuote(original,fragment);if(!matched)continue;
+   const matched=matchSource(fragment);if(!matched)continue;
    for(const unit of quoteUnits(matched)){
     if(count>=24)break;
-    const actual=exactSourceQuote(original,unit);
+    const actual=matchSource(unit);
     if(actual&&unit.length>=12)catalog.set(`${index+1}.${++count}`,{source:index+1,text:actual});
    }
   }
@@ -60,6 +61,13 @@ export function quoteCatalog(refs){
 export function verifyAnswer(text,refs,catalog){
  let data;try{data=typeof text==='string'?JSON.parse(text.replace(/^```json\s*|\s*```$/g,'')):text;}catch{throw invalid();}
  if(!data||typeof data.answer!=='string'||!data.answer.trim()||data.answer.length>20000||!Array.isArray(data.quotes)||!data.quotes.length||data.quotes.length>12)throw invalid();
+ const matchers=refs.map(ref=>{
+  if(ref.pageId==null)return null;
+  const matchers=sourceMatchers.get(ref);
+  if(matchers)return matchers;
+  const matchExcerpt=createSourceQuoteMatcher(ref.excerpt);
+  return {matchSource:matchExcerpt,matchExcerpt};
+ });
  const quotes=data.quotes.map(input=>{
   let q=input;
   if(catalog){
@@ -69,9 +77,9 @@ export function verifyAnswer(text,refs,catalog){
   }
   if(!q||typeof q!=='object')throw invalid();
   if(!Number.isInteger(q.source)||q.source<1||q.source>refs.length||refs[q.source-1].pageId==null||typeof q.text!=='string'||q.text.trim().length<12||q.text.length>1000)throw invalid();
-  const reference=refs[q.source-1];
-  if(!exactSourceQuote(reference.excerpt,q.text))throw invalid();
-  const actual=exactSourceQuote(sourcePages.get(reference) || reference.excerpt,q.text);if(!actual)throw invalid();
+  const {matchSource,matchExcerpt}=matchers[q.source-1];
+  if(!matchExcerpt(q.text))throw invalid();
+  const actual=matchSource(q.text);if(!actual)throw invalid();
   return {source:q.source,text:actual};
  });
  // The model sometimes cites a quote ID ([1.10]) in prose; readers only know source numbers.

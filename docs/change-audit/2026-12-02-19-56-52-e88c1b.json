@@ -1,0 +1,221 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-02 19:56:52 +07:00",
+  "title": "Optimasi indeks kutipan Tanya AI",
+  "baseCommit": "b36169e7a5d7bdf17ae1d730aee331968a8b3bc2",
+  "checks": "62 pengujian AI, kutipan, cache, dan streaming lulus. Pemeriksaan sintaks dan git diff --check lulus.",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "server/ai-evidence.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-02 19:55:42 +07:00",
+      "stagedSha256": "27a1d1d78dfe0c036ee2918bcb5f20a92ebf4c3845e2c7c4e1e02850ee81cfb5",
+      "diffSha256": "b8048da08daa725a7595775589b819238be8157af1cc8290b1d26a9c6a08541c",
+      "symbols": [
+        "sourceMatchers",
+        "invalid",
+        "answerSchema",
+        "verifiedReferences",
+        "book",
+        "row",
+        "pieces",
+        "matchSource",
+        "excerpt",
+        "matched",
+        "reference",
+        "quoteUnits",
+        "flat",
+        "parts",
+        "sentences",
+        "units",
+        "quoteCatalog",
+        "catalog",
+        "actual",
+        "verifyAnswer",
+        "matchers",
+        "matchExcerpt",
+        "quotes",
+        "chosen",
+        "sources",
+        "citations",
+        "displayQuote",
+        "evidenceAnswer",
+        "validCachedAnswer",
+        "refs",
+        "verified"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 1,
+            "count": 2
+          },
+          "after": {
+            "line": 1,
+            "count": 2
+          },
+          "section": "module/file"
+        },
+        {
+          "before": {
+            "line": 18,
+            "count": 1
+          },
+          "after": {
+            "line": 18,
+            "count": 2
+          },
+          "section": "export function verifiedReferences(db,refs,additional=false) {"
+        },
+        {
+          "before": {
+            "line": 20,
+            "count": 1
+          },
+          "after": {
+            "line": 21,
+            "count": 1
+          },
+          "section": "export function verifiedReferences(db,refs,additional=false) {"
+        },
+        {
+          "before": {
+            "line": 48,
+            "count": 1
+          },
+          "after": {
+            "line": 49,
+            "count": 1
+          },
+          "section": "export function quoteCatalog(refs){"
+        },
+        {
+          "before": {
+            "line": 50,
+            "count": 1
+          },
+          "after": {
+            "line": 51,
+            "count": 1
+          },
+          "section": "export function quoteCatalog(refs){"
+        },
+        {
+          "before": {
+            "line": 53,
+            "count": 1
+          },
+          "after": {
+            "line": 54,
+            "count": 1
+          },
+          "section": "export function quoteCatalog(refs){"
+        },
+        {
+          "before": {
+            "line": 62,
+            "count": 0
+          },
+          "after": {
+            "line": 64,
+            "count": 7
+          },
+          "section": "export function verifyAnswer(text,refs,catalog){"
+        },
+        {
+          "before": {
+            "line": 72,
+            "count": 3
+          },
+          "after": {
+            "line": 80,
+            "count": 3
+          },
+          "section": "export function verifyAnswer(text,refs,catalog){"
+        }
+      ]
+    },
+    {
+      "file": "server/ai-source.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-02 19:55:42 +07:00",
+      "stagedSha256": "b74941dc3d1e8f84414affc71e367df93d90510938bae2abdb95bd59dbb0d51d",
+      "diffSha256": "5f1f9d2eb02a115ae23d7c3aa39da1b86aa1a7ed036e63194862c46eddf2a7c5",
+      "symbols": [
+        "fail",
+        "sourceText",
+        "code",
+        "indexed",
+        "characters",
+        "start",
+        "createSourceQuoteMatcher",
+        "needle",
+        "source",
+        "at",
+        "exactSourceQuote",
+        "loadAiPage",
+        "row",
+        "resolveAiSource",
+        "matched"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 5,
+            "count": 1
+          },
+          "after": {
+            "line": 5,
+            "count": 1
+          },
+          "section": "function indexed(text,compact=false) {"
+        },
+        {
+          "before": {
+            "line": 11,
+            "count": 3
+          },
+          "after": {
+            "line": 11,
+            "count": 3
+          },
+          "section": "function indexed(text,compact=false) {"
+        },
+        {
+          "before": {
+            "line": 15,
+            "count": 1
+          },
+          "after": {
+            "line": 15,
+            "count": 1
+          },
+          "section": "function indexed(text,compact=false) {"
+        },
+        {
+          "before": {
+            "line": 17,
+            "count": 1
+          },
+          "after": {
+            "line": 17,
+            "count": 14
+          },
+          "section": "function indexed(text,compact=false) {"
+        },
+        {
+          "before": {
+            "line": 20,
+            "count": 6
+          },
+          "after": {
+            "line": 33,
+            "count": 1
+          },
+          "section": "export function exactSourceQuote(original,quote) {"
+        }
+      ]
+    }
+  ]
+}
