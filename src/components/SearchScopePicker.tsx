@@ -37,28 +37,40 @@ function CategoryBooks({category,filter,scope,onBook}:{category:ScopeCategory;fi
     {!error&&rows.length<total&&<button disabled={loading} onClick={()=>setPage(n=>n+1)} className="rounded-lg border px-4 py-2 text-sm font-semibold disabled:opacity-50">Muat kitab berikutnya</button>}
   </div>;
 }
+const SCOPE_CACHE_TTL_MS=5*60*1000;
+let cachedCatalogue:{categories:ScopeCategory[];at:number}|null=null;
+const cachedKnownBooks=new Map<number,ScopeBook>();
+
 export function SearchScopePicker({value,onApply,disabled=false}:{value:SearchScope;onApply:(scope:SearchScope)=>void;disabled?:boolean}){
   const [draft,setDraft]=useState<SearchScope>(value),[expanded,setExpanded]=useState<Set<number>>(new Set());
-  const [term,setTerm]=useState(''),[query,setQuery]=useState(''),[categories,setCategories]=useState<ScopeCategory[]>([]);
-  const [loading,setLoading]=useState(true),[error,setError]=useState(''),[retry,setRetry]=useState(0);
-  const knownBooks=useRef(new Map<number,ScopeBook>());
-  const valueKey=scopeKey(value),idsKey=draft.books.map(b=>b.bkid).join(','),excludedKey=draft.excluded.map(b=>b.bkid).join(',');
+  const [term,setTerm]=useState(''),[query,setQuery]=useState(''),[categories,setCategories]=useState<ScopeCategory[]>(()=>cachedCatalogue&&Date.now()-cachedCatalogue.at<SCOPE_CACHE_TTL_MS?cachedCatalogue.categories:[]);
+  const [loading,setLoading]=useState(()=>!(cachedCatalogue&&Date.now()-cachedCatalogue.at<SCOPE_CACHE_TTL_MS)),[error,setError]=useState(''),[retry,setRetry]=useState(0);
+  const knownBooks=useRef(cachedKnownBooks);
+  const valueKey=scopeKey(value);
+  const missingIdsKey=draft.books.filter(b=>!knownBooks.current.has(b.bkid)&&!b.bk).map(b=>b.bkid).join(',');
+  const missingExcludedKey=draft.excluded.filter(b=>!knownBooks.current.has(b.bkid)&&!b.bk).map(b=>b.bkid).join(',');
   useEffect(()=>setDraft({...value,books:value.books.map(b=>knownBooks.current.get(b.bkid)||b),excluded:value.excluded.map(b=>knownBooks.current.get(b.bkid)||b)}),[valueKey,value]);
   useEffect(()=>{const timer=setTimeout(()=>setQuery(term.trim()),300);return()=>clearTimeout(timer);},[term]);
   useEffect(()=>{
+    const hasFreshCache=!retry&&!query&&!missingIdsKey&&!missingExcludedKey&&cachedCatalogue&&Date.now()-cachedCatalogue.at<SCOPE_CACHE_TTL_MS;
+    if(hasFreshCache&&cachedCatalogue){
+      setCategories(cachedCatalogue.categories);setLoading(false);setError('');
+      return;
+    }
     const controller=new AbortController();setLoading(true);setError('');
-    webAPI.scopeCatalogue(query,idsKey,excludedKey,controller.signal).then(result=>{
+    webAPI.scopeCatalogue(query,missingIdsKey,missingExcludedKey,controller.signal).then(result=>{
       if(controller.signal.aborted)return;
       setCategories(result.categories);
+      if(!query)cachedCatalogue={categories:result.categories,at:Date.now()};
       const known=new Map<number,ScopeBook>(result.books.map((b:ScopeBook)=>[b.bkid,b]));
       for(const [id,book] of known)knownBooks.current.set(id,book);
       setDraft(previous=>({...previous,books:previous.books.map(b=>known.get(b.bkid)||b),excluded:previous.excluded.map(b=>known.get(b.bkid)||b)}));
     }).catch(e=>{if(!controller.signal.aborted)setError(e.message||'Tempat pencarian belum dapat dimuat.');}).finally(()=>{if(!controller.signal.aborted)setLoading(false);});
     return()=>controller.abort();
-  },[query,idsKey,excludedKey,retry]);
+  },[query,missingIdsKey,missingExcludedKey,retry]);
   const selected=categories.reduce((n,c)=>n+categorySelectedCount(draft,c),0),total=categories.reduce((n,c)=>n+c.total,0);
   const visible=categories.filter(c=>!query||c.matched||c.name.toLowerCase().includes(query.toLowerCase()));
-  const bookChanged=(book:ScopeBook,category:ScopeCategory)=>{try{setDraft(toggleScopeBook(draft,book,category));setError('');}catch(e){setError((e as Error).message);}};
+  const bookChanged=(book:ScopeBook,category:ScopeCategory)=>{knownBooks.current.set(book.bkid,book);try{setDraft(toggleScopeBook(draft,book,category));setError('');}catch(e){setError((e as Error).message);}};
   return <section aria-label="Pilih Tempat Pencarian" className="mb-6 rounded-2xl border border-[var(--app-primary)]/25 bg-[var(--reader-bg)] shadow-sm overflow-hidden">
     <header className="p-4 sm:p-5 border-b space-y-3">
       <h2 className="font-bold flex items-center gap-2 text-[var(--app-primary)]"><FolderSearch size={20}/>Pilih Tempat Pencarian</h2>

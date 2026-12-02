@@ -4787,3 +4787,25 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-02-20-02-17-854a89.
 | 2026-12-02 19:58:39 +07:00 | `server/index.js` | — | 1421–1433 | registerSearchAutocomplete(app, { | modified |
 | 2026-12-02 19:58:39 +07:00 | `server/index.js` | 1421–1422 | 1435–1436 | registerAskAi(app, { getDb: () => db, getStateDb: () => stateDb, hasAdditional: | modified |
 | 2026-12-02 19:58:39 +07:00 | `server/index.js` | — | 1669–1669 | httpServer.requestTimeout = 0; | modified |
+
+## [2026-12-02 20:08:46 +07:00] — Optimasi caching filter kategori & kitab pencarian (frontend + backend)
+
+Waktu pencatatan: **2026-12-02 20:08:46 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `5499bae`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --test server/search-scope.test.js: 8/8 lulus; oxlint: 0 warnings 0 errors; npm run build: lulus
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-02-20-08-46-663d4e.json](docs/change-audit/2026-12-02-20-08-46-663d4e.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-02 20:08:31 +07:00 | `dist/assets/index.dev-Ca7lFI4y.js` | — | 1–27 | t, n, m, v, which, y, b, C | added |
+| 2026-12-02 20:08:31 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-02 20:07:25 +07:00 | `server/search-scope.js` | — | 26–26 | const normalize=text=>String(text??'').normalize('NFKC').replace(/[\p{M}\u0640]/ | modified |
+| 2026-12-02 20:07:25 +07:00 | `server/search-scope.js` | 31–31 | 32–32 | export function registerSearchScope(app,{getDb,hasAdditional,categoriesSql}){ | modified |
+| 2026-12-02 20:08:01 +07:00 | `src/components/SearchScopePicker.tsx` | — | 40–43 | function CategoryBooks({category,filter,scope,onBook}:{category:ScopeCategory;fi | modified |
+| 2026-12-02 20:08:01 +07:00 | `src/components/SearchScopePicker.tsx` | 42–45 | 46–51 | export function SearchScopePicker({value,onApply,disabled=false}:{value:SearchSc | modified |
+| 2026-12-02 20:08:01 +07:00 | `src/components/SearchScopePicker.tsx` | — | 55–59 | export function SearchScopePicker({value,onApply,disabled=false}:{value:SearchSc | modified |
+| 2026-12-02 20:08:01 +07:00 | `src/components/SearchScopePicker.tsx` | 50–50 | 61–61 | export function SearchScopePicker({value,onApply,disabled=false}:{value:SearchSc | modified |
+| 2026-12-02 20:08:01 +07:00 | `src/components/SearchScopePicker.tsx` | — | 64–64 | export function SearchScopePicker({value,onApply,disabled=false}:{value:SearchSc | modified |
+| 2026-12-02 20:08:01 +07:00 | `src/components/SearchScopePicker.tsx` | 58–58 | 70–70 | export function SearchScopePicker({value,onApply,disabled=false}:{value:SearchSc | modified |
+| 2026-12-02 20:08:01 +07:00 | `src/components/SearchScopePicker.tsx` | 61–61 | 73–73 | export function SearchScopePicker({value,onApply,disabled=false}:{value:SearchSc | modified |

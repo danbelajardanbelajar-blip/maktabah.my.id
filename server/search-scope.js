@@ -23,12 +23,13 @@ export function searchScopeSql(scope,cat='COALESCE(b.cat,0)',book='b.bkid'){
   return {sql:`(${base})`,params};
 }
 const normalize=text=>String(text??'').normalize('NFKC').replace(/[\p{M}\u0640]/gu,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').toLowerCase().trim();
+const CATALOGUE_CACHE_TTL_MS=10*60*1000;
 export function registerSearchScope(app,{getDb,hasAdditional,categoriesSql}){
   let cached;
   const catalogue=()=>{
     const db=getDb();if(!db)throw Object.assign(Error('Database belum tersedia.'),{status:503});
     const additional=hasAdditional(),stamp=JSON.stringify([db.pragma('data_version',{simple:true}),db.pragma('schema_version',{simple:true}),additional?db.pragma('tambahan.data_version',{simple:true}):0,additional]);
-    if(cached?.db===db&&cached.stamp===stamp&&Date.now()-cached.at<30000)return cached;
+    if(cached?.db===db&&cached.stamp===stamp&&Date.now()-cached.at<CATALOGUE_CACHE_TTL_MS)return cached;
     const raw=db.prepare(`SELECT bkid,bk,COALESCE(cat,0) cat FROM main.books_meta ${additional?'UNION ALL SELECT bkid,bk,COALESCE(cat,0) cat FROM tambahan.books_meta t WHERE NOT EXISTS(SELECT 1 FROM main.books_meta m WHERE m.bkid=t.bkid)':''} ORDER BY bk,bkid`).all();
     const grouped=new Map(),byId=new Map();
     for(const row of raw){const book={...row,bk:row.bk?.trim()||`Kitab #${row.bkid}`};byId.set(row.bkid,book);if(!grouped.has(row.cat))grouped.set(row.cat,[]);grouped.get(row.cat).push({...book,find:normalize(book.bk)});}
