@@ -1,0 +1,478 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-02 20:02:17 +07:00",
+  "title": "Isolasi proses Tanya AI dari server web",
+  "baseCommit": "8c9df11ade2df4ba79500d471790752a7fb870b6",
+  "checks": "77 pengujian lulus. Proses AI nyata mempertahankan JSON, NDJSON, sesi, dan riwayat. Simulasi CPU macet mempertahankan HTTP web, menolak antrean berlebih, dan memulihkan AI setelah deadline. Sintaks dan diff lulus.",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "server/ai-isolation.js",
+      "status": "added",
+      "lastFileModifiedAt": "2026-12-02 20:01:04 +07:00",
+      "stagedSha256": "081a68e3f8015505312555a87be0573442d509ab67b60c6eec2bbb5431228454",
+      "diffSha256": "32a30518f06bd44642dc9e5e54548b1312ceb1c8a6e2496c4867dacec97b0fee",
+      "symbols": [
+        "workerPath",
+        "forwardedHeaders",
+        "createIsolatedAskHandler",
+        "shutdown",
+        "child",
+        "exited",
+        "start",
+        "token",
+        "instance",
+        "handler",
+        "requestId",
+        "errorPayload",
+        "maintenance",
+        "paths",
+        "payload",
+        "cleanup",
+        "fail",
+        "unavailable",
+        "deadline",
+        "maintenanceCheck",
+        "pid",
+        "rssKiB",
+        "port"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 121
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "server/ai-isolation.test.js",
+      "status": "added",
+      "lastFileModifiedAt": "2026-12-02 20:01:04 +07:00",
+      "stagedSha256": "876a467187aabf0bcd3051743f8a06dd18a2cdcf50e0917c10bb990dd0ca7ce4",
+      "diffSha256": "4997d0ccb89fc0043d09b8459eba21304b962df5f388474171aa67495f257d8a",
+      "symbols": [
+        "serve",
+        "app",
+        "ask",
+        "server",
+        "url",
+        "directory",
+        "mainPath",
+        "configPath",
+        "db",
+        "json",
+        "stream",
+        "result",
+        "subprocessPath",
+        "until",
+        "slow",
+        "categories",
+        "rejected",
+        "events",
+        "next"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 86
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "server/ai-subprocess.js",
+      "status": "added",
+      "lastFileModifiedAt": "2026-12-02 19:59:12 +07:00",
+      "stagedSha256": "a807befdafed21760c65cb9691bb2ba535a715b148a13b4f72bc980eb398f3a6",
+      "diffSha256": "cfb2f9e0c17849b0c6685d593e54f8f5ec28c2c1233f9c4a8aa90f56fa6e381e",
+      "symbols": [
+        "cpu",
+        "main",
+        "state",
+        "app",
+        "startedAt",
+        "requestId",
+        "server"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 53
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "server/ask-ai.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-02 19:58:39 +07:00",
+      "stagedSha256": "0779841dbef1fe6bf67f5e3897b52abe4445048904bfb8dc2d23409bf8c07c50",
+      "diffSha256": "ab39714793fb4f982bf68e4c0546cab224576f2b6210125a17621b80fee3eeed",
+      "symbols": [
+        "DEFAULT_MODEL",
+        "DEFAULT_HELPER_MODEL",
+        "keyPattern",
+        "modelPattern",
+        "fault",
+        "readAiConfig",
+        "envKeys",
+        "keys",
+        "model",
+        "helperModel",
+        "parseDualKeywords",
+        "raw",
+        "cleaned",
+        "parsed",
+        "lines",
+        "generateGemini",
+        "deadline",
+        "remaining",
+        "requestSignal",
+        "body",
+        "response",
+        "answer",
+        "TRANSLATE_KEYWORDS_SYSTEM",
+        "REWRITE_SYSTEM",
+        "ANSWER_SYSTEM",
+        "registerAskAi",
+        "history",
+        "config",
+        "publicSettings",
+        "c",
+        "configured",
+        "reason",
+        "configure",
+        "current",
+        "supplied",
+        "apiKey",
+        "tested",
+        "limits",
+        "question",
+        "settings",
+        "helperSettings",
+        "intent",
+        "allowSelectedPage",
+        "rawCategoryId",
+        "parsedCat",
+        "streaming",
+        "headers",
+        "emit",
+        "stage",
+        "finish",
+        "q",
+        "focusedQuestion",
+        "contextData",
+        "cacheKey",
+        "cacheTtlMs",
+        "cached",
+        "allowed",
+        "logId",
+        "ip",
+        "entry",
+        "controller",
+        "requestStarted",
+        "providerTimeout",
+        "searchRemaining",
+        "heartbeat",
+        "assertReady",
+        "social",
+        "payload",
+        "db",
+        "catalogue",
+        "policyTitles",
+        "retrieveEligible",
+        "candidates",
+        "excluded",
+        "found",
+        "translated",
+        "directRefs",
+        "turatsRefs",
+        "expanded",
+        "canRewrite",
+        "rewriteSearch",
+        "terms",
+        "reject",
+        "prepare",
+        "blocked",
+        "task",
+        "attempt",
+        "catalog",
+        "context",
+        "generated",
+        "used",
+        "review",
+        "r",
+        "verdict",
+        "renumber",
+        "usedRefs",
+        "failed",
+        "retryLabel",
+        "arabic",
+        "same"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 96,
+            "count": 1
+          },
+          "after": {
+            "line": 96,
+            "count": 1
+          },
+          "section": "const ANSWER_SYSTEM='Anda Maktabah Bot. Jawab dalam bahasa pertanyaan hanya berd"
+        },
+        {
+          "before": {
+            "line": 129,
+            "count": 1
+          },
+          "after": {
+            "line": 129,
+            "count": 2
+          },
+          "section": "export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd"
+        },
+        {
+          "before": {
+            "line": 155,
+            "count": 1
+          },
+          "after": {
+            "line": 156,
+            "count": 1
+          },
+          "section": "export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd"
+        },
+        {
+          "before": {
+            "line": 163,
+            "count": 0
+          },
+          "after": {
+            "line": 165,
+            "count": 1
+          },
+          "section": "export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd"
+        },
+        {
+          "before": {
+            "line": 265,
+            "count": 0
+          },
+          "after": {
+            "line": 268,
+            "count": 1
+          },
+          "section": "export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd"
+        },
+        {
+          "before": {
+            "line": 329,
+            "count": 1
+          },
+          "after": {
+            "line": 332,
+            "count": 1
+          },
+          "section": "export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd"
+        }
+      ]
+    },
+    {
+      "file": "server/index.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-02 19:58:39 +07:00",
+      "stagedSha256": "db324c3ed55b1c435410373c29fd97371632babfa4dbe580a97acc13cedbb446",
+      "diffSha256": "ed36b0b87f9942d1789d6a178804a3aacf1122630ddecffe36ea1e4950e8769b",
+      "symbols": [
+        "__filename",
+        "__dirname",
+        "logPath",
+        "stripHarakat",
+        "generateWordVariations",
+        "chars",
+        "alefs",
+        "ya",
+        "ha",
+        "buildFtsMatch",
+        "cleanQuery",
+        "isQuoted",
+        "safeQuery",
+        "words",
+        "getPhraseVariations",
+        "vars",
+        "phrases",
+        "andParts",
+        "buildLikeMatch",
+        "app",
+        "port",
+        "localExportMode",
+        "transferRuntime",
+        "rootDir",
+        "path3",
+        "path1",
+        "tambDbPath",
+        "tafsirDbPath",
+        "askCache",
+        "invalidateLibraryCache",
+        "scheduleSearchPolicyScan",
+        "insert",
+        "safeTambPath",
+        "row",
+        "safeTafsirPath",
+        "logTables",
+        "booksMeta",
+        "libraryActivity",
+        "authorsUnion",
+        "pagesUnion",
+        "titlesUnion",
+        "totalBooks",
+        "totalCategories",
+        "limit",
+        "data",
+        "unique",
+        "result",
+        "q",
+        "activeTokens",
+        "requireAdmin",
+        "authHeader",
+        "token",
+        "googleAuth",
+        "placeholders",
+        "stats",
+        "today",
+        "todayStartSql",
+        "count",
+        "days",
+        "dailyMap",
+        "sevenDaysStartSql",
+        "rows",
+        "visitorMessages",
+        "cats",
+        "id",
+        "info",
+        "page",
+        "offset",
+        "catId",
+        "query",
+        "total",
+        "rowaStore",
+        "authorStore",
+        "authorService",
+        "bookId",
+        "pageNum",
+        "pageId",
+        "uploadDir",
+        "user",
+        "status",
+        "scope",
+        "rawQuery",
+        "targetBookId",
+        "excludedBookIds",
+        "results",
+        "bookStmt",
+        "book",
+        "pagesStmt",
+        "pages",
+        "buffer",
+        "handlePdfExport",
+        "html",
+        "stmt",
+        "countStmt",
+        "totalRow",
+        "currentPageId",
+        "current",
+        "nextPartRow",
+        "prevPartRow",
+        "asMatn",
+        "asSharh",
+        "relations",
+        "surahId",
+        "rowaDb",
+        "rowaId",
+        "rowaExists",
+        "aiConfigPath",
+        "isAiMaintenance",
+        "isolatedAsk",
+        "files",
+        "selected",
+        "titleBooks",
+        "url",
+        "response",
+        "dataArray",
+        "archiveQ",
+        "bookSeoService",
+        "directorySeo",
+        "sitemapSeo",
+        "distPath",
+        "httpServer"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 26,
+            "count": 0
+          },
+          "after": {
+            "line": 27,
+            "count": 1
+          },
+          "section": "import { registerAskAi } from './ask-ai.js';"
+        },
+        {
+          "before": {
+            "line": 1419,
+            "count": 0
+          },
+          "after": {
+            "line": 1421,
+            "count": 13
+          },
+          "section": "registerSearchAutocomplete(app, {"
+        },
+        {
+          "before": {
+            "line": 1421,
+            "count": 2
+          },
+          "after": {
+            "line": 1435,
+            "count": 2
+          },
+          "section": "registerAskAi(app, { getDb: () => db, getStateDb: () => stateDb, hasAdditional:"
+        },
+        {
+          "before": {
+            "line": 1654,
+            "count": 0
+          },
+          "after": {
+            "line": 1669,
+            "count": 1
+          },
+          "section": "httpServer.requestTimeout = 0;"
+        }
+      ]
+    }
+  ]
+}

@@ -24,6 +24,7 @@ import { registerNuOnline } from './nu-online.js';
 import { registerLargeTransfer } from './large-transfer.js';
 import { registerBookDeletion } from './book-deletion.js';
 import { registerAskAi } from './ask-ai.js';
+import { createIsolatedAskHandler } from './ai-isolation.js';
 import { createAiCache } from './ai-cache.js';
 import { registerSearchSuggestions } from './search-suggestions.js';
 import { registerSearchAutocomplete } from './search-autocomplete.js';
@@ -1417,9 +1418,22 @@ registerSearchAutocomplete(app, {
   isMaintenance: () => Boolean(transferRuntime.importing || transferRuntime.deleting || transferRuntime.compactSession),
 });
 
+const aiConfigPath = path.join(rootDir, 'dev-data', 'ai-config.local.json');
+const isAiMaintenance = () => Boolean(transferRuntime.importing || transferRuntime.deleting || transferRuntime.compactSession);
+const isolatedAsk = createIsolatedAskHandler({
+  databasePaths: () => {
+    const files = db?.pragma('database_list');
+    return {
+      mainPath: files?.find(file => file.name === 'main')?.file,
+      extraPath: files?.find(file => file.name === 'tambahan')?.file,
+      statePath: stateDb?.pragma('database_list').find(file => file.name === 'main')?.file,
+    };
+  },
+  configPath: aiConfigPath, localExportMode, isMaintenance: isAiMaintenance,
+});
 registerAskAi(app, { getDb: () => db, getStateDb: () => stateDb, hasAdditional: () => hasTambahan,
-  requireAdmin, cache: askCache, configPath: path.join(rootDir, 'dev-data', 'ai-config.local.json'), localExportMode,
-  isMaintenance:()=>Boolean(transferRuntime.importing || transferRuntime.deleting) });
+  requireAdmin, cache: askCache, configPath: aiConfigPath, localExportMode,
+  isMaintenance: isAiMaintenance, askHandler: isolatedAsk });
 
 app.get('/api/categories', (req, res) => {
   if (!db) return res.status(500).json({ error: 'Database not loaded. Reason: ' + (dbError || 'Not found at ' + dbPath) });
@@ -1652,4 +1666,5 @@ const httpServer = app.listen(port, process.env.HOST || '0.0.0.0', () => {
   console.log(`Web Server running at http://localhost:${port}`);
 });
 httpServer.requestTimeout = 0;
+httpServer.once('close', isolatedAsk.shutdown);
 

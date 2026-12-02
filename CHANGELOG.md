@@ -4763,3 +4763,27 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-02-19-58-33-7f5e4e.
 | 2026-12-02 19:57:34 +07:00 | `src/App.tsx` | — | 433–445 | function App() { | modified |
 | 2026-12-02 19:57:34 +07:00 | `src/App.tsx` | 770–779 | 783–783 | function App() { | modified |
 | 2026-12-02 19:57:34 +07:00 | `src/App.tsx` | — | 1054–1054 | function App() { | modified |
+
+## [2026-12-02 20:02:17 +07:00] — Isolasi proses Tanya AI dari server web
+
+Waktu pencatatan: **2026-12-02 20:02:17 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `8c9df11`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: 77 pengujian lulus. Proses AI nyata mempertahankan JSON, NDJSON, sesi, dan riwayat. Simulasi CPU macet mempertahankan HTTP web, menolak antrean berlebih, dan memulihkan AI setelah deadline. Sintaks dan diff lulus.
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-02-20-02-17-854a89.json](docs/change-audit/2026-12-02-20-02-17-854a89.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-02 20:01:04 +07:00 | `server/ai-isolation.js` | — | 1–121 | workerPath, forwardedHeaders, createIsolatedAskHandler, shutdown, child, exited, start, token | added |
+| 2026-12-02 20:01:04 +07:00 | `server/ai-isolation.test.js` | — | 1–86 | serve, app, ask, server, url, directory, mainPath, configPath | added |
+| 2026-12-02 19:59:12 +07:00 | `server/ai-subprocess.js` | — | 1–53 | cpu, main, state, app, startedAt, requestId, server | added |
+| 2026-12-02 19:58:39 +07:00 | `server/ask-ai.js` | 96–96 | 96–96 | const ANSWER_SYSTEM='Anda Maktabah Bot. Jawab dalam bahasa pertanyaan hanya berd | modified |
+| 2026-12-02 19:58:39 +07:00 | `server/ask-ai.js` | 129–129 | 129–130 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-12-02 19:58:39 +07:00 | `server/ask-ai.js` | 155–155 | 156–156 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-12-02 19:58:39 +07:00 | `server/ask-ai.js` | — | 165–165 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-12-02 19:58:39 +07:00 | `server/ask-ai.js` | — | 268–268 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-12-02 19:58:39 +07:00 | `server/ask-ai.js` | 329–329 | 332–332 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-12-02 19:58:39 +07:00 | `server/index.js` | — | 27–27 | import { registerAskAi } from './ask-ai.js'; | modified |
+| 2026-12-02 19:58:39 +07:00 | `server/index.js` | — | 1421–1433 | registerSearchAutocomplete(app, { | modified |
+| 2026-12-02 19:58:39 +07:00 | `server/index.js` | 1421–1422 | 1435–1436 | registerAskAi(app, { getDb: () => db, getStateDb: () => stateDb, hasAdditional: | modified |
+| 2026-12-02 19:58:39 +07:00 | `server/index.js` | — | 1669–1669 | httpServer.requestTimeout = 0; | modified |
