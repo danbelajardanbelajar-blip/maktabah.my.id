@@ -4746,3 +4746,20 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-02-19-56-52-e88c1b.
 | 2026-12-02 19:55:42 +07:00 | `server/ai-source.js` | 15–15 | 15–15 | function indexed(text,compact=false) { | modified |
 | 2026-12-02 19:55:42 +07:00 | `server/ai-source.js` | 17–17 | 17–30 | function indexed(text,compact=false) { | modified |
 | 2026-12-02 19:55:42 +07:00 | `server/ai-source.js` | 20–25 | 33–33 | export function exactSourceQuote(original,quote) { | modified |
+
+## [2026-12-02 19:58:33 +07:00] — Pindahkan 3 card riwayat pencarian ke bawah hasil saat pencarian aktif
+
+Waktu pencatatan: **2026-12-02 19:58:33 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `715b6d5`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: oxlint: 0 errors; npm run build (tsc -b && vite build && build_privacy.js): lulus
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-02-19-58-33-7f5e4e.json](docs/change-audit/2026-12-02-19-58-33-7f5e4e.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-02 19:58:12 +07:00 | `dist/assets/index.dev-nJHaFEQF.js` | — | 1–27 | t, n, m, v, which, y, b, C | added |
+| 2026-12-02 19:58:12 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-02 19:57:34 +07:00 | `src/App.tsx` | 321–321 | 321–321 | function App() { | modified |
+| 2026-12-02 19:57:34 +07:00 | `src/App.tsx` | — | 433–445 | function App() { | modified |
+| 2026-12-02 19:57:34 +07:00 | `src/App.tsx` | 770–779 | 783–783 | function App() { | modified |
+| 2026-12-02 19:57:34 +07:00 | `src/App.tsx` | — | 1054–1054 | function App() { | modified |

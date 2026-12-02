@@ -318,7 +318,7 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (activeTab !== 'home' && activeTab !== 'search') return;
+    if (activeTab !== 'home' && activeTab !== 'search' && activeTab !== 'advanced_search') return;
     let current = true;
     webAPI.getRecentSearches().then(res => {
       if (current && Array.isArray(res.data)) setRecentSearches(res.data);
@@ -429,6 +429,19 @@ function App() {
   const repeatSearch = (term: string) => {
     void executeSearch(term, 1, searchMode, 'push', searchScope, true);
   };
+
+  const isSearchTab = activeTab === 'search' || activeTab === 'advanced_search';
+  const showSearchResultsArea = hasSearched || loading || results.length > 0;
+  const renderSearchHistoryCards = (spacingClass: string) => (
+    <div className={`${spacingClass} grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3`}>
+      <SearchHistoryPanel title="Pencarian Terakhir" entries={recentSearches}
+        emptyMessage="Belum ada riwayat pencarian." onSearch={repeatSearch} />
+      <SearchHistoryPanel title="Pencarian Terbanyak (Global)" entries={popularSearches}
+        emptyMessage="Belum ada data pencarian terbanyak." onSearch={repeatSearch} />
+      <SearchHistoryPanel title="Pencarian Lokal Terakhir" entries={localSearches.map(item => ({ query: item }))}
+        emptyMessage="Belum ada riwayat pencarian di peramban ini." onSearch={repeatSearch} />
+    </div>
+  );
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -767,16 +780,7 @@ function App() {
             </div>}
 
 
-            {activeTab === 'search' && (
-              <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <SearchHistoryPanel title="Pencarian Terakhir" entries={recentSearches}
-                  emptyMessage="Belum ada riwayat pencarian." onSearch={repeatSearch} />
-                <SearchHistoryPanel title="Pencarian Terbanyak (Global)" entries={popularSearches}
-                  emptyMessage="Belum ada data pencarian terbanyak." onSearch={repeatSearch} />
-                <SearchHistoryPanel title="Pencarian Lokal Terakhir" entries={localSearches.map(query => ({ query }))}
-                  emptyMessage="Belum ada riwayat pencarian di peramban ini." onSearch={repeatSearch} />
-              </div>
-            )}
+            {isSearchTab && !showSearchResultsArea && renderSearchHistoryCards('mb-6')}
 
             <div id="search-results">
               {activeTab !== 'home' && error && <div className="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded-r-xl mb-6 shadow-sm">{error}</div>}
@@ -1047,6 +1051,7 @@ function App() {
                 </button>
               </div>
             )}
+            {isSearchTab && showSearchResultsArea && renderSearchHistoryCards('mt-8')}
           </div>
         )}
       </main>
