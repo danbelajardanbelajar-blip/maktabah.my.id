@@ -4829,3 +4829,15 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-02-21-19-43-272671.
 | 2026-12-02 21:19:19 +07:00 | `server/nu-online.js` | 525–525 | 548–556 | export function registerNuOnline(app, { getDb, getStateDb, requireAdmin, hasAddi | modified |
 | 2026-12-02 21:19:19 +07:00 | `server/nu-online.js` | — | 576–577 | export function registerNuOnline(app, { getDb, getStateDb, requireAdmin, hasAddi | modified |
 | 2026-12-02 21:19:20 +07:00 | `server/nu-online.test.js` | — | 339–427 | test('registerNuOnline rejects credit-only articles and repairs previously impor | modified |
+
+## [2026-12-02 21:30:39 +07:00] — Tambah launcher Windows Buka Panel VPS Lokal (port 8080, 8081, 8082)
+
+Waktu pencatatan: **2026-12-02 21:30:39 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `52685e5`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: File batch terverifikasi; VPS service vps-panel active dan seluruh endpoint /api/* merespons HTTP 200
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-02-21-30-39-73dfb2.json](docs/change-audit/2026-12-02-21-30-39-73dfb2.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-02 21:30:24 +07:00 | `Buka Panel VPS Lokal.bat` | — | 1–28 | module/file | added |

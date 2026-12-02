@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-02 21:30:39 +07:00",
+  "title": "Tambah launcher Windows Buka Panel VPS Lokal (port 8080, 8081, 8082)",
+  "baseCommit": "52685e5ee7e158a7a33056098fe3f88b4f92b641",
+  "checks": "File batch terverifikasi; VPS service vps-panel active dan seluruh endpoint /api/* merespons HTTP 200",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "Buka Panel VPS Lokal.bat",
+      "status": "added",
+      "lastFileModifiedAt": "2026-12-02 21:30:24 +07:00",
+      "stagedSha256": "fa35c38d18e8280d0de06623cc93aa79ff64425f303e709f9bbaf30641176f03",
+      "diffSha256": "634817edc898a4be695507b10394fae56c7b24f75dd3e1026cced4920829cd26",
+      "symbols": [],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 28
+          },
+          "section": "module/file"
+        }
+      ]
+    }
+  ]
+}
