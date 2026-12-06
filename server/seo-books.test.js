@@ -134,9 +134,14 @@ test('SSR book reader (/baca/:bookId/:pageId) renders page text, prev/next links
 
   const detail = await get(`/kitab/123-${slugifyTitle('فتح المعين')}`);
   const detailHtml = await detail.text();
-  assert.ok(detailHtml.includes('href="/baca/123"'));
+  assert.ok(detailHtml.includes('href="/baca/123/1"'));
+  assert.ok(detailHtml.includes('href="/baca/123/2"'), 'TOC entries link to their reading pages');
 
-  const page1 = await get('/baca/123');
+  const alias = await get('/baca/123');
+  assert.equal(alias.status, 301);
+  assert.equal(alias.headers.get('location'), '/baca/123/1');
+
+  const page1 = await get('/baca/123/1');
   assert.equal(page1.status, 200);
   const html1 = await page1.text();
   assert.ok(html1.includes('بسم الله'));

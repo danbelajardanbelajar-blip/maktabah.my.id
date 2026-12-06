@@ -1653,6 +1653,8 @@ invalidateDirectorySeo = directorySeo.invalidate;
 const sitemapSeo = registerSitemapRoutes(app, {
   getDb: () => db,
   booksMeta,
+  pagesUnion,
+  titlesUnion,
   getRowaDb: () => rowaStore.getDb(),
   authorService,
   isMaintenance: () => Boolean(transferRuntime.importing || transferRuntime.deleting || transferRuntime.compactSession),

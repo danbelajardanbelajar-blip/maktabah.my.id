@@ -1,0 +1,700 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-06 15:57:20 +07:00",
+  "title": "Perkuat jalur penemuan SEO: halaman baca, sitemap koleksi, lang/dir",
+  "baseCommit": "17c6d094627bb2451dc06bdc48c4a470129d02cd",
+  "checks": "node --check, oxlint bersih, node --test server/*.test.js 360/360 lulus, npm run build sukses",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "deployment/nginx-access-log-host.conf",
+      "status": "added",
+      "lastFileModifiedAt": "2026-12-06 15:56:00 +07:00",
+      "stagedSha256": "998ecce1b8f57908a7f942e951d6e432f1fb279098bfda4e3cd7793bca07d3be",
+      "diffSha256": "508d8b95aa0a5875414d942054e4bbaa7a3b4657a1c49634314b8c9b22142b2a",
+      "symbols": [],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 8
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "dist/index.dev.html",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-06 15:56:30 +07:00",
+      "stagedSha256": "e3a0998de0c01d5c1c28ae0b75abdd0c80de6baa545dc5f1f0e495d4607506e7",
+      "diffSha256": "53a5bf7adc90e117c6f19001fe9013cc481c911208dc3552581dcd9e63e75d5d",
+      "symbols": [],
+      "hunks": [
+        {
+          "before": {
+            "line": 1,
+            "count": 37
+          },
+          "after": {
+            "line": 1,
+            "count": 37
+          },
+          "section": "module/file"
+        },
+        {
+          "before": {
+            "line": 62,
+            "count": 1
+          },
+          "after": {
+            "line": 62,
+            "count": 1
+          },
+          "section": "module/file"
+        },
+        {
+          "before": {
+            "line": 65,
+            "count": 24
+          },
+          "after": {
+            "line": 65,
+            "count": 30
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "index.dev.html",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-06 15:56:00 +07:00",
+      "stagedSha256": "72c3ff8ba2c919f114ae3c169403f62f4c6b07cda2b4908a91ef7add50ed7aed",
+      "diffSha256": "7e5273dd1a8eaeb29759c806dad94406365b0aaeb2beb98b61fd6815fca1bcfd",
+      "symbols": [],
+      "hunks": [
+        {
+          "before": {
+            "line": 78,
+            "count": 0
+          },
+          "after": {
+            "line": 79,
+            "count": 6
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "server/index.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-06 15:55:23 +07:00",
+      "stagedSha256": "ae11ddbb32dd31a1530f4197efdc6ff334477068175bf9c58970f44946f1f04d",
+      "diffSha256": "559a578500698728154ca5fd86325b6a6362a81315c611956de533ea8ae0b36d",
+      "symbols": [
+        "__filename",
+        "__dirname",
+        "logPath",
+        "stripHarakat",
+        "generateWordVariations",
+        "chars",
+        "alefs",
+        "ya",
+        "ha",
+        "buildFtsMatch",
+        "cleanQuery",
+        "isQuoted",
+        "safeQuery",
+        "words",
+        "getPhraseVariations",
+        "vars",
+        "phrases",
+        "andParts",
+        "buildLikeMatch",
+        "app",
+        "port",
+        "localExportMode",
+        "transferRuntime",
+        "rootDir",
+        "path3",
+        "path1",
+        "tambDbPath",
+        "tafsirDbPath",
+        "askCache",
+        "invalidateLibraryCache",
+        "scheduleSearchPolicyScan",
+        "insert",
+        "safeTambPath",
+        "row",
+        "safeTafsirPath",
+        "logTables",
+        "booksMeta",
+        "libraryActivity",
+        "authorsUnion",
+        "pagesUnion",
+        "titlesUnion",
+        "totalBooks",
+        "totalCategories",
+        "limit",
+        "data",
+        "unique",
+        "result",
+        "q",
+        "activeTokens",
+        "requireAdmin",
+        "authHeader",
+        "token",
+        "googleAuth",
+        "placeholders",
+        "stats",
+        "today",
+        "todayStartSql",
+        "count",
+        "days",
+        "dailyMap",
+        "sevenDaysStartSql",
+        "rows",
+        "visitorMessages",
+        "cats",
+        "id",
+        "info",
+        "page",
+        "offset",
+        "catId",
+        "query",
+        "total",
+        "rowaStore",
+        "authorStore",
+        "authorService",
+        "bookId",
+        "pageNum",
+        "pageId",
+        "uploadDir",
+        "user",
+        "status",
+        "scope",
+        "rawQuery",
+        "targetBookId",
+        "excludedBookIds",
+        "results",
+        "bookStmt",
+        "book",
+        "pagesStmt",
+        "pages",
+        "buffer",
+        "handlePdfExport",
+        "html",
+        "stmt",
+        "countStmt",
+        "totalRow",
+        "currentPageId",
+        "current",
+        "nextPartRow",
+        "prevPartRow",
+        "asMatn",
+        "asSharh",
+        "relations",
+        "surahId",
+        "rowaDb",
+        "rowaId",
+        "rowaExists",
+        "aiConfigPath",
+        "isAiMaintenance",
+        "isolatedAsk",
+        "files",
+        "selected",
+        "titleBooks",
+        "url",
+        "response",
+        "dataArray",
+        "archiveQ",
+        "bookSeoService",
+        "directorySeo",
+        "sitemapSeo",
+        "distPath",
+        "httpServer"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 1655,
+            "count": 0
+          },
+          "after": {
+            "line": 1656,
+            "count": 2
+          },
+          "section": "const sitemapSeo = registerSitemapRoutes(app, {"
+        }
+      ]
+    },
+    {
+      "file": "server/seo-books.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-06 15:55:05 +07:00",
+      "stagedSha256": "7cffdf5c4e56b71632229c9b73cb9e450c600fec6957c756180b229a3166d810",
+      "diffSha256": "608019133b1327720973f1591c4c329390619c8c696019ec7cb17a181b32a558",
+      "symbols": [
+        "MIN_START_TEXT",
+        "MIN_TOC_START_TEXT",
+        "ARABIC_LETTER_RE",
+        "LATIN_LETTER_RE",
+        "detectTextDirection",
+        "value",
+        "arabic",
+        "latin",
+        "resolveStartPage",
+        "readPage",
+        "row",
+        "text",
+        "tocRow",
+        "page",
+        "opening",
+        "pages",
+        "createBookSeoService",
+        "cache",
+        "invalidate",
+        "getBookDetail",
+        "bookId",
+        "err",
+        "db",
+        "countRow",
+        "tocCountRow",
+        "slug",
+        "startPage",
+        "detail",
+        "oldestKey",
+        "getBookPage",
+        "book",
+        "pageId",
+        "prev",
+        "next",
+        "renderBookHtml",
+        "base",
+        "canonicalUrl",
+        "linkedAuthor",
+        "authorLabel",
+        "authorHref",
+        "categoryHref",
+        "descriptionParts",
+        "description",
+        "jsonLd",
+        "tocHtml",
+        "excerptHtml",
+        "summaryHtml",
+        "authorCell",
+        "categoryCell",
+        "bodyHtml",
+        "formatPageParagraphs",
+        "normalized",
+        "lines",
+        "style",
+        "renderBookReadHtml",
+        "bookUrl",
+        "part",
+        "pageNo",
+        "pageLabel",
+        "snippetDesc",
+        "navButtons",
+        "registerBookSeoRoutes",
+        "canonicalBase",
+        "handleRead",
+        "match",
+        "expectedParam"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 12,
+            "count": 0
+          },
+          "after": {
+            "line": 13,
+            "count": 48
+          },
+          "section": "export { slugifyTitle };"
+        },
+        {
+          "before": {
+            "line": 98,
+            "count": 0
+          },
+          "after": {
+            "line": 147,
+            "count": 1
+          },
+          "section": "export function createBookSeoService({"
+        },
+        {
+          "before": {
+            "line": 117,
+            "count": 0
+          },
+          "after": {
+            "line": 167,
+            "count": 4
+          },
+          "section": "export function createBookSeoService({"
+        },
+        {
+          "before": {
+            "line": 186,
+            "count": 1
+          },
+          "after": {
+            "line": 239,
+            "count": 1
+          },
+          "section": "export function renderBookHtml(book, { siteUrl = DEFAULT_SITE_URL } = {}) {"
+        },
+        {
+          "before": {
+            "line": 212,
+            "count": 1
+          },
+          "after": {
+            "line": 265,
+            "count": 1
+          },
+          "section": "export function renderBookHtml(book, { siteUrl = DEFAULT_SITE_URL } = {}) {"
+        },
+        {
+          "before": {
+            "line": 216,
+            "count": 0
+          },
+          "after": {
+            "line": 270,
+            "count": 8
+          },
+          "section": "export function renderBookHtml(book, { siteUrl = DEFAULT_SITE_URL } = {}) {"
+        },
+        {
+          "before": {
+            "line": 248,
+            "count": 1
+          },
+          "after": {
+            "line": 309,
+            "count": 1
+          },
+          "section": "export function renderBookHtml(book, { siteUrl = DEFAULT_SITE_URL } = {}) {"
+        },
+        {
+          "before": {
+            "line": 253,
+            "count": 0
+          },
+          "after": {
+            "line": 315,
+            "count": 1
+          },
+          "section": "export function renderBookHtml(book, { siteUrl = DEFAULT_SITE_URL } = {}) {"
+        },
+        {
+          "before": {
+            "line": 278,
+            "count": 1
+          },
+          "after": {
+            "line": 340,
+            "count": 5
+          },
+          "section": "function formatPageParagraphs(nass) {"
+        },
+        {
+          "before": {
+            "line": 286,
+            "count": 1
+          },
+          "after": {
+            "line": 352,
+            "count": 5
+          },
+          "section": "export function renderBookReadHtml({ book, current, prev, next }, siteUrl = DEFA"
+        },
+        {
+          "before": {
+            "line": 348,
+            "count": 0
+          },
+          "after": {
+            "line": 419,
+            "count": 15
+          },
+          "section": "export function registerBookSeoRoutes(app, { service, siteUrl } = {}) {"
+        }
+      ]
+    },
+    {
+      "file": "server/seo-books.test.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-06 15:55:48 +07:00",
+      "stagedSha256": "12b75289c20a398293f7e5fc5b36c07d2aef2fd7f2e9f11246471aca1b299cc8",
+      "diffSha256": "d169ff0e3dbe3cb85d9ece201ffa51838b8a42d24c330211064ffdc271c1199f",
+      "symbols": [
+        "createBookFixture",
+        "distPath",
+        "service",
+        "app",
+        "server",
+        "base",
+        "fixture",
+        "get",
+        "slug",
+        "res",
+        "html",
+        "expectedPath",
+        "bare",
+        "wrong",
+        "missing",
+        "invalid",
+        "afterEdit",
+        "maintRes",
+        "noDbFixture",
+        "getNoDb",
+        "noDbRes",
+        "detail",
+        "detailHtml",
+        "alias",
+        "page1",
+        "html1",
+        "page2",
+        "html2",
+        "missingPage"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 137,
+            "count": 1
+          },
+          "after": {
+            "line": 137,
+            "count": 2
+          },
+          "section": "test('SSR book reader (/baca/:bookId/:pageId) renders page text, prev/next links"
+        },
+        {
+          "before": {
+            "line": 139,
+            "count": 1
+          },
+          "after": {
+            "line": 140,
+            "count": 5
+          },
+          "section": "test('SSR book reader (/baca/:bookId/:pageId) renders page text, prev/next links"
+        }
+      ]
+    },
+    {
+      "file": "server/seo-reading-paths.test.js",
+      "status": "added",
+      "lastFileModifiedAt": "2026-12-06 15:55:48 +07:00",
+      "stagedSha256": "71f1c8f10873cc18dd1fcda08a77d3c0e7b9d50e6eaa78901724210848c405f4",
+      "diffSha256": "18e7d7bd5c221d7f1b2518cd2dd5bfa5c05374f8f0ed5ca46c478edb505d0377",
+      "symbols": [
+        "LONG_ARABIC",
+        "LONG_ID",
+        "makeDb",
+        "db",
+        "unions",
+        "service",
+        "app",
+        "server",
+        "get",
+        "alias",
+        "arabic",
+        "indo",
+        "info",
+        "collection",
+        "books"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 103
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "server/seo-sitemap.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-06 15:55:23 +07:00",
+      "stagedSha256": "43573000b162a62478198981a61dfea6f7911ba9572d730dd271e49f20fb847b",
+      "diffSha256": "ccc6c2ae6b81e303762ec8388145e754bf7ab6a8f97bd04e76288f3d6c69d9d0",
+      "symbols": [
+        "escapeXml",
+        "buildSitemapIndexXml",
+        "base",
+        "body",
+        "BOOKS_PER_SITEMAP",
+        "BOOK_CACHE_MS",
+        "FIRST_BOOK_SITEMAP",
+        "COLLECTION_SITEMAP",
+        "MIN_COLLECTION_TEXT",
+        "DEFAULT_COLLECTION_CATEGORY_IDS",
+        "parseCategoryIds",
+        "ids",
+        "registerSitemapRoutes",
+        "cache",
+        "assertReady",
+        "err",
+        "respondXml",
+        "xml",
+        "sendXml",
+        "getBookSitemaps",
+        "now",
+        "books",
+        "collectionCats",
+        "canResolve",
+        "seen",
+        "urls",
+        "collectionUrls",
+        "start",
+        "files",
+        "total",
+        "path",
+        "db",
+        "bookFiles",
+        "resAuthors",
+        "curated",
+        "list",
+        "rowaDb",
+        "rows",
+        "fallback",
+        "name",
+        "cats",
+        "known",
+        "wanted",
+        "extra"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 1,
+            "count": 0
+          },
+          "after": {
+            "line": 2,
+            "count": 1
+          },
+          "section": "import { buildSitemapXml } from './seo-foundation.js';"
+        },
+        {
+          "before": {
+            "line": 36,
+            "count": 0
+          },
+          "after": {
+            "line": 38,
+            "count": 9
+          },
+          "section": "const FIRST_BOOK_SITEMAP = '/sitemap-books.xml';"
+        },
+        {
+          "before": {
+            "line": 44,
+            "count": 0
+          },
+          "after": {
+            "line": 55,
+            "count": 3
+          },
+          "section": "export function registerSitemapRoutes(app, {"
+        },
+        {
+          "before": {
+            "line": 92,
+            "count": 1
+          },
+          "after": {
+            "line": 105,
+            "count": 3
+          },
+          "section": "export function registerSitemapRoutes(app, {"
+        },
+        {
+          "before": {
+            "line": 95,
+            "count": 1
+          },
+          "after": {
+            "line": 110,
+            "count": 2
+          },
+          "section": "export function registerSitemapRoutes(app, {"
+        },
+        {
+          "before": {
+            "line": 99,
+            "count": 1
+          },
+          "after": {
+            "line": 115,
+            "count": 10
+          },
+          "section": "export function registerSitemapRoutes(app, {"
+        },
+        {
+          "before": {
+            "line": 101,
+            "count": 0
+          },
+          "after": {
+            "line": 127,
+            "count": 1
+          },
+          "section": "export function registerSitemapRoutes(app, {"
+        },
+        {
+          "before": {
+            "line": 109,
+            "count": 0
+          },
+          "after": {
+            "line": 136,
+            "count": 1
+          },
+          "section": "export function registerSitemapRoutes(app, {"
+        },
+        {
+          "before": {
+            "line": 139,
+            "count": 1
+          },
+          "after": {
+            "line": 166,
+            "count": 1
+          },
+          "section": "export function registerSitemapRoutes(app, {"
+        },
+        {
+          "before": {
+            "line": 198,
+            "count": 0
+          },
+          "after": {
+            "line": 226,
+            "count": 14
+          },
+          "section": "export function registerSitemapRoutes(app, {"
+        }
+      ]
+    }
+  ]
+}

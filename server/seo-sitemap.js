@@ -1,4 +1,5 @@
 import { buildSitemapXml } from './seo-foundation.js';
+import { resolveStartPage } from './seo-books.js';
 import { cleanText, DEFAULT_SITE_URL, normalizeSiteUrl, slugifyTitle } from './seo-utils.js';
 
 function escapeXml(value) {
@@ -34,6 +35,15 @@ export function buildSitemapIndexXml(siteUrl = DEFAULT_SITE_URL, paths = []) {
 const BOOKS_PER_SITEMAP = 40_000;
 const BOOK_CACHE_MS = 5 * 60 * 1000;
 const FIRST_BOOK_SITEMAP = '/sitemap-books.xml';
+const COLLECTION_SITEMAP = '/sitemap-bahtsul.xml';
+const MIN_COLLECTION_TEXT = 150;
+// Bahtsul Masail, LBM decisions, ibarat, NU Online articles and muktamar results.
+const DEFAULT_COLLECTION_CATEGORY_IDS = [308, 321, 330, 335, 336];
+
+function parseCategoryIds(raw) {
+  const ids = String(raw ?? '').split(',').map((v) => Number(v.trim())).filter((v) => Number.isSafeInteger(v) && v > 0);
+  return ids.length ? ids : DEFAULT_COLLECTION_CATEGORY_IDS;
+}
 
 export function registerSitemapRoutes(app, {
   getDb,
@@ -42,6 +52,9 @@ export function registerSitemapRoutes(app, {
   authorService,
   isMaintenance,
   siteUrl,
+  pagesUnion,
+  titlesUnion,
+  collectionCategoryIds = parseCategoryIds(process.env.COLLECTION_CATEGORY_IDS),
 }) {
   const base = normalizeSiteUrl(siteUrl || process.env.SITE_URL);
   const cache = new Map();
@@ -89,16 +102,29 @@ export function registerSitemapRoutes(app, {
     const now = Date.now();
     if (bookCache?.db === db && now < bookCache.expiresAt) return bookCache.files;
 
-    const books = db.prepare(`SELECT bkid, bk FROM ${booksMeta()}`).all();
+    const books = db.prepare(`SELECT bkid, bk, cat FROM ${booksMeta()}`).all();
+    const collectionCats = new Set(collectionCategoryIds);
+    const canResolve = typeof pagesUnion === 'function' && typeof titlesUnion === 'function';
     const seen = new Set();
     const urls = [];
-    for (const { bkid, bk } of books) {
+    const collectionUrls = [];
+    for (const { bkid, bk, cat } of books) {
       if (!Number.isSafeInteger(bkid) || bkid < 1 || seen.has(bkid)) continue;
       // The catalogue union lists the main database before additional editions with the same ID.
       seen.add(bkid);
-      if (cleanText(bk)) urls.push({ bkid, loc: `${base}/kitab/${bkid}-${slugifyTitle(bk)}` });
+      if (!cleanText(bk)) continue;
+      if (canResolve && collectionCats.has(cat)) {
+        // Collection entries are the content itself: list the reading URL as the single canonical URL.
+        const start = resolveStartPage(db, { pagesUnion, titlesUnion }, bkid);
+        if (start && start.textLength >= MIN_COLLECTION_TEXT) {
+          collectionUrls.push({ bkid, loc: `${base}/baca/${bkid}/${start.id}` });
+          continue;
+        }
+      }
+      urls.push({ bkid, loc: `${base}/kitab/${bkid}-${slugifyTitle(bk)}` });
     }
     urls.sort((a, b) => a.bkid - b.bkid);
+    collectionUrls.sort((a, b) => a.bkid - b.bkid);
 
     const files = new Map();
     const total = Math.max(1, Math.ceil(urls.length / BOOKS_PER_SITEMAP));
@@ -107,6 +133,7 @@ export function registerSitemapRoutes(app, {
       const start = page * BOOKS_PER_SITEMAP;
       files.set(path, buildSitemapXml(base, urls.slice(start, start + BOOKS_PER_SITEMAP)));
     }
+    if (collectionUrls.length) files.set(COLLECTION_SITEMAP, buildSitemapXml(base, collectionUrls));
     bookCache = { db, expiresAt: now + BOOK_CACHE_MS, files };
     return files;
   }
@@ -136,7 +163,7 @@ export function registerSitemapRoutes(app, {
     );
   });
 
-  app.get(/^\/sitemap-books(?:-[1-9]\d*)?\.xml$/, (req, res) =>
+  app.get(/^\/sitemap-(?:books(?:-[1-9]\d*)?|bahtsul)\.xml$/, (req, res) =>
     respondXml(res, () => getBookSitemaps(getDb()).get(req.path), 'public, no-cache')
   );
 
@@ -196,6 +223,20 @@ export function registerSitemapRoutes(app, {
         ORDER BY book_count DESC, c.id ASC
         LIMIT 8
       `).all();
+      const known = new Set(cats.map((c) => c.id));
+      const wanted = collectionCategoryIds.filter((id) => !known.has(id));
+      if (wanted.length) {
+        const extra = db.prepare(`
+          SELECT c.id, c.name, COUNT(b.bkid) as book_count
+          FROM main.categories c
+          JOIN ${booksMeta()} b ON b.cat = c.id
+          WHERE c.id IN (${wanted.map(() => '?').join(',')})
+          GROUP BY c.id, c.name
+          HAVING book_count > 0
+          ORDER BY c.id ASC
+        `).all(...wanted);
+        cats.push(...extra);
+      }
       const urls = cats.map((c) => ({
         loc: `${base}/kategori/${c.id}-${slugifyTitle(c.name, 'kategori')}`,
         changefreq: 'weekly',

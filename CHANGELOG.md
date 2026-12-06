@@ -4841,3 +4841,44 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-02-21-30-39-73dfb2.
 | Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
 |---|---|---|---|---|---|
 | 2026-12-02 21:30:24 +07:00 | `Buka Panel VPS Lokal.bat` | — | 1–28 | module/file | added |
+
+## [2026-12-06 15:57:20 +07:00] — Perkuat jalur penemuan SEO: halaman baca, sitemap koleksi, lang/dir
+
+Waktu pencatatan: **2026-12-06 15:57:20 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `17c6d09`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --check, oxlint bersih, node --test server/*.test.js 360/360 lulus, npm run build sukses
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-06-15-57-20-a8272e.json](docs/change-audit/2026-12-06-15-57-20-a8272e.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-06 15:56:00 +07:00 | `deployment/nginx-access-log-host.conf` | — | 1–8 | module/file | added |
+| 2026-12-06 15:56:30 +07:00 | `dist/index.dev.html` | 1–37 | 1–37 | module/file | modified |
+| 2026-12-06 15:56:30 +07:00 | `dist/index.dev.html` | 62–62 | 62–62 | module/file | modified |
+| 2026-12-06 15:56:30 +07:00 | `dist/index.dev.html` | 65–88 | 65–94 | module/file | modified |
+| 2026-12-06 15:56:00 +07:00 | `index.dev.html` | — | 79–84 | module/file | modified |
+| 2026-12-06 15:55:23 +07:00 | `server/index.js` | — | 1656–1657 | const sitemapSeo = registerSitemapRoutes(app, { | modified |
+| 2026-12-06 15:55:05 +07:00 | `server/seo-books.js` | — | 13–60 | export { slugifyTitle }; | modified |
+| 2026-12-06 15:55:05 +07:00 | `server/seo-books.js` | — | 147–147 | export function createBookSeoService({ | modified |
+| 2026-12-06 15:55:05 +07:00 | `server/seo-books.js` | — | 167–170 | export function createBookSeoService({ | modified |
+| 2026-12-06 15:55:05 +07:00 | `server/seo-books.js` | 186–186 | 239–239 | export function renderBookHtml(book, { siteUrl = DEFAULT_SITE_URL } = {}) { | modified |
+| 2026-12-06 15:55:05 +07:00 | `server/seo-books.js` | 212–212 | 265–265 | export function renderBookHtml(book, { siteUrl = DEFAULT_SITE_URL } = {}) { | modified |
+| 2026-12-06 15:55:05 +07:00 | `server/seo-books.js` | — | 270–277 | export function renderBookHtml(book, { siteUrl = DEFAULT_SITE_URL } = {}) { | modified |
+| 2026-12-06 15:55:05 +07:00 | `server/seo-books.js` | 248–248 | 309–309 | export function renderBookHtml(book, { siteUrl = DEFAULT_SITE_URL } = {}) { | modified |
+| 2026-12-06 15:55:05 +07:00 | `server/seo-books.js` | — | 315–315 | export function renderBookHtml(book, { siteUrl = DEFAULT_SITE_URL } = {}) { | modified |
+| 2026-12-06 15:55:05 +07:00 | `server/seo-books.js` | 278–278 | 340–344 | function formatPageParagraphs(nass) { | modified |
+| 2026-12-06 15:55:05 +07:00 | `server/seo-books.js` | 286–286 | 352–356 | export function renderBookReadHtml({ book, current, prev, next }, siteUrl = DEFA | modified |
+| 2026-12-06 15:55:05 +07:00 | `server/seo-books.js` | — | 419–433 | export function registerBookSeoRoutes(app, { service, siteUrl } = {}) { | modified |
+| 2026-12-06 15:55:48 +07:00 | `server/seo-books.test.js` | 137–137 | 137–138 | test('SSR book reader (/baca/:bookId/:pageId) renders page text, prev/next links | modified |
+| 2026-12-06 15:55:48 +07:00 | `server/seo-books.test.js` | 139–139 | 140–144 | test('SSR book reader (/baca/:bookId/:pageId) renders page text, prev/next links | modified |
+| 2026-12-06 15:55:48 +07:00 | `server/seo-reading-paths.test.js` | — | 1–103 | LONG_ARABIC, LONG_ID, makeDb, db, unions, service, app, server | added |
+| 2026-12-06 15:55:23 +07:00 | `server/seo-sitemap.js` | — | 2–2 | import { buildSitemapXml } from './seo-foundation.js'; | modified |
+| 2026-12-06 15:55:23 +07:00 | `server/seo-sitemap.js` | — | 38–46 | const FIRST_BOOK_SITEMAP = '/sitemap-books.xml'; | modified |
+| 2026-12-06 15:55:23 +07:00 | `server/seo-sitemap.js` | — | 55–57 | export function registerSitemapRoutes(app, { | modified |
+| 2026-12-06 15:55:23 +07:00 | `server/seo-sitemap.js` | 92–92 | 105–107 | export function registerSitemapRoutes(app, { | modified |
+| 2026-12-06 15:55:23 +07:00 | `server/seo-sitemap.js` | 95–95 | 110–111 | export function registerSitemapRoutes(app, { | modified |
+| 2026-12-06 15:55:23 +07:00 | `server/seo-sitemap.js` | 99–99 | 115–124 | export function registerSitemapRoutes(app, { | modified |
+| 2026-12-06 15:55:23 +07:00 | `server/seo-sitemap.js` | — | 127–127 | export function registerSitemapRoutes(app, { | modified |
+| 2026-12-06 15:55:23 +07:00 | `server/seo-sitemap.js` | — | 136–136 | export function registerSitemapRoutes(app, { | modified |
+| 2026-12-06 15:55:23 +07:00 | `server/seo-sitemap.js` | 139–139 | 166–166 | export function registerSitemapRoutes(app, { | modified |
+| 2026-12-06 15:55:23 +07:00 | `server/seo-sitemap.js` | — | 226–239 | export function registerSitemapRoutes(app, { | modified |
