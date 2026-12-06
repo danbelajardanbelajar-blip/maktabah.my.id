@@ -4882,3 +4882,15 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-06-15-57-20-a8272e.
 | 2026-12-06 15:55:23 +07:00 | `server/seo-sitemap.js` | — | 136–136 | export function registerSitemapRoutes(app, { | modified |
 | 2026-12-06 15:55:23 +07:00 | `server/seo-sitemap.js` | 139–139 | 166–166 | export function registerSitemapRoutes(app, { | modified |
 | 2026-12-06 15:55:23 +07:00 | `server/seo-sitemap.js` | — | 226–239 | export function registerSitemapRoutes(app, { | modified |
+
+## [2026-12-06 16:05:28 +07:00] — Catat deployment SEO df36c36
+
+Waktu pencatatan: **2026-12-06 16:05:28 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `df36c36`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: Server HEAD df36c36, service active, endpoint online terverifikasi
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-06-16-05-28-c128e6.json](docs/change-audit/2026-12-06-16-05-28-c128e6.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-06 16:05:28 +07:00 | `docs/deployment-log.md` | — | 1–6 | module/file | modified |

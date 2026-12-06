@@ -1,3 +1,9 @@
+## 2026-12-06 — Jalur penemuan SEO (halaman baca, sitemap koleksi, lang/dir)
+
+- Commit `df36c36` sudah push GitHub dan di-pull di VPS (`/home/ubuntu/maktabah-baru`, HEAD `df36c36`, `git pull --ff-only`); `maktabah.service` di-restart dan berstatus active. Tidak ada impor/penghapusan aktif (halaman publik tidak 503).
+- Online: `/baca/2130` dan `/baca/109985` → 301 ke halaman awal; `sitemap-bahtsul.xml` 200 dengan 1.206 URL `/baca/`; `sitemap-books.xml` 35.771 URL (dari 36.977); jawaban Indonesia kini `dir="ltr" lang="id"`; tombol Baca Kitab ke `/baca/109974/1`; cuplikan tampil; beranda memuat tautan koleksi.
+- Belum diterapkan: snippet log Nginx `deployment/nginx-access-log-host.conf`.
+
 ## 2026-11-17 08:12:22 WIB — Kata "hukum" tunggal tetap di pencarian biasa
 
 - Commit fungsi `2c75c84` sudah push GitHub. Pull VPS dilakukan pengguna (SSH lokal ditolak). HEAD server tidak dibaca langsung; HTML HTTPS menunjuk `index.dev-DQ3QdHMm.js` dan SHA-256 aset online sama dengan build lokal `2c75c84` (`05fcf4fc…eafe0d`).

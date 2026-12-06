@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-06 16:05:28 +07:00",
+  "title": "Catat deployment SEO df36c36",
+  "baseCommit": "df36c363a9ff744c6931565e9faea6622b7edd7d",
+  "checks": "Server HEAD df36c36, service active, endpoint online terverifikasi",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "docs/deployment-log.md",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-06 16:05:28 +07:00",
+      "stagedSha256": "14f35da5d8419f54cef71bef670822ebcc95aee00c7004b5818a8490c0ccb50f",
+      "diffSha256": "c5ad4d3a3bb9c186e361a225d2d6d41f64f7de75b6f37394eec013d7b8cc92e5",
+      "symbols": [],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 6
+          },
+          "section": "module/file"
+        }
+      ]
+    }
+  ]
+}
