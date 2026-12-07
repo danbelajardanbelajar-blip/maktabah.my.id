@@ -5007,3 +5007,28 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-07-15-34-33-0feab5.
 | 2026-12-07 15:33:52 +07:00 | `src/components/KhutbahDalilPicker.tsx` | 58–58 | 58–58 | export default function KhutbahDalilPicker({ theme, chosen, onChange, readBook } | modified |
 | 2026-12-07 15:33:52 +07:00 | `src/components/KhutbahDalilPicker.tsx` | 60–60 | 60–60 | export default function KhutbahDalilPicker({ theme, chosen, onChange, readBook } | modified |
 | 2026-12-07 15:33:52 +07:00 | `src/components/KhutbahDalilPicker.tsx` | 66–66 | 66–66 | export default function KhutbahDalilPicker({ theme, chosen, onChange, readBook } | modified |
+
+## [2026-12-07 15:36:07 +07:00] — Perbaiki mutu hasil pencarian dalil khutbah
+
+Waktu pencatatan: **2026-12-07 15:36:07 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `954e112`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: 68 tes khutbah dan AI lulus. Ditemukan saat uji online 954e112: kata umum jadi kata kunci, pengantar penyunting tampil sebagai hadis, hasil ganda, dan halaman bercatatan kaki menghabiskan jatah hasil.
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-07-15-36-07-ec0d4e.json](docs/change-audit/2026-12-07-15-36-07-ec0d4e.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-07 15:35:51 +07:00 | `server/khutbah-dalil.js` | 8–8 | 8–8 | import {searchHadith,activeHadithIndex,normalizeHadith} from './hadith-search-co | modified |
+| 2026-12-07 15:35:51 +07:00 | `server/khutbah-dalil.js` | — | 11–13 | const HADITH_GROUPS=[['two','bukhari'],['two','muslim'],['four',null]]; | modified |
+| 2026-12-07 15:35:51 +07:00 | `server/khutbah-dalil.js` | 14–14 | 17–17 | const fault=(message,code,status)=>Object.assign(new Error(message),{code,status | modified |
+| 2026-12-07 15:35:51 +07:00 | `server/khutbah-dalil.js` | 23–23 | 26–29 | export function hadithCandidates({paths,indexPath,words,limit=8}) { | modified |
+| 2026-12-07 15:35:51 +07:00 | `server/khutbah-dalil.js` | — | 40–40 | export function hadithCandidates({paths,indexPath,words,limit=8}) { | modified |
+| 2026-12-07 15:35:51 +07:00 | `server/khutbah-dalil.js` | 37–37 | 44–44 | const holds=(text,words)=>{const plain=` ${normalizeHadith(text)} `;return words | modified |
+| 2026-12-07 15:35:51 +07:00 | `server/khutbah-dalil.js` | 41–41 | 48–50 | export function hadithPassage(page,word) { | modified |
+| 2026-12-07 15:35:51 +07:00 | `server/khutbah-dalil.js` | 53–53 | 62–62 | export function quotableSources(db,references,additional,words=[]) { | modified |
+| 2026-12-07 15:35:51 +07:00 | `server/khutbah-dalil.js` | 84–84 | 93–94 | export function registerKhutbahDalil(app,{getDb,hasAdditional,isMaintenance=()=> | modified |
+| 2026-12-07 15:35:51 +07:00 | `server/khutbah-dalil.js` | 96–99 | 106–111 | export function registerKhutbahDalil(app,{getDb,hasAdditional,isMaintenance=()=> | modified |
+| 2026-12-07 15:35:51 +07:00 | `server/khutbah-dalil.js` | 110–110 | 122–122 | export function registerKhutbahDalil(app,{getDb,hasAdditional,isMaintenance=()=> | modified |
+| 2026-12-07 15:35:51 +07:00 | `server/khutbah-dalil.test.js` | — | 51–51 | test('a hadith passage stays next to the theme word and ignores footnotes',()=>{ | modified |
+| 2026-12-07 15:35:51 +07:00 | `server/khutbah-dalil.test.js` | 57–57 | 58–58 | test('an Indonesian theme returns literal hadith and scholar sentences without e | modified |
+| 2026-12-07 15:35:51 +07:00 | `server/khutbah-dalil.test.js` | — | 64–64 | test('an Indonesian theme returns literal hadith and scholar sentences without e | modified |

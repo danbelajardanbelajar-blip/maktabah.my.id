@@ -48,18 +48,20 @@ test('a hadith passage stays next to the theme word and ignores footnotes',()=>{
   const page=[other(1),other(2),other(3),HADITH,other(4),other(5)].join(' ');
   const passage=hadithPassage(page,'الأمانة');
   assert.ok(passage.includes('أد الأمانة')&&!passage.includes('رقم 1')&&!passage.includes('رقم 5'),passage);
+  assert.equal(hadithPassage('ومن الأمانة العلمية أن أذكر هنا الكتاب الذي سهل لي هذا العمل.','الأمانة'),null);
   assert.equal(hadithPassage(`${other(1)}
 __________
 (1) في الأصل الأمانة`,'الأمانة'),null);
 });
 test('an Indonesian theme returns literal hadith and scholar sentences without excluded books',async t=>{
   const f=library(t);let calls=0;
-  const request=await serve(t,registration(f,{fetchImpl:async()=>{calls++;return reply('{"direct":"الأمانة","turats":""}');}}));
+  const request=await serve(t,registration(f,{fetchImpl:async()=>{calls++;return reply('{"direct":"الأمانة","turats":"باب صفات"}');}}));
   const {status,data}=await request({theme:'Menjaga amanah'});
   assert.equal(status,200);assert.equal(data.status,'success',data.message);assert.equal(calls,1);
   assert.deepEqual(data.notes,[]);
   assert.deepEqual(data.hadith.map(s=>[s.bkid,s.pageId,s.juz,s.page]),[[1,1,1,5]]);
   assert.deepEqual(data.ulama.map(s=>s.bkid),[2]);
+  assert.deepEqual(data.keywords,['الأمانة']);
   assert.deepEqual(data.hadith[0].hits,[0]);
   for(const [source,text] of [[data.hadith[0],HADITH],[data.ulama[0],ULAMA]])for(const unit of source.units)assert.ok(text.includes(unit),unit);
 });

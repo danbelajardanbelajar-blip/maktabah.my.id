@@ -1,0 +1,250 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-07 15:36:07 +07:00",
+  "title": "Perbaiki mutu hasil pencarian dalil khutbah",
+  "baseCommit": "954e112aa9d6b92f1164097e85a34facac61e81f",
+  "checks": "68 tes khutbah dan AI lulus. Ditemukan saat uji online 954e112: kata umum jadi kata kunci, pengantar penyunting tampil sebagai hadis, hasil ganda, dan halaman bercatatan kaki menghabiskan jatah hasil.",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "server/khutbah-dalil.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-07 15:35:51 +07:00",
+      "stagedSha256": "d48deb5ce7a193e5257957bf14bf456accdc6e7485c317289dcd4bd89a3b150a",
+      "diffSha256": "6fefa7212fac3d8e7968f34c35c0ad7ae7ed7558307dc8367a2167858d24ca4c",
+      "symbols": [
+        "KHUTBAH_KEYWORDS_SYSTEM",
+        "HADITH_GROUPS",
+        "GENERIC",
+        "themeWords",
+        "fault",
+        "hadithCandidates",
+        "found",
+        "id",
+        "reference",
+        "NARRATION",
+        "holds",
+        "plain",
+        "hadithPassage",
+        "units",
+        "around",
+        "quotableSources",
+        "usable",
+        "catalog",
+        "registerKhutbahDalil",
+        "limits",
+        "reject",
+        "busy",
+        "theme",
+        "db",
+        "ip",
+        "entry",
+        "controller",
+        "heartbeat",
+        "assertReady",
+        "finish",
+        "directWords",
+        "words",
+        "notes",
+        "allowed",
+        "files",
+        "paths",
+        "indexPath",
+        "candidates",
+        "page",
+        "excerpt",
+        "hadithIds",
+        "excluded",
+        "picked",
+        "hadithDirectoryFor"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 8,
+            "count": 1
+          },
+          "after": {
+            "line": 8,
+            "count": 1
+          },
+          "section": "import {searchHadith,activeHadithIndex,normalizeHadith} from './hadith-search-co"
+        },
+        {
+          "before": {
+            "line": 10,
+            "count": 0
+          },
+          "after": {
+            "line": 11,
+            "count": 3
+          },
+          "section": "const HADITH_GROUPS=[['two','bukhari'],['two','muslim'],['four',null]];"
+        },
+        {
+          "before": {
+            "line": 14,
+            "count": 1
+          },
+          "after": {
+            "line": 17,
+            "count": 1
+          },
+          "section": "const fault=(message,code,status)=>Object.assign(new Error(message),{code,status"
+        },
+        {
+          "before": {
+            "line": 23,
+            "count": 1
+          },
+          "after": {
+            "line": 26,
+            "count": 4
+          },
+          "section": "export function hadithCandidates({paths,indexPath,words,limit=8}) {"
+        },
+        {
+          "before": {
+            "line": 33,
+            "count": 0
+          },
+          "after": {
+            "line": 40,
+            "count": 1
+          },
+          "section": "export function hadithCandidates({paths,indexPath,words,limit=8}) {"
+        },
+        {
+          "before": {
+            "line": 37,
+            "count": 1
+          },
+          "after": {
+            "line": 44,
+            "count": 1
+          },
+          "section": "const holds=(text,words)=>{const plain=` ${normalizeHadith(text)} `;return words"
+        },
+        {
+          "before": {
+            "line": 41,
+            "count": 1
+          },
+          "after": {
+            "line": 48,
+            "count": 3
+          },
+          "section": "export function hadithPassage(page,word) {"
+        },
+        {
+          "before": {
+            "line": 53,
+            "count": 1
+          },
+          "after": {
+            "line": 62,
+            "count": 1
+          },
+          "section": "export function quotableSources(db,references,additional,words=[]) {"
+        },
+        {
+          "before": {
+            "line": 84,
+            "count": 1
+          },
+          "after": {
+            "line": 93,
+            "count": 2
+          },
+          "section": "export function registerKhutbahDalil(app,{getDb,hasAdditional,isMaintenance=()=>"
+        },
+        {
+          "before": {
+            "line": 96,
+            "count": 4
+          },
+          "after": {
+            "line": 106,
+            "count": 6
+          },
+          "section": "export function registerKhutbahDalil(app,{getDb,hasAdditional,isMaintenance=()=>"
+        },
+        {
+          "before": {
+            "line": 110,
+            "count": 1
+          },
+          "after": {
+            "line": 122,
+            "count": 1
+          },
+          "section": "export function registerKhutbahDalil(app,{getDb,hasAdditional,isMaintenance=()=>"
+        }
+      ]
+    },
+    {
+      "file": "server/khutbah-dalil.test.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-07 15:35:51 +07:00",
+      "stagedSha256": "4f25d7158d1ae464c589e2510372d206b8841754a39173003dac1cd001397847",
+      "diffSha256": "fb1c898982097df037d6ee3e8edb4f2e7c644570cba9309503555585088b4116",
+      "symbols": [
+        "title",
+        "HADITH",
+        "ULAMA",
+        "BLOCKED",
+        "reply",
+        "library",
+        "dir",
+        "file",
+        "db",
+        "add",
+        "serve",
+        "app",
+        "server",
+        "r",
+        "registration",
+        "other",
+        "page",
+        "passage",
+        "f",
+        "request"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 50,
+            "count": 0
+          },
+          "after": {
+            "line": 51,
+            "count": 1
+          },
+          "section": "test('a hadith passage stays next to the theme word and ignores footnotes',()=>{"
+        },
+        {
+          "before": {
+            "line": 57,
+            "count": 1
+          },
+          "after": {
+            "line": 58,
+            "count": 1
+          },
+          "section": "test('an Indonesian theme returns literal hadith and scholar sentences without e"
+        },
+        {
+          "before": {
+            "line": 62,
+            "count": 0
+          },
+          "after": {
+            "line": 64,
+            "count": 1
+          },
+          "section": "test('an Indonesian theme returns literal hadith and scholar sentences without e"
+        }
+      ]
+    }
+  ]
+}
