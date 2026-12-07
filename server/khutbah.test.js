@@ -1,0 +1,48 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {buildKhutbah,khutbahText,emptyKhutbah,pickVerses,loadKhutbah,saveKhutbah,missingParts,wordEstimate,KHUTBAH_STORAGE_KEY} from '../src/lib/khutbah.ts';
+import {parseNavigation,navigationHash} from '../src/lib/navigation.ts';
+import {visitPath} from '../src/lib/visit-tracker.js';
+
+const rukun=sections=>sections.map(section=>section.blocks.map(block=>block.rukun).filter(Boolean));
+const ayah={surah:3,surahName:"Ali 'Imran",from:102,verses:[{no:102,text:'اتَّقُوا اللَّهَ'}]};
+const memory=(value=null)=>({value,getItem(){return this.value;},setItem(_key,next){this.value=next;}});
+
+test('every khutbah keeps its pillars in order, whatever the user typed',()=>{
+  const draft={...emptyKhutbah(),theme:'Amanah',ayah,first:'Isi pertama',second:'Isi kedua',translation:'Bertakwalah'};
+  assert.deepEqual(rukun(buildKhutbah(draft)),[
+    ['Hamdalah','Shalawat','Wasiat takwa','Ayat Al-Qur’an'],
+    ['Hamdalah','Shalawat','Wasiat takwa','Doa untuk kaum mukminin'],
+  ]);
+  const text=khutbahText(draft);
+  for(const part of ['Khutbah Jumat: Amanah','اتَّقُوا اللَّهَ ﴿١٠٢﴾',"QS. Ali 'Imran [3]: 102",'Isi pertama','Isi kedua','Bertakwalah'])assert.ok(text.includes(part),part);
+  assert.ok(!text.includes('belum'));assert.deepEqual(missingParts(draft),[]);
+});
+test('an incomplete draft is marked instead of being filled in',()=>{
+  const draft=emptyKhutbah();
+  assert.ok(khutbahText(draft).includes('[Ayat Al-Qur’an belum dipilih]'));
+  assert.ok(!rukun(buildKhutbah(draft))[0].includes('Ayat Al-Qur’an'));
+  assert.equal(missingParts(draft).length,2);
+});
+test('verse selection needs a complete consecutive range of at most five verses',()=>{
+  const verses=Array.from({length:7},(_,i)=>({ayah_no:i+1,text:`ayat ${i+1}`}));
+  assert.deepEqual(pickVerses(verses,2,3).map(v=>v.no),[2,3]);
+  for(const [from,to] of [[0,1],[3,2],[1,6],[7,8],[1.5,2],[NaN,1]])assert.equal(pickVerses(verses,from,to),null,`${from}-${to}`);
+});
+test('the draft survives a reload and damaged storage falls back to an empty draft',()=>{
+  const store=memory(),draft={...emptyKhutbah(),theme:'Sabar',minutes:15,ayah,first:'a'};
+  assert.equal(saveKhutbah(store,draft),true);assert.deepEqual(loadKhutbah(store),draft);
+  for(const bad of ['{','null','[]','"x"'])assert.deepEqual(loadKhutbah(memory(bad)),emptyKhutbah(),bad);
+  const tampered=loadKhutbah(memory(JSON.stringify({...draft,minutes:99,ayah:{...ayah,from:5}})));
+  assert.equal(tampered.ayah,null);assert.equal(tampered.minutes,10);
+  assert.equal(saveKhutbah({setItem(){throw new Error('quota');}},draft),false);
+  assert.ok(KHUTBAH_STORAGE_KEY);
+});
+test('word estimate counts only the Indonesian text the khatib wrote',()=>{
+  assert.deepEqual(wordEstimate({...emptyKhutbah(),theme:'tidak dihitung',first:Array(240).fill('kata').join(' ')}),{words:240,minutes:2,target:1200});
+});
+test('the khutbah page has its own shareable, tracked route',()=>{
+  assert.equal(navigationHash('khutbah'),'#/buat-khutbah');
+  assert.equal(parseNavigation('#/buat-khutbah').tab,'khutbah');
+  assert.equal(visitPath('https://maktab.my.id/#/buat-khutbah'),'/buat-khutbah');
+});

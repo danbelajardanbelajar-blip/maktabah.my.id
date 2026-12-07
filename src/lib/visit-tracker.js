@@ -1,5 +1,5 @@
 // Shared by the React app and the standalone privacy page. No React dependency.
-const routes = new Set(['beranda','cari','katalog','quran','perawi','kutub-hadis','penulis','tentang','privasi','pengaturan','lainnya','tanya-ai','masukan','permintaan-kitab','kirim-kitab','koleksi','donasi']);
+const routes = new Set(['beranda','cari','katalog','quran','perawi','kutub-hadis','penulis','tentang','privasi','pengaturan','lainnya','tanya-ai','masukan','permintaan-kitab','kirim-kitab','koleksi','donasi','buat-khutbah']);
 const parameters = new Set(['q','cat','filter','id','page','mode','filters','scope','books','cats','excluded','surah','ayat','view','book','century','initial','year','sort','group','edition','matching','source','listPage','bpage','available','notcats','notbooks']);
 const prefix = 'maktabah-analytics-v1:';
 const lifetime = 24 * 60 * 60 * 1000;

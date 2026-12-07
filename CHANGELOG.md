@@ -4894,3 +4894,31 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-06-16-05-28-c128e6.
 | Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
 |---|---|---|---|---|---|
 | 2026-12-06 16:05:28 +07:00 | `docs/deployment-log.md` | — | 1–6 | module/file | modified |
+
+## [2026-12-07 15:04:50 +07:00] — Tambah halaman Buat Khutbah (Tahap 1, tanpa AI)
+
+Waktu pencatatan: **2026-12-07 15:04:50 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `93987b2`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: 366/366 tes lulus; npm run build (tsc + vite) sukses; uji browser lokal: pilih ayat, draf bertahan setelah muat ulang, salin naskah, menu Lainnya, lebar 375 px tanpa gulir samping, tanpa error konsol. Server uji memakai index.js dari commit 93987b2.
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-07-15-04-50-b84b53.json](docs/change-audit/2026-12-07-15-04-50-b84b53.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-07 14:51:09 +07:00 | `dist/assets/index-JfWJxV4e.css` | — | 1–2 | module/file | added |
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-Ca7lFI4y.js` | 1–27 | — | module/file | deleted |
+| 2026-12-07 14:51:09 +07:00 | `dist/assets/index.dev-D9309R4y.js` | — | 1–31 | t, n, m, v, which, y, b, C | added |
+| 2026-12-07 14:51:09 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-07 14:50:41 +07:00 | `dist/visit-tracker.js` | 2–2 | 2–2 | routes, parameters, prefix, lifetime, visitPath, url, path, params | modified |
+| 2026-12-07 15:04:47 +07:00 | `docs/khutbah.md` | — | 1–22 | module/file | added |
+| 2026-12-07 14:50:41 +07:00 | `server/khutbah.test.js` | — | 1–48 | rukun, ayah, memory, draft, text, verses, store, tampered | added |
+| 2026-12-07 14:50:41 +07:00 | `src/App.tsx` | — | 15–15 | import Donation from './components/Donation'; | modified |
+| 2026-12-07 14:50:41 +07:00 | `src/App.tsx` | 50–50 | 51–51 | import { useEffect, useRef } from 'react'; | modified |
+| 2026-12-07 14:50:41 +07:00 | `src/App.tsx` | — | 609–610 | function App() { | modified |
+| 2026-12-07 14:50:41 +07:00 | `src/components/Khutbah.tsx` | — | 1–138 | field, card, storage, Khutbah, update, addAyah, response, verses | added |
+| 2026-12-07 14:50:41 +07:00 | `src/components/MoreMenu.tsx` | 2–2 | 2–2 | import {useEffect,useId,useRef,useState} from 'react'; | modified |
+| 2026-12-07 14:50:41 +07:00 | `src/components/MoreMenu.tsx` | 9–9 | 9–9 | const items: {tab?:AppTab;href?:string;label:string;icon:typeof Menu}[]=[ | modified |
+| 2026-12-07 14:50:40 +07:00 | `src/lib/khutbah.ts` | — | 1–124 | KHUTBAH_STORAGE_KEY, KHUTBAH_MINUTES, KHUTBAH_MAX_VERSES, WORDS_PER_MINUTE, THEME_LIMIT, AYAH_INTRO, emptyKhutbah, arabicDigits | added |
+| 2026-12-07 14:50:41 +07:00 | `src/lib/navigation.ts` | 1–2 | 1–2 | parseNavigation, params, found, navigationHash, routePage, routeCategories | modified |
+| 2026-12-07 14:50:41 +07:00 | `src/lib/seo-client.ts` | 26–26 | 26–26 | const CANONICAL_PATHS: Partial<Record<AppTab, string>> = { | modified |
+| 2026-12-07 14:50:41 +07:00 | `src/lib/visit-tracker.js` | 2–2 | 2–2 | routes, parameters, prefix, lifetime, visitPath, url, path, params | modified |

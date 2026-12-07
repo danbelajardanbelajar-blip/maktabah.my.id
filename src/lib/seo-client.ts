@@ -23,7 +23,7 @@ const CANONICAL_PATHS: Partial<Record<AppTab, string>> = {
   privacy: '/privacy-policy',
 };
 
-const NOINDEX_TABS = new Set<AppTab>(['admin', 'settings', 'collection', 'search', 'advanced_search', 'ask']);
+const NOINDEX_TABS = new Set<AppTab>(['admin', 'settings', 'collection', 'search', 'advanced_search', 'ask', 'khutbah']);
 
 function upsertMeta(name: string, content: string) {
   let el = document.querySelector(`meta[name="${name}"]`) as HTMLMetaElement | null;
