@@ -1,6 +1,6 @@
 # Buat Khutbah
 
-Halaman `#/buat-khutbah` (menu **Lainnya**). Saat ini hanya khutbah Jumat.
+Halaman `#/buat-khutbah` (menu **Lainnya**). Jenis: Jumat, Idul Fitri, Idul Adha, dan nikah.
 
 ## Prinsip
 
@@ -15,7 +15,7 @@ Teks Arab dan dalil tidak boleh dikarang oleh AI.
 1. **Selesai:** kerangka tanpa AI, pemilih ayat, pratinjau, salin naskah. Draf disimpan di browser (`maktabah-khutbah-draft-v1`), tidak dikirim ke server.
 2. **Selesai:** pencarian dalil (`POST /api/khutbah/dalil`, `server/khutbah-dalil.js`). Maksimal 6 kalimat dalil per naskah.
 3. **Selesai:** penyusunan terjemahan dan uraian dengan AI dari dalil terpilih (`POST /api/khutbah/compose`, wajib login Google).
-4. Ekspor Word/PDF, riwayat per akun, khutbah Id dan nikah.
+4. **Selesai:** unduh Word, cetak/PDF, simpan per akun, khutbah Id dan nikah.
 
 ## Pencarian dalil
 
@@ -31,6 +31,13 @@ Teks Arab dan dalil tidak boleh dikarang oleh AI.
 - Batas 4 penyusunan per akun per 10 menit (disimpan di memori proses AI).
 - Pemeriksaan dilakukan model, bukan jaminan benar. Khatib tetap wajib membaca naskah.
 
+## Jenis, ekspor, dan penyimpanan
+
+- Idul Fitri dan Adha: rukun sama dengan Jumat, ditambah takbir 9 kali (khutbah pertama) dan 7 kali (kedua).
+- Nikah: satu khutbah tanpa label rukun; QS 3:102, 4:1, 33:70–71 dimuat dari database. **Teks Arab dan susunannya perlu diperiksa.**
+- Word: `POST /api/khutbah/export/docx` (`server/khutbah-library.js`). PDF memakai dialog cetak browser.
+- Simpan per akun: `/api/khutbah/saved`, tabel `khutbah_drafts` di database state, maksimal 50 per akun, ikut terhapus bila akun dihapus.
+
 ## Uji
 
-`node --test server/khutbah.test.js server/khutbah-dalil.test.js server/khutbah-compose.test.js`
+`node --test server/khutbah.test.js server/khutbah-dalil.test.js server/khutbah-compose.test.js server/khutbah-library.test.js`

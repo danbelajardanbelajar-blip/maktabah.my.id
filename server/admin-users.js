@@ -146,6 +146,8 @@ export function deleteAdminUser(stateDb, rawId, env = process.env) {
   stateDb.transaction(() => {
     stateDb.prepare('DELETE FROM user_tokens WHERE user_id = ?').run(id);
     stateDb.prepare('DELETE FROM user_opened_books WHERE user_id = ?').run(id);
+    // Absent until the first khutbah is saved.
+    try { stateDb.prepare('DELETE FROM khutbah_drafts WHERE user_id = ?').run(id); } catch {}
     for (const tbl of ['feedback', 'book_requests', 'book_submissions']) {
       try {
         stateDb.prepare(`UPDATE ${tbl} SET user_id = NULL WHERE user_id = ?`).run(id);

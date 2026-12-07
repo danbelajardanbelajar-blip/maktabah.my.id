@@ -68,6 +68,13 @@ test('Arabic written by the model is rewritten, and a rejected script is never s
   assert.equal(data.code,'UNVERIFIED_SCRIPT');assert.equal(data.first,undefined);
   assert.equal(refused.prompts.length,4);
 });
+test('a wedding khutbah needs no second part and tells the model its kind',async t=>{
+  const {send,prompts}=await setup(t,{writes:[{...good,second:''}]});
+  const {data}=await send({...request_(),type:'nikah'});
+  assert.equal(data.status,'success',data.message);assert.equal(data.second,'');
+  assert.ok(prompts[0].text.startsWith('JENIS: Khutbah nikah'));
+  assert.equal((await send({...request_(),type:'lain'})).status,400);
+});
 test('each account has a bounded number of compositions',async t=>{
   const {send}=await setup(t);
   for(let i=0;i<4;i++)assert.equal((await send(request_())).status,200);

@@ -24,6 +24,7 @@ import { registerNuOnline } from './nu-online.js';
 import { registerLargeTransfer } from './large-transfer.js';
 import { registerBookDeletion } from './book-deletion.js';
 import { registerAskAi } from './ask-ai.js';
+import { registerKhutbahLibrary } from './khutbah-library.js';
 import { createIsolatedAskHandler } from './ai-isolation.js';
 import { createAiCache } from './ai-cache.js';
 import { registerSearchSuggestions } from './search-suggestions.js';
@@ -919,6 +920,7 @@ registerBookSubmissions(app, {
 
 
 registerSubmissionConversations(app, { getStateDb: () => stateDb, requireAdmin, requireUser: googleAuth.requireUser });
+registerKhutbahLibrary(app, { getStateDb: () => stateDb, requireUser: googleAuth.requireUser });
 
 // ========= USER SUBMISSIONS =========
 app.post('/api/feedback', googleAuth.requireUser, (req, res) => {

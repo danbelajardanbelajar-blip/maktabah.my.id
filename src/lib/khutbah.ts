@@ -1,4 +1,4 @@
-// Buat Khutbah: naskah khutbah Jumat disusun tanpa teks karangan AI.
+// Buat Khutbah: naskah Jumat, Idul Fitri, Idul Adha, dan nikah disusun tanpa teks Arab karangan AI.
 // Rukun mengikuti mazhab Syafi'i. Teks Arab di sini tetap (tidak dapat diubah dari halaman);
 // ayat dan dalil selalu diambil dari database, tidak diketik di sini.
 
@@ -18,7 +18,13 @@ export interface KhutbahDalil {
   translation?: string;
 }
 export interface KhutbahComposition { ayahTranslation: string; dalilTranslations: string[]; unrelatedDalil?: number[]; first: string; second: string }
+export type KhutbahType = 'jumat' | 'fitri' | 'adha' | 'nikah';
+export const KHUTBAH_TYPES: Record<KhutbahType, string> = { jumat: 'Jumat', fitri: 'Idul Fitri', adha: 'Idul Adha', nikah: 'Nikah' };
 export interface KhutbahDraft {
+  type: KhutbahType;
+  /** Verses the wedding khutbah always recites, loaded from the database. */
+  fixed: KhutbahAyah[];
+  savedId?: number;
   theme: string;
   minutes: number;
   ayah: KhutbahAyah | null;
@@ -62,7 +68,12 @@ export const SECOND_CLOSING: KhutbahBlock[] = [
   { kind: 'arabic', text: 'عِبَادَ اللّٰهِ، فَاذْكُرُوا اللّٰهَ الْعَظِيمَ يَذْكُرْكُمْ، وَاشْكُرُوهُ عَلَى نِعَمِهِ يَزِدْكُمْ، وَلَذِكْرُ اللّٰهِ أَكْبَرُ.' },
 ];
 
-export const emptyKhutbah = (): KhutbahDraft => ({ theme: '', minutes: 10, ayah: null, translation: '', dalil: [], first: '', second: '' });
+// The verses customarily recited in a wedding khutbah: [surah, first, last].
+export const NIKAH_VERSES: [number, number, number][] = [[3, 102, 102], [4, 1, 1], [33, 70, 71]];
+const takbir = (count: number): KhutbahBlock => ({ kind: 'arabic', text: Array(count).fill('اَللّٰهُ أَكْبَرُ').join('، ') + '، وَلِلّٰهِ الْحَمْدُ.' });
+export const khutbahName = (draft: Pick<KhutbahDraft, 'type'>) => `Khutbah ${KHUTBAH_TYPES[draft.type]}`;
+
+export const emptyKhutbah = (): KhutbahDraft => ({ type: 'jumat', fixed: [], theme: '', minutes: 10, ayah: null, translation: '', dalil: [], first: '', second: '' });
 
 const arabicDigits = (value: number) => String(value).replace(/\d/g, digit => '٠١٢٣٤٥٦٧٨٩'[Number(digit)]);
 export const ayahText = (ayah: KhutbahAyah) => ayah.verses.map(verse => `${verse.text} ﴿${arabicDigits(verse.no)}﴾`).join(' ');
@@ -90,29 +101,64 @@ export function toggleDalil(list: KhutbahDalil[], item: KhutbahDalil) {
 const body = (text: string, placeholder: string): KhutbahBlock =>
   text.trim() ? { kind: 'latin', text: text.trim() } : { kind: 'latin', text: placeholder, placeholder: true };
 
+const quoted = (ayah: KhutbahAyah): KhutbahBlock[] => [
+  { kind: 'arabic', text: ayahText(ayah) },
+  { kind: 'latin', text: `(${ayahLabel(ayah)})` },
+];
+
 export function buildKhutbah(draft: KhutbahDraft): KhutbahSection[] {
+  const nikah = draft.type === 'nikah';
   const ayah: KhutbahBlock[] = draft.ayah ? [
     { kind: 'arabic', text: AYAH_INTRO },
     { kind: 'arabic', rukun: 'Ayat Al-Qur’an', text: ayahText(draft.ayah) },
     { kind: 'latin', text: draft.translation.trim() ? `Artinya: “${draft.translation.trim()}” (${ayahLabel(draft.ayah)})` : `(${ayahLabel(draft.ayah)})` },
-  ] : [{ kind: 'latin', text: '[Ayat Al-Qur’an belum dipilih]', placeholder: true }];
+  ] : nikah ? [] : [{ kind: 'latin', text: '[Ayat Al-Qur’an belum dipilih]', placeholder: true }];
   const dalil = draft.dalil.flatMap((item): KhutbahBlock[] => [
     { kind: 'arabic', text: item.text },
     { kind: 'latin', text: item.translation?.trim() ? `Artinya: “${item.translation.trim()}” (${dalilLabel(item)})` : `(${dalilLabel(item)})` },
   ]);
+  if (nikah) {
+    // A wedding khutbah is a single sunnah khutbah: no pillar labels and no second part.
+    const opening = [...FIRST_OPENING.slice(0, 3), SECOND_OPENING[3], { kind: 'arabic' as const, text: AYAH_INTRO }];
+    const verses = draft.fixed.length ? draft.fixed.flatMap(quoted) : [{ kind: 'latin' as const, text: '[Ayat khutbah nikah belum dimuat]', placeholder: true }];
+    const blocks = [...opening, ...verses, ...ayah, ...dalil, body(draft.first, '[Isi khutbah nikah belum ditulis]'),
+      { kind: 'arabic' as const, text: 'أَقُولُ قَوْلِي هٰذَا وَأَسْتَغْفِرُ اللّٰهَ الْعَظِيمَ لِي وَلَكُمْ، إِنَّهُ هُوَ الْغَفُورُ الرَّحِيمُ.' }];
+    return [{ title: 'Khutbah Nikah', blocks: blocks.map(({ rukun: _rukun, ...block }: KhutbahBlock) => block) }];
+  }
+  const eid = draft.type !== 'jumat';
   return [
-    { title: 'Khutbah Pertama', blocks: [...FIRST_OPENING, ...ayah, ...dalil, body(draft.first, '[Isi khutbah pertama belum ditulis]'), FIRST_CLOSING] },
-    { title: 'Khutbah Kedua', blocks: [...SECOND_OPENING, body(draft.second, '[Isi khutbah kedua belum ditulis]'), ...SECOND_CLOSING] },
+    { title: 'Khutbah Pertama', blocks: [...(eid ? [takbir(9)] : []), ...FIRST_OPENING, ...ayah, ...dalil, body(draft.first, '[Isi khutbah pertama belum ditulis]'), FIRST_CLOSING] },
+    { title: 'Khutbah Kedua', blocks: [...(eid ? [takbir(7)] : []), ...SECOND_OPENING, body(draft.second, '[Isi khutbah kedua belum ditulis]'), ...SECOND_CLOSING] },
   ];
+}
+
+/** The script as previewed, for the Word and print outputs. */
+export function khutbahDocument(draft: KhutbahDraft) {
+  return {
+    title: draft.theme.trim() ? `${khutbahName(draft)}: ${draft.theme.trim()}` : khutbahName(draft),
+    sections: buildKhutbah(draft).map(section => ({ title: section.title, blocks: section.blocks.map(({ kind, text }) => ({ kind, text })) })),
+  };
+}
+const escapeHtml = (value: string) => value.replace(/[&<>"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[char]!);
+export function khutbahPrintHtml(draft: KhutbahDraft) {
+  const { title, sections } = khutbahDocument(draft);
+  const body = sections.map(section => `<h2>${escapeHtml(section.title)}</h2>${section.blocks.map(block => block.kind === 'arabic'
+    ? `<p dir="rtl" lang="ar">${escapeHtml(block.text)}</p>` : `<p dir="auto" class="latin">${escapeHtml(block.text)}</p>`).join('')}`).join('');
+  return `<!doctype html><html lang="id"><head><meta charset="UTF-8"><title>${escapeHtml(title)}</title><style>@page{margin:18mm}body{font:12pt/1.6 Calibri,Arial,sans-serif;color:#000}h1{font-size:16pt;text-align:center}h2{font-size:13pt;border-bottom:1px solid #999;break-after:avoid}p[lang=ar]{font:19pt/2 "Traditional Arabic",Amiri,"Noto Naskh Arabic",serif;text-align:justify}.latin{white-space:pre-wrap;text-align:justify}</style></head><body><h1>${escapeHtml(title)}</h1>${body}</body></html>`;
 }
 
 export function khutbahText(draft: KhutbahDraft) {
   const sections = buildKhutbah(draft).map(section => `${section.title.toUpperCase()}\n\n${section.blocks.map(block => block.text).join('\n\n')}`);
-  return [draft.theme.trim() ? `Khutbah Jumat: ${draft.theme.trim()}` : 'Khutbah Jumat', ...sections].join('\n\n');
+  return [draft.theme.trim() ? `${khutbahName(draft)}: ${draft.theme.trim()}` : khutbahName(draft), ...sections].join('\n\n');
 }
 
 export function missingParts(draft: KhutbahDraft) {
   const missing: string[] = [];
+  if (draft.type === 'nikah') {
+    if (!draft.fixed.length) missing.push('ayat khutbah nikah');
+    if (!draft.first.trim()) missing.push('isi khutbah');
+    return missing;
+  }
   if (!draft.ayah) missing.push('ayat Al-Qur’an (rukun)');
   if (!draft.first.trim()) missing.push('isi khutbah pertama');
   return missing;
@@ -120,7 +166,7 @@ export function missingParts(draft: KhutbahDraft) {
 
 /** Indonesian words the khatib wrote, compared with the room the chosen duration leaves for them. */
 export function wordEstimate(draft: KhutbahDraft) {
-  const words = [draft.translation, ...draft.dalil.map(item => item.translation || ''), draft.first, draft.second].join(' ').split(/\s+/).filter(Boolean).length;
+  const words = [draft.translation, ...draft.dalil.map(item => item.translation || ''), draft.first, draft.type === 'nikah' ? '' : draft.second].join(' ').split(/\s+/).filter(Boolean).length;
   return { words, minutes: Math.round(words / WORDS_PER_MINUTE), target: draft.minutes * WORDS_PER_MINUTE };
 }
 
@@ -128,7 +174,7 @@ export function wordEstimate(draft: KhutbahDraft) {
 export function composeRequest(draft: KhutbahDraft) {
   if (draft.theme.trim().length < 3 || !draft.ayah) return null;
   const { surah, from, verses } = draft.ayah;
-  return { theme: draft.theme.trim(), minutes: draft.minutes, ayah: { surah, from, to: from + verses.length - 1 }, dalil: draft.dalil.map(({ bkid, pageId, text }) => ({ bkid, pageId, text })) };
+  return { type: draft.type, theme: draft.theme.trim(), minutes: draft.minutes, ayah: { surah, from, to: from + verses.length - 1 }, dalil: draft.dalil.map(({ bkid, pageId, text }) => ({ bkid, pageId, text })) };
 }
 
 /** Puts the result into the draft as it is now: the user may have changed verse or dalil while waiting. */
@@ -141,7 +187,8 @@ export function applyComposition(current: KhutbahDraft, sent: KhutbahDraft, resu
     translation: current.translation.trim() || !sameAyah ? current.translation : result.ayahTranslation,
     dalil: current.dalil.map(item => translations.has(dalilKey(item)) ? { ...item, translation: translations.get(dalilKey(item)) } : item),
     first: result.first,
-    second: result.second,
+    // A wedding khutbah returns none; keep what was written for another type.
+    second: result.second || current.second,
   };
 }
 
@@ -165,6 +212,9 @@ export function loadKhutbah(storage: Pick<Storage, 'getItem'>): KhutbahDraft {
     const saved = JSON.parse(storage.getItem(KHUTBAH_STORAGE_KEY) || 'null');
     if (!saved || typeof saved !== 'object') return emptyKhutbah();
     return {
+      type: Object.hasOwn(KHUTBAH_TYPES, saved.type) ? saved.type : 'jumat',
+      fixed: (Array.isArray(saved.fixed) ? saved.fixed.slice(0, NIKAH_VERSES.length) : []).map(readAyah).filter((item: KhutbahAyah | null): item is KhutbahAyah => item !== null),
+      ...(Number.isSafeInteger(saved.savedId) ? { savedId: saved.savedId as number } : {}),
       theme: text(saved.theme, THEME_LIMIT),
       minutes: KHUTBAH_MINUTES.includes(saved.minutes) ? saved.minutes : 10,
       ayah: readAyah(saved.ayah),
