@@ -4934,3 +4934,47 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-07-15-06-03-cc6e71.
 | Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
 |---|---|---|---|---|---|
 | 2026-12-07 15:06:03 +07:00 | `docs/deployment-log.md` | — | 293–301 | Waktu ini adalah pencatatan pemeriksaan online, bukan waktu pemindaian. Data dia | modified |
+
+## [2026-12-07 15:32:34 +07:00] — Buat Khutbah Tahap 2: pencarian dan pemilihan dalil dari kitab
+
+Waktu pencatatan: **2026-12-07 15:32:34 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `54c467b`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: 371/371 tes lulus (setelah itu penanda hadithPending dan label sumber diubah; 11 tes khutbah lulus ulang); npm run build sukses; uji browser lokal: cari dalil, pilih kalimat, buka sumber dan kembali, lebar 375 px. Kutub Hadis belum teruji di browser lokal karena indeks tidak cocok dengan database contoh.
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-07-15-32-34-b474f9.json](docs/change-audit/2026-12-07-15-32-34-b474f9.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-07 15:32:02 +07:00 | `dist/assets/index-C5xGWt3I.css` | — | 1–2 | module/file | added |
+| waktu penghapusan tidak direkam | `dist/assets/index-JfWJxV4e.css` | 1–2 | — | module/file | deleted |
+| 2026-12-07 15:32:02 +07:00 | `dist/assets/index.dev-AvDO05QG.js` | — | 1–31 | t, n, m, v, which, y, b, C | added |
+| 2026-12-07 15:32:02 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-07 15:32:33 +07:00 | `docs/khutbah.md` | 16–16 | 16–16 | Teks Arab dan dalil tidak boleh dikarang oleh AI. | modified |
+| 2026-12-07 15:32:33 +07:00 | `docs/khutbah.md` | — | 20–26 | Teks Arab dan dalil tidak boleh dikarang oleh AI. | modified |
+| 2026-12-07 15:32:33 +07:00 | `docs/khutbah.md` | 22–22 | 29–29 | Teks Arab dan dalil tidak boleh dikarang oleh AI. | modified |
+| 2026-12-07 15:21:48 +07:00 | `server/ai-isolation.js` | 45–45 | 45–45 | export function createIsolatedAskHandler({ databasePaths, configPath, localExpor | modified |
+| 2026-12-07 15:21:48 +07:00 | `server/ai-isolation.js` | 97–97 | 97–97 | export function createIsolatedAskHandler({ databasePaths, configPath, localExpor | modified |
+| 2026-12-07 15:21:48 +07:00 | `server/ai-subprocess.js` | 31–31 | 31–31 | process.once('message', ({ token, mainPath, extraPath, statePath, configPath, lo | modified |
+| 2026-12-07 15:21:48 +07:00 | `server/ask-ai.js` | — | 7–7 | import {registerAiHistory} from './ai-history.js'; | modified |
+| 2026-12-07 15:21:48 +07:00 | `server/ask-ai.js` | — | 128–135 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-12-07 15:31:48 +07:00 | `server/khutbah-dalil.js` | — | 1–115 | KHUTBAH_KEYWORDS_SYSTEM, HADITH_GROUPS, fault, hadithCandidates, found, id, quotableSources, usable | added |
+| 2026-12-07 15:31:48 +07:00 | `server/khutbah-dalil.test.js` | — | 1–79 | title, HADITH, ULAMA, BLOCKED, reply, library, dir, file | added |
+| 2026-12-07 15:31:48 +07:00 | `server/khutbah.test.js` | 3–3 | 3–3 | import assert from 'node:assert/strict'; | modified |
+| 2026-12-07 15:31:48 +07:00 | `server/khutbah.test.js` | — | 44–55 | test('word estimate counts only the Indonesian text the khatib wrote',()=>{ | modified |
+| 2026-12-07 15:29:23 +07:00 | `src/App.tsx` | 610–610 | 610–610 | function App() { | modified |
+| 2026-12-07 15:29:23 +07:00 | `src/components/Khutbah.tsx` | — | 5–5 | import surahMetadata from '../data/quran-surahs.json'; | modified |
+| 2026-12-07 15:29:23 +07:00 | `src/components/Khutbah.tsx` | 19–19 | 20–20 | const storage = { | modified |
+| 2026-12-07 15:29:23 +07:00 | `src/components/Khutbah.tsx` | 60–60 | 61–61 | export default function Khutbah() { | modified |
+| 2026-12-07 15:29:23 +07:00 | `src/components/Khutbah.tsx` | — | 103–106 | export default function Khutbah() { | modified |
+| 2026-12-07 15:31:48 +07:00 | `src/components/KhutbahDalilPicker.tsx` | — | 1–105 | arabic, KhutbahDalilPicker, request, search, controller, timer, response, data | added |
+| 2026-12-07 15:31:48 +07:00 | `src/lib/khutbah.ts` | 1–1 | 1–1 | KHUTBAH_STORAGE_KEY, KHUTBAH_MINUTES, KHUTBAH_MAX_VERSES, KHUTBAH_MAX_DALIL, WORDS_PER_MINUTE, THEME_LIMIT, AYAH_INTRO, emptyKhutbah | modified |
+| 2026-12-07 15:31:48 +07:00 | `src/lib/khutbah.ts` | 3–3 | 3–3 | KHUTBAH_STORAGE_KEY, KHUTBAH_MINUTES, KHUTBAH_MAX_VERSES, KHUTBAH_MAX_DALIL, WORDS_PER_MINUTE, THEME_LIMIT, AYAH_INTRO, emptyKhutbah | modified |
+| 2026-12-07 15:31:48 +07:00 | `src/lib/khutbah.ts` | — | 11–18 | export interface KhutbahAyah { | modified |
+| 2026-12-07 15:31:48 +07:00 | `src/lib/khutbah.ts` | — | 24–24 | export interface KhutbahDraft { | modified |
+| 2026-12-07 15:31:48 +07:00 | `src/lib/khutbah.ts` | — | 39–39 | export const KHUTBAH_MAX_VERSES = 5; | modified |
+| 2026-12-07 15:31:48 +07:00 | `src/lib/khutbah.ts` | 53–53 | 63–63 | export const SECOND_CLOSING: KhutbahBlock[] = [ | modified |
+| 2026-12-07 15:31:48 +07:00 | `src/lib/khutbah.ts` | — | 78–87 | export function pickVerses(verses: { ayah_no: number; text: string }[], from: nu | modified |
+| 2026-12-07 15:31:48 +07:00 | `src/lib/khutbah.ts` | — | 97–100 | export function buildKhutbah(draft: KhutbahDraft): KhutbahSection[] { | modified |
+| 2026-12-07 15:31:48 +07:00 | `src/lib/khutbah.ts` | 78–78 | 102–102 | export function buildKhutbah(draft: KhutbahDraft): KhutbahSection[] { | modified |
+| 2026-12-07 15:31:48 +07:00 | `src/lib/khutbah.ts` | — | 132–139 | function readAyah(value: any): KhutbahAyah \| null { | modified |
+| 2026-12-07 15:31:48 +07:00 | `src/lib/khutbah.ts` | — | 149–149 | export function loadKhutbah(storage: Pick<Storage, 'getItem'>): KhutbahDraft { | modified |

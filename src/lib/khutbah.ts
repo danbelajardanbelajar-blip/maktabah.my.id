@@ -1,6 +1,6 @@
-// Buat Khutbah, Tahap 1: naskah khutbah Jumat disusun tanpa AI.
+// Buat Khutbah: naskah khutbah Jumat disusun tanpa teks karangan AI.
 // Rukun mengikuti mazhab Syafi'i. Teks Arab di sini tetap (tidak dapat diubah dari halaman);
-// ayat selalu diambil dari database Al-Qur'an, tidak diketik di sini.
+// ayat dan dalil selalu diambil dari database, tidak diketik di sini.
 
 export interface KhutbahAyah {
   surah: number;
@@ -8,11 +8,20 @@ export interface KhutbahAyah {
   from: number;
   verses: { no: number; text: string }[];
 }
+export interface KhutbahDalil {
+  bkid: number;
+  pageId: number;
+  title: string;
+  juz: number | string | null;
+  page: number | string | null;
+  text: string;
+}
 export interface KhutbahDraft {
   theme: string;
   minutes: number;
   ayah: KhutbahAyah | null;
   translation: string;
+  dalil: KhutbahDalil[];
   first: string;
   second: string;
 }
@@ -27,6 +36,7 @@ export interface KhutbahSection { title: string; blocks: KhutbahBlock[] }
 export const KHUTBAH_STORAGE_KEY = 'maktabah-khutbah-draft-v1';
 export const KHUTBAH_MINUTES = [7, 10, 15];
 export const KHUTBAH_MAX_VERSES = 5;
+export const KHUTBAH_MAX_DALIL = 6;
 const WORDS_PER_MINUTE = 120;
 const THEME_LIMIT = 150, TEXT_LIMIT = 30000;
 
@@ -50,7 +60,7 @@ export const SECOND_CLOSING: KhutbahBlock[] = [
   { kind: 'arabic', text: 'عِبَادَ اللّٰهِ، فَاذْكُرُوا اللّٰهَ الْعَظِيمَ يَذْكُرْكُمْ، وَاشْكُرُوهُ عَلَى نِعَمِهِ يَزِدْكُمْ، وَلَذِكْرُ اللّٰهِ أَكْبَرُ.' },
 ];
 
-export const emptyKhutbah = (): KhutbahDraft => ({ theme: '', minutes: 10, ayah: null, translation: '', first: '', second: '' });
+export const emptyKhutbah = (): KhutbahDraft => ({ theme: '', minutes: 10, ayah: null, translation: '', dalil: [], first: '', second: '' });
 
 const arabicDigits = (value: number) => String(value).replace(/\d/g, digit => '٠١٢٣٤٥٦٧٨٩'[Number(digit)]);
 export const ayahText = (ayah: KhutbahAyah) => ayah.verses.map(verse => `${verse.text} ﴿${arabicDigits(verse.no)}﴾`).join(' ');
@@ -65,6 +75,16 @@ export function pickVerses(verses: { ayah_no: number; text: string }[], from: nu
   return picked.length === to - from + 1 ? picked : null;
 }
 
+export const dalilKey = (item: Pick<KhutbahDalil, 'bkid' | 'pageId' | 'text'>) => `${item.bkid}:${item.pageId}:${item.text}`;
+// The Arabic title is bidi-isolated so "juz" and "hlm." keep their order after it.
+export const dalilLabel = (item: KhutbahDalil) => [`⁨${item.title.trim()}⁩`, item.juz ? `juz ${item.juz}` : '', item.page ? `hlm. ${item.page}` : ''].filter(Boolean).join(', ');
+/** Adds the sentence, or removes it when it is already chosen. A full list stays unchanged. */
+export function toggleDalil(list: KhutbahDalil[], item: KhutbahDalil) {
+  const rest = list.filter(other => dalilKey(other) !== dalilKey(item));
+  if (rest.length < list.length) return rest;
+  return list.length < KHUTBAH_MAX_DALIL ? [...list, item] : list;
+}
+
 const body = (text: string, placeholder: string): KhutbahBlock =>
   text.trim() ? { kind: 'latin', text: text.trim() } : { kind: 'latin', text: placeholder, placeholder: true };
 
@@ -74,8 +94,12 @@ export function buildKhutbah(draft: KhutbahDraft): KhutbahSection[] {
     { kind: 'arabic', rukun: 'Ayat Al-Qur’an', text: ayahText(draft.ayah) },
     { kind: 'latin', text: draft.translation.trim() ? `Artinya: “${draft.translation.trim()}” (${ayahLabel(draft.ayah)})` : `(${ayahLabel(draft.ayah)})` },
   ] : [{ kind: 'latin', text: '[Ayat Al-Qur’an belum dipilih]', placeholder: true }];
+  const dalil = draft.dalil.flatMap((item): KhutbahBlock[] => [
+    { kind: 'arabic', text: item.text },
+    { kind: 'latin', text: `(${dalilLabel(item)})` },
+  ]);
   return [
-    { title: 'Khutbah Pertama', blocks: [...FIRST_OPENING, ...ayah, body(draft.first, '[Isi khutbah pertama belum ditulis]'), FIRST_CLOSING] },
+    { title: 'Khutbah Pertama', blocks: [...FIRST_OPENING, ...ayah, ...dalil, body(draft.first, '[Isi khutbah pertama belum ditulis]'), FIRST_CLOSING] },
     { title: 'Khutbah Kedua', blocks: [...SECOND_OPENING, body(draft.second, '[Isi khutbah kedua belum ditulis]'), ...SECOND_CLOSING] },
   ];
 }
@@ -105,6 +129,14 @@ function readAyah(value: any): KhutbahAyah | null {
   return { surah: value.surah, surahName: text(value.surahName, 60), from: value.from, verses: value.verses.map((v: any) => ({ no: v.no, text: v.text })) };
 }
 
+const reference = (value: unknown) => typeof value === 'number' || typeof value === 'string' ? value : null;
+function readDalil(value: unknown): KhutbahDalil[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter(item => item && Number.isSafeInteger(item.bkid) && Number.isSafeInteger(item.pageId) && typeof item.text === 'string' && item.text)
+    .slice(0, KHUTBAH_MAX_DALIL)
+    .map(item => ({ bkid: item.bkid, pageId: item.pageId, title: text(item.title, 300), juz: reference(item.juz), page: reference(item.page), text: text(item.text, 2000) }));
+}
+
 export function loadKhutbah(storage: Pick<Storage, 'getItem'>): KhutbahDraft {
   try {
     const saved = JSON.parse(storage.getItem(KHUTBAH_STORAGE_KEY) || 'null');
@@ -114,6 +146,7 @@ export function loadKhutbah(storage: Pick<Storage, 'getItem'>): KhutbahDraft {
       minutes: KHUTBAH_MINUTES.includes(saved.minutes) ? saved.minutes : 10,
       ayah: readAyah(saved.ayah),
       translation: text(saved.translation, TEXT_LIMIT),
+      dalil: readDalil(saved.dalil),
       first: text(saved.first, TEXT_LIMIT),
       second: text(saved.second, TEXT_LIMIT),
     };

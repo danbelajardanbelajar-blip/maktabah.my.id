@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildKhutbah,khutbahText,emptyKhutbah,pickVerses,loadKhutbah,saveKhutbah,missingParts,wordEstimate,KHUTBAH_STORAGE_KEY} from '../src/lib/khutbah.ts';
+import {buildKhutbah,khutbahText,emptyKhutbah,pickVerses,loadKhutbah,saveKhutbah,missingParts,wordEstimate,toggleDalil,KHUTBAH_STORAGE_KEY,KHUTBAH_MAX_DALIL} from '../src/lib/khutbah.ts';
 import {parseNavigation,navigationHash} from '../src/lib/navigation.ts';
 import {visitPath} from '../src/lib/visit-tracker.js';
 
@@ -40,6 +40,18 @@ test('the draft survives a reload and damaged storage falls back to an empty dra
 });
 test('word estimate counts only the Indonesian text the khatib wrote',()=>{
   assert.deepEqual(wordEstimate({...emptyKhutbah(),theme:'tidak dihitung',first:Array(240).fill('kata').join(' ')}),{words:240,minutes:2,target:1200});
+});
+test('chosen dalil keep their source, toggle off, stay bounded and survive a reload',()=>{
+  const item={bkid:7,pageId:3,title:'صحيح البخاري',juz:1,page:12,text:'أد الأمانة'};
+  const draft={...emptyKhutbah(),ayah,dalil:toggleDalil([],item),first:'a'};
+  const text=khutbahText(draft);
+  assert.ok(text.includes('أد الأمانة')&&text.includes('(⁨صحيح البخاري⁩, juz 1, hlm. 12)'));
+  assert.ok(text.indexOf('أد الأمانة')>text.indexOf('﴿١٠٢﴾'));
+  assert.deepEqual(toggleDalil(draft.dalil,item),[]);
+  let many=[];for(let i=0;i<KHUTBAH_MAX_DALIL+2;i++)many=toggleDalil(many,{...item,pageId:i});
+  assert.equal(many.length,KHUTBAH_MAX_DALIL);
+  const store=memory();saveKhutbah(store,draft);assert.deepEqual(loadKhutbah(store).dalil,[item]);
+  assert.deepEqual(loadKhutbah(memory(JSON.stringify({dalil:[null,{bkid:'x'},'y']}))).dalil,[]);
 });
 test('the khutbah page has its own shareable, tracked route',()=>{
   assert.equal(navigationHash('khutbah'),'#/buat-khutbah');

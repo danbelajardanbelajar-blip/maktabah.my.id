@@ -42,7 +42,7 @@ export function createIsolatedAskHandler({ databasePaths, configPath, localExpor
     const errorPayload = (code, message, httpStatus) => ({ status: 'error', code, message, httpStatus });
     const maintenance = () => errorPayload('DATABASE_BUSY', 'Tanya AI sementara tidak tersedia karena pembaruan database sedang berlangsung.', 409);
     if (isMaintenance()) return res.status(409).json(maintenance());
-    if (busy) return res.status(429).json(errorPayload('AI_BUSY', 'Tanya AI sedang memproses pertanyaan lain. Silakan coba sebentar lagi.', 429));
+    if (busy) return res.status(429).json(errorPayload('AI_BUSY', 'Layanan AI sedang memproses permintaan lain. Silakan coba sebentar lagi.', 429));
     const paths = databasePaths();
     if (!paths?.mainPath) return res.status(503).json(errorPayload('AI_DATABASE_UNAVAILABLE', 'Database kitab belum tersedia.', 503));
     if (Number(req.headers['content-length']) > 65536) return res.status(413).json(errorPayload('AI_INPUT_TOO_LARGE', 'Data pertanyaan terlalu besar.', 413));
@@ -94,7 +94,7 @@ export function createIsolatedAskHandler({ databasePaths, configPath, localExpor
       const instance = worker ?? start(paths);
       const port = await instance.ready;
       if (done) return;
-      upstream = http.request({ hostname: '127.0.0.1', port, method: 'POST', path: '/api/ask', agent: false,
+      upstream = http.request({ hostname: '127.0.0.1', port, method: 'POST', path: req.path, agent: false,
         headers: {
           'content-type': 'application/json', 'content-length': Buffer.byteLength(payload),
           'x-ai-private-token': instance.token, 'x-request-id': requestId,

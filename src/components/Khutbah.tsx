@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Copy, Check, RotateCcw } from 'lucide-react';
 import { webAPI } from '../api';
 import surahMetadata from '../data/quran-surahs.json';
+import KhutbahDalilPicker from './KhutbahDalilPicker';
 import {
   KHUTBAH_MINUTES, KHUTBAH_MAX_VERSES, ayahLabel, ayahText, buildKhutbah, emptyKhutbah, khutbahText,
   loadKhutbah, missingParts, pickVerses, saveKhutbah, wordEstimate, type KhutbahDraft,
@@ -16,7 +17,7 @@ const storage = {
   setItem: (key: string, value: string) => localStorage.setItem(key, value),
 };
 
-export default function Khutbah() {
+export default function Khutbah({ readBook }: { readBook: (bookId: number, pageId: number) => void }) {
   const [draft, setDraft] = useState<KhutbahDraft>(() => loadKhutbah(storage));
   const [saved, setSaved] = useState(true);
   const [surah, setSurah] = useState(draft.ayah?.surah ?? 3);
@@ -57,7 +58,7 @@ export default function Khutbah() {
     <section aria-labelledby="khutbah-heading" className="max-w-4xl mx-auto space-y-4 text-[var(--app-text)]">
       <header>
         <h1 id="khutbah-heading" className="text-2xl md:text-3xl font-bold">Buat Khutbah Jumat</h1>
-        <p className="mt-1 text-sm opacity-75">Rukun khutbah (mazhab Syafi’i) sudah tersedia. Pilih ayat, lalu tulis isi khutbah Anda. Periksa seluruh naskah sebelum dibacakan.</p>
+        <p className="mt-1 text-sm opacity-75">Rukun khutbah (mazhab Syafi’i) sudah tersedia. Pilih ayat dan dalil, lalu tulis isi khutbah Anda. Periksa seluruh naskah sebelum dibacakan.</p>
       </header>
 
       <div className={card}>
@@ -97,6 +98,10 @@ export default function Khutbah() {
             <textarea className={`${field} mt-1 font-normal`} rows={3} maxLength={30000} value={draft.translation} onChange={e => update({ translation: e.target.value })} />
           </label>
         </>}
+      </div>
+
+      <div className={card}>
+        <KhutbahDalilPicker theme={draft.theme} chosen={draft.dalil} onChange={dalil => update({ dalil })} readBook={readBook} />
       </div>
 
       <div className={card}>
