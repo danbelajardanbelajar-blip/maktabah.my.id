@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {registerAiHistory} from './ai-history.js';
 import {registerKhutbahDalil,hadithDirectoryFor,KHUTBAH_KEYWORDS_SYSTEM} from './khutbah-dalil.js';
+import {registerKhutbahCompose} from './khutbah-compose.js';
 import {resolveAiSource} from './ai-source.js';
 import crypto from 'node:crypto';
 import {AI_BOOK_POLICY_VERSION,filterAllowedAiReferences,assertAllowedAiBook} from './ai-book-policy.js';
@@ -132,6 +133,11 @@ export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd
       if (!settings.keys.length) throw fault('Penerjemah tema belum diaktifkan. Tulis kata kunci tema dalam bahasa Arab.', 'NOT_CONFIGURED', 503);
       const reply = await generateGemini({ keys: settings.keys, model: settings.helperModel }, theme, { fetchImpl, signal, timeout: 15000, maxTokens: 2048, system: KHUTBAH_KEYWORDS_SYSTEM });
       return parseDualKeywords(reply.text);
+    } });
+  registerKhutbahCompose(app, { getDb, hasAdditional, isMaintenance, handler: askHandler, onStage,
+    generate: (role, prompt, options) => {
+      const settings = config();
+      return generateGemini({ keys: settings.keys, model: role === 'review' ? settings.helperModel : settings.model }, prompt, { fetchImpl, ...options });
     } });
   let active = 0;
   const limits = new Map();

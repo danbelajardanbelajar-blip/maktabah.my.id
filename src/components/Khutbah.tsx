@@ -3,8 +3,9 @@ import { Copy, Check, RotateCcw } from 'lucide-react';
 import { webAPI } from '../api';
 import surahMetadata from '../data/quran-surahs.json';
 import KhutbahDalilPicker from './KhutbahDalilPicker';
+import KhutbahCompose from './KhutbahCompose';
 import {
-  KHUTBAH_MINUTES, KHUTBAH_MAX_VERSES, ayahLabel, ayahText, buildKhutbah, emptyKhutbah, khutbahText,
+  KHUTBAH_MINUTES, KHUTBAH_MAX_VERSES, applyComposition, ayahLabel, ayahText, buildKhutbah, emptyKhutbah, khutbahText,
   loadKhutbah, missingParts, pickVerses, saveKhutbah, wordEstimate, type KhutbahDraft,
 } from '../lib/khutbah';
 
@@ -17,7 +18,7 @@ const storage = {
   setItem: (key: string, value: string) => localStorage.setItem(key, value),
 };
 
-export default function Khutbah({ readBook }: { readBook: (bookId: number, pageId: number) => void }) {
+export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: number, pageId: number) => void; loggedIn: boolean }) {
   const [draft, setDraft] = useState<KhutbahDraft>(() => loadKhutbah(storage));
   const [saved, setSaved] = useState(true);
   const [surah, setSurah] = useState(draft.ayah?.surah ?? 3);
@@ -102,6 +103,10 @@ export default function Khutbah({ readBook }: { readBook: (bookId: number, pageI
 
       <div className={card}>
         <KhutbahDalilPicker theme={draft.theme} chosen={draft.dalil} onChange={dalil => update({ dalil })} readBook={readBook} />
+      </div>
+
+      <div className={card}>
+        <KhutbahCompose draft={draft} loggedIn={loggedIn} onResult={(sent, result) => setDraft(current => applyComposition(current, sent, result))} />
       </div>
 
       <div className={card}>

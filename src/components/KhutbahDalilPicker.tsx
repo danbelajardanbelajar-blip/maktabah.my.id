@@ -86,6 +86,10 @@ export default function KhutbahDalilPicker({ theme, chosen, onChange, readBook }
         {chosen.map(item => <div key={dalilKey(item)} className="rounded-xl bg-[var(--app-primary)]/5 p-3">
           <p dir="rtl" lang="ar" className="text-xl leading-loose" style={arabic}>{item.text}</p>
           <p dir="ltr" className="text-sm opacity-70">{dalilLabel(item)}</p>
+          {item.translation !== undefined && <label className="block text-sm font-semibold">Terjemahan
+            <textarea className="mt-1 w-full rounded-xl border border-black/15 bg-white text-gray-900 px-3 py-2 text-base font-normal" rows={3} maxLength={30000} value={item.translation}
+              onChange={e => onChange(chosen.map(other => dalilKey(other) === dalilKey(item) ? { ...other, translation: e.target.value } : other))} />
+          </label>}
           <div className="flex gap-4">
             {open(item.bkid, item.pageId)}
             <button type="button" onClick={() => onChange(toggleDalil(chosen, item))} className="flex items-center gap-1.5 text-sm font-semibold text-red-600 min-h-11"><Trash2 size={16} />Hapus</button>

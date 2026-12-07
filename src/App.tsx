@@ -607,7 +607,7 @@ function App() {
         ) : activeTab === 'settings' ? (
           <Settings settings={settings} setSettings={setSettings} />
         ) : activeTab === 'khutbah' ? (
-          <Khutbah readBook={(bookId,pageId)=>openReader({bookId,pageId})} />
+          <Khutbah loggedIn={Boolean(authUser && getUserToken())} readBook={(bookId,pageId)=>openReader({bookId,pageId})} />
         ) : activeTab === 'donation' ? (
           <Donation />
         ) : activeTab === 'feedback' || activeTab === 'book_request' || activeTab === 'book_submit' ? (

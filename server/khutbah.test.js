@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildKhutbah,khutbahText,emptyKhutbah,pickVerses,loadKhutbah,saveKhutbah,missingParts,wordEstimate,toggleDalil,KHUTBAH_STORAGE_KEY,KHUTBAH_MAX_DALIL} from '../src/lib/khutbah.ts';
+import {buildKhutbah,khutbahText,emptyKhutbah,pickVerses,loadKhutbah,saveKhutbah,missingParts,wordEstimate,toggleDalil,composeRequest,applyComposition,KHUTBAH_STORAGE_KEY,KHUTBAH_MAX_DALIL} from '../src/lib/khutbah.ts';
 import {parseNavigation,navigationHash} from '../src/lib/navigation.ts';
 import {visitPath} from '../src/lib/visit-tracker.js';
 
@@ -52,6 +52,20 @@ test('chosen dalil keep their source, toggle off, stay bounded and survive a rel
   assert.equal(many.length,KHUTBAH_MAX_DALIL);
   const store=memory();saveKhutbah(store,draft);assert.deepEqual(loadKhutbah(store).dalil,[item]);
   assert.deepEqual(loadKhutbah(memory(JSON.stringify({dalil:[null,{bkid:'x'},'y']}))).dalil,[]);
+});
+test('composition sends references only and fills the draft without overwriting the khatib',()=>{
+  const item={bkid:7,pageId:3,title:'كتاب',juz:1,page:2,text:'نص'};
+  const draft={...emptyKhutbah(),theme:' Amanah ',ayah,dalil:[item]};
+  assert.equal(composeRequest(emptyKhutbah()),null);
+  assert.deepEqual(composeRequest(draft),{theme:'Amanah',minutes:10,ayah:{surah:3,from:102,to:102},dalil:[{bkid:7,pageId:3,text:'نص'}]});
+  const result={ayahTranslation:'arti ayat',dalilTranslations:['arti dalil'],first:'satu',second:'dua'};
+  const filled=applyComposition(draft,draft,result);
+  assert.equal(filled.translation,'arti ayat');assert.equal(filled.dalil[0].translation,'arti dalil');
+  assert.ok(khutbahText(filled).includes('Artinya: “arti dalil”'));
+  const store=memory();saveKhutbah(store,filled);assert.deepEqual(loadKhutbah(store),filled);
+  assert.equal(applyComposition({...draft,translation:'milik saya'},draft,result).translation,'milik saya');
+  const changed=applyComposition({...draft,ayah:null,dalil:[]},draft,result);
+  assert.equal(changed.translation,'');assert.deepEqual(changed.dalil,[]);
 });
 test('the khutbah page has its own shareable, tracked route',()=>{
   assert.equal(navigationHash('khutbah'),'#/buat-khutbah');

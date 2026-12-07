@@ -1,0 +1,60 @@
+import { useEffect, useRef, useState } from 'react';
+import { Sparkles } from 'lucide-react';
+import { userAuthHeaders } from '../lib/user-auth';
+import { composeRequest, type KhutbahComposition, type KhutbahDraft } from '../lib/khutbah';
+import { GoogleLoginButton } from './GoogleLoginButton';
+
+export default function KhutbahCompose({ draft, loggedIn, onResult }: {
+  draft: KhutbahDraft;
+  loggedIn: boolean;
+  onResult: (sent: KhutbahDraft, result: KhutbahComposition) => void;
+}) {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [expired, setExpired] = useState(false);
+  const [done, setDone] = useState(false);
+  const request = useRef<AbortController | null>(null);
+  useEffect(() => () => request.current?.abort(), []);
+  useEffect(() => { if (loggedIn) setExpired(false); }, [loggedIn]);
+
+  const body = composeRequest(draft);
+
+  const compose = async () => {
+    if (!body) return;
+    if ((draft.first.trim() || draft.second.trim()) && !window.confirm('Isi khutbah yang sudah ada akan diganti dengan susunan AI. Lanjutkan?')) return;
+    const controller = new AbortController();
+    request.current = controller;
+    const timer = setTimeout(() => controller.abort(), 95000);
+    const sent = draft;
+    setLoading(true); setError(''); setDone(false);
+    try {
+      const response = await fetch('/api/khutbah/compose', { method: 'POST', headers: { 'Content-Type': 'application/json', ...userAuthHeaders() }, body: JSON.stringify(body), signal: controller.signal });
+      const data = await response.json();
+      if (response.status === 401) setExpired(true);
+      // A long request may already have sent HTTP 200 before failing, so the body decides.
+      if (data.status !== 'success') setError(data.message || 'Naskah belum berhasil disusun. Silakan coba lagi.');
+      else { onResult(sent, data); setDone(true); }
+    } catch { setError('Naskah belum berhasil disusun. Periksa koneksi lalu coba lagi.'); }
+    clearTimeout(timer);
+    setLoading(false);
+  };
+
+  return (
+    <div className="space-y-3">
+      <h2 className="text-lg font-bold">Susun dengan AI (opsional)</h2>
+      <p className="text-sm opacity-70">AI menulis terjemahan dan uraian berdasarkan ayat serta dalil terpilih. Tema, ayat, dan dalil dikirim ke layanan AI (Gemini). Rukun dan teks Arab tidak ditulis AI.</p>
+      {!loggedIn || expired ? <>
+        <p className="text-sm font-semibold">{expired ? 'Sesi masuk berakhir. Masuk kembali untuk menyusun.' : 'Masuk dengan akun Google untuk menyusun dengan AI.'}</p>
+        <GoogleLoginButton stayOnPage onSuccess={() => { setExpired(false); setError(''); }} />
+      </> : <>
+        <button type="button" onClick={compose} disabled={loading || !body} className="flex items-center gap-2 rounded-xl bg-[var(--app-primary)] text-white px-5 py-2.5 font-semibold disabled:opacity-50">
+          <Sparkles size={18} />{loading ? 'Menyusun dan memeriksa… (bisa sampai satu setengah menit)' : 'Susun naskah'}
+        </button>
+        {!body && <p className="text-sm opacity-70">Isi tema dan pilih ayat terlebih dahulu.</p>}
+        {body && !draft.dalil.length && <p className="text-sm opacity-70">Belum ada dalil terpilih; naskah hanya akan bersandar pada ayat.</p>}
+      </>}
+      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+      {done && <p role="status" className="rounded-lg bg-amber-100 text-amber-900 px-3 py-2 text-sm">Naskah sudah diisi di bawah. Terjemahan dan uraian buatan AI wajib Anda baca dan periksa sebelum dibacakan.</p>}
+    </div>
+  );
+}

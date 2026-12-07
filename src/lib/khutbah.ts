@@ -15,7 +15,9 @@ export interface KhutbahDalil {
   juz: number | string | null;
   page: number | string | null;
   text: string;
+  translation?: string;
 }
+export interface KhutbahComposition { ayahTranslation: string; dalilTranslations: string[]; first: string; second: string }
 export interface KhutbahDraft {
   theme: string;
   minutes: number;
@@ -96,7 +98,7 @@ export function buildKhutbah(draft: KhutbahDraft): KhutbahSection[] {
   ] : [{ kind: 'latin', text: '[Ayat Al-Qur’an belum dipilih]', placeholder: true }];
   const dalil = draft.dalil.flatMap((item): KhutbahBlock[] => [
     { kind: 'arabic', text: item.text },
-    { kind: 'latin', text: `(${dalilLabel(item)})` },
+    { kind: 'latin', text: item.translation?.trim() ? `Artinya: “${item.translation.trim()}” (${dalilLabel(item)})` : `(${dalilLabel(item)})` },
   ]);
   return [
     { title: 'Khutbah Pertama', blocks: [...FIRST_OPENING, ...ayah, ...dalil, body(draft.first, '[Isi khutbah pertama belum ditulis]'), FIRST_CLOSING] },
@@ -118,8 +120,29 @@ export function missingParts(draft: KhutbahDraft) {
 
 /** Indonesian words the khatib wrote, compared with the room the chosen duration leaves for them. */
 export function wordEstimate(draft: KhutbahDraft) {
-  const words = [draft.translation, draft.first, draft.second].join(' ').split(/\s+/).filter(Boolean).length;
+  const words = [draft.translation, ...draft.dalil.map(item => item.translation || ''), draft.first, draft.second].join(' ').split(/\s+/).filter(Boolean).length;
   return { words, minutes: Math.round(words / WORDS_PER_MINUTE), target: draft.minutes * WORDS_PER_MINUTE };
+}
+
+/** What the server needs to compose: references only, it reloads every text itself. Null until theme and verse exist. */
+export function composeRequest(draft: KhutbahDraft) {
+  if (draft.theme.trim().length < 3 || !draft.ayah) return null;
+  const { surah, from, verses } = draft.ayah;
+  return { theme: draft.theme.trim(), minutes: draft.minutes, ayah: { surah, from, to: from + verses.length - 1 }, dalil: draft.dalil.map(({ bkid, pageId, text }) => ({ bkid, pageId, text })) };
+}
+
+/** Puts the result into the draft as it is now: the user may have changed verse or dalil while waiting. */
+export function applyComposition(current: KhutbahDraft, sent: KhutbahDraft, result: KhutbahComposition): KhutbahDraft {
+  const sameAyah = JSON.stringify(current.ayah) === JSON.stringify(sent.ayah);
+  const translations = new Map(sent.dalil.map((item, index) => [dalilKey(item), result.dalilTranslations[index]]));
+  return {
+    ...current,
+    // A translation the khatib typed is never overwritten.
+    translation: current.translation.trim() || !sameAyah ? current.translation : result.ayahTranslation,
+    dalil: current.dalil.map(item => translations.has(dalilKey(item)) ? { ...item, translation: translations.get(dalilKey(item)) } : item),
+    first: result.first,
+    second: result.second,
+  };
 }
 
 const text = (value: unknown, limit: number) => typeof value === 'string' ? value.slice(0, limit) : '';
@@ -134,7 +157,7 @@ function readDalil(value: unknown): KhutbahDalil[] {
   if (!Array.isArray(value)) return [];
   return value.filter(item => item && Number.isSafeInteger(item.bkid) && Number.isSafeInteger(item.pageId) && typeof item.text === 'string' && item.text)
     .slice(0, KHUTBAH_MAX_DALIL)
-    .map(item => ({ bkid: item.bkid, pageId: item.pageId, title: text(item.title, 300), juz: reference(item.juz), page: reference(item.page), text: text(item.text, 2000) }));
+    .map(item => ({ bkid: item.bkid, pageId: item.pageId, title: text(item.title, 300), juz: reference(item.juz), page: reference(item.page), text: text(item.text, 2000), ...(item.translation ? { translation: text(item.translation, TEXT_LIMIT) } : {}) }));
 }
 
 export function loadKhutbah(storage: Pick<Storage, 'getItem'>): KhutbahDraft {

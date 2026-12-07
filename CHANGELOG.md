@@ -5058,3 +5058,39 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-07-15-38-17-4afd90.
 | Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
 |---|---|---|---|---|---|
 | 2026-12-07 15:38:16 +07:00 | `docs/deployment-log.md` | — | 302–311 | Waktu ini adalah pencatatan verifikasi, bukan waktu pull. | modified |
+
+## [2026-12-07 15:45:38 +07:00] — Buat Khutbah Tahap 3: penyusunan naskah dengan AI
+
+Waktu pencatatan: **2026-12-07 15:45:38 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `eb0d8e2`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: 378/378 tes lulus; npm run build sukses; uji browser lokal: 401 tanpa login, alur susun dengan respons AI tiruan mengisi naskah, lebar 375 px. Login Google dan model asli belum teruji di lokal.
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-07-15-45-38-2a344c.json](docs/change-audit/2026-12-07-15-45-38-2a344c.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-07 15:44:15 +07:00 | `dist/assets/index.dev-63FhWTMk.js` | — | 1–31 | t, n, m, v, which, y, b, C | added |
+| 2026-12-07 15:44:15 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-07 15:44:00 +07:00 | `docs/khutbah.md` | 17–17 | 17–17 | Teks Arab dan dalil tidak boleh dikarang oleh AI. | modified |
+| 2026-12-07 15:44:00 +07:00 | `docs/khutbah.md` | — | 27–33 | Teks Arab dan dalil tidak boleh dikarang oleh AI. | modified |
+| 2026-12-07 15:44:00 +07:00 | `docs/khutbah.md` | 29–29 | 36–36 | Teks Arab dan dalil tidak boleh dikarang oleh AI. | modified |
+| 2026-12-07 15:43:29 +07:00 | `server/ai-subprocess.js` | 31–31 | 31–31 | process.once('message', ({ token, mainPath, extraPath, statePath, configPath, lo | modified |
+| 2026-12-07 15:43:29 +07:00 | `server/ask-ai.js` | — | 8–8 | import {registerKhutbahDalil,hadithDirectoryFor,KHUTBAH_KEYWORDS_SYSTEM} from '. | modified |
+| 2026-12-07 15:43:29 +07:00 | `server/ask-ai.js` | — | 137–141 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-12-07 15:43:28 +07:00 | `server/khutbah-compose.js` | — | 1–107 | MINUTES, ARABIC, composeSchema, composeReviewSchema, COMPOSE_SYSTEM, REVIEW_SYSTEM, fault, invalid | added |
+| 2026-12-07 15:43:29 +07:00 | `server/khutbah-compose.test.js` | — | 1–81 | AYAH, DALIL, BLOCKED, good, reply, request_, setup, dir | added |
+| 2026-12-07 15:44:00 +07:00 | `server/khutbah.test.js` | 3–3 | 3–3 | import assert from 'node:assert/strict'; | modified |
+| 2026-12-07 15:44:00 +07:00 | `server/khutbah.test.js` | — | 56–69 | test('chosen dalil keep their source, toggle off, stay bounded and survive a rel | modified |
+| 2026-12-07 15:44:00 +07:00 | `src/App.tsx` | 610–610 | 610–610 | function App() { | modified |
+| 2026-12-07 15:44:00 +07:00 | `src/components/Khutbah.tsx` | — | 6–6 | import KhutbahDalilPicker from './KhutbahDalilPicker'; | modified |
+| 2026-12-07 15:44:00 +07:00 | `src/components/Khutbah.tsx` | 7–7 | 8–8 | import { | modified |
+| 2026-12-07 15:44:00 +07:00 | `src/components/Khutbah.tsx` | 20–20 | 21–21 | const storage = { | modified |
+| 2026-12-07 15:44:00 +07:00 | `src/components/Khutbah.tsx` | — | 108–111 | export default function Khutbah({ readBook }: { readBook: (bookId: number, pageI | modified |
+| 2026-12-07 15:43:59 +07:00 | `src/components/KhutbahCompose.tsx` | — | 1–60 | KhutbahCompose, request, body, compose, controller, timer, sent, response | added |
+| 2026-12-07 15:44:00 +07:00 | `src/components/KhutbahDalilPicker.tsx` | — | 89–92 | export default function KhutbahDalilPicker({ theme, chosen, onChange, readBook } | modified |
+| 2026-12-07 15:44:00 +07:00 | `src/lib/khutbah.ts` | — | 18–18 | export interface KhutbahDalil { | modified |
+| 2026-12-07 15:44:00 +07:00 | `src/lib/khutbah.ts` | — | 20–20 | export interface KhutbahDalil { | modified |
+| 2026-12-07 15:44:00 +07:00 | `src/lib/khutbah.ts` | 99–99 | 101–101 | export function buildKhutbah(draft: KhutbahDraft): KhutbahSection[] { | modified |
+| 2026-12-07 15:44:00 +07:00 | `src/lib/khutbah.ts` | 121–121 | 123–123 | export function wordEstimate(draft: KhutbahDraft) { | modified |
+| 2026-12-07 15:44:00 +07:00 | `src/lib/khutbah.ts` | — | 127–147 | export function wordEstimate(draft: KhutbahDraft) { | modified |
+| 2026-12-07 15:44:00 +07:00 | `src/lib/khutbah.ts` | 137–137 | 160–160 | function readDalil(value: unknown): KhutbahDalil[] { | modified |
