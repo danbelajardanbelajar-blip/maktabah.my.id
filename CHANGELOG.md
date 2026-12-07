@@ -4978,3 +4978,32 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-07-15-32-34-b474f9.
 | 2026-12-07 15:31:48 +07:00 | `src/lib/khutbah.ts` | 78–78 | 102–102 | export function buildKhutbah(draft: KhutbahDraft): KhutbahSection[] { | modified |
 | 2026-12-07 15:31:48 +07:00 | `src/lib/khutbah.ts` | — | 132–139 | function readAyah(value: any): KhutbahAyah \| null { | modified |
 | 2026-12-07 15:31:48 +07:00 | `src/lib/khutbah.ts` | — | 149–149 | export function loadKhutbah(storage: Pick<Storage, 'getItem'>): KhutbahDraft { | modified |
+
+## [2026-12-07 15:34:33 +07:00] — Perbaiki potongan hadis pada pencarian dalil khutbah
+
+Waktu pencatatan: **2026-12-07 15:34:33 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `06855f5`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: 68 tes khutbah dan AI lulus; npm run build sukses. Cacat ditemukan saat uji online 06855f5: kalimat yang ditawarkan bisa berasal dari hadis lain di halaman yang sama.
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-07-15-34-33-0feab5.json](docs/change-audit/2026-12-07-15-34-33-0feab5.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-07 15:34:10 +07:00 | `dist/assets/index.dev-B7zqIB1Q.js` | — | 1–31 | t, n, m, v, which, y, b, C | added |
+| 2026-12-07 15:34:10 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-07 15:33:52 +07:00 | `server/khutbah-dalil.js` | 2–4 | 2–4 | import path from 'node:path'; | modified |
+| 2026-12-07 15:33:52 +07:00 | `server/khutbah-dalil.js` | 6–6 | 6–6 | import {loadAiPage} from './ai-source.js'; | modified |
+| 2026-12-07 15:33:52 +07:00 | `server/khutbah-dalil.js` | 14–14 | 14–14 | const fault=(message,code,status)=>Object.assign(new Error(message),{code,status | modified |
+| 2026-12-07 15:33:52 +07:00 | `server/khutbah-dalil.js` | — | 34–43 | export function hadithCandidates({paths,indexPath,words,limit=6}) { | modified |
+| 2026-12-07 15:33:52 +07:00 | `server/khutbah-dalil.js` | 35–35 | 45–45 | export function hadithCandidates({paths,indexPath,words,limit=6}) { | modified |
+| 2026-12-07 15:33:52 +07:00 | `server/khutbah-dalil.js` | 38–39 | 48–53 | export function quotableSources(db,references,additional) { | modified |
+| 2026-12-07 15:33:52 +07:00 | `server/khutbah-dalil.js` | 82–84 | 96–98 | export function registerKhutbahDalil(app,{getDb,hasAdditional,isMaintenance=()=> | modified |
+| 2026-12-07 15:33:52 +07:00 | `server/khutbah-dalil.js` | 86–86 | 100–100 | export function registerKhutbahDalil(app,{getDb,hasAdditional,isMaintenance=()=> | modified |
+| 2026-12-07 15:33:52 +07:00 | `server/khutbah-dalil.js` | 109–109 | 123–123 | export function registerKhutbahDalil(app,{getDb,hasAdditional,isMaintenance=()=> | modified |
+| 2026-12-07 15:34:19 +07:00 | `server/khutbah-dalil.test.js` | — | 9–9 | import {registerAskAi} from './ask-ai.js'; | modified |
+| 2026-12-07 15:34:19 +07:00 | `server/khutbah-dalil.test.js` | — | 46–54 | const registration=(f,extras={})=>app=>registerAskAi(app,{getDb:()=>f.db,getStat | modified |
+| 2026-12-07 15:34:19 +07:00 | `server/khutbah-dalil.test.js` | — | 63–63 | test('an Indonesian theme returns literal hadith and scholar sentences without e | modified |
+| 2026-12-07 15:33:52 +07:00 | `src/components/KhutbahDalilPicker.tsx` | 5–5 | 5–5 | import { KHUTBAH_MAX_DALIL, dalilKey, dalilLabel, toggleDalil, type KhutbahDalil | modified |
+| 2026-12-07 15:33:52 +07:00 | `src/components/KhutbahDalilPicker.tsx` | 58–58 | 58–58 | export default function KhutbahDalilPicker({ theme, chosen, onChange, readBook } | modified |
+| 2026-12-07 15:33:52 +07:00 | `src/components/KhutbahDalilPicker.tsx` | 60–60 | 60–60 | export default function KhutbahDalilPicker({ theme, chosen, onChange, readBook } | modified |
+| 2026-12-07 15:33:52 +07:00 | `src/components/KhutbahDalilPicker.tsx` | 66–66 | 66–66 | export default function KhutbahDalilPicker({ theme, chosen, onChange, readBook } | modified |

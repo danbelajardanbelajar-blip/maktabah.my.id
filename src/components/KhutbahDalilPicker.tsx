@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BookOpen, Search, Trash2 } from 'lucide-react';
 import { KHUTBAH_MAX_DALIL, dalilKey, dalilLabel, toggleDalil, type KhutbahDalil } from '../lib/khutbah';
 
-interface Source { bkid: number; pageId: number; title: string; juz: number | null; page: number | null; units: string[] }
+interface Source { bkid: number; pageId: number; title: string; juz: number | null; page: number | null; units: string[]; hits: number[] }
 interface Result { theme: string; keywords: string[]; hadith: Source[]; ulama: Source[]; notes: string[] }
 
 // Opening a source replaces this page with the reader; keep the last result for the way back.
@@ -55,15 +55,15 @@ export default function KhutbahDalilPicker({ theme, chosen, onChange, readBook }
       {sources.map(source => <details key={`${source.bkid}:${source.pageId}`} className="rounded-xl border border-black/10 p-3">
         <summary className="cursor-pointer">
           <span dir="ltr" className="font-semibold">{dalilLabel({ ...source, text: '' })}</span>
-          <span dir="rtl" lang="ar" className="block truncate text-lg opacity-70" style={arabic}>{source.units[0]}</span>
+          <span dir="rtl" lang="ar" className="block truncate text-lg opacity-70" style={arabic}>{source.units[source.hits[0] ?? 0]}</span>
         </summary>
-        <p className="mt-2 text-sm opacity-70">Centang kalimat yang ingin dibacakan.</p>
+        <p className="mt-2 text-sm opacity-70">Centang kalimat yang ingin dibacakan. Kalimat yang memuat kata kunci diberi latar kuning.</p>
         {source.units.map((unit, index) => {
           const item = { bkid: source.bkid, pageId: source.pageId, title: source.title, juz: source.juz, page: source.page, text: unit };
           const checked = selected.has(dalilKey(item));
           return <label key={index} dir="rtl" className="flex items-start gap-3 border-t border-black/5 py-2">
             <input type="checkbox" className="mt-3 size-5 shrink-0" checked={checked} disabled={full && !checked} onChange={() => onChange(toggleDalil(chosen, item))} />
-            <span lang="ar" className="text-xl leading-loose" style={arabic}>{unit}</span>
+            <span lang="ar" className={`text-xl leading-loose ${source.hits.includes(index) ? 'bg-amber-100 text-gray-900' : ''}`} style={arabic}>{unit}</span>
           </label>;
         })}
         {open(source.bkid, source.pageId)}
