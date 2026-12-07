@@ -5032,3 +5032,17 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-07-15-36-07-ec0d4e.
 | 2026-12-07 15:35:51 +07:00 | `server/khutbah-dalil.test.js` | — | 51–51 | test('a hadith passage stays next to the theme word and ignores footnotes',()=>{ | modified |
 | 2026-12-07 15:35:51 +07:00 | `server/khutbah-dalil.test.js` | 57–57 | 58–58 | test('an Indonesian theme returns literal hadith and scholar sentences without e | modified |
 | 2026-12-07 15:35:51 +07:00 | `server/khutbah-dalil.test.js` | — | 64–64 | test('an Indonesian theme returns literal hadith and scholar sentences without e | modified |
+
+## [2026-12-07 15:37:31 +07:00] — Coba ulang pemeriksaan rujukan pada pencarian dalil
+
+Waktu pencatatan: **2026-12-07 15:37:31 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `3e31c6a`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: 372/372 tes lulus. Ditemukan saat uji online 3e31c6a: pencarian pertama setelah restart gagal karena database berubah saat pemeriksaan.
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-07-15-37-31-06c0ca.json](docs/change-audit/2026-12-07-15-37-31-06c0ca.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-07 15:36:46 +07:00 | `server/khutbah-dalil.js` | 98–98 | 98–100 | export function registerKhutbahDalil(app,{getDb,hasAdditional,isMaintenance=()=> | modified |
+| 2026-12-07 15:36:46 +07:00 | `server/khutbah-dalil.js` | 122–131 | 124–135 | export function registerKhutbahDalil(app,{getDb,hasAdditional,isMaintenance=()=> | modified |
+| 2026-12-07 15:36:46 +07:00 | `server/khutbah-dalil.js` | — | 137–140 | export function registerKhutbahDalil(app,{getDb,hasAdditional,isMaintenance=()=> | modified |

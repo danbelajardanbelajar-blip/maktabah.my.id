@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-07 15:37:31 +07:00",
+  "title": "Coba ulang pemeriksaan rujukan pada pencarian dalil",
+  "baseCommit": "3e31c6a6522d4a902309b4ae59aa1fd8ee910bdd",
+  "checks": "372/372 tes lulus. Ditemukan saat uji online 3e31c6a: pencarian pertama setelah restart gagal karena database berubah saat pemeriksaan.",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "server/khutbah-dalil.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-07 15:36:46 +07:00",
+      "stagedSha256": "c3f217e356ef725447ef3bd7b492e0f5f4edbac6e1040e219f36829d10f4cdb2",
+      "diffSha256": "124cc76a64b32b2671158448c62abdd297a4f000def0afaeffceaa2cfc65db07",
+      "symbols": [
+        "KHUTBAH_KEYWORDS_SYSTEM",
+        "HADITH_GROUPS",
+        "GENERIC",
+        "themeWords",
+        "fault",
+        "hadithCandidates",
+        "found",
+        "id",
+        "reference",
+        "NARRATION",
+        "holds",
+        "plain",
+        "hadithPassage",
+        "units",
+        "around",
+        "quotableSources",
+        "usable",
+        "catalog",
+        "registerKhutbahDalil",
+        "limits",
+        "reject",
+        "busy",
+        "theme",
+        "db",
+        "ip",
+        "entry",
+        "controller",
+        "heartbeat",
+        "assertReady",
+        "finish",
+        "directWords",
+        "words",
+        "notes",
+        "check",
+        "allowed",
+        "files",
+        "paths",
+        "indexPath",
+        "candidates",
+        "page",
+        "excerpt",
+        "hadithIds",
+        "excluded",
+        "picked",
+        "hadithDirectoryFor"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 98,
+            "count": 1
+          },
+          "after": {
+            "line": 98,
+            "count": 3
+          },
+          "section": "export function registerKhutbahDalil(app,{getDb,hasAdditional,isMaintenance=()=>"
+        },
+        {
+          "before": {
+            "line": 122,
+            "count": 10
+          },
+          "after": {
+            "line": 124,
+            "count": 12
+          },
+          "section": "export function registerKhutbahDalil(app,{getDb,hasAdditional,isMaintenance=()=>"
+        },
+        {
+          "before": {
+            "line": 132,
+            "count": 0
+          },
+          "after": {
+            "line": 137,
+            "count": 4
+          },
+          "section": "export function registerKhutbahDalil(app,{getDb,hasAdditional,isMaintenance=()=>"
+        }
+      ]
+    }
+  ]
+}

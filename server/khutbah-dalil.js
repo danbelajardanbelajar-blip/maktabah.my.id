@@ -95,7 +95,9 @@ export function registerKhutbahDalil(app,{getDb,hasAdditional,isMaintenance=()=>
       if(!words.length)throw fault('Tema belum dapat diubah menjadi kata kunci Arab. Coba tulis kata kunci dalam bahasa Arab.','NO_KEYWORDS',422);
       const notes=[];
       let hadithPending=false;
-      const allowed=async references=>references.length?filterAllowedAiReferences(db,references,additional,{signal:controller.signal}):[];
+      const check=references=>filterAllowedAiReferences(db,references,additional,{signal:controller.signal});
+      // Any write to the library during the check voids it; one more try usually finds it quiet again.
+      const allowed=async references=>references.length?check(references).catch(error=>{if(error.code!=='AI_SOURCE_CHANGED')throw error;return check(references);}):[];
 
       let hadith=[];
       try {
@@ -119,17 +121,23 @@ export function registerKhutbahDalil(app,{getDb,hasAdditional,isMaintenance=()=>
 
       const hadithIds=new Set(hadith.map(source=>source.bkid));
       let ulama=[];
-      for(const query of [...new Set([turatsWords,directWords].map(list=>list.join(' ')).filter(Boolean))]) {
-        if(ulama.length||Date.now()-started>45000)break;
-        const candidates=await retrieveAiCandidatesOffThread(db,[query,additional],{signal:controller.signal});
-        const excluded=new Set(hadithIds);
-        for(let attempt=0;attempt<4&&!ulama.length;attempt++) {
-          assertReady();
-          const picked=selectAiReferences(candidates,false,[...excluded]);
-          if(!picked.length)break;
-          ulama=await allowed(picked);
-          for(const reference of picked)excluded.add(reference.bkid);
+      try {
+        for(const query of [...new Set([turatsWords,directWords].map(list=>list.join(' ')).filter(Boolean))]) {
+          if(ulama.length||Date.now()-started>45000)break;
+          const candidates=await retrieveAiCandidatesOffThread(db,[query,additional],{signal:controller.signal});
+          const excluded=new Set(hadithIds);
+          for(let attempt=0;attempt<4&&!ulama.length;attempt++) {
+            assertReady();
+            const picked=selectAiReferences(candidates,false,[...excluded]);
+            if(!picked.length)break;
+            ulama=await allowed(picked);
+            for(const reference of picked)excluded.add(reference.bkid);
+          }
         }
+      } catch(error) {
+        // Hadith already found are still worth showing.
+        if(!hadith.length||['CANCELLED','DATABASE_BUSY'].includes(error.code))throw error;
+        notes.push('Pencarian di kitab lain belum berhasil. Tekan Cari dalil sekali lagi.');
       }
       assertReady();
       finish({status:'success',keywords:words,hadith,ulama:quotableSources(db,ulama,additional,words),notes,hadithPending});
