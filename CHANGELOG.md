@@ -5094,3 +5094,30 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-07-15-45-38-2a344c.
 | 2026-12-07 15:44:00 +07:00 | `src/lib/khutbah.ts` | 121–121 | 123–123 | export function wordEstimate(draft: KhutbahDraft) { | modified |
 | 2026-12-07 15:44:00 +07:00 | `src/lib/khutbah.ts` | — | 127–147 | export function wordEstimate(draft: KhutbahDraft) { | modified |
 | 2026-12-07 15:44:00 +07:00 | `src/lib/khutbah.ts` | 137–137 | 160–160 | function readDalil(value: unknown): KhutbahDalil[] { | modified |
+
+## [2026-12-07 15:47:50 +07:00] — Perbaiki mutu dalil dan naskah khutbah AI
+
+Waktu pencatatan: **2026-12-07 15:47:50 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `94183a3`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: 378/378 tes lulus; npm run build sukses. Ditemukan saat uji model asli 94183a3: hadis zakat fitrah muncul untuk tema bakti, klaim di luar sumber lolos pemeriksa, dan khutbah kedua keliru menyebut penutupan khutbah pertama.
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-07-15-47-50-cbd330.json](docs/change-audit/2026-12-07-15-47-50-cbd330.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-07 15:47:00 +07:00 | `dist/assets/index.dev-Dw83LYrk.js` | — | 1–31 | t, n, m, v, which, y, b, C | added |
+| 2026-12-07 15:47:00 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-07 15:46:46 +07:00 | `server/ask-ai.js` | 138–141 | 138–139 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-12-07 15:46:46 +07:00 | `server/khutbah-compose.js` | 8–8 | 8–8 | const ARABIC=/[؀-ۿݐ-ݿࢠ-ࣿﭐ-ﷹﹰ-ﻼ]/u; | modified |
+| 2026-12-07 15:46:46 +07:00 | `server/khutbah-compose.js` | 10–11 | 10–11 | export const composeReviewSchema={type:'OBJECT',properties:{faithful:{type:'BOOL | modified |
+| 2026-12-07 15:46:46 +07:00 | `server/khutbah-compose.js` | 46–46 | 46–47 | export function readComposition(text,dalilCount) { | modified |
+| 2026-12-07 15:46:46 +07:00 | `server/khutbah-compose.test.js` | — | 81–81 | test('composition parsing rejects incomplete output',()=>{ | modified |
+| 2026-12-07 15:46:45 +07:00 | `server/khutbah-dalil.js` | 11–11 | 11–12 | const HADITH_GROUPS=[['two','bukhari'],['two','muslim'],['four',null]]; | modified |
+| 2026-12-07 15:46:45 +07:00 | `server/khutbah-dalil.js` | 13–13 | 14–14 | const GENERIC=new Set(['باب','كتاب','فصل','حكم','فضل','صفات' | modified |
+| 2026-12-07 15:46:46 +07:00 | `server/khutbah-dalil.test.js` | 58–58 | 58–58 | test('an Indonesian theme returns literal hadith and scholar sentences without e | modified |
+| 2026-12-07 15:46:46 +07:00 | `src/components/KhutbahCompose.tsx` | 4–4 | 4–4 | import { userAuthHeaders } from '../lib/user-auth'; | modified |
+| 2026-12-07 15:46:46 +07:00 | `src/components/KhutbahCompose.tsx` | — | 16–16 | export default function KhutbahCompose({ draft, loggedIn, onResult }: { | modified |
+| 2026-12-07 15:46:46 +07:00 | `src/components/KhutbahCompose.tsx` | 29–29 | 30–30 | export default function KhutbahCompose({ draft, loggedIn, onResult }: { | modified |
+| 2026-12-07 15:46:46 +07:00 | `src/components/KhutbahCompose.tsx` | 36–36 | 37–40 | export default function KhutbahCompose({ draft, loggedIn, onResult }: { | modified |
+| 2026-12-07 15:46:46 +07:00 | `src/components/KhutbahCompose.tsx` | — | 61–61 | export default function KhutbahCompose({ draft, loggedIn, onResult }: { | modified |
+| 2026-12-07 15:46:46 +07:00 | `src/lib/khutbah.ts` | 20–20 | 20–20 | export interface KhutbahDalil { | modified |

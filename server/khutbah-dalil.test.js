@@ -55,7 +55,7 @@ __________
 });
 test('an Indonesian theme returns literal hadith and scholar sentences without excluded books',async t=>{
   const f=library(t);let calls=0;
-  const request=await serve(t,registration(f,{fetchImpl:async()=>{calls++;return reply('{"direct":"الأمانة","turats":"باب صفات"}');}}));
+  const request=await serve(t,registration(f,{fetchImpl:async()=>{calls++;return reply('{"direct":"الأمانة","turats":"باب صفات بر"}');}}));
   const {status,data}=await request({theme:'Menjaga amanah'});
   assert.equal(status,200);assert.equal(data.status,'success',data.message);assert.equal(calls,1);
   assert.deepEqual(data.notes,[]);

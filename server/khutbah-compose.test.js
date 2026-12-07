@@ -78,4 +78,5 @@ test('composition parsing rejects incomplete output',()=>{
   assert.ok(readComposition(JSON.stringify(good),2).error);
   assert.ok(readComposition(JSON.stringify({...good,second:''}),1).error);
   assert.equal(readComposition(JSON.stringify(good),1).result.second,good.second);
+  assert.deepEqual(readComposition(JSON.stringify({...good,unrelatedDalil:[1,1,2,0,'x']}),1).result.unrelatedDalil,[1]);
 });

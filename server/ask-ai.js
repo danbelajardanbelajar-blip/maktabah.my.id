@@ -135,10 +135,8 @@ export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd
       return parseDualKeywords(reply.text);
     } });
   registerKhutbahCompose(app, { getDb, hasAdditional, isMaintenance, handler: askHandler, onStage,
-    generate: (role, prompt, options) => {
-      const settings = config();
-      return generateGemini({ keys: settings.keys, model: role === 'review' ? settings.helperModel : settings.model }, prompt, { fetchImpl, ...options });
-    } });
+    // The review uses the main model too: the light helper let claims from outside the sources through.
+    generate: (_role, prompt, options) => generateGemini(config(), prompt, { fetchImpl, ...options }) });
   let active = 0;
   const limits = new Map();
   app.post('/api/ask', askHandler ?? (async (req,res) => {

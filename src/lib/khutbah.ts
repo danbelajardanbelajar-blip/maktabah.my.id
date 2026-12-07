@@ -17,7 +17,7 @@ export interface KhutbahDalil {
   text: string;
   translation?: string;
 }
-export interface KhutbahComposition { ayahTranslation: string; dalilTranslations: string[]; first: string; second: string }
+export interface KhutbahComposition { ayahTranslation: string; dalilTranslations: string[]; unrelatedDalil?: number[]; first: string; second: string }
 export interface KhutbahDraft {
   theme: string;
   minutes: number;
