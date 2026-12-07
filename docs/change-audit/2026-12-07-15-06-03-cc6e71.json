@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-07 15:06:03 +07:00",
+  "title": "Catat deployment Buat Khutbah 75762ea",
+  "baseCommit": "75762ea16468a6379042437507fff721fa6aff5d",
+  "checks": "Pemeriksaan online setelah restart: endpoint HTTP 200, halaman dan pemilih ayat berfungsi.",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "docs/deployment-log.md",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-07 15:06:03 +07:00",
+      "stagedSha256": "a8597a1d72ba12a8cba77c761791ad0c5a1dc60b7ef12b3d5a838a365dfbccb1",
+      "diffSha256": "1a246c292ea03085eb93477c8b018e2148cbdc4fc7a879bd839059fc0191cad9",
+      "symbols": [],
+      "hunks": [
+        {
+          "before": {
+            "line": 292,
+            "count": 0
+          },
+          "after": {
+            "line": 293,
+            "count": 9
+          },
+          "section": "Waktu ini adalah pencatatan pemeriksaan online, bukan waktu pemindaian. Data dia"
+        }
+      ]
+    }
+  ]
+}

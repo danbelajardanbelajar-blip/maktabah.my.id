@@ -290,3 +290,12 @@ Waktu ini adalah pencatatan pemeriksaan online, bukan waktu pemindaian. Data dia
   | تيمية | 10.000, 6,5 dtk |
 
 - **Masalah ditemukan:** pencarian biasa tanpa kutip untuk `ابن تيمية` dan `ابن القيم` dijawab **504 SEARCH_TIMEOUT** setelah 20 dtk (diulang dua kali). Dengan `advanced=1`, yang tidak memakai daftar blokir, `ابن تيمية` hanya butuh 127 ms. Jadi lambatnya berasal dari penyaringan kitab terblokir yang kini jauh lebih banyak, bukan dari indeks FTS. Belum diperbaiki.
+
+## 2026-12-07 08:06:03 WIB — Buat Khutbah Tahap 1 (75762ea)
+
+Waktu ini adalah pencatatan verifikasi, bukan waktu pull.
+
+- Push GitHub, lalu `git pull --ff-only` di VPS lewat SSH; HEAD server `75762ea`.
+- Sebelum restart: job penghapusan hanya `done`/`failed`, folder large/compact transfer kosong, `compact_sessions` seluruhnya `done`. `maktabah.service` aktif setelah restart.
+- Online: `/`, `/api/categories`, `/api/quran/surah/3`, `/visit-tracker.js` HTTP 200; aset `index.dev-D9309R4y.js`; di `#/buat-khutbah` ayat 3:102 termuat dan 8 rukun tampil.
+- Catatan: `server/android-compat-api.js` dan perubahan `server/index.js` di komputer lokal tidak ikut di-commit; impor `buildLikeMatch` di file itu membuat server lokal gagal start.

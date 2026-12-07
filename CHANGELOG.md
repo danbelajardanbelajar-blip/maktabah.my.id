@@ -4922,3 +4922,15 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-07-15-04-50-b84b53.
 | 2026-12-07 14:50:41 +07:00 | `src/lib/navigation.ts` | 1–2 | 1–2 | parseNavigation, params, found, navigationHash, routePage, routeCategories | modified |
 | 2026-12-07 14:50:41 +07:00 | `src/lib/seo-client.ts` | 26–26 | 26–26 | const CANONICAL_PATHS: Partial<Record<AppTab, string>> = { | modified |
 | 2026-12-07 14:50:41 +07:00 | `src/lib/visit-tracker.js` | 2–2 | 2–2 | routes, parameters, prefix, lifetime, visitPath, url, path, params | modified |
+
+## [2026-12-07 15:06:03 +07:00] — Catat deployment Buat Khutbah 75762ea
+
+Waktu pencatatan: **2026-12-07 15:06:03 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `75762ea`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: Pemeriksaan online setelah restart: endpoint HTTP 200, halaman dan pemilih ayat berfungsi.
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-07-15-06-03-cc6e71.json](docs/change-audit/2026-12-07-15-06-03-cc6e71.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-07 15:06:03 +07:00 | `docs/deployment-log.md` | — | 293–301 | Waktu ini adalah pencatatan pemeriksaan online, bukan waktu pemindaian. Data dia | modified |
