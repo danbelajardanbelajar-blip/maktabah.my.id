@@ -299,3 +299,13 @@ Waktu ini adalah pencatatan verifikasi, bukan waktu pull.
 - Sebelum restart: job penghapusan hanya `done`/`failed`, folder large/compact transfer kosong, `compact_sessions` seluruhnya `done`. `maktabah.service` aktif setelah restart.
 - Online: `/`, `/api/categories`, `/api/quran/surah/3`, `/visit-tracker.js` HTTP 200; aset `index.dev-D9309R4y.js`; di `#/buat-khutbah` ayat 3:102 termuat dan 8 rukun tampil.
 - Catatan: `server/android-compat-api.js` dan perubahan `server/index.js` di komputer lokal tidak ikut di-commit; impor `buildLikeMatch` di file itu membuat server lokal gagal start.
+
+## 2026-12-07 08:38:16 WIB — Buat Khutbah Tahap 2 (06855f5, 954e112, 3e31c6a, f04da4a)
+
+Waktu ini adalah pencatatan verifikasi, bukan waktu pull.
+
+- Setiap pull di VPS didahului pemeriksaan tidak ada penghapusan/import/compact aktif; HEAD terakhir `f04da4a`, `maktabah.service` aktif.
+- `POST /api/khutbah/dalil` "Menjaga amanah": sukses, 4 hadis dan 4 sumber lain, 11,6 dtk.
+- Browser online: tema "Berbakti kepada orang tua" menampilkan 6 sumber; kalimat terpilih masuk ke naskah.
+- Tiga perbaikan mutu menyusul hasil uji online (potongan hadis lain, kata kunci umum, pengantar penyunting, coba ulang pemeriksaan).
+- Batas: relevansi makna dan derajat hadis tidak diperiksa; sumber di luar Kutub Hadis kadang berupa daftar isi atau daftar rujukan.

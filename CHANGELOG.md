@@ -5046,3 +5046,15 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-07-15-37-31-06c0ca.
 | 2026-12-07 15:36:46 +07:00 | `server/khutbah-dalil.js` | 98–98 | 98–100 | export function registerKhutbahDalil(app,{getDb,hasAdditional,isMaintenance=()=> | modified |
 | 2026-12-07 15:36:46 +07:00 | `server/khutbah-dalil.js` | 122–131 | 124–135 | export function registerKhutbahDalil(app,{getDb,hasAdditional,isMaintenance=()=> | modified |
 | 2026-12-07 15:36:46 +07:00 | `server/khutbah-dalil.js` | — | 137–140 | export function registerKhutbahDalil(app,{getDb,hasAdditional,isMaintenance=()=> | modified |
+
+## [2026-12-07 15:38:17 +07:00] — Catat deployment Buat Khutbah Tahap 2
+
+Waktu pencatatan: **2026-12-07 15:38:17 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `f04da4a`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: Pemeriksaan online endpoint dan browser berhasil.
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-07-15-38-17-4afd90.json](docs/change-audit/2026-12-07-15-38-17-4afd90.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-07 15:38:16 +07:00 | `docs/deployment-log.md` | — | 302–311 | Waktu ini adalah pencatatan verifikasi, bukan waktu pull. | modified |
