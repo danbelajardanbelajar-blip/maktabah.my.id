@@ -309,3 +309,13 @@ Waktu ini adalah pencatatan verifikasi, bukan waktu pull.
 - Browser online: tema "Berbakti kepada orang tua" menampilkan 6 sumber; kalimat terpilih masuk ke naskah.
 - Tiga perbaikan mutu menyusul hasil uji online (potongan hadis lain, kata kunci umum, pengantar penyunting, coba ulang pemeriksaan).
 - Batas: relevansi makna dan derajat hadis tidak diperiksa; sumber di luar Kutub Hadis kadang berupa daftar isi atau daftar rujukan.
+
+## 2026-12-07 08:50:25 WIB — Buat Khutbah Tahap 3 (94183a3, 1c830bf, e8915f0)
+
+Waktu ini adalah pencatatan verifikasi, bukan waktu pull.
+
+- HEAD fungsi `e8915f0`; `maktabah.service` aktif. `POST /api/khutbah/compose` tanpa login: 401.
+- Model asli diuji dengan memanggil handler langsung di server (tanpa endpoint atau akun): naskah lolos dalam 5 dtk dan dalil tak relevan ditandai. Alur login Google di browser online belum diuji.
+- Perbaikan menyusul uji model asli: kata kunci dua huruf (hadis gandum untuk tema bakti), klaim di luar sumber, dalil tak relevan.
+- Perhatian: jumlah kitab bertambah selama deployment dan database ditulis sesaat setelah restart, sehingga tampaknya ada import berjalan. Pemeriksaan sebelum restart hanya mencakup penghapusan, large transfer, dan compact import. Periksa hasil import terakhir.
+- Selama indeks Kutub Hadis dibangun ulang, pencarian dalil tidak menampilkan hadis.

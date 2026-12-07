@@ -5134,3 +5134,15 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-07-15-48-53-4d4cb5.
 |---|---|---|---|---|---|
 | 2026-12-07 15:48:49 +07:00 | `server/khutbah-compose.js` | 11–11 | 11–11 | const COMPOSE_SYSTEM='Anda membantu khatib menyusun naskah khutbah Jumat berbaha | modified |
 | 2026-12-07 15:48:49 +07:00 | `server/khutbah-compose.js` | 96–96 | 96–96 | export function registerKhutbahCompose(app,{getDb,hasAdditional,isMaintenance=() | modified |
+
+## [2026-12-07 15:50:26 +07:00] — Catat deployment Buat Khutbah Tahap 3
+
+Waktu pencatatan: **2026-12-07 15:50:26 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `e8915f0`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: Endpoint menolak tanpa login; satu penyusunan dengan model asli berhasil.
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-07-15-50-26-77733f.json](docs/change-audit/2026-12-07-15-50-26-77733f.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-07 15:50:25 +07:00 | `docs/deployment-log.md` | — | 312–321 | Waktu ini adalah pencatatan verifikasi, bukan waktu pull. | modified |
