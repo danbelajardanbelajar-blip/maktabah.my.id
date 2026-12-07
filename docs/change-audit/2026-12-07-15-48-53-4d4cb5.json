@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-07 15:48:53 +07:00",
+  "title": "Pemeriksa khutbah tidak menolak dalil tak relevan yang tidak dibahas",
+  "baseCommit": "1c830bfdde05374db7231cd0a66bfe6d62c041f1",
+  "checks": "15 tes penyusunan, draf, dan isolasi AI lulus. Ditemukan saat uji model asli 1c830bf.",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "server/khutbah-compose.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-07 15:48:49 +07:00",
+      "stagedSha256": "be489905742afd80ee3c6b001076779814a36f194b6424800933773ecd4bb7b6",
+      "diffSha256": "b3c4d215c4a21b3efb3b92b503d777b03017b2f4fbb3db4a5043e9ec61d35f08",
+      "symbols": [
+        "MINUTES",
+        "ARABIC",
+        "composeSchema",
+        "composeReviewSchema",
+        "COMPOSE_SYSTEM",
+        "REVIEW_SYSTEM",
+        "fault",
+        "invalid",
+        "composeMaterial",
+        "theme",
+        "verses",
+        "chosen",
+        "dalil",
+        "composePrompt",
+        "words",
+        "readComposition",
+        "fields",
+        "clean",
+        "unrelated",
+        "readReview",
+        "data",
+        "registerKhutbahCompose",
+        "limits",
+        "reject",
+        "busy",
+        "db",
+        "now",
+        "entry",
+        "controller",
+        "heartbeat",
+        "finish",
+        "remaining",
+        "assertReady",
+        "written",
+        "reviewed",
+        "verdict"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 11,
+            "count": 1
+          },
+          "after": {
+            "line": 11,
+            "count": 1
+          },
+          "section": "const COMPOSE_SYSTEM='Anda membantu khatib menyusun naskah khutbah Jumat berbaha"
+        },
+        {
+          "before": {
+            "line": 96,
+            "count": 1
+          },
+          "after": {
+            "line": 96,
+            "count": 1
+          },
+          "section": "export function registerKhutbahCompose(app,{getDb,hasAdditional,isMaintenance=()"
+        }
+      ]
+    }
+  ]
+}

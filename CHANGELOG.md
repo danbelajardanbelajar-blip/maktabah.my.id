@@ -5121,3 +5121,16 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-07-15-47-50-cbd330.
 | 2026-12-07 15:46:46 +07:00 | `src/components/KhutbahCompose.tsx` | 36–36 | 37–40 | export default function KhutbahCompose({ draft, loggedIn, onResult }: { | modified |
 | 2026-12-07 15:46:46 +07:00 | `src/components/KhutbahCompose.tsx` | — | 61–61 | export default function KhutbahCompose({ draft, loggedIn, onResult }: { | modified |
 | 2026-12-07 15:46:46 +07:00 | `src/lib/khutbah.ts` | 20–20 | 20–20 | export interface KhutbahDalil { | modified |
+
+## [2026-12-07 15:48:53 +07:00] — Pemeriksa khutbah tidak menolak dalil tak relevan yang tidak dibahas
+
+Waktu pencatatan: **2026-12-07 15:48:53 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `1c830bf`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: 15 tes penyusunan, draf, dan isolasi AI lulus. Ditemukan saat uji model asli 1c830bf.
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-07-15-48-53-4d4cb5.json](docs/change-audit/2026-12-07-15-48-53-4d4cb5.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-07 15:48:49 +07:00 | `server/khutbah-compose.js` | 11–11 | 11–11 | const COMPOSE_SYSTEM='Anda membantu khatib menyusun naskah khutbah Jumat berbaha | modified |
+| 2026-12-07 15:48:49 +07:00 | `server/khutbah-compose.js` | 96–96 | 96–96 | export function registerKhutbahCompose(app,{getDb,hasAdditional,isMaintenance=() | modified |
