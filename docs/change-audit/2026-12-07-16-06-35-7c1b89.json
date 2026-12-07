@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-07 16:06:35 +07:00",
+  "title": "Catat deployment Buat Khutbah Tahap 4",
+  "baseCommit": "bf32ab468826db363851b98c4029aa75f0869f02",
+  "checks": "Pemeriksaan online endpoint dan halaman berhasil.",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "docs/deployment-log.md",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-07 16:06:35 +07:00",
+      "stagedSha256": "9976ea0d94721f1a0f9578a3207213885183f895ce0901cc25e4e0b27dc337e2",
+      "diffSha256": "ec67ab5519559d047b89168e4ca5ee2254406a463422b277c52884bc653e86a8",
+      "symbols": [],
+      "hunks": [
+        {
+          "before": {
+            "line": 321,
+            "count": 0
+          },
+          "after": {
+            "line": 322,
+            "count": 8
+          },
+          "section": "Waktu ini adalah pencatatan verifikasi, bukan waktu pull."
+        }
+      ]
+    }
+  ]
+}

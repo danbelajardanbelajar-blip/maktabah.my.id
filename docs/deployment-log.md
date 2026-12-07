@@ -319,3 +319,11 @@ Waktu ini adalah pencatatan verifikasi, bukan waktu pull.
 - Perbaikan menyusul uji model asli: kata kunci dua huruf (hadis gandum untuk tema bakti), klaim di luar sumber, dalil tak relevan.
 - Perhatian: jumlah kitab bertambah selama deployment dan database ditulis sesaat setelah restart, sehingga tampaknya ada import berjalan. Pemeriksaan sebelum restart hanya mencakup penghapusan, large transfer, dan compact import. Periksa hasil import terakhir.
 - Selama indeks Kutub Hadis dibangun ulang, pencarian dalil tidak menampilkan hadis.
+
+## 2026-12-07 09:06:35 WIB — Buat Khutbah Tahap 4 (bf32ab4)
+
+Waktu ini adalah pencatatan verifikasi, bukan waktu pull.
+
+- Sebelum restart: tidak ada job penghapusan/large/compact aktif dan database tidak ditulis selama 334 detik (tiga kitab masuk sekitar 16.00 WIB). `maktabah.service` aktif.
+- Online: aset `index.dev-BhTtiQcY.js`; unduh Word HTTP 200; `/api/khutbah/saved` tanpa login 401; Kebijakan Privasi memuat Buat Khutbah; jenis Nikah memuat ayatnya.
+- Belum diuji online: login Google, simpan ke akun, dialog cetak.

@@ -5215,3 +5215,15 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-07-16-04-12-13d328.
 | 2026-12-07 16:02:13 +07:00 | `src/lib/khutbah.ts` | 131–131 | 177–177 | export function composeRequest(draft: KhutbahDraft) { | modified |
 | 2026-12-07 16:02:13 +07:00 | `src/lib/khutbah.ts` | 144–144 | 190–191 | export function applyComposition(current: KhutbahDraft, sent: KhutbahDraft, resu | modified |
 | 2026-12-07 16:02:13 +07:00 | `src/lib/khutbah.ts` | — | 215–217 | export function loadKhutbah(storage: Pick<Storage, 'getItem'>): KhutbahDraft { | modified |
+
+## [2026-12-07 16:06:35 +07:00] — Catat deployment Buat Khutbah Tahap 4
+
+Waktu pencatatan: **2026-12-07 16:06:35 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `bf32ab4`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: Pemeriksaan online endpoint dan halaman berhasil.
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-07-16-06-35-7c1b89.json](docs/change-audit/2026-12-07-16-06-35-7c1b89.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-07 16:06:35 +07:00 | `docs/deployment-log.md` | — | 322–329 | Waktu ini adalah pencatatan verifikasi, bukan waktu pull. | modified |
