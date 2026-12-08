@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import { userAuthHeaders } from '../lib/user-auth';
-import { composeRequest, dalilLabel, type KhutbahComposition, type KhutbahDraft } from '../lib/khutbah';
+import { KHUTBAH_LENGTHS, KHUTBAH_MINUTES, composeRequest, dalilLabel, type KhutbahComposition, type KhutbahDraft, type KhutbahLength } from '../lib/khutbah';
 import { GoogleLoginButton } from './GoogleLoginButton';
 
-export default function KhutbahCompose({ draft, loggedIn, onResult }: {
+const field = 'w-full rounded-xl border border-black/15 bg-white text-gray-900 px-3 py-2.5 text-base focus-visible:outline-2 focus-visible:outline-[var(--app-primary)]';
+
+export default function KhutbahCompose({ draft, loggedIn, onChange, onResult }: {
   draft: KhutbahDraft;
   loggedIn: boolean;
+  onChange: (values: Partial<KhutbahDraft>) => void;
   onResult: (sent: KhutbahDraft, result: KhutbahComposition) => void;
 }) {
   const [loading, setLoading] = useState(false);
@@ -47,6 +50,18 @@ export default function KhutbahCompose({ draft, loggedIn, onResult }: {
     <div className="space-y-3">
       <h2 className="text-lg font-bold">Susun dengan AI (opsional)</h2>
       <p className="text-sm opacity-70">AI menulis terjemahan dan uraian berdasarkan ayat serta dalil terpilih. Tema, ayat, dan dalil dikirim ke layanan AI (Gemini). Rukun dan teks Arab tidak ditulis AI.</p>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <label className="block text-sm font-semibold">Panjang teks
+          <select className={`${field} mt-1 font-normal`} value={draft.length} onChange={e => onChange({ length: e.target.value as KhutbahLength })}>
+            {Object.entries(KHUTBAH_LENGTHS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+        <label className="block text-sm font-semibold">Perkiraan lama baca
+          <select className={`${field} mt-1 font-normal`} value={draft.minutes} onChange={e => onChange({ minutes: Number(e.target.value) })}>
+            {KHUTBAH_MINUTES.map(minutes => <option key={minutes} value={minutes}>{minutes} menit</option>)}
+          </select>
+        </label>
+      </div>
       {!loggedIn || expired ? <>
         <p className="text-sm font-semibold">{expired ? 'Sesi masuk berakhir. Masuk kembali untuk menyusun.' : 'Masuk dengan akun Google untuk menyusun dengan AI.'}</p>
         <GoogleLoginButton stayOnPage onSuccess={() => { setExpired(false); setError(''); }} />

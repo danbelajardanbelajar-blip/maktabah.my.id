@@ -87,3 +87,11 @@ test('composition parsing rejects incomplete output',()=>{
   assert.equal(readComposition(JSON.stringify(good),1).result.second,good.second);
   assert.deepEqual(readComposition(JSON.stringify({...good,unrelatedDalil:[1,1,2,0,'x']}),1).result.unrelatedDalil,[1]);
 });
+test('text length and reading duration are validated and forwarded to the prompt',async t=>{
+  const {send,prompts}=await setup(t);
+  const {status,data}=await send({...request_(),length:'ringkas',minutes:5});
+  assert.equal(status,200);assert.equal(data.status,'success',data.message);
+  assert.ok(prompts[0].text.includes('PANJANG first: sekitar 500 kata.'));
+  assert.ok(prompts[0].text.includes('PERKIRAAN LAMA BACA: sekitar 5 menit.'));
+  assert.equal((await send({...request_(),length:'super'})).status,400);
+});

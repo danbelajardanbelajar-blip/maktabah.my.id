@@ -2,7 +2,9 @@ import {resolveAiSource} from './ai-source.js';
 import {filterAllowedAiReferences} from './ai-book-policy.js';
 
 const TYPES={jumat:'Khutbah Jumat',fitri:'Khutbah Idul Fitri',adha:'Khutbah Idul Adha',nikah:'Khutbah nikah'};
-const MINUTES=[7,10,15],MAX_DALIL=6,MAX_VERSES=5,WORDS_PER_MINUTE=120;
+const MINUTES=[5,7,10,15,20],MAX_DALIL=6,MAX_VERSES=5,WORDS_PER_MINUTE=120;
+const LENGTHS={ringkas:500,sedang:900,panjang:1400};
+const NIKAH_LENGTHS={ringkas:300,sedang:450,panjang:650};
 // Any Arabic-script letter. The salawat ligature ﷺ (U+FDFA) is the one thing allowed through.
 const ARABIC=/[؀-ۿݐ-ݿࢠ-ࣿﭐ-ﷹﹰ-ﻼ]/u;
 
@@ -21,6 +23,8 @@ export function composeMaterial(db,body,additional) {
   const type=body.type??'jumat';
   if(!Object.hasOwn(TYPES,type))throw invalid('Pilih jenis khutbah yang tersedia.');
   if(!MINUTES.includes(body.minutes))throw invalid('Pilih durasi khutbah yang tersedia.');
+  const length=body.length??null;
+  if(length!==null&&!Object.hasOwn(LENGTHS,length))throw invalid('Pilih panjang teks yang tersedia.');
   const {surah,from,to}=body.ayah||{};
   if(![surah,from,to].every(Number.isSafeInteger)||surah<1||surah>114||from<1||to<from||to-from>=MAX_VERSES)throw invalid('Pilih ayat Al-Qur’an terlebih dahulu.');
   const verses=db.prepare('SELECT ayah_no,text FROM quran_ayah WHERE surah_id=? AND ayah_no BETWEEN ? AND ? ORDER BY ayah_no').all(surah,from,to);
@@ -31,14 +35,14 @@ export function composeMaterial(db,body,additional) {
     if(typeof item?.text!=='string'||!item.text.trim()||item.text.length>2000)throw invalid('Dalil terpilih tidak valid. Pilih kembali dari hasil pencarian.');
     return resolveAiSource(db,{bookId:item.bkid,pageId:item.pageId,text:item.text},additional).reference;
   });
-  return {type,theme,minutes:body.minutes,ayah:{surah,from,to,text:verses.map(verse=>verse.text).join(' ')},dalil};
+  return {type,theme,length,minutes:body.minutes,ayah:{surah,from,to,text:verses.map(verse=>verse.text).join(' ')},dalil};
 }
 
-export function composePrompt({type,theme,minutes,ayah,dalil},correction='') {
+export function composePrompt({type,theme,length,minutes,ayah,dalil},correction='') {
   const nikah=type==='nikah';
-  const words=nikah?300:Math.max(300,minutes*WORDS_PER_MINUTE-250);
+  const words=length?(nikah?NIKAH_LENGTHS[length]:LENGTHS[length]):(nikah?300:Math.max(300,minutes*WORDS_PER_MINUTE-250));
   const kind=nikah?'Khutbah nikah: satu uraian saja (first), ditujukan kepada kedua mempelai dan hadirin; isi second dengan string kosong.':TYPES[type];
-  return `JENIS: ${kind}\nTEMA: ${theme}\nPANJANG first: sekitar ${words} kata.\n\nAYAT (QS ${ayah.surah}:${ayah.from}${ayah.to>ayah.from?`-${ayah.to}`:''}):\n${ayah.text}\n\nDALIL (${dalil.length}):\n${dalil.map((item,i)=>`${i+1}. [${item.title}] ${item.excerpt}`).join('\n')||'(tidak ada; bersandar pada ayat saja)'}`
+  return `JENIS: ${kind}\nTEMA: ${theme}\nPANJANG first: sekitar ${words} kata.\nPERKIRAAN LAMA BACA: sekitar ${minutes} menit.\n\nAYAT (QS ${ayah.surah}:${ayah.from}${ayah.to>ayah.from?`-${ayah.to}`:''}):\n${ayah.text}\n\nDALIL (${dalil.length}):\n${dalil.map((item,i)=>`${i+1}. [${item.title}] ${item.excerpt}`).join('\n')||'(tidak ada; bersandar pada ayat saja)'}`
     +(correction?`\n\nNASKAH SEBELUMNYA DITOLAK: ${correction}\nTulis ulang dan perbaiki hal tersebut.`:'');
 }
 

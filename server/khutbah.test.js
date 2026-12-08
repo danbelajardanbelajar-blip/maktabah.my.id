@@ -57,7 +57,7 @@ test('composition sends references only and fills the draft without overwriting 
   const item={bkid:7,pageId:3,title:'كتاب',juz:1,page:2,text:'نص'};
   const draft={...emptyKhutbah(),theme:' Amanah ',ayah,dalil:[item]};
   assert.equal(composeRequest(emptyKhutbah()),null);
-  assert.deepEqual(composeRequest(draft),{type:'jumat',theme:'Amanah',minutes:10,ayah:{surah:3,from:102,to:102},dalil:[{bkid:7,pageId:3,text:'نص'}]});
+  assert.deepEqual(composeRequest(draft),{type:'jumat',theme:'Amanah',length:'sedang',minutes:10,ayah:{surah:3,from:102,to:102},dalil:[{bkid:7,pageId:3,text:'نص'}]});
   const result={ayahTranslation:'arti ayat',dalilTranslations:['arti dalil'],first:'satu',second:'dua'};
   const filled=applyComposition(draft,draft,result);
   assert.equal(filled.translation,'arti ayat');assert.equal(filled.dalil[0].translation,'arti dalil');

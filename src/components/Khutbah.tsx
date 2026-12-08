@@ -7,7 +7,7 @@ import KhutbahCompose from './KhutbahCompose';
 import KhutbahOutput from './KhutbahOutput';
 import KhutbahSaved from './KhutbahSaved';
 import {
-  KHUTBAH_MINUTES, KHUTBAH_MAX_VERSES, KHUTBAH_TYPES, NIKAH_VERSES, khutbahName, applyComposition, ayahLabel, ayahText, buildKhutbah, emptyKhutbah, khutbahText,
+  KHUTBAH_MAX_VERSES, KHUTBAH_TYPES, NIKAH_VERSES, khutbahName, applyComposition, ayahLabel, ayahText, buildKhutbah, emptyKhutbah, khutbahText,
   loadKhutbah, missingParts, pickVerses, saveKhutbah, wordEstimate, type KhutbahDraft, type KhutbahType,
 } from '../lib/khutbah';
 
@@ -90,11 +90,21 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
         <label className="block text-sm font-semibold">Tema
           <input className={`${field} mt-1 font-normal`} value={draft.theme} maxLength={150} onChange={e => update({ theme: e.target.value })} placeholder="Contoh: Menjaga amanah" />
         </label>
-        <label className="block text-sm font-semibold">Perkiraan durasi
-          <select className={`${field} mt-1 font-normal`} value={draft.minutes} onChange={e => update({ minutes: Number(e.target.value) })}>
-            {KHUTBAH_MINUTES.map(minutes => <option key={minutes} value={minutes}>{minutes} menit</option>)}
-          </select>
-        </label>
+      </div>
+
+      <div className={card}>
+        <KhutbahDalilPicker
+          theme={draft.theme}
+          chosen={draft.dalil}
+          currentAyah={draft.ayah}
+          onChange={dalil => update({ dalil })}
+          onSelectAyah={ayah => {
+            const same = draft.ayah?.surah === ayah.surah && draft.ayah?.from === ayah.from && draft.ayah?.verses.length === ayah.verses.length;
+            update({ ayah, ...(same ? {} : { translation: '' }) });
+            setSurah(ayah.surah); setFrom(String(ayah.from)); setTo(String(ayah.from + ayah.verses.length - 1)); setAyahError('');
+          }}
+          readBook={readBook}
+        />
       </div>
 
       <div className={card}>
@@ -128,11 +138,7 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
       </div>
 
       <div className={card}>
-        <KhutbahDalilPicker theme={draft.theme} chosen={draft.dalil} onChange={dalil => update({ dalil })} readBook={readBook} />
-      </div>
-
-      <div className={card}>
-        <KhutbahCompose draft={draft} loggedIn={loggedIn} onResult={(sent, result) => setDraft(current => applyComposition(current, sent, result))} />
+        <KhutbahCompose draft={draft} loggedIn={loggedIn} onChange={update} onResult={(sent, result) => setDraft(current => applyComposition(current, sent, result))} />
       </div>
 
       <div className={card}>

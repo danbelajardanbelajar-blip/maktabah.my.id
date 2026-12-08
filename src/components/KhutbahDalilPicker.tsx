@@ -1,18 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
-import { BookOpen, Search, Trash2 } from 'lucide-react';
-import { KHUTBAH_MAX_DALIL, dalilKey, dalilLabel, toggleDalil, type KhutbahDalil } from '../lib/khutbah';
+import { BookOpen, Check, Search, Trash2 } from 'lucide-react';
+import { KHUTBAH_MAX_DALIL, ayahLabel, ayahText, dalilKey, dalilLabel, toggleDalil, type KhutbahAyah, type KhutbahDalil } from '../lib/khutbah';
 
 interface Source { bkid: number; pageId: number; title: string; juz: number | null; page: number | null; units: string[]; hits: number[] }
-interface Result { theme: string; keywords: string[]; hadith: Source[]; ulama: Source[]; notes: string[] }
+interface Result { theme: string; keywords: string[]; quran?: KhutbahAyah[]; hadith: Source[]; ulama: Source[]; notes: string[] }
 
 // Opening a source replaces this page with the reader; keep the last result for the way back.
 let lastResult: Result | null = null;
 const arabic = { fontFamily: 'var(--arabic-font)' };
 
-export default function KhutbahDalilPicker({ theme, chosen, onChange, readBook }: {
+export default function KhutbahDalilPicker({ theme, chosen, currentAyah, onChange, onSelectAyah, readBook }: {
   theme: string;
   chosen: KhutbahDalil[];
+  currentAyah: KhutbahAyah | null;
   onChange: (dalil: KhutbahDalil[]) => void;
+  onSelectAyah: (ayah: KhutbahAyah) => void;
   readBook: (bookId: number, pageId: number) => void;
 }) {
   const [result, setResult] = useState<Result | null>(lastResult);
@@ -73,8 +75,8 @@ export default function KhutbahDalilPicker({ theme, chosen, onChange, readBook }
 
   return (
     <div className="space-y-3">
-      <h2 className="text-lg font-bold">Dalil dari kitab (opsional)</h2>
-      <p className="text-sm opacity-70">Cari berdasarkan tema di atas. Tema berbahasa Indonesia dikirim ke layanan AI (Gemini) hanya untuk diubah menjadi kata kunci Arab; teks dalil diambil apa adanya dari kitab.</p>
+      <h2 className="text-lg font-bold">Dalil Al-Qur’an &amp; kitab (opsional)</h2>
+      <p className="text-sm opacity-70">Cari ayat Al-Qur’an, hadis, dan kitab ulama yang sesuai dengan tema di atas. Tema berbahasa Indonesia dikirim ke layanan AI (Gemini) untuk kata kunci dan penyaringan tema; teks diambil apa adanya dari database dan kitab.</p>
       <button type="button" onClick={search} disabled={loading || theme.trim().length < 3} className="flex items-center gap-2 rounded-xl bg-[var(--app-primary)] text-white px-5 py-2.5 font-semibold disabled:opacity-50">
         <Search size={18} />{loading ? 'Mencari dalil… (bisa sampai satu menit)' : 'Cari dalil'}
       </button>
@@ -101,6 +103,22 @@ export default function KhutbahDalilPicker({ theme, chosen, onChange, readBook }
         <p className="text-sm opacity-70">Hasil untuk “{result.theme}” · kata kunci: <span dir="rtl" lang="ar">{result.keywords.join('، ')}</span></p>
         <p className="rounded-lg bg-amber-100 text-amber-900 px-3 py-2 text-sm">Hasil ini dicocokkan berdasarkan kata, belum tentu tepat maknanya. Derajat hadis tidak diperiksa dan potongan kalimat bisa memuat sanad saja. Buka sumbernya sebelum dipakai.</p>
         {result.notes.map(note => <p key={note} className="text-sm text-amber-700">{note}</p>)}
+        <div className="space-y-2">
+          <h3 className="font-bold">Dari Al-Qur’an</h3>
+          {!result.quran?.length && <p className="text-sm opacity-70">Belum ditemukan ayat yang sesuai tema ini. Anda bisa memilih manual di bagian Ayat Al-Qur’an di bawah.</p>}
+          {result.quran?.map(item => {
+            const active = currentAyah?.surah === item.surah && currentAyah?.from === item.from;
+            return <div key={`${item.surah}:${item.from}`} className="rounded-xl border border-black/10 p-3 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold text-sm">{ayahLabel(item)}</span>
+                <button type="button" onClick={() => onSelectAyah(item)} className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold ${active ? 'bg-[var(--app-primary)]/15 text-[var(--app-primary)]' : 'bg-[var(--app-primary)] text-white'}`}>
+                  {active && <Check size={15} />}{active ? 'Sedang dipakai' : 'Pakai ayat ini'}
+                </button>
+              </div>
+              <p dir="rtl" lang="ar" className="text-xl leading-loose" style={arabic}>{ayahText(item)}</p>
+            </div>;
+          })}
+        </div>
         {group('Dari Kutub Hadis', result.hadith)}
         {group('Dari kitab lain', result.ulama)}
       </div>}

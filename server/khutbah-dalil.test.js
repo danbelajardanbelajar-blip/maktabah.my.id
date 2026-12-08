@@ -23,10 +23,13 @@ function library(t,{index=true,stop=async()=>{}}={}) {
   fs.writeFileSync(configPath,JSON.stringify({apiKey:'AIza'+'a'.repeat(35)}));
   const db=new Database(file);
   db.exec(`CREATE TABLE books_meta(bkid INTEGER PRIMARY KEY,bk TEXT,cat INTEGER);CREATE TABLE pages(id INTEGER,book_id INTEGER,part INTEGER,page INTEGER,nass TEXT);
+    CREATE TABLE quran_ayah(surah_id INTEGER,ayah_no INTEGER,text TEXT);
     CREATE VIRTUAL TABLE pages_fts USING fts5(nass,content='pages');
     CREATE TRIGGER pages_ai AFTER INSERT ON pages BEGIN INSERT INTO pages_fts(rowid,nass) VALUES(new.rowid,new.nass);END;`);
   const add=(id,name,text)=>{db.prepare('INSERT INTO books_meta VALUES(?,?,1)').run(id,name);db.prepare('INSERT INTO pages VALUES(1,?,1,5,?)').run(id,text);};
   add(1,title('bukhari'),HADITH);add(2,'كتاب الأخلاق',ULAMA);add(3,'كتاب الفتاوى',BLOCKED);
+  db.prepare('INSERT INTO quran_ayah VALUES(4,58,?)').run('إِنَّ اللَّهَ يَأْمُرُكُمْ أَنْ تُؤَدُّوا الْأَمَانَاتِ إِلَىٰ أَهْلِهَا');
+  db.prepare('INSERT INTO quran_ayah VALUES(2,283,?)').run('فَإِنْ أَمِنَ بَعْضُكُمْ بَعْضًا فَلْيُؤَدِّ الَّذِي اؤْتُمِنَ أَمَانَتَهُ وَلْيَتَّقِ اللَّهَ رَبَّهُ');
   if(index)buildHadithIndex({paths:[db.pragma('database_list')[0].file],directory:path.join(dir,'hadith-search')});
   // The AI process must be gone before Windows lets the folder be removed.
   t.after(async()=>{await stop();db.close();fs.rmSync(dir,{recursive:true,force:true,maxRetries:10,retryDelay:100});});
@@ -53,12 +56,18 @@ test('a hadith passage stays next to the theme word and ignores footnotes',()=>{
 __________
 (1) في الأصل الأمانة`,'الأمانة'),null);
 });
-test('an Indonesian theme returns literal hadith and scholar sentences without excluded books',async t=>{
+test('an Indonesian theme returns literal quran, hadith and scholar sentences matching theme without excluded books',async t=>{
   const f=library(t);let calls=0;
-  const request=await serve(t,registration(f,{fetchImpl:async()=>{calls++;return reply('{"direct":"الأمانة","turats":"باب صفات بر"}');}}));
+  const request=await serve(t,registration(f,{fetchImpl:async(_url,options)=>{
+    calls++;
+    const body=JSON.parse(options.body);
+    if(body.generationConfig?.responseSchema?.properties?.quran)return reply('{"quran":[2],"hadith":[1],"ulama":[1]}');
+    return reply('{"direct":"الأمانة","turats":"باب صفات بر"}');
+  }}));
   const {status,data}=await request({theme:'Menjaga amanah'});
-  assert.equal(status,200);assert.equal(data.status,'success',data.message);assert.equal(calls,1);
+  assert.equal(status,200);assert.equal(data.status,'success',data.message);assert.equal(calls,2);
   assert.deepEqual(data.notes,[]);
+  assert.deepEqual(data.quran.map(q=>[q.surah,q.from]),[[4,58]]);
   assert.deepEqual(data.hadith.map(s=>[s.bkid,s.pageId,s.juz,s.page]),[[1,1,1,5]]);
   assert.deepEqual(data.ulama.map(s=>s.bkid),[2]);
   assert.deepEqual(data.keywords,['الأمانة']);

@@ -5264,3 +5264,61 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-08-14-17-46-14bc1d.
 | 2026-12-08 14:17:19 +07:00 | `server/word-export.test.js` | 34–34 | 34–34 | test('generateBookDocx generates valid docx buffer for Arabic book with pages', | modified |
 | 2026-12-08 14:17:19 +07:00 | `server/word-export.test.js` | 37–37 | 37–37 | test('generateBookDocx generates valid docx buffer for Arabic book with pages', | modified |
 | 2026-12-08 14:17:19 +07:00 | `server/word-export.test.js` | 39–39 | 39–40 | test('generateBookDocx generates valid docx buffer for Arabic book with pages', | modified |
+
+## [2026-12-08 14:35:02 +07:00] — Buat Khutbah: pencarian ayat Al-Qur'an, penyaringan tema, dan pilihan panjang teks
+
+Waktu pencatatan: **2026-12-08 14:35:02 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `8b5dc01`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: 25/25 tes khutbah lulus; tsc --noEmit lulus; npm run build sukses
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-08-14-35-02-c4193f.json](docs/change-audit/2026-12-08-14-35-02-c4193f.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-BhTtiQcY.js` | 1–31 | — | module/file | deleted |
+| 2026-12-08 14:34:45 +07:00 | `dist/assets/index.dev-CLbOqxgk.js` | — | 1–31 | t, n, m, v, which, y, b, C | added |
+| 2026-12-08 14:34:45 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-08 14:32:40 +07:00 | `server/ask-ai.js` | 7–7 | 7–7 | import {registerAiHistory} from './ai-history.js'; | modified |
+| 2026-12-08 14:32:40 +07:00 | `server/ask-ai.js` | — | 136–141 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-12-08 14:32:54 +07:00 | `server/khutbah-compose.js` | 5–5 | 5–7 | const TYPES={jumat:'Khutbah Jumat',fitri:'Khutbah Idul Fitri',adha:'Khutbah Idul | modified |
+| 2026-12-08 14:32:54 +07:00 | `server/khutbah-compose.js` | — | 26–27 | export function composeMaterial(db,body,additional) { | modified |
+| 2026-12-08 14:32:54 +07:00 | `server/khutbah-compose.js` | 34–34 | 38–38 | export function composeMaterial(db,body,additional) { | modified |
+| 2026-12-08 14:32:54 +07:00 | `server/khutbah-compose.js` | 37–37 | 41–41 | export function composeMaterial(db,body,additional) { | modified |
+| 2026-12-08 14:32:54 +07:00 | `server/khutbah-compose.js` | 39–39 | 43–43 | export function composePrompt({type,theme,minutes,ayah,dalil},correction='') { | modified |
+| 2026-12-08 14:32:54 +07:00 | `server/khutbah-compose.js` | 41–41 | 45–45 | export function composePrompt({type,theme,minutes,ayah,dalil},correction='') { | modified |
+| 2026-12-08 14:33:35 +07:00 | `server/khutbah-compose.test.js` | — | 90–97 | test('composition parsing rejects incomplete output',()=>{ | modified |
+| 2026-12-08 14:34:10 +07:00 | `server/khutbah-dalil.js` | — | 1–1 | SURAH_NAMES, KHUTBAH_KEYWORDS_SYSTEM, KHUTBAH_RELEVANCE_SYSTEM, KHUTBAH_RELEVANCE_SCHEMA, HADITH_GROUPS, GENERIC, themeWords, fault | modified |
+| 2026-12-08 14:34:10 +07:00 | `server/khutbah-dalil.js` | 8–8 | 9–13 | import {searchHadith,activeHadithIndex,normalizeHadith} from './hadith-search-co | modified |
+| 2026-12-08 14:34:10 +07:00 | `server/khutbah-dalil.js` | 66–66 | 71–112 | export function quotableSources(db,references,additional,words=[]) { | modified |
+| 2026-12-08 14:34:10 +07:00 | `server/khutbah-dalil.js` | — | 149–149 | export function registerKhutbahDalil(app,{getDb,hasAdditional,isMaintenance=()=> | modified |
+| 2026-12-08 14:34:10 +07:00 | `server/khutbah-dalil.js` | 139–140 | 186–187 | export function registerKhutbahDalil(app,{getDb,hasAdditional,isMaintenance=()=> | modified |
+| 2026-12-08 14:34:10 +07:00 | `server/khutbah-dalil.js` | — | 190–210 | export function registerKhutbahDalil(app,{getDb,hasAdditional,isMaintenance=()=> | modified |
+| 2026-12-08 14:34:10 +07:00 | `server/khutbah-dalil.js` | 144–144 | 212–212 | export function registerKhutbahDalil(app,{getDb,hasAdditional,isMaintenance=()=> | modified |
+| 2026-12-08 14:34:38 +07:00 | `server/khutbah-dalil.test.js` | — | 26–26 | function library(t,{index=true,stop=async()=>{}}={}) { | modified |
+| 2026-12-08 14:34:38 +07:00 | `server/khutbah-dalil.test.js` | — | 31–32 | function library(t,{index=true,stop=async()=>{}}={}) { | modified |
+| 2026-12-08 14:34:38 +07:00 | `server/khutbah-dalil.test.js` | 56–56 | 59–59 | __________ | modified |
+| 2026-12-08 14:34:38 +07:00 | `server/khutbah-dalil.test.js` | 58–58 | 61–66 | test('an Indonesian theme returns literal hadith and scholar sentences without e | modified |
+| 2026-12-08 14:34:38 +07:00 | `server/khutbah-dalil.test.js` | 60–60 | 68–68 | test('an Indonesian theme returns literal hadith and scholar sentences without e | modified |
+| 2026-12-08 14:34:38 +07:00 | `server/khutbah-dalil.test.js` | — | 70–70 | test('an Indonesian theme returns literal hadith and scholar sentences without e | modified |
+| 2026-12-08 14:34:14 +07:00 | `server/khutbah.test.js` | 60–60 | 60–60 | test('composition sends references only and fills the draft without overwriting | modified |
+| 2026-12-08 14:33:17 +07:00 | `src/components/Khutbah.tsx` | 10–10 | 10–10 | import { | modified |
+| 2026-12-08 14:33:17 +07:00 | `src/components/Khutbah.tsx` | 93–97 | 93–107 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 14:33:17 +07:00 | `src/components/Khutbah.tsx` | 131–135 | 141–141 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 14:33:17 +07:00 | `src/components/KhutbahCompose.tsx` | 4–4 | 4–4 | import { userAuthHeaders } from '../lib/user-auth'; | modified |
+| 2026-12-08 14:33:17 +07:00 | `src/components/KhutbahCompose.tsx` | 7–7 | 7–9 | import { GoogleLoginButton } from './GoogleLoginButton'; | modified |
+| 2026-12-08 14:33:17 +07:00 | `src/components/KhutbahCompose.tsx` | — | 12–12 | export default function KhutbahCompose({ draft, loggedIn, onResult }: { | modified |
+| 2026-12-08 14:33:17 +07:00 | `src/components/KhutbahCompose.tsx` | — | 53–64 | export default function KhutbahCompose({ draft, loggedIn, onResult }: { | modified |
+| 2026-12-08 14:33:17 +07:00 | `src/components/KhutbahDalilPicker.tsx` | 2–3 | 2–3 | import { useEffect, useRef, useState } from 'react'; | modified |
+| 2026-12-08 14:33:17 +07:00 | `src/components/KhutbahDalilPicker.tsx` | 6–6 | 6–6 | interface Source { bkid: number; pageId: number; title: string; juz: number \| nu | modified |
+| 2026-12-08 14:33:17 +07:00 | `src/components/KhutbahDalilPicker.tsx` | 12–12 | 12–12 | const arabic = { fontFamily: 'var(--arabic-font)' }; | modified |
+| 2026-12-08 14:33:17 +07:00 | `src/components/KhutbahDalilPicker.tsx` | — | 15–15 | export default function KhutbahDalilPicker({ theme, chosen, onChange, readBook } | modified |
+| 2026-12-08 14:33:17 +07:00 | `src/components/KhutbahDalilPicker.tsx` | — | 17–17 | export default function KhutbahDalilPicker({ theme, chosen, onChange, readBook } | modified |
+| 2026-12-08 14:33:17 +07:00 | `src/components/KhutbahDalilPicker.tsx` | 76–77 | 78–79 | export default function KhutbahDalilPicker({ theme, chosen, onChange, readBook } | modified |
+| 2026-12-08 14:33:17 +07:00 | `src/components/KhutbahDalilPicker.tsx` | — | 106–121 | export default function KhutbahDalilPicker({ theme, chosen, onChange, readBook } | modified |
+| 2026-12-08 14:32:54 +07:00 | `src/lib/khutbah.ts` | — | 22–22 | export type KhutbahType = 'jumat' \| 'fitri' \| 'adha' \| 'nikah'; | modified |
+| 2026-12-08 14:32:54 +07:00 | `src/lib/khutbah.ts` | — | 24–24 | export const KHUTBAH_TYPES: Record<KhutbahType, string> = { jumat: 'Jumat', fitr | modified |
+| 2026-12-08 14:32:54 +07:00 | `src/lib/khutbah.ts` | — | 31–31 | export interface KhutbahDraft { | modified |
+| 2026-12-08 14:32:54 +07:00 | `src/lib/khutbah.ts` | 45–45 | 48–48 | export const KHUTBAH_STORAGE_KEY = 'maktabah-khutbah-draft-v1'; | modified |
+| 2026-12-08 14:32:54 +07:00 | `src/lib/khutbah.ts` | 76–76 | 79–79 | export const khutbahName = (draft: Pick<KhutbahDraft, 'type'>) => `Khutbah ${KHU | modified |
+| 2026-12-08 14:32:54 +07:00 | `src/lib/khutbah.ts` | 177–177 | 180–180 | export function composeRequest(draft: KhutbahDraft) { | modified |
+| 2026-12-08 14:32:54 +07:00 | `src/lib/khutbah.ts` | — | 222–222 | export function loadKhutbah(storage: Pick<Storage, 'getItem'>): KhutbahDraft { | modified |

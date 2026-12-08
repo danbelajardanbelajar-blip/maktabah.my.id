@@ -4,7 +4,7 @@ import {quoteCatalog,answerSchema,verifiedReferences,verifyAnswer,evidenceAnswer
 import fs from 'node:fs';
 import path from 'node:path';
 import {registerAiHistory} from './ai-history.js';
-import {registerKhutbahDalil,hadithDirectoryFor,KHUTBAH_KEYWORDS_SYSTEM} from './khutbah-dalil.js';
+import {registerKhutbahDalil,hadithDirectoryFor,KHUTBAH_KEYWORDS_SYSTEM,KHUTBAH_RELEVANCE_SYSTEM,KHUTBAH_RELEVANCE_SCHEMA} from './khutbah-dalil.js';
 import {registerKhutbahCompose} from './khutbah-compose.js';
 import {resolveAiSource} from './ai-source.js';
 import crypto from 'node:crypto';
@@ -133,6 +133,12 @@ export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd
       if (!settings.keys.length) throw fault('Penerjemah tema belum diaktifkan. Tulis kata kunci tema dalam bahasa Arab.', 'NOT_CONFIGURED', 503);
       const reply = await generateGemini({ keys: settings.keys, model: settings.helperModel }, theme, { fetchImpl, signal, timeout: 15000, maxTokens: 2048, system: KHUTBAH_KEYWORDS_SYSTEM });
       return parseDualKeywords(reply.text);
+    },
+    verifyRelevance: async (payload, signal) => {
+      const settings = config();
+      if (!settings.keys.length) return null;
+      const reply = await generateGemini({ keys: settings.keys, model: settings.helperModel || settings.model }, JSON.stringify(payload), { fetchImpl, signal, timeout: 15000, maxTokens: 1024, json: true, schema: KHUTBAH_RELEVANCE_SCHEMA, system: KHUTBAH_RELEVANCE_SYSTEM });
+      return JSON.parse(reply.text.replace(/^```json\s*|\s*```$/g, ''));
     } });
   registerKhutbahCompose(app, { getDb, hasAdditional, isMaintenance, handler: askHandler, onStage,
     // The review uses the main model too: the light helper let claims from outside the sources through.

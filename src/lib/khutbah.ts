@@ -19,13 +19,16 @@ export interface KhutbahDalil {
 }
 export interface KhutbahComposition { ayahTranslation: string; dalilTranslations: string[]; unrelatedDalil?: number[]; first: string; second: string }
 export type KhutbahType = 'jumat' | 'fitri' | 'adha' | 'nikah';
+export type KhutbahLength = 'ringkas' | 'sedang' | 'panjang';
 export const KHUTBAH_TYPES: Record<KhutbahType, string> = { jumat: 'Jumat', fitri: 'Idul Fitri', adha: 'Idul Adha', nikah: 'Nikah' };
+export const KHUTBAH_LENGTHS: Record<KhutbahLength, string> = { ringkas: 'Ringkas (±500 kata)', sedang: 'Sedang (±900 kata)', panjang: 'Panjang (±1.400 kata)' };
 export interface KhutbahDraft {
   type: KhutbahType;
   /** Verses the wedding khutbah always recites, loaded from the database. */
   fixed: KhutbahAyah[];
   savedId?: number;
   theme: string;
+  length: KhutbahLength;
   minutes: number;
   ayah: KhutbahAyah | null;
   translation: string;
@@ -42,7 +45,7 @@ export interface KhutbahBlock {
 export interface KhutbahSection { title: string; blocks: KhutbahBlock[] }
 
 export const KHUTBAH_STORAGE_KEY = 'maktabah-khutbah-draft-v1';
-export const KHUTBAH_MINUTES = [7, 10, 15];
+export const KHUTBAH_MINUTES = [5, 7, 10, 15, 20];
 export const KHUTBAH_MAX_VERSES = 5;
 export const KHUTBAH_MAX_DALIL = 6;
 const WORDS_PER_MINUTE = 120;
@@ -73,7 +76,7 @@ export const NIKAH_VERSES: [number, number, number][] = [[3, 102, 102], [4, 1, 1
 const takbir = (count: number): KhutbahBlock => ({ kind: 'arabic', text: Array(count).fill('اَللّٰهُ أَكْبَرُ').join('، ') + '، وَلِلّٰهِ الْحَمْدُ.' });
 export const khutbahName = (draft: Pick<KhutbahDraft, 'type'>) => `Khutbah ${KHUTBAH_TYPES[draft.type]}`;
 
-export const emptyKhutbah = (): KhutbahDraft => ({ type: 'jumat', fixed: [], theme: '', minutes: 10, ayah: null, translation: '', dalil: [], first: '', second: '' });
+export const emptyKhutbah = (): KhutbahDraft => ({ type: 'jumat', fixed: [], theme: '', length: 'sedang', minutes: 10, ayah: null, translation: '', dalil: [], first: '', second: '' });
 
 const arabicDigits = (value: number) => String(value).replace(/\d/g, digit => '٠١٢٣٤٥٦٧٨٩'[Number(digit)]);
 export const ayahText = (ayah: KhutbahAyah) => ayah.verses.map(verse => `${verse.text} ﴿${arabicDigits(verse.no)}﴾`).join(' ');
@@ -174,7 +177,7 @@ export function wordEstimate(draft: KhutbahDraft) {
 export function composeRequest(draft: KhutbahDraft) {
   if (draft.theme.trim().length < 3 || !draft.ayah) return null;
   const { surah, from, verses } = draft.ayah;
-  return { type: draft.type, theme: draft.theme.trim(), minutes: draft.minutes, ayah: { surah, from, to: from + verses.length - 1 }, dalil: draft.dalil.map(({ bkid, pageId, text }) => ({ bkid, pageId, text })) };
+  return { type: draft.type, theme: draft.theme.trim(), length: draft.length, minutes: draft.minutes, ayah: { surah, from, to: from + verses.length - 1 }, dalil: draft.dalil.map(({ bkid, pageId, text }) => ({ bkid, pageId, text })) };
 }
 
 /** Puts the result into the draft as it is now: the user may have changed verse or dalil while waiting. */
@@ -216,6 +219,7 @@ export function loadKhutbah(storage: Pick<Storage, 'getItem'>): KhutbahDraft {
       fixed: (Array.isArray(saved.fixed) ? saved.fixed.slice(0, NIKAH_VERSES.length) : []).map(readAyah).filter((item: KhutbahAyah | null): item is KhutbahAyah => item !== null),
       ...(Number.isSafeInteger(saved.savedId) ? { savedId: saved.savedId as number } : {}),
       theme: text(saved.theme, THEME_LIMIT),
+      length: Object.hasOwn(KHUTBAH_LENGTHS, saved.length) ? saved.length : 'sedang',
       minutes: KHUTBAH_MINUTES.includes(saved.minutes) ? saved.minutes : 10,
       ayah: readAyah(saved.ayah),
       translation: text(saved.translation, TEXT_LIMIT),
