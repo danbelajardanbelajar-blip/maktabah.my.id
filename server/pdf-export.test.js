@@ -21,6 +21,8 @@ test('generateBookHtmlPdf produces valid print-ready HTML with exact Arabic styl
   assert.ok(html.includes('line-arabic'));
   assert.ok(html.includes('page-break'));
   assert.ok(html.includes('window.print()'));
+  assert.match(html, /@bottom-left\s*\{[^}]*content: "https:\/\/maktabah\.my\.id"/);
+  assert.match(html, /@bottom-center\s*\{[^}]*counter\(page\)[^}]*counter\(pages\)/);
 });
 
 test('generateBookHtmlPdf handles missing author and category without error', () => {

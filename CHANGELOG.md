@@ -5227,3 +5227,22 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-07-16-06-35-7c1b89.
 | Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
 |---|---|---|---|---|---|
 | 2026-12-07 16:06:35 +07:00 | `docs/deployment-log.md` | — | 322–329 | Waktu ini adalah pencatatan verifikasi, bukan waktu pull. | modified |
+
+## [2026-12-08 14:12:26 +07:00] — Tambahkan URL maktabah.my.id di footer ekspor kitab Word dan PDF
+
+Waktu pencatatan: **2026-12-08 14:12:26 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `2474311`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: Diff dan node --check lolos, TypeScript tsc -b lolos, 15 pengujian ekspor dan impor lulus. DOCX memuat hyperlink eksternal serta field nomor halaman. Cetak Chrome headless lima halaman memperlihatkan URL di footer, dengan posisi teks isi, header, dan nomor halaman sama seperti baseline. URL PDF dicetak sebagai teks, klik bergantung pada pembaca PDF.
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-08-14-12-26-bb17ea.json](docs/change-audit/2026-12-08-14-12-26-bb17ea.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-08 14:11:08 +07:00 | `server/pdf-export.js` | 1–1 | 1–1 | generateBookHtmlPdf, isTitleAr, escapeHtml, authorText, categoryText, pagesHtml, isHeaderAr, headerLabel | modified |
+| 2026-12-08 14:11:08 +07:00 | `server/pdf-export.js` | — | 78–84 | export function generateBookHtmlPdf({ title = 'Kitab', author = '', higriYear = | modified |
+| 2026-12-08 14:11:08 +07:00 | `server/pdf-export.test.js` | — | 24–25 | test('generateBookHtmlPdf produces valid print-ready HTML with exact Arabic styl | modified |
+| 2026-12-08 14:11:08 +07:00 | `server/word-export.js` | — | 9–9 | const { | modified |
+| 2026-12-08 14:11:08 +07:00 | `server/word-export.js` | — | 20–20 | export const LATIN_FONT = 'Calibri'; | modified |
+| 2026-12-08 14:11:08 +07:00 | `server/word-export.js` | — | 254–268 | export async function generateBookDocx({ title = 'Kitab', author = '', higriYear | modified |
+| 2026-12-08 14:12:08 +07:00 | `server/word-export.test.js` | — | 4–4 | import { generateBookDocx, isArabicText, ARABIC_FONT, LATIN_FONT } from './word- | modified |
+| 2026-12-08 14:12:08 +07:00 | `server/word-export.test.js` | — | 34–41 | test('generateBookDocx generates valid docx buffer for Arabic book with pages', | modified |

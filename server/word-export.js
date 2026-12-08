@@ -6,6 +6,7 @@ const {
   Packer,
   Paragraph,
   TextRun,
+  ExternalHyperlink,
   AlignmentType,
   Header,
   Footer,
@@ -16,6 +17,7 @@ const {
 
 export const ARABIC_FONT = 'Traditional Arabic';
 export const LATIN_FONT = 'Calibri';
+export const EXPORT_SITE_URL = 'https://maktabah.my.id';
 
 export const isArabicText = (text) =>
   /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(text || '');
@@ -248,6 +250,21 @@ export async function generateBookDocx({ title = 'Kitab', author = '', higriYear
             children: [PageNumber.TOTAL_PAGES],
             size: 18,
             color: '94A3B8',
+          }),
+          new TextRun({
+            text: '     •     ',
+            size: 16,
+            color: 'CBD5E1',
+          }),
+          new ExternalHyperlink({
+            link: EXPORT_SITE_URL,
+            children: [new TextRun({
+              text: new URL(EXPORT_SITE_URL).hostname,
+              font: LATIN_FONT,
+              size: 16,
+              color: '64748B',
+              underline: {},
+            })],
           }),
         ],
         alignment: AlignmentType.CENTER,

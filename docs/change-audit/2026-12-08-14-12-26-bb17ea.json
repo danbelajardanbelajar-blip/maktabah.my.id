@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-08 14:12:26 +07:00",
+  "title": "Tambahkan URL maktabah.my.id di footer ekspor kitab Word dan PDF",
+  "baseCommit": "2474311c7cfd171ddd1c548e8cc18a51489ac9f7",
+  "checks": "Diff dan node --check lolos, TypeScript tsc -b lolos, 15 pengujian ekspor dan impor lulus. DOCX memuat hyperlink eksternal serta field nomor halaman. Cetak Chrome headless lima halaman memperlihatkan URL di footer, dengan posisi teks isi, header, dan nomor halaman sama seperti baseline. URL PDF dicetak sebagai teks, klik bergantung pada pembaca PDF.",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "server/pdf-export.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-08 14:11:08 +07:00",
+      "stagedSha256": "2906895f67161d14e777355c9759f4372a432287f60d46f6b975bee925543c16",
+      "diffSha256": "f64000027ed56a699f1e6da8be3b13917796facdf459f61048b90169f0b8288e",
+      "symbols": [
+        "generateBookHtmlPdf",
+        "isTitleAr",
+        "escapeHtml",
+        "authorText",
+        "categoryText",
+        "pagesHtml",
+        "isHeaderAr",
+        "headerLabel",
+        "lines",
+        "linesHtml",
+        "isAr",
+        "bm",
+        "bmClass",
+        "cls",
+        "dir"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 1,
+            "count": 1
+          },
+          "after": {
+            "line": 1,
+            "count": 1
+          },
+          "section": "module/file"
+        },
+        {
+          "before": {
+            "line": 77,
+            "count": 0
+          },
+          "after": {
+            "line": 78,
+            "count": 7
+          },
+          "section": "export function generateBookHtmlPdf({ title = 'Kitab', author = '', higriYear ="
+        }
+      ]
+    },
+    {
+      "file": "server/pdf-export.test.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-08 14:11:08 +07:00",
+      "stagedSha256": "3231932e85f29070a8b30f02d76e2c9b1ef75ec0f5f583e08846241b91930dbe",
+      "diffSha256": "130bd03a9b57b12d532f5edccf6f5ec7eb3b72bf20ef6c80331e2fa1adb20ed3",
+      "symbols": [
+        "html"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 23,
+            "count": 0
+          },
+          "after": {
+            "line": 24,
+            "count": 2
+          },
+          "section": "test('generateBookHtmlPdf produces valid print-ready HTML with exact Arabic styl"
+        }
+      ]
+    },
+    {
+      "file": "server/word-export.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-08 14:11:08 +07:00",
+      "stagedSha256": "50b213ea7357a290c3d3c75cb032dbabc9e193ebdaf5c7fea42d9eee81ecc9f8",
+      "diffSha256": "535dad102807d0be409084124ccf091f4c4cc126aa3f345c02f6d4dd065699a9",
+      "symbols": [
+        "require",
+        "ARABIC_FONT",
+        "LATIN_FONT",
+        "EXPORT_SITE_URL",
+        "isArabicText",
+        "generateBookDocx",
+        "docChildren",
+        "isTitleAr",
+        "isAuthAr",
+        "authorText",
+        "isCatAr",
+        "isHeaderAr",
+        "headerLabel",
+        "lines",
+        "isAr",
+        "bm",
+        "textColor",
+        "shadingFill",
+        "accentColor",
+        "runFont",
+        "runSize",
+        "borderConfig",
+        "runningHeader",
+        "runningFooter",
+        "doc"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 8,
+            "count": 0
+          },
+          "after": {
+            "line": 9,
+            "count": 1
+          },
+          "section": "const {"
+        },
+        {
+          "before": {
+            "line": 18,
+            "count": 0
+          },
+          "after": {
+            "line": 20,
+            "count": 1
+          },
+          "section": "export const LATIN_FONT = 'Calibri';"
+        },
+        {
+          "before": {
+            "line": 251,
+            "count": 0
+          },
+          "after": {
+            "line": 254,
+            "count": 15
+          },
+          "section": "export async function generateBookDocx({ title = 'Kitab', author = '', higriYear"
+        }
+      ]
+    },
+    {
+      "file": "server/word-export.test.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-08 14:12:08 +07:00",
+      "stagedSha256": "825207c5f4e14fd08e1c1a2f32603d0be95261becec19f6f91496a8bc226d82d",
+      "diffSha256": "f54d2c9356cda8bbf31f4485b05483874f6236fa93bf1d9fd390ad1057d8d42c",
+      "symbols": [
+        "buffer",
+        "zip",
+        "footer",
+        "relationships",
+        "linkId"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 3,
+            "count": 0
+          },
+          "after": {
+            "line": 4,
+            "count": 1
+          },
+          "section": "import { generateBookDocx, isArabicText, ARABIC_FONT, LATIN_FONT } from './word-"
+        },
+        {
+          "before": {
+            "line": 32,
+            "count": 0
+          },
+          "after": {
+            "line": 34,
+            "count": 8
+          },
+          "section": "test('generateBookDocx generates valid docx buffer for Arabic book with pages',"
+        }
+      ]
+    }
+  ]
+}

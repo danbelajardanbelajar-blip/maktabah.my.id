@@ -1,4 +1,4 @@
-import { isArabicText } from './word-export.js';
+import { EXPORT_SITE_URL, isArabicText } from './word-export.js';
 import { classifyBahtsulMasailLine } from './bahtsul-masail-format.js';
 
 export function generateBookHtmlPdf({ title = 'Kitab', author = '', higriYear = null, category = '', pages = [] } = {}) {
@@ -74,6 +74,13 @@ export function generateBookHtmlPdf({ title = 'Kitab', author = '', higriYear = 
         font-family: 'Traditional Arabic', 'Amiri', serif;
         font-size: 9pt;
         color: #94a3b8;
+      }
+      @bottom-left {
+        content: "${EXPORT_SITE_URL}";
+        font-family: 'Inter', 'Calibri', sans-serif;
+        font-size: 8pt;
+        color: #64748b;
+        direction: ltr;
       }
       @bottom-center {
         content: "المكتبة السنية | al Maktabah as Sunniyyah" "  •  " counter(page) " / " counter(pages);
