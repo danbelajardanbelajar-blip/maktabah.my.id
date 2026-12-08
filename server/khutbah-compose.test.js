@@ -83,8 +83,8 @@ test('each account has a bounded number of compositions',async t=>{
 test('composition parsing rejects incomplete output',()=>{
   assert.ok(readComposition('{',0).error);
   assert.ok(readComposition(JSON.stringify(good),2).error);
-  assert.ok(readComposition(JSON.stringify({...good,second:''}),1).error);
-  assert.equal(readComposition(JSON.stringify(good),1).result.second,good.second);
+  assert.equal(readComposition(JSON.stringify({...good,second:''}),1).result.second,'');
+  assert.equal(readComposition(JSON.stringify(good),1).result.second,'');
   assert.deepEqual(readComposition(JSON.stringify({...good,unrelatedDalil:[1,1,2,0,'x']}),1).result.unrelatedDalil,[1]);
 });
 test('text length and reading duration are validated and forwarded to the prompt',async t=>{

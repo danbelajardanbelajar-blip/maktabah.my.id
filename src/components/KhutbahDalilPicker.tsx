@@ -9,12 +9,14 @@ interface Result { theme: string; keywords: string[]; quran?: KhutbahAyah[]; had
 let lastResult: Result | null = null;
 const arabic = { fontFamily: 'var(--arabic-font)' };
 
-export default function KhutbahDalilPicker({ theme, chosen, currentAyah, onChange, onSelectAyah, readBook }: {
+export default function KhutbahDalilPicker({ theme, chosen, currentAyah, translation, onChange, onSelectAyah, onTranslationChange, readBook }: {
   theme: string;
   chosen: KhutbahDalil[];
   currentAyah: KhutbahAyah | null;
+  translation: string;
   onChange: (dalil: KhutbahDalil[]) => void;
-  onSelectAyah: (ayah: KhutbahAyah) => void;
+  onSelectAyah: (ayah: KhutbahAyah | null) => void;
+  onTranslationChange: (translation: string) => void;
   readBook: (bookId: number, pageId: number) => void;
 }) {
   const [result, setResult] = useState<Result | null>(lastResult);
@@ -75,13 +77,26 @@ export default function KhutbahDalilPicker({ theme, chosen, currentAyah, onChang
 
   return (
     <div className="space-y-3">
-      <h2 className="text-lg font-bold">Dalil Al-Qur’an &amp; kitab (opsional)</h2>
-      <p className="text-sm opacity-70">Cari ayat Al-Qur’an, hadis, dan kitab ulama yang sesuai dengan tema di atas. Tema berbahasa Indonesia dikirim ke layanan AI (Gemini) untuk kata kunci dan penyaringan tema; teks diambil apa adanya dari database dan kitab.</p>
+      <h2 className="text-lg font-bold">Cari ayat Al-Qur’an &amp; dalil</h2>
+      <p className="text-sm opacity-70">Pencarian otomatis ayat Al-Qur’an, hadis, dan kitab ulama sesuai tema di atas. Tema berbahasa Indonesia dikirim ke layanan AI (Gemini) untuk kata kunci dan penyaringan tema; teks diambil apa adanya dari database dan kitab.</p>
       <button type="button" onClick={search} disabled={loading || theme.trim().length < 3} className="flex items-center gap-2 rounded-xl bg-[var(--app-primary)] text-white px-5 py-2.5 font-semibold disabled:opacity-50">
-        <Search size={18} />{loading ? 'Mencari dalil… (bisa sampai satu menit)' : 'Cari dalil'}
+        <Search size={18} />{loading ? 'Mencari ayat & dalil… (bisa sampai satu menit)' : 'Cari ayat & dalil'}
       </button>
       {theme.trim().length < 3 && <p className="text-sm opacity-70">Isi tema terlebih dahulu.</p>}
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+
+      {currentAyah && <div className="space-y-2">
+        <h3 className="font-bold">Ayat Al-Qur’an terpilih</h3>
+        <div className="rounded-xl bg-[var(--app-primary)]/5 p-3 space-y-2">
+          <p dir="rtl" lang="ar" className="text-2xl leading-loose" style={arabic}>{ayahText(currentAyah)}</p>
+          <p className="text-sm opacity-70">{ayahLabel(currentAyah)}</p>
+          <label className="block text-sm font-semibold">Terjemahan (opsional)
+            <textarea className="mt-1 w-full rounded-xl border border-black/15 bg-white text-gray-900 px-3 py-2 text-base font-normal" rows={3} maxLength={30000} value={translation}
+              onChange={e => onTranslationChange(e.target.value)} />
+          </label>
+          <button type="button" onClick={() => onSelectAyah(null)} className="flex items-center gap-1.5 text-sm font-semibold text-red-600 min-h-11"><Trash2 size={16} />Hapus</button>
+        </div>
+      </div>}
 
       {chosen.length > 0 && <div className="space-y-2">
         <h3 className="font-bold">Dalil terpilih ({chosen.length}/{KHUTBAH_MAX_DALIL})</h3>
@@ -105,7 +120,7 @@ export default function KhutbahDalilPicker({ theme, chosen, currentAyah, onChang
         {result.notes.map(note => <p key={note} className="text-sm text-amber-700">{note}</p>)}
         <div className="space-y-2">
           <h3 className="font-bold">Dari Al-Qur’an</h3>
-          {!result.quran?.length && <p className="text-sm opacity-70">Belum ditemukan ayat yang sesuai tema ini. Anda bisa memilih manual di bagian Ayat Al-Qur’an di bawah.</p>}
+          {!result.quran?.length && <p className="text-sm opacity-70">Belum ditemukan ayat yang sesuai tema ini. Coba ubah atau perjelas tema di atas.</p>}
           {result.quran?.map(item => {
             const active = currentAyah?.surah === item.surah && currentAyah?.from === item.from;
             return <div key={`${item.surah}:${item.from}`} className="rounded-xl border border-black/10 p-3 space-y-2">

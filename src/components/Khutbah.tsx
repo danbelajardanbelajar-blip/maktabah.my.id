@@ -7,7 +7,7 @@ import KhutbahCompose from './KhutbahCompose';
 import KhutbahOutput from './KhutbahOutput';
 import KhutbahSaved from './KhutbahSaved';
 import {
-  KHUTBAH_MAX_VERSES, KHUTBAH_TYPES, NIKAH_VERSES, khutbahName, applyComposition, ayahLabel, ayahText, buildKhutbah, emptyKhutbah, khutbahText,
+  KHUTBAH_TYPES, NIKAH_VERSES, khutbahName, applyComposition, buildKhutbah, emptyKhutbah, khutbahText,
   loadKhutbah, missingParts, pickVerses, saveKhutbah, wordEstimate, type KhutbahDraft, type KhutbahType,
 } from '../lib/khutbah';
 
@@ -23,11 +23,6 @@ const storage = {
 export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: number, pageId: number) => void; loggedIn: boolean }) {
   const [draft, setDraft] = useState<KhutbahDraft>(() => loadKhutbah(storage));
   const [saved, setSaved] = useState(true);
-  const [surah, setSurah] = useState(draft.ayah?.surah ?? 3);
-  const [from, setFrom] = useState(String(draft.ayah?.from ?? 102));
-  const [to, setTo] = useState(String(draft.ayah ? draft.ayah.from + draft.ayah.verses.length - 1 : 102));
-  const [loading, setLoading] = useState(false);
-  const [ayahError, setAyahError] = useState('');
   const [copyStatus, setCopyStatus] = useState<'' | 'copied' | 'failed'>('');
 
   useEffect(() => { setSaved(saveKhutbah(storage, draft)); setCopyStatus(''); }, [draft]);
@@ -50,25 +45,13 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
     return () => { active = false; };
   }, [needsFixed, fixedAttempt]);
 
-  const addAyah = async () => {
-    setLoading(true); setAyahError('');
-    try {
-      const response = await webAPI.getQuranAyahs(surah);
-      const verses = pickVerses(response.data || [], Number(from), Number(to));
-      if (!verses) setAyahError(`Nomor ayat tidak sesuai. Pilih 1–${KHUTBAH_MAX_VERSES} ayat berurutan yang ada dalam surah ini.`);
-      // A translation belongs to the verses it was written for.
-      else update({ ayah: { surah, surahName: surahMetadata[surah - 1].latin, from: Number(from), verses }, translation: '' });
-    } catch { setAyahError('Ayat belum dapat dimuat. Periksa koneksi lalu coba lagi.'); }
-    setLoading(false);
-  };
-
   const copy = async () => {
     try { await navigator.clipboard.writeText(khutbahText(draft)); setCopyStatus('copied'); }
     catch { setCopyStatus('failed'); }
   };
   const reset = () => {
     if (!window.confirm('Hapus draf khutbah ini dan mulai dari awal?')) return;
-    setDraft(emptyKhutbah()); setAyahError('');
+    setDraft(emptyKhutbah());
   };
 
   const estimate = wordEstimate(draft);
@@ -93,48 +76,22 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
       </div>
 
       <div className={card}>
+        {nikah && <p className="text-sm opacity-70">QS 3:102, 4:1, dan 33:70–71 otomatis masuk naskah khutbah nikah. Gunakan pencarian di bawah untuk mencari ayat tambahan serta dalil dari kitab.</p>}
+        {fixedError && needsFixed && <p role="alert" className="text-sm text-red-600">Ayat khutbah nikah belum dapat dimuat. <button type="button" className="font-semibold underline" onClick={() => setFixedAttempt(n => n + 1)}>Coba lagi</button></p>}
         <KhutbahDalilPicker
           theme={draft.theme}
           chosen={draft.dalil}
           currentAyah={draft.ayah}
+          translation={draft.translation}
           onChange={dalil => update({ dalil })}
           onSelectAyah={ayah => {
+            if (!ayah) { update({ ayah: null, translation: '' }); return; }
             const same = draft.ayah?.surah === ayah.surah && draft.ayah?.from === ayah.from && draft.ayah?.verses.length === ayah.verses.length;
             update({ ayah, ...(same ? {} : { translation: '' }) });
-            setSurah(ayah.surah); setFrom(String(ayah.from)); setTo(String(ayah.from + ayah.verses.length - 1)); setAyahError('');
           }}
+          onTranslationChange={translation => update({ translation })}
           readBook={readBook}
         />
-      </div>
-
-      <div className={card}>
-        <h2 className="text-lg font-bold">Ayat Al-Qur’an{nikah ? ' tambahan (opsional)' : ''}</h2>
-        {nikah && <p className="text-sm opacity-70">QS 3:102, 4:1, dan 33:70–71 otomatis masuk naskah. Pilih ayat tambahan bila perlu, misalnya QS Ar-Rum: 21; ayat ini wajib dipilih bila ingin menyusun dengan AI.</p>}
-        {fixedError && needsFixed && <p role="alert" className="text-sm text-red-600">Ayat khutbah nikah belum dapat dimuat. <button type="button" className="font-semibold underline" onClick={() => setFixedAttempt(n => n + 1)}>Coba lagi</button></p>}
-        <div className="grid grid-cols-2 sm:grid-cols-[1fr_7rem_7rem] gap-3">
-          <label className="col-span-2 sm:col-span-1 text-sm font-semibold">Surah
-            <select className={`${field} mt-1 font-normal`} value={surah} onChange={e => { setSurah(Number(e.target.value)); setFrom('1'); setTo('1'); setAyahError(''); }}>
-              {surahMetadata.map(item => <option key={item.id} value={item.id}>{item.id}. {item.latin}</option>)}
-            </select>
-          </label>
-          <label className="text-sm font-semibold">Dari ayat
-            <input type="number" inputMode="numeric" min={1} className={`${field} mt-1 font-normal`} value={from} onChange={e => { setFrom(e.target.value); setTo(e.target.value); }} />
-          </label>
-          <label className="text-sm font-semibold">Sampai ayat
-            <input type="number" inputMode="numeric" min={1} className={`${field} mt-1 font-normal`} value={to} onChange={e => setTo(e.target.value)} />
-          </label>
-        </div>
-        <button type="button" onClick={addAyah} disabled={loading} className="rounded-xl bg-[var(--app-primary)] text-white px-5 py-2.5 font-semibold disabled:opacity-50">
-          {loading ? 'Memuat ayat…' : draft.ayah ? 'Ganti ayat' : 'Pakai ayat ini'}
-        </button>
-        {ayahError && <p role="alert" className="text-sm text-red-600">{ayahError}</p>}
-        {draft.ayah && <>
-          <p dir="rtl" lang="ar" className="text-2xl leading-loose" style={{ fontFamily: 'var(--arabic-font)' }}>{ayahText(draft.ayah)}</p>
-          <p className="text-sm opacity-70">{ayahLabel(draft.ayah)}</p>
-          <label className="block text-sm font-semibold">Terjemahan (opsional, salin dari terjemahan yang Anda percayai)
-            <textarea className={`${field} mt-1 font-normal`} rows={3} maxLength={30000} value={draft.translation} onChange={e => update({ translation: e.target.value })} />
-          </label>
-        </>}
       </div>
 
       <div className={card}>
@@ -145,9 +102,6 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
         <label className="block text-sm font-semibold">{nikah ? 'Isi khutbah nikah' : 'Isi khutbah pertama'}
           <textarea className={`${field} mt-1 font-normal`} rows={10} maxLength={30000} value={draft.first} onChange={e => update({ first: e.target.value })} />
         </label>
-        {!nikah && <label className="block text-sm font-semibold">Isi khutbah kedua (opsional)
-          <textarea className={`${field} mt-1 font-normal`} rows={4} maxLength={30000} value={draft.second} onChange={e => update({ second: e.target.value })} />
-        </label>}
         <p className="text-sm opacity-70">{estimate.words} kata, sekitar {estimate.minutes} menit. Target {draft.minutes} menit: ±{estimate.target} kata.</p>
         {!saved && <p role="alert" className="text-sm text-red-600">Draf tidak dapat disimpan di browser ini. Salin naskah sebelum menutup halaman.</p>}
       </div>
@@ -180,8 +134,7 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
       <div className={card}>
         <KhutbahSaved draft={draft} loggedIn={loggedIn} onSaved={savedId => update({ savedId })}
           onLoad={loaded => {
-            setDraft(loaded); setAyahError('');
-            if (loaded.ayah) { setSurah(loaded.ayah.surah); setFrom(String(loaded.ayah.from)); setTo(String(loaded.ayah.from + loaded.ayah.verses.length - 1)); }
+            setDraft(loaded);
           }} />
       </div>
     </section>

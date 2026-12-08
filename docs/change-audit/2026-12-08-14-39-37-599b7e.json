@@ -1,0 +1,1242 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-08 14:39:37 +07:00",
+  "title": "Buat Khutbah: hapus pemilih ayat manual dan isi Indonesia khutbah kedua",
+  "baseCommit": "dfa197371a4e64328eca761183096a4c61e9c68d",
+  "checks": "25/25 tes khutbah lulus; tsc --noEmit lulus; npm run build sukses",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "dist/assets/index.dev-DokwOZE7.js",
+      "status": "added",
+      "lastFileModifiedAt": "2026-12-08 14:39:29 +07:00",
+      "stagedSha256": "67dae7dc4d0290b7c44340273e62fb77f3f8e5f48e39b1a3b2792abfc22e6b05",
+      "diffSha256": "304877fab16be73f8dd23e84b9f48ac670a9b64d032fa3a484d78767b6bdaaeb",
+      "symbols": [
+        "t",
+        "n",
+        "m",
+        "v",
+        "which",
+        "y",
+        "b",
+        "C",
+        "E",
+        "D",
+        "O",
+        "k",
+        "j",
+        "M",
+        "N",
+        "P",
+        "F",
+        "r",
+        "o",
+        "c",
+        "lt",
+        "dt",
+        "ft",
+        "Ct",
+        "wt",
+        "Dt",
+        "Ot",
+        "kt",
+        "At",
+        "Nt",
+        "i",
+        "x",
+        "a",
+        "s",
+        "l",
+        "d",
+        "p",
+        "B",
+        "V",
+        "H",
+        "re",
+        "W",
+        "G",
+        "K",
+        "Y",
+        "ae",
+        "oe",
+        "se",
+        "we",
+        "De",
+        "je",
+        "Me",
+        "Ne",
+        "Pe",
+        "Fe",
+        "Ie",
+        "Le",
+        "Re",
+        "ze",
+        "Be",
+        "Ve",
+        "He",
+        "Ue",
+        "We",
+        "Ge",
+        "tt",
+        "nt",
+        "rt",
+        "it",
+        "at",
+        "ot",
+        "ut",
+        "pt",
+        "mt",
+        "ht",
+        "gt",
+        "_t",
+        "vt",
+        "yt",
+        "bt",
+        "xt",
+        "St",
+        "Tt",
+        "Et",
+        "jt",
+        "Pt",
+        "It",
+        "zt",
+        "Bt",
+        "Ht",
+        "Gt",
+        "qt",
+        "Jt",
+        "tn",
+        "nn",
+        "rn",
+        "an",
+        "on",
+        "wn",
+        "Tn",
+        "zn",
+        "Bn",
+        "Vn",
+        "Hn",
+        "Wn",
+        "Gn",
+        "qn",
+        "Jn",
+        "Yn",
+        "er",
+        "tr",
+        "nr",
+        "rr",
+        "ir",
+        "ar",
+        "or",
+        "cr",
+        "lr",
+        "ur",
+        "dr",
+        "fr",
+        "pr",
+        "yr",
+        "br",
+        "wr",
+        "Pr",
+        "zr",
+        "Br",
+        "Vr",
+        "Hr",
+        "Ur",
+        "Wr",
+        "Kr",
+        "qr",
+        "Jr",
+        "Yr",
+        "Xr",
+        "Zr",
+        "Qr",
+        "ei",
+        "ti",
+        "ri",
+        "pi",
+        "mi",
+        "hi",
+        "gi",
+        "_i",
+        "wi",
+        "Ti",
+        "Ei",
+        "Di",
+        "Oi",
+        "ki",
+        "Ai",
+        "Pi",
+        "Fi",
+        "Ii",
+        "Li",
+        "Ri",
+        "zi",
+        "Bi",
+        "Vi",
+        "Hi",
+        "Ui",
+        "Ji",
+        "Yi",
+        "ea",
+        "ta",
+        "na",
+        "aa",
+        "oa",
+        "sa",
+        "fa",
+        "pa",
+        "ma",
+        "ga",
+        "_a",
+        "ba",
+        "xa",
+        "Sa",
+        "Ca",
+        "u",
+        "f",
+        "h",
+        "Da",
+        "Oa",
+        "ka",
+        "Aa",
+        "ja",
+        "Ma",
+        "Pa",
+        "Fa",
+        "Ia",
+        "La",
+        "Ba",
+        "Va",
+        "Ha",
+        "Ga",
+        "Ka",
+        "qa",
+        "Ja",
+        "Ya",
+        "Za",
+        "lo",
+        "uo",
+        "fo",
+        "po",
+        "mo",
+        "ho",
+        "go",
+        "_o",
+        "vo",
+        "yo",
+        "bo",
+        "xo",
+        "So",
+        "Co",
+        "wo",
+        "To",
+        "Eo",
+        "Do",
+        "Oo",
+        "ko",
+        "Ao",
+        "jo",
+        "Mo",
+        "No",
+        "Po",
+        "Fo",
+        "Io",
+        "Lo",
+        "Ro",
+        "zo",
+        "Bo",
+        "Vo",
+        "Ho",
+        "Uo",
+        "Wo",
+        "Go",
+        "Ko",
+        "qo",
+        "Jo",
+        "Yo",
+        "Xo",
+        "Zo",
+        "Qo",
+        "es",
+        "ts",
+        "ns",
+        "rs",
+        "is",
+        "as",
+        "os",
+        "ss",
+        "cs",
+        "ls",
+        "us",
+        "ds",
+        "fs",
+        "ps",
+        "ms",
+        "hs",
+        "gs",
+        "_s",
+        "vs",
+        "ys",
+        "bs",
+        "xs",
+        "Ss",
+        "Cs",
+        "ws",
+        "Ts",
+        "Es",
+        "Ds",
+        "Ms",
+        "Ps",
+        "Fs",
+        "Is",
+        "Ls",
+        "Rs",
+        "zs",
+        "Bs",
+        "Vs",
+        "Hs",
+        "Us",
+        "Ws",
+        "Gs",
+        "Js",
+        "Ys",
+        "Xs",
+        "Zs",
+        "Qs",
+        "ec",
+        "tc",
+        "nc",
+        "rc",
+        "ic",
+        "ac",
+        "oc",
+        "sc",
+        "cc",
+        "uc",
+        "dc",
+        "fc",
+        "pc",
+        "mc",
+        "hc",
+        "gc",
+        "_c",
+        "vc",
+        "yc",
+        "bc",
+        "xc",
+        "Sc",
+        "Cc",
+        "wc",
+        "Tc",
+        "Ec",
+        "Dc",
+        "Oc",
+        "kc",
+        "Ac",
+        "jc",
+        "Mc",
+        "Nc",
+        "Pc",
+        "Fc",
+        "Ic",
+        "Lc",
+        "Rc",
+        "zc",
+        "Bc",
+        "Vc",
+        "Hc",
+        "Uc",
+        "Wc",
+        "Xc",
+        "Zc",
+        "Qc",
+        "tl",
+        "nl",
+        "rl",
+        "il",
+        "al",
+        "ol",
+        "sl",
+        "ll",
+        "ul",
+        "dl",
+        "fl",
+        "pl",
+        "ml",
+        "hl",
+        "gl",
+        "_l",
+        "vl",
+        "yl",
+        "bl",
+        "Sl",
+        "Cl",
+        "wl",
+        "Tl",
+        "El",
+        "Dl",
+        "Ol",
+        "uu",
+        "du",
+        "fu",
+        "pu",
+        "mu",
+        "hu",
+        "gu",
+        "_u",
+        "vu",
+        "yu",
+        "bu",
+        "xu",
+        "Su",
+        "Cu",
+        "wu",
+        "Tu",
+        "Eu",
+        "Du",
+        "Ou",
+        "ku",
+        "Au",
+        "ju",
+        "Mu",
+        "Nu",
+        "Pu",
+        "Fu",
+        "Iu",
+        "Lu",
+        "Ru",
+        "zu",
+        "Bu",
+        "Vu",
+        "Hu",
+        "Uu",
+        "Wu",
+        "Gu",
+        "Ku",
+        "qu",
+        "Ju",
+        "td",
+        "nd",
+        "rd",
+        "id",
+        "ad",
+        "od",
+        "sd",
+        "cd",
+        "ld",
+        "ud",
+        "dd",
+        "fd",
+        "_d",
+        "vd",
+        "yd",
+        "xd",
+        "Sd",
+        "Cd",
+        "wd",
+        "Td",
+        "Ed",
+        "Dd",
+        "Ad",
+        "jd",
+        "Md",
+        "Nd",
+        "Pd",
+        "Fd",
+        "Id",
+        "Ld",
+        "Bd",
+        "Vd",
+        "Hd",
+        "Ud",
+        "Gd",
+        "Xd",
+        "Zd",
+        "Qd",
+        "ef",
+        "tf",
+        "nf",
+        "rf",
+        "af",
+        "of",
+        "sf",
+        "cf",
+        "uf",
+        "df",
+        "ff",
+        "pf",
+        "gf",
+        "vf",
+        "yf",
+        "xf",
+        "Sf",
+        "Cf",
+        "wf",
+        "Tf",
+        "Ef",
+        "Df",
+        "Of",
+        "kf",
+        "Af",
+        "jf",
+        "Mf",
+        "Nf",
+        "Pf",
+        "Ff",
+        "If",
+        "Lf",
+        "Rf",
+        "zf",
+        "Vf",
+        "Hf",
+        "Uf",
+        "Wf",
+        "Gf",
+        "qf",
+        "Jf",
+        "Xf",
+        "Zf",
+        "ep",
+        "tp",
+        "np",
+        "rp",
+        "ip",
+        "ap",
+        "op",
+        "cp",
+        "lp",
+        "up",
+        "dp",
+        "pp",
+        "mp",
+        "Cp",
+        "wp",
+        "Tp",
+        "Ep",
+        "Dp",
+        "Op",
+        "kp",
+        "Ap",
+        "Mp",
+        "Np",
+        "Pp",
+        "e",
+        "Fp",
+        "Ip",
+        "Ut",
+        "Wt",
+        "Xt",
+        "Zt",
+        "Qt",
+        "cn",
+        "fn",
+        "pn",
+        "mn",
+        "hn",
+        "gn",
+        "_n",
+        "xn",
+        "Sn",
+        "Dn",
+        "jn",
+        "Nn",
+        "Pn",
+        "Ln",
+        "Rn",
+        "sr",
+        "gr",
+        "_r",
+        "vr",
+        "_",
+        "Er",
+        "Or",
+        "kr",
+        "Ar",
+        "Nr",
+        "Lr",
+        "oi",
+        "li",
+        "ui",
+        "fi",
+        "yi",
+        "xi",
+        "Si",
+        "Ci",
+        "Mi",
+        "Ni",
+        "Ki",
+        "Xi",
+        "ra",
+        "ha",
+        "wa",
+        "Ta",
+        "Na",
+        "Ra",
+        "za",
+        "extends",
+        "Ua",
+        "Xa",
+        "Qa",
+        "eo",
+        "to",
+        "no",
+        "ro",
+        "io",
+        "oo",
+        "so",
+        "co",
+        "Os",
+        "ks",
+        "Ns",
+        "qs",
+        "lc"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 31
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "dist/index.dev.html",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-08 14:39:29 +07:00",
+      "stagedSha256": "0e9401d0b43f6cfe4dd13031af8d118294ca17ee2e6bc93e274cb25b6964c605",
+      "diffSha256": "2560c4fb4e092026c82f65e961c8a382fc0563adb418d050acbb951ad66db781",
+      "symbols": [],
+      "hunks": [
+        {
+          "before": {
+            "line": 63,
+            "count": 1
+          },
+          "after": {
+            "line": 63,
+            "count": 1
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "server/khutbah-compose.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-08 14:38:34 +07:00",
+      "stagedSha256": "0430606b119225536d205f4d7239eae1a0c120526f8b68caf54aaace70b05a6a",
+      "diffSha256": "8eb4314d8ca49cf1ae09e6bd70e9e6944c7d057d01953e840ca245b67e302d74",
+      "symbols": [
+        "TYPES",
+        "MINUTES",
+        "LENGTHS",
+        "NIKAH_LENGTHS",
+        "ARABIC",
+        "composeSchema",
+        "composeReviewSchema",
+        "COMPOSE_SYSTEM",
+        "REVIEW_SYSTEM",
+        "fault",
+        "invalid",
+        "composeMaterial",
+        "theme",
+        "type",
+        "length",
+        "verses",
+        "chosen",
+        "dalil",
+        "composePrompt",
+        "nikah",
+        "words",
+        "kind",
+        "readComposition",
+        "fields",
+        "clean",
+        "unrelated",
+        "readReview",
+        "data",
+        "registerKhutbahCompose",
+        "limits",
+        "reject",
+        "busy",
+        "db",
+        "now",
+        "entry",
+        "controller",
+        "heartbeat",
+        "finish",
+        "remaining",
+        "assertReady",
+        "written",
+        "reviewed",
+        "verdict"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 11,
+            "count": 1
+          },
+          "after": {
+            "line": 11,
+            "count": 1
+          },
+          "section": "const ARABIC=/[؀-ۿݐ-ݿࢠ-ࣿﭐ-ﷹﹰ-ﻼ]/u;"
+        },
+        {
+          "before": {
+            "line": 13,
+            "count": 1
+          },
+          "after": {
+            "line": 13,
+            "count": 1
+          },
+          "section": "export const composeReviewSchema={type:'OBJECT',properties:{faithful:{type:'BOOL"
+        },
+        {
+          "before": {
+            "line": 44,
+            "count": 1
+          },
+          "after": {
+            "line": 44,
+            "count": 1
+          },
+          "section": "export function composePrompt({type,theme,length,minutes,ayah,dalil},correction="
+        },
+        {
+          "before": {
+            "line": 49,
+            "count": 1
+          },
+          "after": {
+            "line": 49,
+            "count": 1
+          },
+          "section": "export function composePrompt({type,theme,length,minutes,ayah,dalil},correction="
+        },
+        {
+          "before": {
+            "line": 51,
+            "count": 2
+          },
+          "after": {
+            "line": 51,
+            "count": 1
+          },
+          "section": "export function readComposition(text,dalilCount,needSecond=true) {"
+        },
+        {
+          "before": {
+            "line": 57,
+            "count": 1
+          },
+          "after": {
+            "line": 56,
+            "count": 1
+          },
+          "section": "export function readComposition(text,dalilCount,needSecond=true) {"
+        },
+        {
+          "before": {
+            "line": 103,
+            "count": 1
+          },
+          "after": {
+            "line": 102,
+            "count": 1
+          },
+          "section": "export function registerKhutbahCompose(app,{getDb,hasAdditional,isMaintenance=()"
+        }
+      ]
+    },
+    {
+      "file": "server/khutbah-compose.test.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-08 14:39:06 +07:00",
+      "stagedSha256": "45b0314670fffa3742fc95b70080e9ae1e657f73b2cd21ab48cd2a38091e5cd0",
+      "diffSha256": "c1e2362d5e6b23bdbad062c6b549ab6dd4643705e466d16c5ce8251aa18c3d28",
+      "symbols": [
+        "AYAH",
+        "DALIL",
+        "BLOCKED",
+        "good",
+        "reply",
+        "request_",
+        "setup",
+        "dir",
+        "configPath",
+        "db",
+        "prompts",
+        "fetchImpl",
+        "body",
+        "list",
+        "app",
+        "server",
+        "send",
+        "r",
+        "anonymous",
+        "blocked",
+        "retried",
+        "refused"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 86,
+            "count": 2
+          },
+          "after": {
+            "line": 86,
+            "count": 2
+          },
+          "section": "test('composition parsing rejects incomplete output',()=>{"
+        }
+      ]
+    },
+    {
+      "file": "server/khutbah.test.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-08 14:39:06 +07:00",
+      "stagedSha256": "179bbdc1b6be32c8c0b8e44d5ef441527a638dd6d940e1315d1c93b93fef37b4",
+      "diffSha256": "ada320e6a676af6d42240f072b50213423a823b714be72f151fe7ccc1949080d",
+      "symbols": [
+        "rukun",
+        "ayah",
+        "memory",
+        "draft",
+        "text",
+        "verses",
+        "store",
+        "tampered",
+        "item",
+        "result",
+        "filled",
+        "changed",
+        "base",
+        "takbir",
+        "sections",
+        "fixed",
+        "wedding",
+        "html"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 18,
+            "count": 2
+          },
+          "after": {
+            "line": 18,
+            "count": 2
+          },
+          "section": "test('every khutbah keeps its pillars in order, whatever the user typed',()=>{"
+        }
+      ]
+    },
+    {
+      "file": "src/components/Khutbah.tsx",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-08 14:39:01 +07:00",
+      "stagedSha256": "fd7d1b34a5c5d7bb30dd2a88299779292a42cd68c86a521c1f4cf1599c2b1323",
+      "diffSha256": "60ccc68859f07608ea1a17f4f4b89e9362f45089082ab51ccce77c1ea78fec0f",
+      "symbols": [
+        "field",
+        "card",
+        "storage",
+        "Khutbah",
+        "update",
+        "nikah",
+        "needsFixed",
+        "response",
+        "verses",
+        "copy",
+        "reset",
+        "estimate",
+        "missing",
+        "same"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 10,
+            "count": 1
+          },
+          "after": {
+            "line": 10,
+            "count": 1
+          },
+          "section": "import {"
+        },
+        {
+          "before": {
+            "line": 26,
+            "count": 5
+          },
+          "after": {
+            "line": 25,
+            "count": 0
+          },
+          "section": "export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num"
+        },
+        {
+          "before": {
+            "line": 53,
+            "count": 12
+          },
+          "after": {
+            "line": 47,
+            "count": 0
+          },
+          "section": "export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num"
+        },
+        {
+          "before": {
+            "line": 71,
+            "count": 1
+          },
+          "after": {
+            "line": 54,
+            "count": 1
+          },
+          "section": "export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num"
+        },
+        {
+          "before": {
+            "line": 95,
+            "count": 0
+          },
+          "after": {
+            "line": 79,
+            "count": 2
+          },
+          "section": "export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num"
+        },
+        {
+          "before": {
+            "line": 99,
+            "count": 0
+          },
+          "after": {
+            "line": 85,
+            "count": 1
+          },
+          "section": "export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num"
+        },
+        {
+          "before": {
+            "line": 101,
+            "count": 0
+          },
+          "after": {
+            "line": 88,
+            "count": 1
+          },
+          "section": "export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num"
+        },
+        {
+          "before": {
+            "line": 104,
+            "count": 1
+          },
+          "after": {
+            "line": 90,
+            "count": 0
+          },
+          "section": "export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num"
+        },
+        {
+          "before": {
+            "line": 105,
+            "count": 0
+          },
+          "after": {
+            "line": 92,
+            "count": 1
+          },
+          "section": "export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num"
+        },
+        {
+          "before": {
+            "line": 110,
+            "count": 30
+          },
+          "after": {
+            "line": 96,
+            "count": 0
+          },
+          "section": "export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num"
+        },
+        {
+          "before": {
+            "line": 148,
+            "count": 3
+          },
+          "after": {
+            "line": 104,
+            "count": 0
+          },
+          "section": "export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num"
+        },
+        {
+          "before": {
+            "line": 183,
+            "count": 2
+          },
+          "after": {
+            "line": 137,
+            "count": 1
+          },
+          "section": "export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num"
+        }
+      ]
+    },
+    {
+      "file": "src/components/KhutbahCompose.tsx",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-08 14:39:01 +07:00",
+      "stagedSha256": "513795d26f1a5ccd20ec595820f1436ca81fae391d664ba2bfd054b798883f27",
+      "diffSha256": "3dfdaa47bab07ceff136c0231b54df916c82958abf541d6b5eab6e33a3ddc806",
+      "symbols": [
+        "field",
+        "KhutbahCompose",
+        "request",
+        "body",
+        "compose",
+        "controller",
+        "timer",
+        "sent",
+        "response",
+        "data"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 28,
+            "count": 1
+          },
+          "after": {
+            "line": 28,
+            "count": 1
+          },
+          "section": "export default function KhutbahCompose({ draft, loggedIn, onChange, onResult }:"
+        }
+      ]
+    },
+    {
+      "file": "src/components/KhutbahDalilPicker.tsx",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-08 14:39:01 +07:00",
+      "stagedSha256": "e37420a0bb523284f65473b05774bc6bd11279b891a1bf3ba5afcf7684da62f6",
+      "diffSha256": "1a5392acf7c51b2da66da16d7a656cb2a840c50ddcd189bdef66df0fd9586817",
+      "symbols": [
+        "arabic",
+        "KhutbahDalilPicker",
+        "request",
+        "search",
+        "controller",
+        "timer",
+        "response",
+        "data",
+        "selected",
+        "full",
+        "open",
+        "group",
+        "item",
+        "checked",
+        "active"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 12,
+            "count": 1
+          },
+          "after": {
+            "line": 12,
+            "count": 1
+          },
+          "section": "const arabic = { fontFamily: 'var(--arabic-font)' };"
+        },
+        {
+          "before": {
+            "line": 15,
+            "count": 0
+          },
+          "after": {
+            "line": 16,
+            "count": 1
+          },
+          "section": "export default function KhutbahDalilPicker({ theme, chosen, currentAyah, onChang"
+        },
+        {
+          "before": {
+            "line": 17,
+            "count": 1
+          },
+          "after": {
+            "line": 18,
+            "count": 2
+          },
+          "section": "export default function KhutbahDalilPicker({ theme, chosen, currentAyah, onChang"
+        },
+        {
+          "before": {
+            "line": 78,
+            "count": 2
+          },
+          "after": {
+            "line": 80,
+            "count": 2
+          },
+          "section": "export default function KhutbahDalilPicker({ theme, chosen, currentAyah, onChang"
+        },
+        {
+          "before": {
+            "line": 81,
+            "count": 1
+          },
+          "after": {
+            "line": 83,
+            "count": 1
+          },
+          "section": "export default function KhutbahDalilPicker({ theme, chosen, currentAyah, onChang"
+        },
+        {
+          "before": {
+            "line": 85,
+            "count": 0
+          },
+          "after": {
+            "line": 88,
+            "count": 13
+          },
+          "section": "export default function KhutbahDalilPicker({ theme, chosen, currentAyah, onChang"
+        },
+        {
+          "before": {
+            "line": 108,
+            "count": 1
+          },
+          "after": {
+            "line": 123,
+            "count": 1
+          },
+          "section": "export default function KhutbahDalilPicker({ theme, chosen, currentAyah, onChang"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/khutbah.ts",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-08 14:38:34 +07:00",
+      "stagedSha256": "77f4ab78f629200ed994b8068f7b2b6e6ec151e00600541f27c43991f950c52d",
+      "diffSha256": "93cf97063fdec0a6473127d3419ea62c002eb6a49ef0df7e7902c2f7954752f8",
+      "symbols": [
+        "KHUTBAH_STORAGE_KEY",
+        "KHUTBAH_MINUTES",
+        "KHUTBAH_MAX_VERSES",
+        "KHUTBAH_MAX_DALIL",
+        "WORDS_PER_MINUTE",
+        "THEME_LIMIT",
+        "AYAH_INTRO",
+        "takbir",
+        "khutbahName",
+        "emptyKhutbah",
+        "arabicDigits",
+        "ayahText",
+        "ayahLabel",
+        "last",
+        "pickVerses",
+        "picked",
+        "dalilKey",
+        "dalilLabel",
+        "toggleDalil",
+        "rest",
+        "body",
+        "quoted",
+        "buildKhutbah",
+        "nikah",
+        "dalil",
+        "opening",
+        "verses",
+        "blocks",
+        "eid",
+        "khutbahDocument",
+        "escapeHtml",
+        "khutbahPrintHtml",
+        "khutbahText",
+        "sections",
+        "missingParts",
+        "wordEstimate",
+        "words",
+        "composeRequest",
+        "applyComposition",
+        "sameAyah",
+        "translations",
+        "text",
+        "readAyah",
+        "reference",
+        "readDalil",
+        "loadKhutbah",
+        "saved",
+        "saveKhutbah"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 20,
+            "count": 1
+          },
+          "after": {
+            "line": 20,
+            "count": 1
+          },
+          "section": "export interface KhutbahDalil {"
+        },
+        {
+          "before": {
+            "line": 134,
+            "count": 1
+          },
+          "after": {
+            "line": 134,
+            "count": 1
+          },
+          "section": "export function buildKhutbah(draft: KhutbahDraft): KhutbahSection[] {"
+        },
+        {
+          "before": {
+            "line": 172,
+            "count": 1
+          },
+          "after": {
+            "line": 172,
+            "count": 1
+          },
+          "section": "export function wordEstimate(draft: KhutbahDraft) {"
+        },
+        {
+          "before": {
+            "line": 193,
+            "count": 2
+          },
+          "after": {
+            "line": 193,
+            "count": 1
+          },
+          "section": "export function applyComposition(current: KhutbahDraft, sent: KhutbahDraft, resu"
+        }
+      ]
+    }
+  ]
+}

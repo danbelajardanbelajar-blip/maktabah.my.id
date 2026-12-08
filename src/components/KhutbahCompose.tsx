@@ -25,7 +25,7 @@ export default function KhutbahCompose({ draft, loggedIn, onChange, onResult }: 
 
   const compose = async () => {
     if (!body) return;
-    if ((draft.first.trim() || draft.second.trim()) && !window.confirm('Isi khutbah yang sudah ada akan diganti dengan susunan AI. Lanjutkan?')) return;
+    if (draft.first.trim() && !window.confirm('Isi khutbah yang sudah ada akan diganti dengan susunan AI. Lanjutkan?')) return;
     const controller = new AbortController();
     request.current = controller;
     const timer = setTimeout(() => controller.abort(), 95000);

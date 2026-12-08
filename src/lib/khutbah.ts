@@ -17,7 +17,7 @@ export interface KhutbahDalil {
   text: string;
   translation?: string;
 }
-export interface KhutbahComposition { ayahTranslation: string; dalilTranslations: string[]; unrelatedDalil?: number[]; first: string; second: string }
+export interface KhutbahComposition { ayahTranslation: string; dalilTranslations: string[]; unrelatedDalil?: number[]; first: string; second?: string }
 export type KhutbahType = 'jumat' | 'fitri' | 'adha' | 'nikah';
 export type KhutbahLength = 'ringkas' | 'sedang' | 'panjang';
 export const KHUTBAH_TYPES: Record<KhutbahType, string> = { jumat: 'Jumat', fitri: 'Idul Fitri', adha: 'Idul Adha', nikah: 'Nikah' };
@@ -131,7 +131,7 @@ export function buildKhutbah(draft: KhutbahDraft): KhutbahSection[] {
   const eid = draft.type !== 'jumat';
   return [
     { title: 'Khutbah Pertama', blocks: [...(eid ? [takbir(9)] : []), ...FIRST_OPENING, ...ayah, ...dalil, body(draft.first, '[Isi khutbah pertama belum ditulis]'), FIRST_CLOSING] },
-    { title: 'Khutbah Kedua', blocks: [...(eid ? [takbir(7)] : []), ...SECOND_OPENING, body(draft.second, '[Isi khutbah kedua belum ditulis]'), ...SECOND_CLOSING] },
+    { title: 'Khutbah Kedua', blocks: [...(eid ? [takbir(7)] : []), ...SECOND_OPENING, ...SECOND_CLOSING] },
   ];
 }
 
@@ -169,7 +169,7 @@ export function missingParts(draft: KhutbahDraft) {
 
 /** Indonesian words the khatib wrote, compared with the room the chosen duration leaves for them. */
 export function wordEstimate(draft: KhutbahDraft) {
-  const words = [draft.translation, ...draft.dalil.map(item => item.translation || ''), draft.first, draft.type === 'nikah' ? '' : draft.second].join(' ').split(/\s+/).filter(Boolean).length;
+  const words = [draft.translation, ...draft.dalil.map(item => item.translation || ''), draft.first].join(' ').split(/\s+/).filter(Boolean).length;
   return { words, minutes: Math.round(words / WORDS_PER_MINUTE), target: draft.minutes * WORDS_PER_MINUTE };
 }
 
@@ -190,8 +190,7 @@ export function applyComposition(current: KhutbahDraft, sent: KhutbahDraft, resu
     translation: current.translation.trim() || !sameAyah ? current.translation : result.ayahTranslation,
     dalil: current.dalil.map(item => translations.has(dalilKey(item)) ? { ...item, translation: translations.get(dalilKey(item)) } : item),
     first: result.first,
-    // A wedding khutbah returns none; keep what was written for another type.
-    second: result.second || current.second,
+    second: '',
   };
 }
 

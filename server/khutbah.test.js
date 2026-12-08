@@ -15,8 +15,8 @@ test('every khutbah keeps its pillars in order, whatever the user typed',()=>{
     ['Hamdalah','Shalawat','Wasiat takwa','Doa untuk kaum mukminin'],
   ]);
   const text=khutbahText(draft);
-  for(const part of ['Khutbah Jumat: Amanah','اتَّقُوا اللَّهَ ﴿١٠٢﴾',"QS. Ali 'Imran [3]: 102",'Isi pertama','Isi kedua','Bertakwalah'])assert.ok(text.includes(part),part);
-  assert.ok(!text.includes('belum'));assert.deepEqual(missingParts(draft),[]);
+  for(const part of ['Khutbah Jumat: Amanah','اتَّقُوا اللَّهَ ﴿١٠٢﴾',"QS. Ali 'Imran [3]: 102",'Isi pertama','Bertakwalah'])assert.ok(text.includes(part),part);
+  assert.ok(!text.includes('Isi kedua')&&!text.includes('belum'));assert.deepEqual(missingParts(draft),[]);
 });
 test('an incomplete draft is marked instead of being filled in',()=>{
   const draft=emptyKhutbah();

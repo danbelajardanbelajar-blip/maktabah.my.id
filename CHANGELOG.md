@@ -5322,3 +5322,49 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-08-14-35-02-c4193f.
 | 2026-12-08 14:32:54 +07:00 | `src/lib/khutbah.ts` | 76–76 | 79–79 | export const khutbahName = (draft: Pick<KhutbahDraft, 'type'>) => `Khutbah ${KHU | modified |
 | 2026-12-08 14:32:54 +07:00 | `src/lib/khutbah.ts` | 177–177 | 180–180 | export function composeRequest(draft: KhutbahDraft) { | modified |
 | 2026-12-08 14:32:54 +07:00 | `src/lib/khutbah.ts` | — | 222–222 | export function loadKhutbah(storage: Pick<Storage, 'getItem'>): KhutbahDraft { | modified |
+
+## [2026-12-08 14:39:37 +07:00] — Buat Khutbah: hapus pemilih ayat manual dan isi Indonesia khutbah kedua
+
+Waktu pencatatan: **2026-12-08 14:39:37 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `dfa1973`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: 25/25 tes khutbah lulus; tsc --noEmit lulus; npm run build sukses
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-08-14-39-37-599b7e.json](docs/change-audit/2026-12-08-14-39-37-599b7e.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-08 14:39:29 +07:00 | `dist/assets/index.dev-DokwOZE7.js` | — | 1–31 | t, n, m, v, which, y, b, C | added |
+| 2026-12-08 14:39:29 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-08 14:38:34 +07:00 | `server/khutbah-compose.js` | 11–11 | 11–11 | const ARABIC=/[؀-ۿݐ-ݿࢠ-ࣿﭐ-ﷹﹰ-ﻼ]/u; | modified |
+| 2026-12-08 14:38:34 +07:00 | `server/khutbah-compose.js` | 13–13 | 13–13 | export const composeReviewSchema={type:'OBJECT',properties:{faithful:{type:'BOOL | modified |
+| 2026-12-08 14:38:34 +07:00 | `server/khutbah-compose.js` | 44–44 | 44–44 | export function composePrompt({type,theme,length,minutes,ayah,dalil},correction= | modified |
+| 2026-12-08 14:38:34 +07:00 | `server/khutbah-compose.js` | 49–49 | 49–49 | export function composePrompt({type,theme,length,minutes,ayah,dalil},correction= | modified |
+| 2026-12-08 14:38:34 +07:00 | `server/khutbah-compose.js` | 51–52 | 51–51 | export function readComposition(text,dalilCount,needSecond=true) { | modified |
+| 2026-12-08 14:38:34 +07:00 | `server/khutbah-compose.js` | 57–57 | 56–56 | export function readComposition(text,dalilCount,needSecond=true) { | modified |
+| 2026-12-08 14:38:34 +07:00 | `server/khutbah-compose.js` | 103–103 | 102–102 | export function registerKhutbahCompose(app,{getDb,hasAdditional,isMaintenance=() | modified |
+| 2026-12-08 14:39:06 +07:00 | `server/khutbah-compose.test.js` | 86–87 | 86–87 | test('composition parsing rejects incomplete output',()=>{ | modified |
+| 2026-12-08 14:39:06 +07:00 | `server/khutbah.test.js` | 18–19 | 18–19 | test('every khutbah keeps its pillars in order, whatever the user typed',()=>{ | modified |
+| 2026-12-08 14:39:01 +07:00 | `src/components/Khutbah.tsx` | 10–10 | 10–10 | import { | modified |
+| 2026-12-08 14:39:01 +07:00 | `src/components/Khutbah.tsx` | 26–30 | — | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 14:39:01 +07:00 | `src/components/Khutbah.tsx` | 53–64 | — | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 14:39:01 +07:00 | `src/components/Khutbah.tsx` | 71–71 | 54–54 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 14:39:01 +07:00 | `src/components/Khutbah.tsx` | — | 79–80 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 14:39:01 +07:00 | `src/components/Khutbah.tsx` | — | 85–85 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 14:39:01 +07:00 | `src/components/Khutbah.tsx` | — | 88–88 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 14:39:01 +07:00 | `src/components/Khutbah.tsx` | 104–104 | — | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 14:39:01 +07:00 | `src/components/Khutbah.tsx` | — | 92–92 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 14:39:01 +07:00 | `src/components/Khutbah.tsx` | 110–139 | — | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 14:39:01 +07:00 | `src/components/Khutbah.tsx` | 148–150 | — | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 14:39:01 +07:00 | `src/components/Khutbah.tsx` | 183–184 | 137–137 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 14:39:01 +07:00 | `src/components/KhutbahCompose.tsx` | 28–28 | 28–28 | export default function KhutbahCompose({ draft, loggedIn, onChange, onResult }: | modified |
+| 2026-12-08 14:39:01 +07:00 | `src/components/KhutbahDalilPicker.tsx` | 12–12 | 12–12 | const arabic = { fontFamily: 'var(--arabic-font)' }; | modified |
+| 2026-12-08 14:39:01 +07:00 | `src/components/KhutbahDalilPicker.tsx` | — | 16–16 | export default function KhutbahDalilPicker({ theme, chosen, currentAyah, onChang | modified |
+| 2026-12-08 14:39:01 +07:00 | `src/components/KhutbahDalilPicker.tsx` | 17–17 | 18–19 | export default function KhutbahDalilPicker({ theme, chosen, currentAyah, onChang | modified |
+| 2026-12-08 14:39:01 +07:00 | `src/components/KhutbahDalilPicker.tsx` | 78–79 | 80–81 | export default function KhutbahDalilPicker({ theme, chosen, currentAyah, onChang | modified |
+| 2026-12-08 14:39:01 +07:00 | `src/components/KhutbahDalilPicker.tsx` | 81–81 | 83–83 | export default function KhutbahDalilPicker({ theme, chosen, currentAyah, onChang | modified |
+| 2026-12-08 14:39:01 +07:00 | `src/components/KhutbahDalilPicker.tsx` | — | 88–100 | export default function KhutbahDalilPicker({ theme, chosen, currentAyah, onChang | modified |
+| 2026-12-08 14:39:01 +07:00 | `src/components/KhutbahDalilPicker.tsx` | 108–108 | 123–123 | export default function KhutbahDalilPicker({ theme, chosen, currentAyah, onChang | modified |
+| 2026-12-08 14:38:34 +07:00 | `src/lib/khutbah.ts` | 20–20 | 20–20 | export interface KhutbahDalil { | modified |
+| 2026-12-08 14:38:34 +07:00 | `src/lib/khutbah.ts` | 134–134 | 134–134 | export function buildKhutbah(draft: KhutbahDraft): KhutbahSection[] { | modified |
+| 2026-12-08 14:38:34 +07:00 | `src/lib/khutbah.ts` | 172–172 | 172–172 | export function wordEstimate(draft: KhutbahDraft) { | modified |
+| 2026-12-08 14:38:34 +07:00 | `src/lib/khutbah.ts` | 193–194 | 193–193 | export function applyComposition(current: KhutbahDraft, sent: KhutbahDraft, resu | modified |
