@@ -1950,6 +1950,39 @@ const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: (
                         <span className="text-[11px] text-blue-600 font-medium hover:underline flex items-center gap-1">Lihat detail jawaban & rujukan →</span>
                       </div>
                     )}
+                    {type === 'khutbah' && (() => {
+                      let meta: any = null;
+                      try { if (d.meta_json) meta = JSON.parse(d.meta_json); } catch {}
+                      const actionLabels: Record<string, string> = { dalil: 'Cari Dalil', compose: 'Susun AI', export_docx: 'Unduh Word', save: 'Simpan Akun', delete: 'Hapus' };
+                      const badge = d.status === 'success'
+                        ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                        : d.status === 'rejected'
+                          ? 'bg-amber-100 text-amber-800 border-amber-200'
+                          : 'bg-rose-100 text-rose-800 border-rose-200';
+                      return (
+                        <div className="flex flex-col gap-1 py-0.5">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-800 border border-gray-200">
+                              {actionLabels[d.action] || d.action}
+                            </span>
+                            <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${badge}`}>
+                              {d.status === 'success' ? 'Sukses' : d.status === 'rejected' ? 'Ditolak Pemeriksa' : 'Gagal'}
+                            </span>
+                            {d.provider && <span className="text-[11px] text-gray-600 font-medium">{d.provider}{d.model ? ` (${d.model})` : ''}</span>}
+                            {(d.khutbah_type || d.language) && <span className="text-[11px] text-gray-500">• {[d.khutbah_type, d.language].filter(Boolean).join(' · ')}</span>}
+                            {meta?.elapsedMs != null && <span className="text-[11px] text-gray-400">• {(meta.elapsedMs / 1000).toFixed(1)}s</span>}
+                          </div>
+                          {d.theme && <span className="font-semibold text-gray-800 text-sm" dir="auto">{d.theme}</span>}
+                          {meta && (meta.quranCount != null || meta.dalilCount != null) && (
+                            <span className="text-xs text-gray-500">
+                              {meta.quranCount != null && `Ayat: ${meta.quranCount}, Hadis: ${meta.hadithCount ?? 0}, Kitab: ${meta.ulamaCount ?? 0}`}
+                              {meta.dalilCount != null && `Dalil: ${meta.dalilCount}${meta.length ? ` · ${meta.length}` : ''}${meta.minutes ? ` · ${meta.minutes} mnt` : ''}${meta.attempts ? ` · ${meta.attempts}x` : ''}`}
+                            </span>
+                          )}
+                          {d.reason && <span className="text-xs text-rose-700 whitespace-pre-wrap break-words">{d.reason}</span>}
+                        </div>
+                      );
+                    })()}
                   </td>
                   <td className="p-3 text-xs text-gray-500">{d.ip || '-'}</td>
                   <td className="p-3 text-xs text-gray-500 max-w-[200px] truncate hidden md:table-cell" title={d.user_agent || ''}>
@@ -2152,6 +2185,7 @@ const AdminDashboard = ({ token, onLogout, onClose }: { token: string, onLogout:
           {view === 'log_hadith' && <LogsView key="hadith" token={token} onLogout={onLogout} type="hadith" title="Log Kutub Hadis" />}
           {view === 'log_authors' && <LogsView key="authors" token={token} onLogout={onLogout} type="authors" title="Log Penulis & Karya" />}
           {view === 'log_ask' && <LogsView token={token} onLogout={onLogout} type="ask" title="Log Tanya AI" />}
+          {view === 'log_khutbah' && <LogsView token={token} onLogout={onLogout} type="khutbah" title="Log Buat Khutbah" />}
           </>}
         </div>
         </div>

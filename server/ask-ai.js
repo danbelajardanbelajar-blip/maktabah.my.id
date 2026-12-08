@@ -208,8 +208,15 @@ export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd
       res.json({ success: true, khutbahProvider: provider, claudeConfigured: Boolean(claudeKey), claudeModel, claudeHelperModel, message: provider === 'claude' ? 'Koneksi Claude berhasil diuji dan pengaturan khutbah disimpan.' : 'Pengaturan khutbah disimpan (menggunakan Gemini).' });
     } catch (e) { res.status(e.status || 500).json({ success: false, message: e.status ? e.message : 'Pengaturan AI khutbah belum dapat disimpan.' }); }
   });
+  const getProviderInfo = role => {
+    const s = config();
+    if (s.khutbahProvider === 'claude' && s.claudeKey) {
+      return { provider: 'claude', model: role === 'dalil' ? s.claudeHelperModel : s.claudeModel };
+    }
+    return { provider: 'gemini', model: role === 'dalil' ? s.helperModel : s.model };
+  };
   // Registered here so Buat Khutbah shares the AI configuration and the isolated process of Tanya AI.
-  registerKhutbahDalil(app, { getDb, hasAdditional, isMaintenance, handler: askHandler, hadithDirectory: hadithDirectoryFor(configPath),
+  registerKhutbahDalil(app, { getDb, getStateDb, getProviderInfo, hasAdditional, isMaintenance, handler: askHandler, hadithDirectory: hadithDirectoryFor(configPath),
     translate: async (theme, signal) => {
       const settings = config();
       if (settings.khutbahProvider === 'claude' && settings.claudeKey) {
@@ -230,7 +237,7 @@ export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd
       const reply = await generateGemini({ keys: settings.keys, model: settings.helperModel || settings.model }, JSON.stringify(payload), { fetchImpl, signal, timeout: 15000, maxTokens: 1024, json: true, schema: KHUTBAH_RELEVANCE_SCHEMA, system: KHUTBAH_RELEVANCE_SYSTEM });
       return JSON.parse(reply.text.replace(/^```json\s*|\s*```$/g, ''));
     } });
-  registerKhutbahCompose(app, { getDb, hasAdditional, isMaintenance, handler: askHandler, onStage,
+  registerKhutbahCompose(app, { getDb, getStateDb, getProviderInfo, hasAdditional, isMaintenance, handler: askHandler, onStage,
     generate: (_role, prompt, options) => {
       const settings = config();
       if (settings.khutbahProvider === 'claude' && settings.claudeKey) return generateClaude({ key: settings.claudeKey, model: settings.claudeModel }, prompt, { fetchImpl, ...options });

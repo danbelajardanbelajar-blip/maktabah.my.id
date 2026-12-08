@@ -143,3 +143,16 @@ test('"hari ini" on log pages means since 00:00 WIB, not the last 24 hours',t=>{
  assert.equal(stats.total,3);assert.equal(stats.today,1);assert.equal(stats.answered_today,1);assert.equal(stats.failed_today,0);
  assert.match(start,/ 17:00:00$/,'00:00 WIB is 17:00 UTC of the previous day');
 });
+
+test('khutbah logs support action, status filtering and theme grouping',t=>{
+  const db=fixture(t);
+  const res0=readAdminLogs(db,'khutbah',{});
+  assert.equal(res0.total,0);
+  db.prepare("INSERT INTO khutbah_logs(action,theme,khutbah_type,language,provider,model,status,reason) VALUES('dalil','Menjaga amanah',NULL,NULL,'claude','claude-haiku-5-5','success',NULL),('compose','Menjaga amanah','jumat','jawa','claude','claude-sonnet-5-5','rejected','Atribusi di luar sumber')").run();
+  const all=readAdminLogs(db,'khutbah',{});
+  assert.equal(all.total,2);
+  assert.equal(all.stats.answered,1);
+  assert.equal(all.stats.failed,1);
+  assert.equal(readAdminLogs(db,'khutbah',{status:'failed'}).data[0].reason,'Atribusi di luar sumber');
+  assert.equal(readAdminLogs(db,'khutbah',{action:'dalil'}).total,1);
+});

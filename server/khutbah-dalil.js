@@ -5,6 +5,7 @@ import {filterAllowedAiReferences,policyBody} from './ai-book-policy.js';
 import {verifiedReferences,quoteCatalog,quoteUnits} from './ai-evidence.js';
 import {loadAiPage} from './ai-source.js';
 import {searchHadith,activeHadithIndex,normalizeHadith} from './hadith-search-core.js';
+import {recordKhutbahLog} from './khutbah-log.js';
 
 const SURAH_NAMES=new Map(JSON.parse(fs.readFileSync(new URL('../src/data/quran-surahs.json',import.meta.url),'utf8')).map(item=>[item.id,item.latin]));
 
@@ -123,7 +124,7 @@ const pickVerified=(items,indices,max)=>Array.isArray(indices)
   ?[...new Set(indices)].filter(n=>Number.isInteger(n)&&n>=1&&n<=items.length).slice(0,max).map(n=>items[n-1])
   :items.slice(0,max);
 
-export function registerKhutbahDalil(app,{getDb,hasAdditional,isMaintenance=()=>false,translate,verifyRelevance,hadithDirectory,handler}) {
+export function registerKhutbahDalil(app,{getDb,getStateDb,getProviderInfo,hasAdditional,isMaintenance=()=>false,translate,verifyRelevance,hadithDirectory,handler}) {
   let active=0;const limits=new Map();
   app.post('/api/khutbah/dalil',handler??(async(req,res)=>{
     const reject=(status,code,message)=>res.status(status).json({status:'error',code,message});
@@ -223,9 +224,14 @@ export function registerKhutbahDalil(app,{getDb,hasAdditional,isMaintenance=()=>
         }
       }
       assertReady();
+      const info=getProviderInfo?getProviderInfo('dalil'):{};
+      recordKhutbahLog(getStateDb,req,{action:'dalil',theme,provider:info.provider,model:info.model,status:'success',meta:{keywords:words,quranCount:finalQuran.length,hadithCount:finalHadith.length,ulamaCount:finalUlama.length,elapsedMs:Date.now()-started}});
       finish({status:'success',keywords:words,quran:finalQuran,hadith:finalHadith,ulama:finalUlama,notes,hadithPending});
     } catch(error) {
-      finish({status:'error',code:error.status?error.code:'SEARCH_ERROR',message:error.status?error.message:'Pencarian dalil mengalami gangguan. Silakan coba lagi.'});
+      const info=getProviderInfo?getProviderInfo('dalil'):{};
+      const message=error.status?error.message:'Pencarian dalil mengalami gangguan. Silakan coba lagi.';
+      recordKhutbahLog(getStateDb,req,{action:'dalil',theme,provider:info.provider,model:info.model,status:'error',reason:message,meta:{code:error.code||'SEARCH_ERROR',elapsedMs:Date.now()-started}});
+      finish({status:'error',code:error.status?error.code:'SEARCH_ERROR',message});
     } finally {clearInterval(heartbeat);active--;}
   }));
 }

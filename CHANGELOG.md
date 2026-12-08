@@ -5602,3 +5602,50 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-08-16-15-02-36c033.
 | Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
 |---|---|---|---|---|---|
 | 2026-12-08 16:14:45 +07:00 | `server/khutbah-compose.js` | 14–14 | 14–14 | export const composeReviewSchema={type:'OBJECT',properties:{faithful:{type:'BOOL | modified |
+
+## [2026-12-08 16:44:31 +07:00] — Admin Log Khutbah: catat pencarian dalil, penyusunan AI, ekspor Word, dan simpan/hapus
+
+Waktu pencatatan: **2026-12-08 16:44:31 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `720b143`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: 96/96 tes lulus; tsc --noEmit lulus; npm run build sukses
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-08-16-44-31-67a93e.json](docs/change-audit/2026-12-08-16-44-31-67a93e.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-08 16:43:28 +07:00 | `dist/assets/index.dev-CHh9IlUq.js` | — | 1–35 | t, n, m, v, which, y, b, C | added |
+| 2026-12-08 16:43:28 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-08 16:44:14 +07:00 | `server/admin-logs.js` | 1–1 | 1–2 | tables, TODAY_WIB_START, fail, column, definitions, table, query, page | modified |
+| 2026-12-08 16:44:14 +07:00 | `server/admin-logs.js` | — | 10–10 | function definitions(db,type) { | modified |
+| 2026-12-08 16:44:14 +07:00 | `server/admin-logs.js` | — | 20–20 | function definitions(db,type) { | modified |
+| 2026-12-08 16:44:14 +07:00 | `server/admin-logs.js` | — | 34–37 | function definitions(db,type) { | modified |
+| 2026-12-08 16:44:14 +07:00 | `server/admin-logs.js` | 38–38 | 45–45 | function filtersFor(def,raw={}) { | modified |
+| 2026-12-08 16:44:14 +07:00 | `server/admin-logs.js` | 73–73 | 80–80 | export function readAdminLogs(db,type,raw={}) { | modified |
+| 2026-12-08 16:43:39 +07:00 | `server/admin-logs.test.js` | — | 146–158 | test('"hari ini" on log pages means since 00:00 WIB, not the last 24 hours',t=>{ | modified |
+| 2026-12-08 16:41:43 +07:00 | `server/ask-ai.js` | — | 211–217 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-12-08 16:41:43 +07:00 | `server/ask-ai.js` | 212–212 | 219–219 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-12-08 16:41:43 +07:00 | `server/ask-ai.js` | 233–233 | 240–240 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-12-08 16:41:42 +07:00 | `server/khutbah-compose.js` | — | 3–3 | import {filterAllowedAiReferences} from './ai-book-policy.js'; | modified |
+| 2026-12-08 16:41:42 +07:00 | `server/khutbah-compose.js` | 68–68 | 69–69 | function readReview(text) { | modified |
+| 2026-12-08 16:41:42 +07:00 | `server/khutbah-compose.js` | — | 102–103 | export function registerKhutbahCompose(app,{getDb,hasAdditional,isMaintenance=() | modified |
+| 2026-12-08 16:41:42 +07:00 | `server/khutbah-compose.js` | — | 106–106 | export function registerKhutbahCompose(app,{getDb,hasAdditional,isMaintenance=() | modified |
+| 2026-12-08 16:41:42 +07:00 | `server/khutbah-compose.js` | 110–110 | 114–118 | export function registerKhutbahCompose(app,{getDb,hasAdditional,isMaintenance=() | modified |
+| 2026-12-08 16:41:42 +07:00 | `server/khutbah-compose.js` | — | 123–123 | export function registerKhutbahCompose(app,{getDb,hasAdditional,isMaintenance=() | modified |
+| 2026-12-08 16:41:42 +07:00 | `server/khutbah-compose.js` | 117–117 | 126–129 | export function registerKhutbahCompose(app,{getDb,hasAdditional,isMaintenance=() | modified |
+| 2026-12-08 16:41:42 +07:00 | `server/khutbah-dalil.js` | — | 8–8 | import {searchHadith,activeHadithIndex,normalizeHadith} from './hadith-search-co | modified |
+| 2026-12-08 16:41:42 +07:00 | `server/khutbah-dalil.js` | 126–126 | 127–127 | const pickVerified=(items,indices,max)=>Array.isArray(indices) | modified |
+| 2026-12-08 16:41:42 +07:00 | `server/khutbah-dalil.js` | — | 227–228 | export function registerKhutbahDalil(app,{getDb,hasAdditional,isMaintenance=()=> | modified |
+| 2026-12-08 16:41:42 +07:00 | `server/khutbah-dalil.js` | 228–228 | 231–234 | export function registerKhutbahDalil(app,{getDb,hasAdditional,isMaintenance=()=> | modified |
+| 2026-12-08 16:41:42 +07:00 | `server/khutbah-library.js` | — | 4–4 | import {ARABIC_FONT,LATIN_FONT} from './word-export.js'; | modified |
+| 2026-12-08 16:41:42 +07:00 | `server/khutbah-library.js` | 52–52 | 53–55 | export function registerKhutbahLibrary(app,{getStateDb,requireUser}) { | modified |
+| 2026-12-08 16:41:42 +07:00 | `server/khutbah-library.js` | 88–88 | 91–91 | export function registerKhutbahLibrary(app,{getStateDb,requireUser}) { | modified |
+| 2026-12-08 16:41:42 +07:00 | `server/khutbah-library.js` | 92–92 | 95–97 | export function registerKhutbahLibrary(app,{getStateDb,requireUser}) { | modified |
+| 2026-12-08 16:41:42 +07:00 | `server/khutbah-library.js` | — | 100–100 | export function registerKhutbahLibrary(app,{getStateDb,requireUser}) { | modified |
+| 2026-12-08 16:41:42 +07:00 | `server/khutbah-library.js` | — | 103–103 | export function registerKhutbahLibrary(app,{getStateDb,requireUser}) { | modified |
+| 2026-12-08 16:41:23 +07:00 | `server/khutbah-log.js` | — | 1–42 | ensureKhutbahLogSchema, recordKhutbahLog, db | added |
+| 2026-12-08 16:42:46 +07:00 | `src/components/Admin.tsx` | — | 1953–1985 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-08 16:42:46 +07:00 | `src/components/Admin.tsx` | — | 2188–2188 | const AdminDashboard = ({ token, onLogout, onClose }: { token: string, onLogout: | modified |
+| 2026-12-08 16:42:46 +07:00 | `src/lib/admin-navigation.ts` | 1–1 | 1–1 | adminParent, adminTitle, adminGroup, adminLocation, p, raw, id, v | modified |
+| 2026-12-08 16:42:46 +07:00 | `src/lib/admin-navigation.ts` | 8–8 | 8–8 | const parents: Record<AdminView, AdminView> = { | modified |
+| 2026-12-08 16:42:46 +07:00 | `src/lib/admin-navigation.ts` | 15–15 | 15–15 | const titles: Record<AdminView,string> = { | modified |
+| 2026-12-08 16:42:46 +07:00 | `src/lib/admin-navigation.ts` | 21–21 | 21–21 | export const adminGroups: {label:string;views:AdminView[]}[] = [ | modified |

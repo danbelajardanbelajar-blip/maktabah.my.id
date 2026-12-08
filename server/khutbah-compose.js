@@ -1,5 +1,6 @@
 import {resolveAiSource} from './ai-source.js';
 import {filterAllowedAiReferences} from './ai-book-policy.js';
+import {recordKhutbahLog} from './khutbah-log.js';
 
 const TYPES={jumat:'Khutbah Jumat',fitri:'Khutbah Idul Fitri',adha:'Khutbah Idul Adha',nikah:'Khutbah nikah'};
 const LANGUAGES={indonesia:'Bahasa Indonesia',jawa:'Bahasa Jawa (krama/santun yang lazim dipakai untuk khutbah)'};
@@ -65,7 +66,7 @@ function readReview(text) {
   }catch{return {accepted:false,reason:'Pemeriksaan tidak menghasilkan keputusan.'};}
 }
 
-export function registerKhutbahCompose(app,{getDb,hasAdditional,isMaintenance=()=>false,generate,handler,onStage=()=>{}}) {
+export function registerKhutbahCompose(app,{getDb,getStateDb,getProviderInfo,hasAdditional,isMaintenance=()=>false,generate,handler,onStage=()=>{}}) {
   const limits=new Map();
   app.post('/api/khutbah/compose',handler??(async(req,res)=>{
     const reject=(status,code,message)=>res.status(status).json({status:'error',code,message});
@@ -98,8 +99,11 @@ export function registerKhutbahCompose(app,{getDb,hasAdditional,isMaintenance=()
       if(material.dalil.length&&(await filterAllowedAiReferences(db,material.dalil,additional,{signal:controller.signal})).length!==material.dalil.length)
         throw fault('Salah satu dalil berasal dari kitab yang dikecualikan dari rujukan AI. Hapus dalil itu lalu coba lagi.','AI_SOURCE_EXCLUDED',403);
       let correction='';
+      let attempts=0;
+      const info=getProviderInfo?getProviderInfo('compose'):{};
       for(let attempt=0;attempt<2;attempt++) {
         if(attempt&&remaining()<25000)break;
+        attempts=attempt+1;
         assertReady();onStage(req,'khutbah-writing');
         const written=await generate('write',composePrompt(material,correction),{signal:controller.signal,timeout:Math.min(55000,Math.max(1,remaining())),maxTokens:16384,json:true,schema:composeSchema,system:COMPOSE_SYSTEM});
         const {result,error}=readComposition(written.text,material.dalil.length);
@@ -107,14 +111,22 @@ export function registerKhutbahCompose(app,{getDb,hasAdditional,isMaintenance=()
         assertReady();onStage(req,'khutbah-review');
         const reviewed=await generate('review',JSON.stringify({theme:material.theme,sources:{ayah:material.ayah.text,dalil:material.dalil.map(item=>item.excerpt)},script:result}),{signal:controller.signal,timeout:Math.min(30000,Math.max(1,remaining())),maxTokens:4096,json:true,schema:composeReviewSchema,system:REVIEW_SYSTEM});
         const verdict=readReview(reviewed.text);
-        if(verdict.accepted){assertReady();return finish({status:'success',...result});}
+        if(verdict.accepted){
+          assertReady();
+          recordKhutbahLog(getStateDb,req,{action:'compose',theme:material.theme,khutbahType:material.type,language:material.language,provider:info.provider,model:info.model,status:'success',meta:{length:material.length,minutes:material.minutes,dalilCount:material.dalil.length,attempts,elapsedMs:Date.now()-now,unrelatedDalil:result.unrelatedDalil}});
+          return finish({status:'success',...result});
+        }
         correction=verdict.reason;
       }
       // An unchecked script is never handed to a khatib.
       console.warn('[Khutbah] rejected:',correction);
+      recordKhutbahLog(getStateDb,req,{action:'compose',theme:material.theme,khutbahType:material.type,language:material.language,provider:info.provider,model:info.model,status:'rejected',reason:correction,meta:{length:material.length,minutes:material.minutes,dalilCount:material.dalil.length,attempts,elapsedMs:Date.now()-now}});
       finish({status:'error',code:'UNVERIFIED_SCRIPT',message:'Naskah buatan AI belum lolos pemeriksaan terhadap ayat dan dalil, jadi tidak ditampilkan. Coba susun lagi, atau pilih dalil yang lebih sesuai dengan tema.'});
     } catch(error) {
-      finish({status:'error',code:error.status?error.code:'COMPOSE_ERROR',message:error.status?error.message:'Penyusunan khutbah mengalami gangguan. Silakan coba lagi.'});
+      const info=getProviderInfo?getProviderInfo('compose'):{};
+      const message=error.status?error.message:'Penyusunan khutbah mengalami gangguan. Silakan coba lagi.';
+      recordKhutbahLog(getStateDb,req,{action:'compose',theme:material.theme,khutbahType:material.type,language:material.language,provider:info.provider,model:info.model,status:'error',reason:message,meta:{code:error.code||'COMPOSE_ERROR',elapsedMs:Date.now()-now}});
+      finish({status:'error',code:error.status?error.code:'COMPOSE_ERROR',message});
     } finally {clearInterval(heartbeat);}
   }));
 }

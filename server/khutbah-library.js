@@ -1,6 +1,7 @@
 // Buat Khutbah: Word download (open to everyone) and per-account saved scripts.
 import {createRequire} from 'node:module';
 import {ARABIC_FONT,LATIN_FONT} from './word-export.js';
+import {recordKhutbahLog} from './khutbah-log.js';
 
 const {Document,Packer,Paragraph,TextRun,AlignmentType}=createRequire(import.meta.url)('./vendor/docx.cjs');
 const MAX_SAVED=50,MAX_DRAFT=200000;
@@ -49,7 +50,9 @@ export function ensureKhutbahSchema(db) {
 export function registerKhutbahLibrary(app,{getStateDb,requireUser}) {
   app.post('/api/khutbah/export/docx',async(req,res)=>{
     try {
-      const buffer=await generateKhutbahDocx(readScript(req.body));
+      const script=readScript(req.body);
+      const buffer=await generateKhutbahDocx(script);
+      recordKhutbahLog(getStateDb,req,{action:'export_docx',theme:script.title,status:'success'});
       res.set({'Content-Type':'application/vnd.openxmlformats-officedocument.wordprocessingml.document','Content-Disposition':'attachment; filename="khutbah.docx"','Cache-Control':'no-store'}).send(buffer);
     } catch(error) {
       res.status(error.status||500).json({error:error.status?error.message:'File Word belum dapat dibuat. Silakan coba lagi.'});
@@ -85,15 +88,19 @@ export function registerKhutbahLibrary(app,{getStateDb,requireUser}) {
     if(json.length>MAX_DRAFT)throw invalid('Draf terlalu besar untuk disimpan.');
     if(Number.isSafeInteger(id)) {
       const info=db.prepare('UPDATE khutbah_drafts SET title=?,draft=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=?').run(name,json,id,req.user.id);
-      if(info.changes)return res.json({id});
+      if(info.changes){recordKhutbahLog(db,req,{action:'save',theme:name,khutbahType:draft.type,language:draft.language,status:'success',userId:req.user.id});return res.json({id});}
     }
     if(db.prepare('SELECT COUNT(*) AS n FROM khutbah_drafts WHERE user_id=?').get(req.user.id).n>=MAX_SAVED)
       throw invalid(`Sudah ada ${MAX_SAVED} khutbah tersimpan. Hapus salah satu terlebih dahulu.`);
-    res.json({id:Number(db.prepare('INSERT INTO khutbah_drafts(user_id,title,draft) VALUES(?,?,?)').run(req.user.id,name,json).lastInsertRowid)});
+    const savedId=Number(db.prepare('INSERT INTO khutbah_drafts(user_id,title,draft) VALUES(?,?,?)').run(req.user.id,name,json).lastInsertRowid);
+    recordKhutbahLog(db,req,{action:'save',theme:name,khutbahType:draft.type,language:draft.language,status:'success',userId:req.user.id});
+    res.json({id:savedId});
   }));
   app.delete('/api/khutbah/saved/:id',requireUser,route((db,req,res)=>{
+    const row=db.prepare('SELECT title FROM khutbah_drafts WHERE id=? AND user_id=?').get(Number(req.params.id),req.user.id);
     const info=db.prepare('DELETE FROM khutbah_drafts WHERE id=? AND user_id=?').run(Number(req.params.id),req.user.id);
     if(!info.changes)return missing(res);
+    recordKhutbahLog(db,req,{action:'delete',theme:row?.title||null,status:'success',userId:req.user.id});
     res.json({success:true});
   }));
 }

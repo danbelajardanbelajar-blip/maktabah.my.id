@@ -1,4 +1,5 @@
-const tables={activity:'site_action_logs',search:'search_logs',ask:'ask_logs',visit:'visit_logs',download:'download_logs',quran:'quran_logs',rowa:'rowa_logs',hadith:'hadith_logs',authors:'authors_logs'};
+import {ensureKhutbahLogSchema} from './khutbah-log.js';
+const tables={activity:'site_action_logs',search:'search_logs',ask:'ask_logs',khutbah:'khutbah_logs',visit:'visit_logs',download:'download_logs',quran:'quran_logs',rowa:'rowa_logs',hadith:'hadith_logs',authors:'authors_logs'};
 // Start of the current calendar day in WIB (UTC+7), as a UTC SQLite datetime. created_at is stored in UTC.
 // Every "hari ini" figure in admin uses this, so the header chart and the log pages agree and reset at 00:00 WIB.
 export const TODAY_WIB_START="datetime('now','+7 hours','start of day','-7 hours')";
@@ -6,6 +7,7 @@ const fail=(message,status=400)=>Object.assign(new Error(message),{status});
 const column=(name,columns)=>columns.has(name)?`COALESCE(CAST(${name} AS TEXT),'')`:"''";
 function definitions(db,type) {
   if(!Object.hasOwn(tables,type))throw fail('Jenis log tidak valid.');
+  if(type==='khutbah')ensureKhutbahLogSchema(db);
   const table=tables[type],columns=new Set(db.prepare(`PRAGMA table_info(${table})`).all().map(c=>c.name));
   const query=column('query',columns),question=column('question',columns),ip=column('ip',columns);
   const page=['visit','activity'].includes(type)?column('path',columns):type==='download'?column('book_title',columns):type==='quran'?"'Surah #' || COALESCE(surah_id,'')":type==='rowa'?"COALESCE(rowa_name,'Perawi') || ' (ID: ' || COALESCE(rowa_id,'') || ')'":['hadith','authors'].includes(type)?
@@ -15,6 +17,7 @@ function definitions(db,type) {
   // where a page column exists. A group without a source column would always be empty.
   const dimensions={};
   if(columns.has('query'))dimensions.query=`LOWER(TRIM(${query}))`;
+  if(columns.has('theme'))dimensions.query=`LOWER(TRIM(COALESCE(theme,'')))`;
   if(columns.has('question'))dimensions.question=`LOWER(TRIM(${question}))`;
   if(page!=="''")dimensions.page=`TRIM(${page})`;
   if(columns.has('ip'))dimensions.ip=`TRIM(${ip})`;
@@ -28,6 +31,10 @@ function definitions(db,type) {
       ? `((json_valid(meta_json) AND (json_extract(meta_json, '$.mode') = 'no_context' OR json_extract(meta_json, '$.rejection') IS NOT NULL)) OR ((meta_json IS NULL OR NOT json_valid(meta_json)) AND (response LIKE '%belum dapat memastikan%' OR response LIKE '%belum menemukan teks%' OR response LIKE '%tidak menemukan teks%' OR response LIKE '%لم أتمكن من التحقق%' OR response LIKE '%لم أجد نصا%' OR TRIM(COALESCE(response, '')) = '')))`
       : `(response LIKE '%belum dapat memastikan%' OR response LIKE '%belum menemukan teks%' OR response LIKE '%tidak menemukan teks%' OR response LIKE '%لم أتمكن من التحقق%' OR response LIKE '%لم أجد نصا%' OR TRIM(COALESCE(response, '')) = '')`;
   }
+  if(type==='khutbah'){
+    answeredCond="status='success'";
+    failedCond="status IN ('rejected','error')";
+  }
   return {table,columns,dimensions,answeredCond,failedCond};
 }
 function filtersFor(def,raw={}) {
@@ -35,7 +42,7 @@ function filtersFor(def,raw={}) {
   const filters={q:value('q',200),dimension:value('dimension',20),value:value('value',2000),action:value('action',40),outcome:value('outcome',20),status:value('status',20),from:value('from',10),to:value('to',10)};
   const conditions=[],params=[];
   if(filters.q){
-    const fields=['query','question','response','path','book_title','rowa_name','target_name','context','ip','user_agent'].filter(c=>def.columns.has(c));
+    const fields=['query','question','response','theme','reason','model','provider','action','path','book_title','rowa_name','target_name','context','ip','user_agent'].filter(c=>def.columns.has(c));
     conditions.push('('+fields.map(c=>`${c} LIKE ? ESCAPE '\\'`).join(' OR ')+')');
     params.push(...fields.map(()=>'%'+filters.q.replace(/[\\%_]/g,'\\$&')+'%'));
   }
@@ -70,7 +77,7 @@ export function readAdminLogs(db,type,raw={}) {
     COALESCE(SUM(created_at>=datetime('now','-7 days')),0) weekly,
     COALESCE(SUM(created_at>=datetime('now','-30 days')),0) monthly,
     COUNT(DISTINCT NULLIF(TRIM(ip),'')) unique_ips FROM ${def.table}`).get();
-  if(type==='ask'){
+  if(def.answeredCond){
     const askStats=db.prepare(`SELECT
       COALESCE(SUM(CASE WHEN ${def.answeredCond} THEN 1 ELSE 0 END),0) answered,
       COALESCE(SUM(CASE WHEN ${def.failedCond} THEN 1 ELSE 0 END),0) failed,
