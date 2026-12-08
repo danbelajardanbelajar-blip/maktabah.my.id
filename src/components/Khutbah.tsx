@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, Check, Copy, Pencil, Plus, RotateCcw, Save, Shuffle, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Copy, Pencil, Plus, RotateCcw, Save, Shuffle, Trash2 } from 'lucide-react';
 import { webAPI } from '../api';
 import surahMetadata from '../data/quran-surahs.json';
 import { userAuthHeaders } from '../lib/user-auth';
@@ -17,6 +17,8 @@ import {
 const field = 'w-full rounded-xl border border-black/15 bg-white text-gray-900 px-3 py-2.5 text-base focus-visible:outline-2 focus-visible:outline-[var(--app-primary)]';
 const card = 'rounded-2xl border border-black/10 bg-[var(--reader-bg)] p-4 sm:p-5 shadow-sm space-y-3';
 const RESUME_KEY = 'maktabah-khutbah-resume';
+const STEP_KEY = 'maktabah-khutbah-step';
+const STEPS = ['Tema & Jenis', 'Pembukaan', 'Ayat & Dalil', 'Susun & Isi', 'Pratinjau'];
 
 // localStorage access itself can throw when site data is blocked.
 const storage = {
@@ -36,13 +38,17 @@ async function savedApi(path: string, init: RequestInit = {}) {
 const hasContent = (draft: KhutbahDraft) => Boolean(draft.theme.trim() || draft.first.trim() || draft.ayah || draft.dalil.length);
 
 export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: number, pageId: number) => void; loggedIn: boolean }) {
-  const [view, setView] = useState<'list' | 'editor'>(() => {
+  const [initialResume] = useState(() => {
     try {
       const resume = sessionStorage.getItem(RESUME_KEY) === '1';
+      const savedStep = Number(sessionStorage.getItem(STEP_KEY));
       sessionStorage.removeItem(RESUME_KEY);
-      return resume ? 'editor' : 'list';
-    } catch { return 'list'; }
+      sessionStorage.removeItem(STEP_KEY);
+      return { resume, step: Number.isInteger(savedStep) && savedStep >= 0 && savedStep < STEPS.length ? savedStep : 0 };
+    } catch { return { resume: false, step: 0 }; }
   });
+  const [view, setView] = useState<'list' | 'editor'>(initialResume.resume ? 'editor' : 'list');
+  const [step, setStep] = useState<number>(initialResume.step);
   const [draft, setDraft] = useState<KhutbahDraft>(() => loadKhutbah(storage));
   const [activeLocalId, setActiveLocalId] = useState<string | undefined>(undefined);
   const [localRecords, setLocalRecords] = useState<LocalKhutbahRecord[]>(() => loadLocalKhutbahRecords(storage));
@@ -86,6 +92,10 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
   }, [view, loggedIn, draft, activeLocalId]);
 
   const update = (values: Partial<KhutbahDraft>) => setDraft(current => ({ ...current, ...values }));
+  const goStep = (next: number) => {
+    setStep(Math.max(0, Math.min(STEPS.length - 1, next)));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const nikah = draft.type === 'nikah';
   const needsFixed = nikah && draft.fixed.length < NIKAH_VERSES.length;
@@ -109,6 +119,7 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
     setActiveLocalId(undefined);
     setRecordError('');
     setSaveMessage('');
+    setStep(0);
     setView('editor');
   };
 
@@ -120,6 +131,7 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
       setDraft({ ...parsed, savedId: item.id });
       setActiveLocalId(undefined);
       setSaveMessage('');
+      setStep(0);
       setView('editor');
     } catch (e) { setRecordError(e instanceof Error && e.name === 'Error' ? e.message : 'Gagal memuat khutbah.'); }
     setBusy(false);
@@ -141,6 +153,7 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
     setActiveLocalId(item.id);
     setRecordError('');
     setSaveMessage('');
+    setStep(0);
     setView('editor');
   };
 
@@ -180,7 +193,10 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
   };
 
   const openSource = (bookId: number, pageId: number) => {
-    try { sessionStorage.setItem(RESUME_KEY, '1'); } catch {}
+    try {
+      sessionStorage.setItem(RESUME_KEY, '1');
+      sessionStorage.setItem(STEP_KEY, String(step));
+    } catch {}
     readBook(bookId, pageId);
   };
 
@@ -191,6 +207,7 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
   const reset = () => {
     if (!window.confirm('Kosongkan isi draf khutbah ini dan mulai dari awal?')) return;
     setDraft(current => ({ ...emptyKhutbah(), ...(current.savedId ? { savedId: current.savedId } : {}) }));
+    goStep(0);
   };
 
   if (view === 'list') {
@@ -263,7 +280,7 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
     <section aria-labelledby="khutbah-heading" className="max-w-4xl mx-auto space-y-4 text-[var(--app-text)]">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button type="button" onClick={backToList} className="flex items-center gap-1.5 rounded-xl border px-4 py-2 text-sm font-semibold">
-          <ArrowLeft size={16} />Kembali ke daftar
+          <ArrowLeft size={16} />Daftar khutbah
         </button>
         <button type="button" onClick={() => void saveRecord()} disabled={busy} className="flex items-center gap-2 rounded-xl bg-[var(--app-primary)] text-white px-4 py-2 text-sm font-semibold disabled:opacity-50">
           <Save size={16} />{busy ? 'Menyimpan…' : loggedIn ? (draft.savedId ? 'Simpan perubahan' : 'Simpan ke akun') : 'Simpan di perangkat'}
@@ -274,108 +291,152 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
 
       <header>
         <h1 id="khutbah-heading" className="text-2xl md:text-3xl font-bold">Buat {khutbahName(draft)}</h1>
-        <p className="mt-1 text-sm opacity-75">{nikah ? 'Pembukaan dan ayat yang lazim dibaca pada khutbah nikah sudah tersedia.' : 'Rukun khutbah (mazhab Syafi’i) sudah tersedia.'} Cari ayat dan dalil sesuai tema, lalu tulis isi khutbah Anda. Periksa seluruh naskah sebelum dibacakan.</p>
+        <p className="mt-1 text-xs opacity-70">Langkah {step + 1} dari {STEPS.length}: {STEPS[step]}</p>
       </header>
 
-      <div className={card}>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <label className="block text-sm font-semibold">Jenis khutbah
-            <select className={`${field} mt-1 font-normal`} value={draft.type} onChange={e => update({ type: e.target.value as KhutbahType })}>
-              {Object.entries(KHUTBAH_TYPES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-            </select>
-          </label>
-          <label className="block text-sm font-semibold">Bahasa khutbah
-            <select className={`${field} mt-1 font-normal`} value={draft.language} onChange={e => update({ language: e.target.value as KhutbahLanguage })}>
-              {Object.entries(KHUTBAH_LANGUAGES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-            </select>
-          </label>
-        </div>
-        <label className="block text-sm font-semibold">Tema
-          <input className={`${field} mt-1 font-normal`} value={draft.theme} maxLength={150} onChange={e => update({ theme: e.target.value })} placeholder="Contoh: Menjaga amanah" />
-        </label>
-      </div>
-
-      <div className={card}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-lg font-bold">Pembukaan khutbah (Arab)</h2>
-            <p className="text-xs opacity-70">Pilihan {draft.openingIndex + 1} dari {FIRST_OPENINGS.length} — tahmid, syahadat, shalawat, dan wasiat takwa untuk Khutbah Pertama{nikah ? '' : ' & Kedua'}.</p>
-          </div>
-          <button type="button" onClick={() => update({ openingIndex: (draft.openingIndex + 1) % FIRST_OPENINGS.length })} className="flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-semibold hover:bg-black/5">
-            <Shuffle size={16} />Ganti pembukaan
+      <nav aria-label="Langkah pembuatan khutbah" className="flex flex-wrap gap-1.5">
+        {STEPS.map((label, idx) => (
+          <button
+            key={label}
+            type="button"
+            onClick={() => goStep(idx)}
+            className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors ${idx === step ? 'bg-[var(--app-primary)] text-white' : 'border border-black/15 hover:bg-black/5'}`}
+          >
+            {idx + 1}. {label}
           </button>
-        </div>
-        <div className="space-y-3 rounded-xl bg-[var(--app-primary)]/5 p-3">
-          <div className="space-y-1">
-            {!nikah && <p className="text-xs font-semibold opacity-70">Khutbah Pertama</p>}
-            {(FIRST_OPENINGS[draft.openingIndex] ?? FIRST_OPENINGS[0]).map((block, i) => (
-              <p key={i} dir="rtl" lang="ar" className="text-xl leading-loose" style={{ fontFamily: 'var(--arabic-font)' }}>{block.text}</p>
-            ))}
+        ))}
+      </nav>
+
+      {step === 0 && (
+        <div className={card}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label className="block text-sm font-semibold">Jenis khutbah
+              <select className={`${field} mt-1 font-normal`} value={draft.type} onChange={e => update({ type: e.target.value as KhutbahType })}>
+                {Object.entries(KHUTBAH_TYPES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              </select>
+            </label>
+            <label className="block text-sm font-semibold">Bahasa khutbah
+              <select className={`${field} mt-1 font-normal`} value={draft.language} onChange={e => update({ language: e.target.value as KhutbahLanguage })}>
+                {Object.entries(KHUTBAH_LANGUAGES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              </select>
+            </label>
           </div>
-          {!nikah && <div className="space-y-1 border-t border-black/10 pt-2">
-            <p className="text-xs font-semibold opacity-70">Khutbah Kedua</p>
-            {(SECOND_OPENINGS[draft.openingIndex] ?? SECOND_OPENINGS[0]).map((block, i) => (
-              <p key={i} dir="rtl" lang="ar" className="text-xl leading-loose" style={{ fontFamily: 'var(--arabic-font)' }}>{block.text}</p>
-            ))}
-          </div>}
+          <label className="block text-sm font-semibold">Tema
+            <input className={`${field} mt-1 font-normal`} value={draft.theme} maxLength={150} onChange={e => update({ theme: e.target.value })} placeholder="Contoh: Menjaga amanah" />
+          </label>
         </div>
-      </div>
+      )}
 
-      <div className={card}>
-        {nikah && <p className="text-sm opacity-70">QS 3:102, 4:1, dan 33:70–71 otomatis masuk naskah khutbah nikah. Gunakan pencarian di bawah untuk mencari ayat tambahan serta dalil dari kitab.</p>}
-        {fixedError && needsFixed && <p role="alert" className="text-sm text-red-600">Ayat khutbah nikah belum dapat dimuat. <button type="button" className="font-semibold underline" onClick={() => setFixedAttempt(n => n + 1)}>Coba lagi</button></p>}
-        <KhutbahDalilPicker
-          theme={draft.theme}
-          chosen={draft.dalil}
-          currentAyah={draft.ayah}
-          translation={draft.translation}
-          onChange={dalil => update({ dalil })}
-          onSelectAyah={ayah => {
-            if (!ayah) { update({ ayah: null, translation: '' }); return; }
-            const same = draft.ayah?.surah === ayah.surah && draft.ayah?.from === ayah.from && draft.ayah?.verses.length === ayah.verses.length;
-            update({ ayah, ...(same ? {} : { translation: '' }) });
-          }}
-          onTranslationChange={translation => update({ translation })}
-          readBook={openSource}
-        />
-      </div>
+      {step === 1 && (
+        <div className={card}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-lg font-bold">Pembukaan khutbah (Arab)</h2>
+              <p className="text-xs opacity-70">Pilihan {draft.openingIndex + 1} dari {FIRST_OPENINGS.length} — tahmid, syahadat, shalawat, dan wasiat takwa untuk Khutbah Pertama{nikah ? '' : ' & Kedua'}.</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <select aria-label="Pilih pembukaan" className="rounded-xl border border-black/15 bg-white text-gray-900 px-3 py-2 text-sm" value={draft.openingIndex} onChange={e => update({ openingIndex: Number(e.target.value) })}>
+                {FIRST_OPENINGS.map((_, idx) => <option key={idx} value={idx}>Pembukaan {idx + 1}</option>)}
+              </select>
+              <button type="button" onClick={() => update({ openingIndex: (draft.openingIndex + 1) % FIRST_OPENINGS.length })} className="flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-semibold hover:bg-black/5">
+                <Shuffle size={16} />Acak
+              </button>
+            </div>
+          </div>
+          <div className="space-y-3 rounded-xl bg-[var(--app-primary)]/5 p-3">
+            <div className="space-y-1">
+              {!nikah && <p className="text-xs font-semibold opacity-70">Khutbah Pertama</p>}
+              {(FIRST_OPENINGS[draft.openingIndex] ?? FIRST_OPENINGS[0]).map((block, i) => (
+                <p key={i} dir="rtl" lang="ar" className="text-xl leading-loose" style={{ fontFamily: 'var(--arabic-font)' }}>{block.text}</p>
+              ))}
+            </div>
+            {!nikah && <div className="space-y-1 border-t border-black/10 pt-2">
+              <p className="text-xs font-semibold opacity-70">Khutbah Kedua</p>
+              {(SECOND_OPENINGS[draft.openingIndex] ?? SECOND_OPENINGS[0]).map((block, i) => (
+                <p key={i} dir="rtl" lang="ar" className="text-xl leading-loose" style={{ fontFamily: 'var(--arabic-font)' }}>{block.text}</p>
+              ))}
+            </div>}
+          </div>
+        </div>
+      )}
 
-      <div className={card}>
-        <KhutbahCompose draft={draft} loggedIn={loggedIn} onChange={update} onResult={(sent, result) => setDraft(current => applyComposition(current, sent, result))} />
-      </div>
+      {step === 2 && (
+        <div className={card}>
+          {nikah && <p className="text-sm opacity-70">QS 3:102, 4:1, dan 33:70–71 otomatis masuk naskah khutbah nikah. Gunakan pencarian di bawah untuk mencari ayat tambahan serta dalil dari kitab.</p>}
+          {fixedError && needsFixed && <p role="alert" className="text-sm text-red-600">Ayat khutbah nikah belum dapat dimuat. <button type="button" className="font-semibold underline" onClick={() => setFixedAttempt(n => n + 1)}>Coba lagi</button></p>}
+          <KhutbahDalilPicker
+            theme={draft.theme}
+            chosen={draft.dalil}
+            currentAyah={draft.ayah}
+            translation={draft.translation}
+            onChange={dalil => update({ dalil })}
+            onSelectAyah={ayah => {
+              if (!ayah) { update({ ayah: null, translation: '' }); return; }
+              const same = draft.ayah?.surah === ayah.surah && draft.ayah?.from === ayah.from && draft.ayah?.verses.length === ayah.verses.length;
+              update({ ayah, ...(same ? {} : { translation: '' }) });
+            }}
+            onTranslationChange={translation => update({ translation })}
+            readBook={openSource}
+          />
+        </div>
+      )}
 
-      <div className={card}>
-        <label className="block text-sm font-semibold">{nikah ? 'Isi khutbah nikah' : 'Isi khutbah pertama'}
-          <textarea className={`${field} mt-1 font-normal`} rows={10} maxLength={30000} value={draft.first} onChange={e => update({ first: e.target.value })} />
-        </label>
-        {(draft.ayah || draft.dalil.length > 0) && <p className="text-xs opacity-70">Penanda <code>[[AYAT]]</code> dan <code>[[DALIL:1]]</code>, <code>[[DALIL:2]]</code>, dst. di dalam teks akan diganti otomatis dengan teks Arab &amp; terjemahannya pada posisi tersebut.</p>}
-        <p className="text-sm opacity-70">{estimate.words} kata, sekitar {estimate.minutes} menit. Target {draft.minutes} menit: ±{estimate.target} kata.</p>
-        {!saved && <p role="alert" className="text-sm text-red-600">Draf tidak dapat disimpan di browser ini. Salin naskah sebelum menutup halaman.</p>}
-      </div>
+      {step === 3 && (
+        <div className="space-y-4">
+          <div className={card}>
+            <KhutbahCompose draft={draft} loggedIn={loggedIn} onChange={update} onResult={(sent, result) => setDraft(current => applyComposition(current, sent, result))} />
+          </div>
+          <div className={card}>
+            <label className="block text-sm font-semibold">{nikah ? 'Isi khutbah nikah' : 'Isi khutbah pertama'}
+              <textarea className={`${field} mt-1 font-normal`} rows={10} maxLength={30000} value={draft.first} onChange={e => update({ first: e.target.value })} />
+            </label>
+            {(draft.ayah || draft.dalil.length > 0) && <p className="text-xs opacity-70">Penanda <code>[[AYAT]]</code> dan <code>[[DALIL:1]]</code>, <code>[[DALIL:2]]</code>, dst. di dalam teks akan diganti otomatis dengan teks Arab &amp; terjemahannya pada posisi tersebut.</p>}
+            <p className="text-sm opacity-70">{estimate.words} kata, sekitar {estimate.minutes} menit. Target {draft.minutes} menit: ±{estimate.target} kata.</p>
+            {!saved && <p role="alert" className="text-sm text-red-600">Draf tidak dapat disimpan di browser ini. Salin naskah sebelum menutup halaman.</p>}
+          </div>
+        </div>
+      )}
 
-      <div className={card}>
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-lg font-bold flex-1">Pratinjau naskah</h2>
-          <button type="button" onClick={copy} className="flex items-center gap-2 rounded-xl bg-[var(--app-primary)] text-white px-4 py-2.5 font-semibold">
-            {copyStatus === 'copied' ? <Check size={18} /> : <Copy size={18} />}{copyStatus === 'copied' ? 'Tersalin' : 'Salin naskah'}
+      {step === 4 && (
+        <div className={card}>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-lg font-bold flex-1">Pratinjau naskah</h2>
+            <button type="button" onClick={copy} className="flex items-center gap-2 rounded-xl bg-[var(--app-primary)] text-white px-4 py-2.5 font-semibold">
+              {copyStatus === 'copied' ? <Check size={18} /> : <Copy size={18} />}{copyStatus === 'copied' ? 'Tersalin' : 'Salin naskah'}
+            </button>
+            <button type="button" onClick={reset} className="flex items-center gap-2 rounded-xl border px-4 py-2.5 font-semibold"><RotateCcw size={18} />Mulai baru</button>
+          </div>
+          <KhutbahOutput draft={draft} />
+          {copyStatus === 'failed' && <p role="alert" className="text-sm text-red-600">Browser menolak menyalin. Blok teks pratinjau lalu salin secara manual.</p>}
+          {missing.length > 0 && <p className="rounded-lg bg-amber-100 text-amber-900 px-3 py-2 text-sm">Belum lengkap: {missing.join(', ')}.</p>}
+          <article className="space-y-6">
+            {draft.theme.trim() && <h3 className="text-center text-xl font-bold">{draft.theme.trim()}</h3>}
+            {buildKhutbah(draft).map(section => <section key={section.title} className="space-y-3">
+              <h3 className="font-bold border-b border-black/10 pb-1">{section.title}</h3>
+              {section.blocks.map((block, index) => <div key={index}>
+                {block.rukun && <span className="inline-block text-xs font-semibold rounded-full bg-[var(--app-primary)]/10 px-2 py-0.5">Rukun: {block.rukun}</span>}
+                {block.kind === 'arabic'
+                  ? <p dir="rtl" lang="ar" className="text-2xl leading-loose" style={{ fontFamily: 'var(--arabic-font)' }}>{block.text}</p>
+                  : <p dir="auto" className={`whitespace-pre-wrap leading-relaxed ${block.placeholder ? 'italic opacity-50' : ''}`}>{block.text}</p>}
+              </div>)}
+            </section>)}
+          </article>
+        </div>
+      )}
+
+      <div className="flex items-center justify-between gap-3 pt-2">
+        <button type="button" onClick={() => goStep(step - 1)} disabled={step === 0} className="flex items-center gap-2 rounded-xl border px-5 py-2.5 font-semibold disabled:opacity-40">
+          <ArrowLeft size={18} />Sebelumnya
+        </button>
+        {step < STEPS.length - 1 ? (
+          <button type="button" onClick={() => goStep(step + 1)} className="flex items-center gap-2 rounded-xl bg-[var(--app-primary)] text-white px-5 py-2.5 font-semibold">
+            Berikutnya<ArrowRight size={18} />
           </button>
-          <button type="button" onClick={reset} className="flex items-center gap-2 rounded-xl border px-4 py-2.5 font-semibold"><RotateCcw size={18} />Mulai baru</button>
-        </div>
-        <KhutbahOutput draft={draft} />
-        {copyStatus === 'failed' && <p role="alert" className="text-sm text-red-600">Browser menolak menyalin. Blok teks pratinjau lalu salin secara manual.</p>}
-        {missing.length > 0 && <p className="rounded-lg bg-amber-100 text-amber-900 px-3 py-2 text-sm">Belum lengkap: {missing.join(', ')}.</p>}
-        <article className="space-y-6">
-          {draft.theme.trim() && <h3 className="text-center text-xl font-bold">{draft.theme.trim()}</h3>}
-          {buildKhutbah(draft).map(section => <section key={section.title} className="space-y-3">
-            <h3 className="font-bold border-b border-black/10 pb-1">{section.title}</h3>
-            {section.blocks.map((block, index) => <div key={index}>
-              {block.rukun && <span className="inline-block text-xs font-semibold rounded-full bg-[var(--app-primary)]/10 px-2 py-0.5">Rukun: {block.rukun}</span>}
-              {block.kind === 'arabic'
-                ? <p dir="rtl" lang="ar" className="text-2xl leading-loose" style={{ fontFamily: 'var(--arabic-font)' }}>{block.text}</p>
-                : <p dir="auto" className={`whitespace-pre-wrap leading-relaxed ${block.placeholder ? 'italic opacity-50' : ''}`}>{block.text}</p>}
-            </div>)}
-          </section>)}
-        </article>
+        ) : (
+          <button type="button" onClick={() => void saveRecord()} disabled={busy} className="flex items-center gap-2 rounded-xl bg-[var(--app-primary)] text-white px-5 py-2.5 font-semibold disabled:opacity-50">
+            <Save size={18} />{busy ? 'Menyimpan…' : loggedIn ? 'Simpan ke akun' : 'Simpan di perangkat'}
+          </button>
+        )}
       </div>
     </section>
   );

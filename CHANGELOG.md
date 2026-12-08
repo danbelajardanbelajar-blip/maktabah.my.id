@@ -5649,3 +5649,44 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-08-16-44-31-67a93e.
 | 2026-12-08 16:42:46 +07:00 | `src/lib/admin-navigation.ts` | 8–8 | 8–8 | const parents: Record<AdminView, AdminView> = { | modified |
 | 2026-12-08 16:42:46 +07:00 | `src/lib/admin-navigation.ts` | 15–15 | 15–15 | const titles: Record<AdminView,string> = { | modified |
 | 2026-12-08 16:42:46 +07:00 | `src/lib/admin-navigation.ts` | 21–21 | 21–21 | export const adminGroups: {label:string;views:AdminView[]}[] = [ | modified |
+
+## [2026-12-08 16:52:08 +07:00] — Buat Khutbah: tampilan wizard bertahap (Sebelumnya/Berikutnya) dan 10 opsi pembukaan
+
+Waktu pencatatan: **2026-12-08 16:52:08 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `b0be904`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: 29/29 tes khutbah lulus; tsc --noEmit lulus; npm run build sukses
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-08-16-52-08-6444ac.json](docs/change-audit/2026-12-08-16-52-08-6444ac.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-08 16:51:55 +07:00 | `dist/assets/index.dev--FIgGAeu.js` | — | 1–35 | t, n, m, v, which, y, b, C | added |
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-CHh9IlUq.js` | 1–35 | — | module/file | deleted |
+| 2026-12-08 16:51:55 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-08 16:51:22 +07:00 | `src/components/Khutbah.tsx` | 2–2 | 2–2 | import { useCallback, useEffect, useState } from 'react'; | modified |
+| 2026-12-08 16:51:22 +07:00 | `src/components/Khutbah.tsx` | — | 20–21 | const RESUME_KEY = 'maktabah-khutbah-resume'; | modified |
+| 2026-12-08 16:51:22 +07:00 | `src/components/Khutbah.tsx` | 39–39 | 41–41 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 16:51:22 +07:00 | `src/components/Khutbah.tsx` | — | 44–44 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 16:51:22 +07:00 | `src/components/Khutbah.tsx` | 43–44 | 46–48 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 16:51:22 +07:00 | `src/components/Khutbah.tsx` | — | 50–51 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 16:51:22 +07:00 | `src/components/Khutbah.tsx` | — | 95–98 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 16:51:22 +07:00 | `src/components/Khutbah.tsx` | — | 122–122 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 16:51:22 +07:00 | `src/components/Khutbah.tsx` | — | 134–134 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 16:51:22 +07:00 | `src/components/Khutbah.tsx` | — | 156–156 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 16:51:22 +07:00 | `src/components/Khutbah.tsx` | 183–183 | 196–199 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 16:51:22 +07:00 | `src/components/Khutbah.tsx` | — | 210–210 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 16:51:22 +07:00 | `src/components/Khutbah.tsx` | 266–266 | 283–283 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 16:51:22 +07:00 | `src/components/Khutbah.tsx` | 277–277 | 294–294 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 16:51:22 +07:00 | `src/components/Khutbah.tsx` | 280–290 | 297–325 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 16:51:22 +07:00 | `src/components/Khutbah.tsx` | 293–296 | 328–328 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 16:51:22 +07:00 | `src/components/Khutbah.tsx` | 298–302 | 330–344 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 16:51:22 +07:00 | `src/components/Khutbah.tsx` | 304–313 | 346–358 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 16:51:22 +07:00 | `src/components/Khutbah.tsx` | 315–320 | — | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 16:51:22 +07:00 | `src/components/Khutbah.tsx` | 322–322 | 361–361 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 16:51:22 +07:00 | `src/components/Khutbah.tsx` | 324–341 | 363–382 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 16:51:22 +07:00 | `src/components/Khutbah.tsx` | 343–345 | 384–398 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 16:51:22 +07:00 | `src/components/Khutbah.tsx` | 347–354 | 400–425 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 16:51:22 +07:00 | `src/components/Khutbah.tsx` | 356–360 | 427–433 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 16:51:22 +07:00 | `src/components/Khutbah.tsx` | 362–378 | 435–439 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 16:50:54 +07:00 | `src/lib/khutbah.ts` | — | 98–121 | export const FIRST_OPENINGS: KhutbahBlock[][] = [ | modified |
+| 2026-12-08 16:50:54 +07:00 | `src/lib/khutbah.ts` | — | 163–186 | export const SECOND_OPENINGS: KhutbahBlock[][] = [ | modified |
