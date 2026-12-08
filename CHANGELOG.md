@@ -5590,3 +5590,15 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-08-16-03-44-346abc.
 | 2026-12-08 16:02:08 +07:00 | `src/lib/khutbah.ts` | 187–187 | 267–267 | export function buildKhutbah(draft: KhutbahDraft): KhutbahSection[] { | modified |
 | 2026-12-08 16:02:08 +07:00 | `src/lib/khutbah.ts` | 193–194 | 273–274 | export function buildKhutbah(draft: KhutbahDraft): KhutbahSection[] { | modified |
 | 2026-12-08 16:02:08 +07:00 | `src/lib/khutbah.ts` | 232–232 | 312–312 | export function wordEstimate(draft: KhutbahDraft) { | modified |
+
+## [2026-12-08 16:15:02 +07:00] — Buat Khutbah: larang tebak nama kitab perawi/surah di luar sumber
+
+Waktu pencatatan: **2026-12-08 16:15:02 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `d563fbb`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: 84/84 tes khutbah dan ask-ai lulus
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-08-16-15-02-36c033.json](docs/change-audit/2026-12-08-16-15-02-36c033.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-08 16:14:45 +07:00 | `server/khutbah-compose.js` | 14–14 | 14–14 | export const composeReviewSchema={type:'OBJECT',properties:{faithful:{type:'BOOL | modified |

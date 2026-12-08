@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-08 16:15:02 +07:00",
+  "title": "Buat Khutbah: larang tebak nama kitab perawi/surah di luar sumber",
+  "baseCommit": "d563fbb097e200d283b81c31661c505ed2984cf7",
+  "checks": "84/84 tes khutbah dan ask-ai lulus",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "server/khutbah-compose.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-08 16:14:45 +07:00",
+      "stagedSha256": "f9e89b7ffbd358b4f327065eb579a1c34a90cb337328d0500e51783d5350c912",
+      "diffSha256": "23654e5bd73a3fb06ec5dd76ad0ceed6b8cdac70201c6f48fb3946bf08d8ab72",
+      "symbols": [
+        "TYPES",
+        "LANGUAGES",
+        "MINUTES",
+        "LENGTHS",
+        "NIKAH_LENGTHS",
+        "ARABIC",
+        "composeSchema",
+        "composeReviewSchema",
+        "COMPOSE_SYSTEM",
+        "REVIEW_SYSTEM",
+        "fault",
+        "invalid",
+        "composeMaterial",
+        "theme",
+        "type",
+        "language",
+        "length",
+        "verses",
+        "chosen",
+        "dalil",
+        "composePrompt",
+        "nikah",
+        "words",
+        "kind",
+        "readComposition",
+        "fields",
+        "clean",
+        "unrelated",
+        "readReview",
+        "data",
+        "registerKhutbahCompose",
+        "limits",
+        "reject",
+        "busy",
+        "db",
+        "now",
+        "entry",
+        "controller",
+        "heartbeat",
+        "finish",
+        "remaining",
+        "assertReady",
+        "written",
+        "reviewed",
+        "verdict"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 14,
+            "count": 1
+          },
+          "after": {
+            "line": 14,
+            "count": 1
+          },
+          "section": "export const composeReviewSchema={type:'OBJECT',properties:{faithful:{type:'BOOL"
+        }
+      ]
+    }
+  ]
+}
