@@ -5447,3 +5447,17 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-08-15-27-48-5ec963.
 |---|---|---|---|---|---|
 | 2026-12-08 15:27:33 +07:00 | `server/ask-ai.js` | 17–18 | 17–18 | const DEFAULT_HELPER_MODEL = 'gemini-flash-lite-latest'; | modified |
 | 2026-12-08 15:27:33 +07:00 | `server/ask-ai.js` | 111–111 | 111–111 | export async function generateClaude({ key, model }, prompt, { fetchImpl = fetch | modified |
+
+## [2026-12-08 15:31:22 +07:00] — Buat Khutbah: optimalkan kecepatan Claude (effort low) dan aturan potongan dalil
+
+Waktu pencatatan: **2026-12-08 15:31:22 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `9a77e51`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: 81/81 tes khutbah dan ask-ai lulus
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-08-15-31-22-28643b.json](docs/change-audit/2026-12-08-15-31-22-28643b.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-08 15:31:02 +07:00 | `server/ask-ai.js` | 111–111 | 111–111 | export async function generateClaude({ key, model }, prompt, { fetchImpl = fetch | modified |
+| 2026-12-08 15:31:02 +07:00 | `server/khutbah-compose.js` | 13–13 | 13–13 | export const composeReviewSchema={type:'OBJECT',properties:{faithful:{type:'BOOL | modified |
+| 2026-12-08 15:31:02 +07:00 | `server/khutbah-compose.js` | 99–99 | 99–99 | export function registerKhutbahCompose(app,{getDb,hasAdditional,isMaintenance=() | modified |

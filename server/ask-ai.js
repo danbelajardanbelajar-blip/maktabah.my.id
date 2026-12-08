@@ -108,7 +108,7 @@ export async function generateClaude({ key, model }, prompt, { fetchImpl = fetch
   const requestSignal = signal ? AbortSignal.any([signal, AbortSignal.timeout(timeout)]) : AbortSignal.timeout(timeout);
   const sysText = [system, json ? 'Keluarkan HANYA JSON valid tanpa blok markdown ```json atau teks lain.' : ''].filter(Boolean).join('\n\n');
   try {
-    const body = { model, max_tokens: maxTokens, messages: [{ role: 'user', content: prompt }] };
+    const body = { model, max_tokens: maxTokens, output_config: { effort: 'low' }, messages: [{ role: 'user', content: prompt }] };
     if (sysText) body.system = sysText;
     const response = await fetchImpl('https://api.anthropic.com/v1/messages', {
       method: 'POST',
