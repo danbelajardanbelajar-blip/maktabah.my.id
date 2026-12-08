@@ -33,10 +33,12 @@ export function readAiConfig(filename, env = process.env) {
   const claudeKey = claudeKeyPattern.test(claudeKeyRaw) ? claudeKeyRaw : '';
   const claudeModel = saved.claudeModel || env.ANTHROPIC_MODEL || DEFAULT_CLAUDE_MODEL;
   const claudeHelperModel = saved.claudeHelperModel || env.ANTHROPIC_HELPER_MODEL || DEFAULT_CLAUDE_HELPER_MODEL;
+  const khutbahProvider = saved.khutbahProvider === 'gemini' || saved.khutbahProvider === 'claude' ? saved.khutbahProvider : (claudeKey ? 'claude' : 'gemini');
   return {
     keys,
     model: modelPattern.test(model) ? model : DEFAULT_MODEL,
     helperModel: modelPattern.test(helperModel) ? helperModel : DEFAULT_HELPER_MODEL,
+    khutbahProvider,
     claudeKey,
     claudeModel: claudeModelPattern.test(claudeModel) ? claudeModel : DEFAULT_CLAUDE_MODEL,
     claudeHelperModel: claudeModelPattern.test(claudeHelperModel) ? claudeHelperModel : DEFAULT_CLAUDE_HELPER_MODEL,
@@ -141,7 +143,17 @@ const ANSWER_SYSTEM='Anda Maktabah Bot. Jawab dalam bahasa pertanyaan hanya berd
 export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAdmin, cache, configPath, localExportMode, isMaintenance = ()=>false, fetchImpl = fetch, env = process.env, askHandler, onStage = ()=>{} }) {
   const history=registerAiHistory(app,{getStateDb});
   const config = () => readAiConfig(configPath, env);
-  const publicSettings = () => { const c = config(); return { configured: c.keys.length > 0, model: c.model }; };
+  const publicSettings = () => {
+    const c = config();
+    return {
+      configured: c.keys.length > 0,
+      model: c.model,
+      khutbahProvider: c.khutbahProvider,
+      claudeConfigured: Boolean(c.claudeKey),
+      claudeModel: c.claudeModel,
+      claudeHelperModel: c.claudeHelperModel,
+    };
+  };
   app.get('/api/ai/status', (req,res) => {
     history.session(req,res,true);
     const configured=publicSettings().configured;
@@ -171,11 +183,36 @@ export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd
   };
   app.post('/api/admin/ai-settings', requireAdmin, (req,res) => configure(req,res,true));
   app.post('/api/admin/ai-settings/test', requireAdmin, (req,res) => configure(req,res,false));
+  app.post('/api/admin/khutbah-ai-settings', requireAdmin, async (req, res) => {
+    try {
+      if (localExportMode) throw fault('Simpan pengaturan AI melalui web online.', 'READ_ONLY', 403);
+      const current = config();
+      const provider = req.body?.khutbahProvider;
+      if (provider !== 'gemini' && provider !== 'claude') throw fault('Pilih penyedia AI yang tersedia.', 'INVALID_PROVIDER', 400);
+      const suppliedClaude = typeof req.body?.claudeApiKey === 'string' ? req.body.claudeApiKey.trim() : '';
+      if (suppliedClaude && !claudeKeyPattern.test(suppliedClaude)) throw fault('Format API key Claude tidak valid.', 'INVALID_KEY', 400);
+      const claudeKey = suppliedClaude || current.claudeKey;
+      const claudeHelperModel = typeof req.body?.claudeHelperModel === 'string' ? req.body.claudeHelperModel.trim() : current.claudeHelperModel;
+      const claudeModel = typeof req.body?.claudeModel === 'string' ? req.body.claudeModel.trim() : current.claudeModel;
+      if (!claudeModelPattern.test(claudeHelperModel) || !claudeModelPattern.test(claudeModel)) throw fault('Nama model Claude tidak valid.', 'INVALID_MODEL', 400);
+      if (provider === 'claude') {
+        if (!claudeKey) throw fault('Masukkan API key Claude terlebih dahulu.', 'NOT_CONFIGURED', 400);
+        await generateClaude({ key: claudeKey, model: claudeHelperModel }, 'Balas hanya dengan kata OK.', { fetchImpl, timeout: 25000, maxTokens: 64 });
+      }
+      let existing = {};
+      try { existing = JSON.parse(fs.readFileSync(configPath, 'utf8')); } catch {}
+      fs.mkdirSync(path.dirname(configPath), { recursive: true });
+      const next = { ...existing, khutbahProvider: provider, claudeModel, claudeHelperModel, ...(claudeKey ? { claudeApiKey: claudeKey } : {}) };
+      fs.writeFileSync(`${configPath}.tmp`, JSON.stringify(next), { mode: 0o600 });
+      fs.chmodSync(`${configPath}.tmp`, 0o600); fs.renameSync(`${configPath}.tmp`, configPath); cache.clear();
+      res.json({ success: true, khutbahProvider: provider, claudeConfigured: Boolean(claudeKey), claudeModel, claudeHelperModel, message: provider === 'claude' ? 'Koneksi Claude berhasil diuji dan pengaturan khutbah disimpan.' : 'Pengaturan khutbah disimpan (menggunakan Gemini).' });
+    } catch (e) { res.status(e.status || 500).json({ success: false, message: e.status ? e.message : 'Pengaturan AI khutbah belum dapat disimpan.' }); }
+  });
   // Registered here so Buat Khutbah shares the AI configuration and the isolated process of Tanya AI.
   registerKhutbahDalil(app, { getDb, hasAdditional, isMaintenance, handler: askHandler, hadithDirectory: hadithDirectoryFor(configPath),
     translate: async (theme, signal) => {
       const settings = config();
-      if (settings.claudeKey) {
+      if (settings.khutbahProvider === 'claude' && settings.claudeKey) {
         const reply = await generateClaude({ key: settings.claudeKey, model: settings.claudeHelperModel }, theme, { fetchImpl, signal, timeout: 15000, maxTokens: 1024, system: KHUTBAH_KEYWORDS_SYSTEM, json: true });
         return parseDualKeywords(reply.text);
       }
@@ -185,7 +222,7 @@ export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd
     },
     verifyRelevance: async (payload, signal) => {
       const settings = config();
-      if (settings.claudeKey) {
+      if (settings.khutbahProvider === 'claude' && settings.claudeKey) {
         const reply = await generateClaude({ key: settings.claudeKey, model: settings.claudeHelperModel }, JSON.stringify(payload), { fetchImpl, signal, timeout: 15000, maxTokens: 1024, json: true, system: KHUTBAH_RELEVANCE_SYSTEM });
         return JSON.parse(reply.text.replace(/^```json\s*|\s*```$/g, ''));
       }
@@ -196,7 +233,7 @@ export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd
   registerKhutbahCompose(app, { getDb, hasAdditional, isMaintenance, handler: askHandler, onStage,
     generate: (_role, prompt, options) => {
       const settings = config();
-      if (settings.claudeKey) return generateClaude({ key: settings.claudeKey, model: settings.claudeModel }, prompt, { fetchImpl, ...options });
+      if (settings.khutbahProvider === 'claude' && settings.claudeKey) return generateClaude({ key: settings.claudeKey, model: settings.claudeModel }, prompt, { fetchImpl, ...options });
       return generateGemini(settings, prompt, { fetchImpl, ...options });
     } });
   let active = 0;

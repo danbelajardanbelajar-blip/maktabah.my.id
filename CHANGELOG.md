@@ -5461,3 +5461,30 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-08-15-31-22-28643b.
 | 2026-12-08 15:31:02 +07:00 | `server/ask-ai.js` | 111–111 | 111–111 | export async function generateClaude({ key, model }, prompt, { fetchImpl = fetch | modified |
 | 2026-12-08 15:31:02 +07:00 | `server/khutbah-compose.js` | 13–13 | 13–13 | export const composeReviewSchema={type:'OBJECT',properties:{faithful:{type:'BOOL | modified |
 | 2026-12-08 15:31:02 +07:00 | `server/khutbah-compose.js` | 99–99 | 99–99 | export function registerKhutbahCompose(app,{getDb,hasAdditional,isMaintenance=() | modified |
+
+## [2026-12-08 15:41:00 +07:00] — Admin Pengaturan AI: dropdown Gemini/Claude dan model pencarian/penyusunan khutbah
+
+Waktu pencatatan: **2026-12-08 15:41:00 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `7e0197c`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: 82/82 tes khutbah dan ask-ai lulus; tsc --noEmit lulus; npm run build sukses
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-08-15-41-00-54fee6.json](docs/change-audit/2026-12-08-15-41-00-54fee6.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-08 15:40:32 +07:00 | `dist/assets/index.dev-D73fP8BJ.js` | — | 1–31 | t, n, m, v, which, y, b, C | added |
+| 2026-12-08 15:40:32 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-08 15:39:38 +07:00 | `server/ask-ai.js` | — | 36–36 | export function readAiConfig(filename, env = process.env) { | modified |
+| 2026-12-08 15:39:38 +07:00 | `server/ask-ai.js` | — | 41–41 | export function readAiConfig(filename, env = process.env) { | modified |
+| 2026-12-08 15:39:38 +07:00 | `server/ask-ai.js` | 144–144 | 146–156 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-12-08 15:39:38 +07:00 | `server/ask-ai.js` | — | 186–210 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-12-08 15:39:38 +07:00 | `server/ask-ai.js` | 178–178 | 215–215 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-12-08 15:39:38 +07:00 | `server/ask-ai.js` | 188–188 | 225–225 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-12-08 15:39:38 +07:00 | `server/ask-ai.js` | 199–199 | 236–236 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-12-08 15:40:46 +07:00 | `server/ask-ai.test.js` | 36–36 | 36–36 | async function serve(t,f,fetchImpl,extras={}) { | modified |
+| 2026-12-08 15:40:46 +07:00 | `server/ask-ai.test.js` | — | 142–159 | test('admin tests and saves keys privately; invalid provider configuration canno | modified |
+| 2026-12-08 15:39:57 +07:00 | `src/components/AiSettings.tsx` | — | 4–10 | import { Bot, CheckCircle2, AlertTriangle, Loader2 } from 'lucide-react'; | modified |
+| 2026-12-08 15:39:57 +07:00 | `src/components/AiSettings.tsx` | — | 19–28 | export function AiSettings({ token, onLogout }: { token: string; onLogout: () => | modified |
+| 2026-12-08 15:39:57 +07:00 | `src/components/AiSettings.tsx` | 17–17 | 34–42 | export function AiSettings({ token, onLogout }: { token: string; onLogout: () => | modified |
+| 2026-12-08 15:39:57 +07:00 | `src/components/AiSettings.tsx` | — | 46–46 | export function AiSettings({ token, onLogout }: { token: string; onLogout: () => | modified |
+| 2026-12-08 15:39:57 +07:00 | `src/components/AiSettings.tsx` | 33–53 | 59–135 | export function AiSettings({ token, onLogout }: { token: string; onLogout: () => | modified |

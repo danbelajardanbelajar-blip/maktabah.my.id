@@ -33,7 +33,7 @@ function fixture(t,{file=false}={}) {
 async function serve(t,f,fetchImpl,extras={}) {
   const app=express();app.use(express.json());
   const {reviewReply=async()=>response(JSON.stringify({relevant:true,supported:true,complete:true,reason:'Synthetic fixture evidence supports its synthetic answer.'})),...registration}=extras;
-  const provider=async(url,options)=>JSON.parse(options.body).generationConfig.responseSchema?.properties?.relevant?reviewReply(url,options):fetchImpl(url,options);
+  const provider=async(url,options)=>JSON.parse(options.body).generationConfig?.responseSchema?.properties?.relevant?reviewReply(url,options):fetchImpl(url,options);
   registerAskAi(app,{getDb:()=>f.db,getStateDb:()=>f.db,hasAdditional:()=>false,cache:f.cache,configPath:f.configPath,localExportMode:false,fetchImpl:provider,env:{},
     requireAdmin:(req,res,next)=>req.headers.authorization==='Bearer test'?next():res.sendStatus(401),...registration});
   const server=app.listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));
@@ -137,6 +137,24 @@ test('admin tests and saves keys privately; invalid provider configuration canno
   const before=fs.readFileSync(f.configPath,'utf8');bad=true;
   assert.equal((await call('/api/admin/ai-settings',{apiKey:'AIza'+'b'.repeat(35)},true)).status,503);
   assert.equal(fs.readFileSync(f.configPath,'utf8'),before);
+});
+
+test('admin configures khutbah AI provider and Claude search/compose models privately', async t=>{
+  const f=fixture(t);
+  const cKey='sk-ant-test-'+'a'.repeat(30);
+  const call=await serve(t,f,async(url)=>url.includes('anthropic.com')
+    ?new Response(JSON.stringify({content:[{type:'text',text:'OK'}]}),{status:200})
+    :response('OK'));
+  assert.equal((await call('/api/admin/khutbah-ai-settings',{khutbahProvider:'claude'},false)).status,401);
+  const saved=await call('/api/admin/khutbah-ai-settings',{khutbahProvider:'claude',claudeApiKey:cKey,claudeHelperModel:'claude-haiku-5-5',claudeModel:'claude-haiku-5-5'},true);
+  assert.equal(saved.status,200);assert.equal(saved.data.khutbahProvider,'claude');
+  assert.equal(saved.data.claudeHelperModel,'claude-haiku-5-5');assert.equal(saved.data.claudeModel,'claude-haiku-5-5');
+  assert.ok(!JSON.stringify(saved.data).includes(cKey));
+  const get=await call('/api/admin/ai-settings',undefined,true);
+  assert.equal(get.data.khutbahProvider,'claude');assert.equal(get.data.claudeConfigured,true);
+  assert.ok(!JSON.stringify(get.data).includes(cKey));
+  const switched=await call('/api/admin/khutbah-ai-settings',{khutbahProvider:'gemini'},true);
+  assert.equal(switched.data.khutbahProvider,'gemini');
 });
 
 test('input validation, absent configuration, quota errors and local mode are handled', async t=>{
