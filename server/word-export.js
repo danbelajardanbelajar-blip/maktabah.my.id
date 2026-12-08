@@ -17,7 +17,8 @@ const {
 
 export const ARABIC_FONT = 'Traditional Arabic';
 export const LATIN_FONT = 'Calibri';
-export const EXPORT_SITE_URL = 'https://maktabah.my.id';
+export const EXPORT_SITE_URL = 'https://maktab.my.id';
+const exportSiteHost = new URL(EXPORT_SITE_URL).hostname;
 
 export const isArabicText = (text) =>
   /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(text || '');
@@ -259,7 +260,7 @@ export async function generateBookDocx({ title = 'Kitab', author = '', higriYear
           new ExternalHyperlink({
             link: EXPORT_SITE_URL,
             children: [new TextRun({
-              text: new URL(EXPORT_SITE_URL).hostname,
+              text: exportSiteHost,
               font: LATIN_FONT,
               size: 16,
               color: '64748B',
@@ -280,7 +281,7 @@ export async function generateBookDocx({ title = 'Kitab', author = '', higriYear
   const doc = new Document({
     creator: author || 'al Maktabah as Sunniyyah',
     title: title || 'Kitab',
-    description: 'Diunduh dari al Maktabah as Sunniyyah (maktabah.my.id)',
+    description: `Diunduh dari al Maktabah as Sunniyyah (${exportSiteHost})`,
     sections: [{
       properties: {
         page: {

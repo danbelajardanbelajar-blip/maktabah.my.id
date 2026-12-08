@@ -31,12 +31,13 @@ test('generateBookDocx generates valid docx buffer for Arabic book with pages', 
   assert.equal(buffer[1], 0x4B);
   assert.equal(buffer[2], 0x03);
   assert.equal(buffer[3], 0x04);
-  const zip = readZip(buffer, new Set(['word/footer1.xml', 'word/_rels/footer1.xml.rels']));
+  const zip = readZip(buffer, new Set(['word/footer1.xml', 'word/_rels/footer1.xml.rels', 'docProps/core.xml']));
   const footer = zip.get('word/footer1.xml');
   const relationships = zip.get('word/_rels/footer1.xml.rels');
-  const linkId = footer.match(/<w:hyperlink\b[^>]*\br:id="([^"]+)"[^>]*>.*?maktabah\.my\.id.*?<\/w:hyperlink>/)?.[1];
+  const linkId = footer.match(/<w:hyperlink\b[^>]*\br:id="([^"]+)"[^>]*>.*?maktab\.my\.id.*?<\/w:hyperlink>/)?.[1];
   assert.ok(linkId);
-  assert.match(relationships, new RegExp(`Id="${linkId}"[^>]*Target="https://maktabah\\.my\\.id"[^>]*TargetMode="External"`));
+  assert.match(relationships, new RegExp(`Id="${linkId}"[^>]*Target="https://maktab\\.my\\.id"[^>]*TargetMode="External"`));
+  assert.match(zip.get('docProps/core.xml'), /<dc:description>[^<]*\(maktab\.my\.id\)<\/dc:description>/);
   assert.match(footer, /PAGE/);
   assert.match(footer, /NUMPAGES/);
 });

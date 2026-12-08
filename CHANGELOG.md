@@ -5246,3 +5246,21 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-08-14-12-26-bb17ea.
 | 2026-12-08 14:11:08 +07:00 | `server/word-export.js` | — | 254–268 | export async function generateBookDocx({ title = 'Kitab', author = '', higriYear | modified |
 | 2026-12-08 14:12:08 +07:00 | `server/word-export.test.js` | — | 4–4 | import { generateBookDocx, isArabicText, ARABIC_FONT, LATIN_FONT } from './word- | modified |
 | 2026-12-08 14:12:08 +07:00 | `server/word-export.test.js` | — | 34–41 | test('generateBookDocx generates valid docx buffer for Arabic book with pages', | modified |
+
+## [2026-12-08 14:17:46 +07:00] — Koreksi domain footer ekspor kitab ke maktab.my.id
+
+Waktu pencatatan: **2026-12-08 14:17:46 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `06e2a61`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: Diff dan node --check lolos, TypeScript tsc -b lolos, 15 pengujian ekspor dan impor lulus. Pemeriksaan mencakup label dan target hyperlink footer DOCX, metadata DOCX, serta URL dalam footer cetak PDF dan field nomor halaman.
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-08-14-17-46-14bc1d.json](docs/change-audit/2026-12-08-14-17-46-14bc1d.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-08 14:17:19 +07:00 | `server/pdf-export.test.js` | 24–24 | 24–24 | test('generateBookHtmlPdf produces valid print-ready HTML with exact Arabic styl | modified |
+| 2026-12-08 14:17:19 +07:00 | `server/word-export.js` | 20–20 | 20–21 | export const LATIN_FONT = 'Calibri'; | modified |
+| 2026-12-08 14:17:19 +07:00 | `server/word-export.js` | 262–262 | 263–263 | export async function generateBookDocx({ title = 'Kitab', author = '', higriYear | modified |
+| 2026-12-08 14:17:19 +07:00 | `server/word-export.js` | 283–283 | 284–284 | export async function generateBookDocx({ title = 'Kitab', author = '', higriYear | modified |
+| 2026-12-08 14:17:19 +07:00 | `server/word-export.test.js` | 34–34 | 34–34 | test('generateBookDocx generates valid docx buffer for Arabic book with pages', | modified |
+| 2026-12-08 14:17:19 +07:00 | `server/word-export.test.js` | 37–37 | 37–37 | test('generateBookDocx generates valid docx buffer for Arabic book with pages', | modified |
+| 2026-12-08 14:17:19 +07:00 | `server/word-export.test.js` | 39–39 | 39–40 | test('generateBookDocx generates valid docx buffer for Arabic book with pages', | modified |

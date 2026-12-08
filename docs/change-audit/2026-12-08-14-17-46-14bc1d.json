@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-08 14:17:46 +07:00",
+  "title": "Koreksi domain footer ekspor kitab ke maktab.my.id",
+  "baseCommit": "06e2a61ff935a904c816df407dd341fc14b09724",
+  "checks": "Diff dan node --check lolos, TypeScript tsc -b lolos, 15 pengujian ekspor dan impor lulus. Pemeriksaan mencakup label dan target hyperlink footer DOCX, metadata DOCX, serta URL dalam footer cetak PDF dan field nomor halaman.",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "server/pdf-export.test.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-08 14:17:19 +07:00",
+      "stagedSha256": "6c7b6e0ecab5759e6f36b8d56e7fc5568f4ebaf29a7406c1d9d07049f5c722b4",
+      "diffSha256": "e948be488b153b2028f954a6b12c4fcf06835df64fd82fc86649071a8a3e33a7",
+      "symbols": [
+        "html"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 24,
+            "count": 1
+          },
+          "after": {
+            "line": 24,
+            "count": 1
+          },
+          "section": "test('generateBookHtmlPdf produces valid print-ready HTML with exact Arabic styl"
+        }
+      ]
+    },
+    {
+      "file": "server/word-export.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-08 14:17:19 +07:00",
+      "stagedSha256": "e3ce095c403a36fb7638a6d1001a3bc6adff67d521d821ed99dbd0ccee827ce0",
+      "diffSha256": "80339504cf399b893456beff59179e253a9d24096a0056f7746a41a181a9ef06",
+      "symbols": [
+        "require",
+        "ARABIC_FONT",
+        "LATIN_FONT",
+        "EXPORT_SITE_URL",
+        "exportSiteHost",
+        "isArabicText",
+        "generateBookDocx",
+        "docChildren",
+        "isTitleAr",
+        "isAuthAr",
+        "authorText",
+        "isCatAr",
+        "isHeaderAr",
+        "headerLabel",
+        "lines",
+        "isAr",
+        "bm",
+        "textColor",
+        "shadingFill",
+        "accentColor",
+        "runFont",
+        "runSize",
+        "borderConfig",
+        "runningHeader",
+        "runningFooter",
+        "doc"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 20,
+            "count": 1
+          },
+          "after": {
+            "line": 20,
+            "count": 2
+          },
+          "section": "export const LATIN_FONT = 'Calibri';"
+        },
+        {
+          "before": {
+            "line": 262,
+            "count": 1
+          },
+          "after": {
+            "line": 263,
+            "count": 1
+          },
+          "section": "export async function generateBookDocx({ title = 'Kitab', author = '', higriYear"
+        },
+        {
+          "before": {
+            "line": 283,
+            "count": 1
+          },
+          "after": {
+            "line": 284,
+            "count": 1
+          },
+          "section": "export async function generateBookDocx({ title = 'Kitab', author = '', higriYear"
+        }
+      ]
+    },
+    {
+      "file": "server/word-export.test.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-08 14:17:19 +07:00",
+      "stagedSha256": "5097047fbe9da899ed58023815353095d0eb72158fed7018d6ddcfbd2b6307f4",
+      "diffSha256": "3183ce55501462f7c1e348b214e6dcb86aa999897f8245f210f1ee0d6655f8fe",
+      "symbols": [
+        "buffer",
+        "zip",
+        "footer",
+        "relationships",
+        "linkId"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 34,
+            "count": 1
+          },
+          "after": {
+            "line": 34,
+            "count": 1
+          },
+          "section": "test('generateBookDocx generates valid docx buffer for Arabic book with pages',"
+        },
+        {
+          "before": {
+            "line": 37,
+            "count": 1
+          },
+          "after": {
+            "line": 37,
+            "count": 1
+          },
+          "section": "test('generateBookDocx generates valid docx buffer for Arabic book with pages',"
+        },
+        {
+          "before": {
+            "line": 39,
+            "count": 1
+          },
+          "after": {
+            "line": 39,
+            "count": 2
+          },
+          "section": "test('generateBookDocx generates valid docx buffer for Arabic book with pages',"
+        }
+      ]
+    }
+  ]
+}
