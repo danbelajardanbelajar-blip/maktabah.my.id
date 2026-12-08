@@ -14,8 +14,8 @@ export {searchTerms,retrieveAiReferences} from './ai-retrieval.js';
 
 const DEFAULT_MODEL = 'gemini-flash-latest';
 const DEFAULT_HELPER_MODEL = 'gemini-flash-lite-latest';
-const DEFAULT_CLAUDE_MODEL = 'claude-sonnet-4-5';
-const DEFAULT_CLAUDE_HELPER_MODEL = 'claude-haiku-4-5';
+const DEFAULT_CLAUDE_MODEL = 'claude-sonnet-5-5';
+const DEFAULT_CLAUDE_HELPER_MODEL = 'claude-haiku-5-5';
 const keyPattern = /^AIza[A-Za-z0-9_-]{30,100}$/;
 const claudeKeyPattern = /^sk-ant-[A-Za-z0-9_-]{20,200}$/;
 const modelPattern = /^gemini-[a-z0-9._-]{1,70}$/;
@@ -108,7 +108,7 @@ export async function generateClaude({ key, model }, prompt, { fetchImpl = fetch
   const requestSignal = signal ? AbortSignal.any([signal, AbortSignal.timeout(timeout)]) : AbortSignal.timeout(timeout);
   const sysText = [system, json ? 'Keluarkan HANYA JSON valid tanpa blok markdown ```json atau teks lain.' : ''].filter(Boolean).join('\n\n');
   try {
-    const body = { model, max_tokens: maxTokens, temperature: 0.2, messages: [{ role: 'user', content: prompt }] };
+    const body = { model, max_tokens: maxTokens, messages: [{ role: 'user', content: prompt }] };
     if (sysText) body.system = sysText;
     const response = await fetchImpl('https://api.anthropic.com/v1/messages', {
       method: 'POST',

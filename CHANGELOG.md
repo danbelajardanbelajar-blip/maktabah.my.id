@@ -5434,3 +5434,16 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-08-14-56-30-eca994.
 | 2026-12-08 14:55:24 +07:00 | `server/khutbah-compose.test.js` | — | 98–121 | test('text length and reading duration are validated and forwarded to the prompt | modified |
 | 2026-12-08 14:55:16 +07:00 | `src/components/KhutbahCompose.tsx` | 52–52 | 52–52 | export default function KhutbahCompose({ draft, loggedIn, onChange, onResult }: | modified |
 | 2026-12-08 14:55:16 +07:00 | `src/components/KhutbahDalilPicker.tsx` | 81–81 | 81–81 | export default function KhutbahDalilPicker({ theme, chosen, currentAyah, transla | modified |
+
+## [2026-12-08 15:27:48 +07:00] — Claude API: sesuaikan model default 5.5 dan hapus parameter temperature
+
+Waktu pencatatan: **2026-12-08 15:27:48 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `25f812b`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: 81/81 tes khutbah dan ask-ai lulus
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-08-15-27-48-5ec963.json](docs/change-audit/2026-12-08-15-27-48-5ec963.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-08 15:27:33 +07:00 | `server/ask-ai.js` | 17–18 | 17–18 | const DEFAULT_HELPER_MODEL = 'gemini-flash-lite-latest'; | modified |
+| 2026-12-08 15:27:33 +07:00 | `server/ask-ai.js` | 111–111 | 111–111 | export async function generateClaude({ key, model }, prompt, { fetchImpl = fetch | modified |
