@@ -1,18 +1,22 @@
-import { useEffect, useState } from 'react';
-import { Copy, Check, RotateCcw } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { ArrowLeft, Check, Copy, Pencil, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
 import { webAPI } from '../api';
 import surahMetadata from '../data/quran-surahs.json';
+import { userAuthHeaders } from '../lib/user-auth';
+import { GoogleLoginButton } from './GoogleLoginButton';
 import KhutbahDalilPicker from './KhutbahDalilPicker';
 import KhutbahCompose from './KhutbahCompose';
 import KhutbahOutput from './KhutbahOutput';
-import KhutbahSaved from './KhutbahSaved';
 import {
-  KHUTBAH_TYPES, NIKAH_VERSES, khutbahName, applyComposition, buildKhutbah, emptyKhutbah, khutbahText,
-  loadKhutbah, missingParts, pickVerses, saveKhutbah, wordEstimate, type KhutbahDraft, type KhutbahType,
+  KHUTBAH_TYPES, NIKAH_VERSES, applyComposition, buildKhutbah, deleteLocalKhutbahRecord, emptyKhutbah,
+  khutbahName, khutbahRecordTitle, khutbahText, loadKhutbah, loadLocalKhutbahRecords, missingParts, pickVerses, saveKhutbah,
+  saveLocalKhutbahRecords, sanitizeKhutbahDraft, upsertLocalKhutbahRecord, wordEstimate,
+  type KhutbahDraft, type KhutbahType, type LocalKhutbahRecord,
 } from '../lib/khutbah';
 
 const field = 'w-full rounded-xl border border-black/15 bg-white text-gray-900 px-3 py-2.5 text-base focus-visible:outline-2 focus-visible:outline-[var(--app-primary)]';
 const card = 'rounded-2xl border border-black/10 bg-[var(--reader-bg)] p-4 sm:p-5 shadow-sm space-y-3';
+const RESUME_KEY = 'maktabah-khutbah-resume';
 
 // localStorage access itself can throw when site data is blocked.
 const storage = {
@@ -20,12 +24,67 @@ const storage = {
   setItem: (key: string, value: string) => localStorage.setItem(key, value),
 };
 
+interface AccountSaved { id: number; title: string; updated_at: string }
+
+async function savedApi(path: string, init: RequestInit = {}) {
+  const response = await fetch(`/api/khutbah/saved${path}`, { ...init, headers: { 'Content-Type': 'application/json', ...userAuthHeaders() }, signal: AbortSignal.timeout(20000) });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(response.status === 401 ? 'Sesi masuk berakhir. Masuk kembali lalu coba lagi.' : data.error || 'Penyimpanan khutbah belum berhasil.');
+  return data;
+}
+
+const hasContent = (draft: KhutbahDraft) => Boolean(draft.theme.trim() || draft.first.trim() || draft.ayah || draft.dalil.length);
+
 export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: number, pageId: number) => void; loggedIn: boolean }) {
+  const [view, setView] = useState<'list' | 'editor'>(() => {
+    try {
+      const resume = sessionStorage.getItem(RESUME_KEY) === '1';
+      sessionStorage.removeItem(RESUME_KEY);
+      return resume ? 'editor' : 'list';
+    } catch { return 'list'; }
+  });
   const [draft, setDraft] = useState<KhutbahDraft>(() => loadKhutbah(storage));
+  const [activeLocalId, setActiveLocalId] = useState<string | undefined>(undefined);
+  const [localRecords, setLocalRecords] = useState<LocalKhutbahRecord[]>(() => loadLocalKhutbahRecords(storage));
+  const [accountRecords, setAccountRecords] = useState<AccountSaved[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [recordError, setRecordError] = useState('');
+  const [saveMessage, setSaveMessage] = useState('');
   const [saved, setSaved] = useState(true);
   const [copyStatus, setCopyStatus] = useState<'' | 'copied' | 'failed'>('');
 
-  useEffect(() => { setSaved(saveKhutbah(storage, draft)); setCopyStatus(''); }, [draft]);
+  const refreshAccount = useCallback(async () => {
+    setBusy(true); setRecordError('');
+    try { setAccountRecords((await savedApi('')).data || []); }
+    catch (e) { setRecordError(e instanceof Error && e.name === 'Error' ? e.message : 'Periksa koneksi lalu coba lagi.'); }
+    setBusy(false);
+  }, []);
+
+  useEffect(() => {
+    if (loggedIn) void refreshAccount();
+    else {
+      setAccountRecords([]);
+      setLocalRecords(loadLocalKhutbahRecords(storage));
+    }
+  }, [loggedIn, refreshAccount]);
+
+  useEffect(() => {
+    setSaved(saveKhutbah(storage, draft));
+    setCopyStatus('');
+    setSaveMessage('');
+  }, [draft]);
+
+  // Auto-save to local records when editing while not logged in and the draft has content.
+  useEffect(() => {
+    if (view !== 'editor' || loggedIn || !hasContent(draft)) return;
+    setLocalRecords(prev => {
+      const { id, records } = upsertLocalKhutbahRecord(prev, activeLocalId, draft);
+      if (id !== activeLocalId) setActiveLocalId(id);
+      saveLocalKhutbahRecords(storage, records);
+      return records;
+    });
+  }, [view, loggedIn, draft, activeLocalId]);
+
   const update = (values: Partial<KhutbahDraft>) => setDraft(current => ({ ...current, ...values }));
 
   const nikah = draft.type === 'nikah';
@@ -33,7 +92,7 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
   const [fixedError, setFixedError] = useState(false);
   const [fixedAttempt, setFixedAttempt] = useState(0);
   useEffect(() => {
-    if (!needsFixed) return;
+    if (view !== 'editor' || !needsFixed) return;
     let active = true;
     setFixedError(false);
     Promise.all(NIKAH_VERSES.map(async ([surah, from, to]) => {
@@ -43,25 +102,179 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
       return { surah, surahName: surahMetadata[surah - 1].latin, from, verses };
     })).then(fixed => { if (active) setDraft(current => ({ ...current, fixed })); }).catch(() => { if (active) setFixedError(true); });
     return () => { active = false; };
-  }, [needsFixed, fixedAttempt]);
+  }, [view, needsFixed, fixedAttempt]);
+
+  const startNew = () => {
+    setDraft(emptyKhutbah());
+    setActiveLocalId(undefined);
+    setRecordError('');
+    setSaveMessage('');
+    setView('editor');
+  };
+
+  const editAccountRecord = async (item: AccountSaved) => {
+    setBusy(true); setRecordError('');
+    try {
+      const { draft: json } = await savedApi(`/${item.id}`);
+      const parsed = sanitizeKhutbahDraft(JSON.parse(json));
+      setDraft({ ...parsed, savedId: item.id });
+      setActiveLocalId(undefined);
+      setSaveMessage('');
+      setView('editor');
+    } catch (e) { setRecordError(e instanceof Error && e.name === 'Error' ? e.message : 'Gagal memuat khutbah.'); }
+    setBusy(false);
+  };
+
+  const deleteAccountRecord = async (item: AccountSaved) => {
+    if (!window.confirm(`Hapus "${item.title}" dari akun? Tindakan ini tidak dapat dibatalkan.`)) return;
+    setBusy(true); setRecordError('');
+    try {
+      await savedApi(`/${item.id}`, { method: 'DELETE' });
+      if (draft.savedId === item.id) update({ savedId: undefined });
+      await refreshAccount();
+    } catch (e) { setRecordError(e instanceof Error && e.name === 'Error' ? e.message : 'Gagal menghapus khutbah.'); }
+    setBusy(false);
+  };
+
+  const editLocalRecord = (item: LocalKhutbahRecord) => {
+    setDraft(item.draft);
+    setActiveLocalId(item.id);
+    setRecordError('');
+    setSaveMessage('');
+    setView('editor');
+  };
+
+  const deleteLocalRecord = (item: LocalKhutbahRecord) => {
+    if (!window.confirm(`Hapus "${item.title}" dari perangkat ini? Tindakan ini tidak dapat dibatalkan.`)) return;
+    const next = deleteLocalKhutbahRecord(localRecords, item.id);
+    setLocalRecords(next);
+    saveLocalKhutbahRecords(storage, next);
+    if (activeLocalId === item.id) setActiveLocalId(undefined);
+  };
+
+  const saveRecord = async () => {
+    setRecordError(''); setSaveMessage('');
+    if (loggedIn) {
+      setBusy(true);
+      try {
+        const { id } = await savedApi('', { method: 'POST', body: JSON.stringify({ id: draft.savedId, title: khutbahRecordTitle(draft), draft }) });
+        update({ savedId: id });
+        await refreshAccount();
+        setSaveMessage('Tersimpan di akun Anda.');
+      } catch (e) { setRecordError(e instanceof Error && e.name === 'Error' ? e.message : 'Gagal menyimpan khutbah.'); }
+      setBusy(false);
+    } else {
+      const { id, records } = upsertLocalKhutbahRecord(localRecords, activeLocalId, draft);
+      setActiveLocalId(id);
+      setLocalRecords(records);
+      if (saveLocalKhutbahRecords(storage, records)) setSaveMessage('Tersimpan di perangkat ini.');
+      else setRecordError('Browser menolak penyimpanan lokal.');
+    }
+  };
+
+  const backToList = () => {
+    setView('list');
+    setSaveMessage('');
+    setRecordError('');
+    if (loggedIn) void refreshAccount();
+  };
+
+  const openSource = (bookId: number, pageId: number) => {
+    try { sessionStorage.setItem(RESUME_KEY, '1'); } catch {}
+    readBook(bookId, pageId);
+  };
 
   const copy = async () => {
     try { await navigator.clipboard.writeText(khutbahText(draft)); setCopyStatus('copied'); }
     catch { setCopyStatus('failed'); }
   };
   const reset = () => {
-    if (!window.confirm('Hapus draf khutbah ini dan mulai dari awal?')) return;
-    setDraft(emptyKhutbah());
+    if (!window.confirm('Kosongkan isi draf khutbah ini dan mulai dari awal?')) return;
+    setDraft(current => ({ ...emptyKhutbah(), ...(current.savedId ? { savedId: current.savedId } : {}) }));
   };
+
+  if (view === 'list') {
+    const emptyList = loggedIn ? accountRecords.length === 0 : localRecords.length === 0;
+    return (
+      <section aria-labelledby="khutbah-heading" className="max-w-4xl mx-auto space-y-4 text-[var(--app-text)]">
+        <header className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 id="khutbah-heading" className="text-2xl md:text-3xl font-bold">Buat Khutbah</h1>
+            <p className="mt-1 text-sm opacity-75">
+              {loggedIn
+                ? 'Naskah khutbah Anda tersimpan di akun Google.'
+                : 'Naskah khutbah tersimpan di perangkat ini (lokal). Masuk Google bila ingin menyimpan ke akun.'}
+            </p>
+          </div>
+          <button type="button" onClick={startNew} className="flex items-center gap-2 rounded-xl bg-[var(--app-primary)] text-white px-5 py-2.5 font-semibold">
+            <Plus size={18} />Tambah khutbah
+          </button>
+        </header>
+
+        {!loggedIn && <div className={card}>
+          <p className="text-sm opacity-75">Masuk dengan akun Google untuk menyimpan khutbah ke akun dan menyusun naskah dengan AI:</p>
+          <GoogleLoginButton stayOnPage onSuccess={() => void refreshAccount()} />
+        </div>}
+
+        <div className={card}>
+          <h2 className="text-lg font-bold">Daftar khutbah tersimpan</h2>
+          {recordError && <p role="alert" className="text-sm text-red-600">{recordError}</p>}
+          {busy && emptyList && <p className="text-sm opacity-70">Memuat daftar khutbah…</p>}
+          {!busy && emptyList && <p className="text-sm opacity-70">Belum ada khutbah tersimpan. Klik <strong>Tambah khutbah</strong> untuk mulai membuat.</p>}
+
+          {loggedIn && accountRecords.length > 0 && <ul className="divide-y divide-black/5">
+            {accountRecords.map(item => <li key={item.id} className="flex flex-wrap items-center gap-2 py-2.5">
+              <div className="flex-1 min-w-0">
+                <p className="truncate font-semibold">{item.title}</p>
+                <p className="text-xs opacity-60">{new Date(`${item.updated_at.replace(' ', 'T')}Z`).toLocaleString('id-ID')}</p>
+              </div>
+              <button type="button" onClick={() => void editAccountRecord(item)} disabled={busy} className="flex items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold min-h-11">
+                <Pencil size={15} />Edit
+              </button>
+              <button type="button" onClick={() => void deleteAccountRecord(item)} disabled={busy} aria-label={`Hapus ${item.title}`} className="flex items-center gap-1.5 rounded-xl border border-red-200 px-3 py-2 text-sm font-semibold text-red-600 min-h-11">
+                <Trash2 size={15} />Hapus
+              </button>
+            </li>)}
+          </ul>}
+
+          {!loggedIn && localRecords.length > 0 && <ul className="divide-y divide-black/5">
+            {localRecords.map(item => <li key={item.id} className="flex flex-wrap items-center gap-2 py-2.5">
+              <div className="flex-1 min-w-0">
+                <p className="truncate font-semibold">{item.title}</p>
+                <p className="text-xs opacity-60">{new Date(item.updatedAt).toLocaleString('id-ID')}</p>
+              </div>
+              <button type="button" onClick={() => editLocalRecord(item)} className="flex items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold min-h-11">
+                <Pencil size={15} />Edit
+              </button>
+              <button type="button" onClick={() => deleteLocalRecord(item)} aria-label={`Hapus ${item.title}`} className="flex items-center gap-1.5 rounded-xl border border-red-200 px-3 py-2 text-sm font-semibold text-red-600 min-h-11">
+                <Trash2 size={15} />Hapus
+              </button>
+            </li>)}
+          </ul>}
+        </div>
+      </section>
+    );
+  }
 
   const estimate = wordEstimate(draft);
   const missing = missingParts(draft);
 
   return (
     <section aria-labelledby="khutbah-heading" className="max-w-4xl mx-auto space-y-4 text-[var(--app-text)]">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <button type="button" onClick={backToList} className="flex items-center gap-1.5 rounded-xl border px-4 py-2 text-sm font-semibold">
+          <ArrowLeft size={16} />Kembali ke daftar
+        </button>
+        <button type="button" onClick={() => void saveRecord()} disabled={busy} className="flex items-center gap-2 rounded-xl bg-[var(--app-primary)] text-white px-4 py-2 text-sm font-semibold disabled:opacity-50">
+          <Save size={16} />{busy ? 'Menyimpan…' : loggedIn ? (draft.savedId ? 'Simpan perubahan' : 'Simpan ke akun') : 'Simpan di perangkat'}
+        </button>
+      </div>
+      {saveMessage && <p role="status" className="text-sm font-medium text-[var(--app-primary)]">{saveMessage}</p>}
+      {recordError && <p role="alert" className="text-sm text-red-600">{recordError}</p>}
+
       <header>
         <h1 id="khutbah-heading" className="text-2xl md:text-3xl font-bold">Buat {khutbahName(draft)}</h1>
-        <p className="mt-1 text-sm opacity-75">{nikah ? 'Pembukaan dan ayat yang lazim dibaca pada khutbah nikah sudah tersedia.' : 'Rukun khutbah (mazhab Syafi’i) sudah tersedia.'} Pilih ayat dan dalil, lalu tulis isi khutbah Anda. Periksa seluruh naskah sebelum dibacakan.</p>
+        <p className="mt-1 text-sm opacity-75">{nikah ? 'Pembukaan dan ayat yang lazim dibaca pada khutbah nikah sudah tersedia.' : 'Rukun khutbah (mazhab Syafi’i) sudah tersedia.'} Cari ayat dan dalil sesuai tema, lalu tulis isi khutbah Anda. Periksa seluruh naskah sebelum dibacakan.</p>
       </header>
 
       <div className={card}>
@@ -90,7 +303,7 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
             update({ ayah, ...(same ? {} : { translation: '' }) });
           }}
           onTranslationChange={translation => update({ translation })}
-          readBook={readBook}
+          readBook={openSource}
         />
       </div>
 
@@ -129,13 +342,6 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
             </div>)}
           </section>)}
         </article>
-      </div>
-
-      <div className={card}>
-        <KhutbahSaved draft={draft} loggedIn={loggedIn} onSaved={savedId => update({ savedId })}
-          onLoad={loaded => {
-            setDraft(loaded);
-          }} />
       </div>
     </section>
   );

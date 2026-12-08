@@ -5368,3 +5368,42 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-08-14-39-37-599b7e.
 | 2026-12-08 14:38:34 +07:00 | `src/lib/khutbah.ts` | 134–134 | 134–134 | export function buildKhutbah(draft: KhutbahDraft): KhutbahSection[] { | modified |
 | 2026-12-08 14:38:34 +07:00 | `src/lib/khutbah.ts` | 172–172 | 172–172 | export function wordEstimate(draft: KhutbahDraft) { | modified |
 | 2026-12-08 14:38:34 +07:00 | `src/lib/khutbah.ts` | 193–194 | 193–193 | export function applyComposition(current: KhutbahDraft, sent: KhutbahDraft, resu | modified |
+
+## [2026-12-08 14:45:28 +07:00] — Buat Khutbah: tampilan daftar record (akun & lokal), Tambah khutbah, Edit, Hapus
+
+Waktu pencatatan: **2026-12-08 14:45:28 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `4f4b569`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: 26/26 tes khutbah lulus; tsc --noEmit lulus; npm run build sukses
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-08-14-45-28-e060a2.json](docs/change-audit/2026-12-08-14-45-28-e060a2.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-08 14:45:12 +07:00 | `dist/assets/index-ruVWU6tp.css` | — | 1–2 | module/file | added |
+| 2026-12-08 14:45:12 +07:00 | `dist/assets/index.dev-5AiHNv4t.js` | — | 1–31 | t, n, m, v, which, y, b, C | added |
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-DokwOZE7.js` | 1–31 | — | module/file | deleted |
+| 2026-12-08 14:45:12 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-08 14:44:35 +07:00 | `server/khutbah.test.js` | 3–3 | 3–3 | import assert from 'node:assert/strict'; | modified |
+| 2026-12-08 14:44:35 +07:00 | `server/khutbah.test.js` | — | 102–113 | test('the khutbah page has its own shareable, tracked route',()=>{ | modified |
+| 2026-12-08 14:44:35 +07:00 | `src/components/Khutbah.tsx` | 1–2 | 1–2 | field, card, RESUME_KEY, storage, savedApi, response, data, hasContent | modified |
+| 2026-12-08 14:44:35 +07:00 | `src/components/Khutbah.tsx` | — | 5–6 | import surahMetadata from '../data/quran-surahs.json'; | modified |
+| 2026-12-08 14:44:35 +07:00 | `src/components/Khutbah.tsx` | 8–8 | — | import KhutbahOutput from './KhutbahOutput'; | modified |
+| 2026-12-08 14:44:35 +07:00 | `src/components/Khutbah.tsx` | 10–11 | 11–14 | import { | modified |
+| 2026-12-08 14:44:35 +07:00 | `src/components/Khutbah.tsx` | — | 19–19 | const card = 'rounded-2xl border border-black/10 bg-[var(--reader-bg)] p-4 sm:p- | modified |
+| 2026-12-08 14:44:35 +07:00 | `src/components/Khutbah.tsx` | — | 27–37 | const storage = { | modified |
+| 2026-12-08 14:44:35 +07:00 | `src/components/Khutbah.tsx` | — | 39–45 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 14:44:35 +07:00 | `src/components/Khutbah.tsx` | — | 47–52 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 14:44:35 +07:00 | `src/components/Khutbah.tsx` | 28–28 | 56–87 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 14:44:35 +07:00 | `src/components/Khutbah.tsx` | 36–36 | 95–95 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 14:44:35 +07:00 | `src/components/Khutbah.tsx` | 46–46 | 105–185 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 14:44:35 +07:00 | `src/components/Khutbah.tsx` | 53–54 | 192–193 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 14:44:35 +07:00 | `src/components/Khutbah.tsx` | — | 196–258 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 14:44:35 +07:00 | `src/components/Khutbah.tsx` | — | 264–274 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 14:44:35 +07:00 | `src/components/Khutbah.tsx` | 64–64 | 277–277 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 14:44:35 +07:00 | `src/components/Khutbah.tsx` | 93–93 | 306–306 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 14:44:35 +07:00 | `src/components/Khutbah.tsx` | 133–139 | — | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 14:43:59 +07:00 | `src/lib/khutbah.ts` | — | 48–48 | export const KHUTBAH_STORAGE_KEY = 'maktabah-khutbah-draft-v1'; | modified |
+| 2026-12-08 14:43:59 +07:00 | `src/lib/khutbah.ts` | — | 50–51 | export const KHUTBAH_MINUTES = [5, 7, 10, 15, 20]; | modified |
+| 2026-12-08 14:43:59 +07:00 | `src/lib/khutbah.ts` | — | 215–232 | function readDalil(value: unknown): KhutbahDalil[] { | modified |
+| 2026-12-08 14:43:59 +07:00 | `src/lib/khutbah.ts` | 214–228 | 235–235 | export function loadKhutbah(storage: Pick<Storage, 'getItem'>): KhutbahDraft { | modified |
+| 2026-12-08 14:43:59 +07:00 | `src/lib/khutbah.ts` | — | 241–284 | export function saveKhutbah(storage: Pick<Storage, 'setItem'>, draft: KhutbahDra | modified |

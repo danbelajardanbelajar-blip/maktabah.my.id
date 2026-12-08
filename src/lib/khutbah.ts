@@ -45,7 +45,10 @@ export interface KhutbahBlock {
 export interface KhutbahSection { title: string; blocks: KhutbahBlock[] }
 
 export const KHUTBAH_STORAGE_KEY = 'maktabah-khutbah-draft-v1';
+export const KHUTBAH_LOCAL_RECORDS_KEY = 'maktabah-khutbah-records-v1';
 export const KHUTBAH_MINUTES = [5, 7, 10, 15, 20];
+export interface LocalKhutbahRecord { id: string; title: string; updatedAt: string; draft: KhutbahDraft }
+export const khutbahRecordTitle = (draft: Pick<KhutbahDraft, 'type' | 'theme'>) => `${khutbahName(draft)}: ${draft.theme.trim() || 'tanpa tema'}`;
 export const KHUTBAH_MAX_VERSES = 5;
 export const KHUTBAH_MAX_DALIL = 6;
 const WORDS_PER_MINUTE = 120;
@@ -209,25 +212,73 @@ function readDalil(value: unknown): KhutbahDalil[] {
     .map(item => ({ bkid: item.bkid, pageId: item.pageId, title: text(item.title, 300), juz: reference(item.juz), page: reference(item.page), text: text(item.text, 2000), ...(item.translation ? { translation: text(item.translation, TEXT_LIMIT) } : {}) }));
 }
 
+export function sanitizeKhutbahDraft(saved: unknown): KhutbahDraft {
+  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return emptyKhutbah();
+  const s = saved as Record<string, unknown>;
+  return {
+    type: Object.hasOwn(KHUTBAH_TYPES, String(s.type)) ? (s.type as KhutbahType) : 'jumat',
+    fixed: (Array.isArray(s.fixed) ? s.fixed.slice(0, NIKAH_VERSES.length) : []).map(readAyah).filter((item: KhutbahAyah | null): item is KhutbahAyah => item !== null),
+    ...(Number.isSafeInteger(s.savedId) ? { savedId: s.savedId as number } : {}),
+    theme: text(s.theme, THEME_LIMIT),
+    length: Object.hasOwn(KHUTBAH_LENGTHS, String(s.length)) ? (s.length as KhutbahLength) : 'sedang',
+    minutes: KHUTBAH_MINUTES.includes(s.minutes as number) ? (s.minutes as number) : 10,
+    ayah: readAyah(s.ayah),
+    translation: text(s.translation, TEXT_LIMIT),
+    dalil: readDalil(s.dalil),
+    first: text(s.first, TEXT_LIMIT),
+    second: text(s.second, TEXT_LIMIT),
+  };
+}
+
 export function loadKhutbah(storage: Pick<Storage, 'getItem'>): KhutbahDraft {
   try {
-    const saved = JSON.parse(storage.getItem(KHUTBAH_STORAGE_KEY) || 'null');
-    if (!saved || typeof saved !== 'object') return emptyKhutbah();
-    return {
-      type: Object.hasOwn(KHUTBAH_TYPES, saved.type) ? saved.type : 'jumat',
-      fixed: (Array.isArray(saved.fixed) ? saved.fixed.slice(0, NIKAH_VERSES.length) : []).map(readAyah).filter((item: KhutbahAyah | null): item is KhutbahAyah => item !== null),
-      ...(Number.isSafeInteger(saved.savedId) ? { savedId: saved.savedId as number } : {}),
-      theme: text(saved.theme, THEME_LIMIT),
-      length: Object.hasOwn(KHUTBAH_LENGTHS, saved.length) ? saved.length : 'sedang',
-      minutes: KHUTBAH_MINUTES.includes(saved.minutes) ? saved.minutes : 10,
-      ayah: readAyah(saved.ayah),
-      translation: text(saved.translation, TEXT_LIMIT),
-      dalil: readDalil(saved.dalil),
-      first: text(saved.first, TEXT_LIMIT),
-      second: text(saved.second, TEXT_LIMIT),
-    };
+    return sanitizeKhutbahDraft(JSON.parse(storage.getItem(KHUTBAH_STORAGE_KEY) || 'null'));
   } catch { return emptyKhutbah(); }
 }
 export function saveKhutbah(storage: Pick<Storage, 'setItem'>, draft: KhutbahDraft) {
   try { storage.setItem(KHUTBAH_STORAGE_KEY, JSON.stringify(draft)); return true; } catch { return false; }
+}
+
+const hasDraftContent = (draft: KhutbahDraft) => Boolean(draft.theme.trim() || draft.first.trim() || draft.ayah || draft.dalil.length);
+
+export function loadLocalKhutbahRecords(storage: Pick<Storage, 'getItem'>): LocalKhutbahRecord[] {
+  try {
+    const raw = storage.getItem(KHUTBAH_LOCAL_RECORDS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return parsed
+          .filter(item => item && typeof item === 'object' && typeof item.id === 'string' && item.id)
+          .slice(0, 50)
+          .map(item => {
+            const draft = sanitizeKhutbahDraft(item.draft);
+            return {
+              id: item.id,
+              title: typeof item.title === 'string' && item.title.trim() ? item.title.slice(0, 200) : khutbahRecordTitle(draft),
+              updatedAt: typeof item.updatedAt === 'string' ? item.updatedAt : new Date().toISOString(),
+              draft,
+            };
+          });
+      }
+    }
+    const legacy = loadKhutbah(storage);
+    if (hasDraftContent(legacy)) {
+      return [{ id: 'local-legacy', title: khutbahRecordTitle(legacy), updatedAt: new Date().toISOString(), draft: legacy }];
+    }
+    return [];
+  } catch { return []; }
+}
+
+export function saveLocalKhutbahRecords(storage: Pick<Storage, 'setItem'>, records: LocalKhutbahRecord[]) {
+  try { storage.setItem(KHUTBAH_LOCAL_RECORDS_KEY, JSON.stringify(records.slice(0, 50))); return true; } catch { return false; }
+}
+
+export function upsertLocalKhutbahRecord(records: LocalKhutbahRecord[], id: string | undefined, draft: KhutbahDraft): { id: string; records: LocalKhutbahRecord[] } {
+  const nextId = id || `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  const entry: LocalKhutbahRecord = { id: nextId, title: khutbahRecordTitle(draft), updatedAt: new Date().toISOString(), draft };
+  return { id: nextId, records: [entry, ...records.filter(item => item.id !== nextId)].slice(0, 50) };
+}
+
+export function deleteLocalKhutbahRecord(records: LocalKhutbahRecord[], id: string): LocalKhutbahRecord[] {
+  return records.filter(item => item.id !== id);
 }

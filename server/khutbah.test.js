@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildKhutbah,khutbahText,emptyKhutbah,pickVerses,loadKhutbah,saveKhutbah,missingParts,wordEstimate,toggleDalil,composeRequest,applyComposition,KHUTBAH_TYPES,khutbahDocument,khutbahPrintHtml,KHUTBAH_STORAGE_KEY,KHUTBAH_MAX_DALIL} from '../src/lib/khutbah.ts';
+import {buildKhutbah,khutbahText,emptyKhutbah,pickVerses,loadKhutbah,saveKhutbah,loadLocalKhutbahRecords,saveLocalKhutbahRecords,upsertLocalKhutbahRecord,deleteLocalKhutbahRecord,missingParts,wordEstimate,toggleDalil,composeRequest,applyComposition,KHUTBAH_TYPES,khutbahDocument,khutbahPrintHtml,KHUTBAH_STORAGE_KEY,KHUTBAH_MAX_DALIL} from '../src/lib/khutbah.ts';
 import {parseNavigation,navigationHash} from '../src/lib/navigation.ts';
 import {visitPath} from '../src/lib/visit-tracker.js';
 
@@ -98,4 +98,16 @@ test('the khutbah page has its own shareable, tracked route',()=>{
   assert.equal(navigationHash('khutbah'),'#/buat-khutbah');
   assert.equal(parseNavigation('#/buat-khutbah').tab,'khutbah');
   assert.equal(visitPath('https://maktab.my.id/#/buat-khutbah'),'/buat-khutbah');
+});
+test('local khutbah records support add, edit, delete and migrate legacy draft',()=>{
+  const legacyStore={data:new Map([[KHUTBAH_STORAGE_KEY,JSON.stringify({...emptyKhutbah(),theme:'Amanah',first:'Isi'})]]),getItem(k){return this.data.get(k)??null;},setItem(k,v){this.data.set(k,v);}};
+  const migrated=loadLocalKhutbahRecords(legacyStore);
+  assert.equal(migrated.length,1);assert.equal(migrated[0].title,'Khutbah Jumat: Amanah');
+  const added=upsertLocalKhutbahRecord([],undefined,{...emptyKhutbah(),theme:'Sabar',first:'Isi sabar'});
+  assert.equal(added.records.length,1);
+  const edited=upsertLocalKhutbahRecord(added.records,added.id,{...emptyKhutbah(),theme:'Syukur',first:'Isi syukur'});
+  assert.equal(edited.records.length,1);assert.equal(edited.records[0].title,'Khutbah Jumat: Syukur');
+  assert.equal(saveLocalKhutbahRecords(legacyStore,edited.records),true);
+  assert.equal(loadLocalKhutbahRecords(legacyStore)[0].draft.theme,'Syukur');
+  assert.deepEqual(deleteLocalKhutbahRecord(edited.records,added.id),[]);
 });
