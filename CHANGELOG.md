@@ -5407,3 +5407,30 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-08-14-45-28-e060a2.
 | 2026-12-08 14:43:59 +07:00 | `src/lib/khutbah.ts` | — | 215–232 | function readDalil(value: unknown): KhutbahDalil[] { | modified |
 | 2026-12-08 14:43:59 +07:00 | `src/lib/khutbah.ts` | 214–228 | 235–235 | export function loadKhutbah(storage: Pick<Storage, 'getItem'>): KhutbahDraft { | modified |
 | 2026-12-08 14:43:59 +07:00 | `src/lib/khutbah.ts` | — | 241–284 | export function saveKhutbah(storage: Pick<Storage, 'setItem'>, draft: KhutbahDra | modified |
+
+## [2026-12-08 14:56:30 +07:00] — Buat Khutbah: dukungan Anthropic Claude API khusus untuk khutbah
+
+Waktu pencatatan: **2026-12-08 14:56:30 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `174dc8e`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: 81/81 tes khutbah dan ask-ai lulus; tsc --noEmit lulus; npm run build sukses
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-08-14-56-30-eca994.json](docs/change-audit/2026-12-08-14-56-30-eca994.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-08 14:56:04 +07:00 | `dist/assets/index.dev-ByQf47lL.js` | — | 1–31 | t, n, m, v, which, y, b, C | added |
+| 2026-12-08 14:56:04 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-08 14:55:16 +07:00 | `server/ask-ai.js` | — | 17–18 | const DEFAULT_HELPER_MODEL = 'gemini-flash-lite-latest'; | modified |
+| 2026-12-08 14:55:16 +07:00 | `server/ask-ai.js` | — | 20–20 | const keyPattern = /^AIza[A-Za-z0-9_-]{30,100}$/; | modified |
+| 2026-12-08 14:55:16 +07:00 | `server/ask-ai.js` | — | 22–22 | const modelPattern = /^gemini-[a-z0-9._-]{1,70}$/; | modified |
+| 2026-12-08 14:55:16 +07:00 | `server/ask-ai.js` | — | 32–35 | export function readAiConfig(filename, env = process.env) { | modified |
+| 2026-12-08 14:55:16 +07:00 | `server/ask-ai.js` | — | 40–42 | export function readAiConfig(filename, env = process.env) { | modified |
+| 2026-12-08 14:55:16 +07:00 | `server/ask-ai.js` | — | 106–137 | export async function generateGemini({ keys, model }, prompt, { fetchImpl = fetc | modified |
+| 2026-12-08 14:55:16 +07:00 | `server/ask-ai.js` | — | 163–164 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-12-08 14:55:16 +07:00 | `server/ask-ai.js` | 121–121 | 166–166 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-12-08 14:55:16 +07:00 | `server/ask-ai.js` | — | 178–181 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-12-08 14:55:16 +07:00 | `server/ask-ai.js` | — | 188–191 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-12-08 14:55:16 +07:00 | `server/ask-ai.js` | 144–145 | 197–201 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-12-08 14:55:24 +07:00 | `server/khutbah-compose.test.js` | — | 98–121 | test('text length and reading duration are validated and forwarded to the prompt | modified |
+| 2026-12-08 14:55:16 +07:00 | `src/components/KhutbahCompose.tsx` | 52–52 | 52–52 | export default function KhutbahCompose({ draft, loggedIn, onChange, onResult }: | modified |
+| 2026-12-08 14:55:16 +07:00 | `src/components/KhutbahDalilPicker.tsx` | 81–81 | 81–81 | export default function KhutbahDalilPicker({ theme, chosen, currentAyah, transla | modified |

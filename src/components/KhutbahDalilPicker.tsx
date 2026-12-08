@@ -78,7 +78,7 @@ export default function KhutbahDalilPicker({ theme, chosen, currentAyah, transla
   return (
     <div className="space-y-3">
       <h2 className="text-lg font-bold">Cari ayat Al-Qur’an &amp; dalil</h2>
-      <p className="text-sm opacity-70">Pencarian otomatis ayat Al-Qur’an, hadis, dan kitab ulama sesuai tema di atas. Tema berbahasa Indonesia dikirim ke layanan AI (Gemini) untuk kata kunci dan penyaringan tema; teks diambil apa adanya dari database dan kitab.</p>
+      <p className="text-sm opacity-70">Pencarian otomatis ayat Al-Qur’an, hadis, dan kitab ulama sesuai tema di atas. Tema berbahasa Indonesia dikirim ke layanan AI untuk kata kunci dan penyaringan tema; teks diambil apa adanya dari database dan kitab.</p>
       <button type="button" onClick={search} disabled={loading || theme.trim().length < 3} className="flex items-center gap-2 rounded-xl bg-[var(--app-primary)] text-white px-5 py-2.5 font-semibold disabled:opacity-50">
         <Search size={18} />{loading ? 'Mencari ayat & dalil… (bisa sampai satu menit)' : 'Cari ayat & dalil'}
       </button>

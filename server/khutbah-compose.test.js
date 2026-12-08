@@ -95,3 +95,27 @@ test('text length and reading duration are validated and forwarded to the prompt
   assert.ok(prompts[0].text.includes('PERKIRAAN LAMA BACA: sekitar 5 menit.'));
   assert.equal((await send({...request_(),length:'super'})).status,400);
 });
+test('claudeApiKey routes khutbah compose to Anthropic Messages API',async t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'maktabah-claude-'));
+  const configPath=path.join(dir,'ai-config.local.json');
+  fs.writeFileSync(configPath,JSON.stringify({claudeApiKey:'sk-ant-test-'+'a'.repeat(30),claudeModel:'claude-sonnet-4-5'}));
+  const db=new Database(':memory:');
+  db.exec('CREATE TABLE books_meta(bkid INTEGER PRIMARY KEY,bk TEXT);CREATE TABLE pages(id INTEGER,book_id INTEGER,part INTEGER,page INTEGER,nass TEXT);CREATE TABLE quran_ayah(surah_id INTEGER,ayah_no INTEGER,text TEXT)');
+  db.prepare('INSERT INTO books_meta VALUES(1,?)').run('كتاب');db.prepare('INSERT INTO pages VALUES(1,1,1,5,?)').run(DALIL);
+  db.prepare('INSERT INTO quran_ayah VALUES(3,102,?)').run(AYAH);
+  const urls=[];
+  const fetchImpl=async(url,options)=>{
+    urls.push({url,key:options.headers['x-api-key'],body:JSON.parse(options.body)});
+    const payload=urls.length===1?{...good,unrelatedDalil:[]}:{faithful:true,grounded:true,safe:true,reason:''};
+    return new Response(JSON.stringify({content:[{type:'text',text:JSON.stringify(payload)}]}),{status:200});
+  };
+  const app=express();app.use(express.json());app.use((req,_res,next)=>{req.authUserId=9;next();});
+  registerAskAi(app,{getDb:()=>db,getStateDb:()=>db,hasAdditional:()=>false,cache:new Map(),configPath,env:{},fetchImpl,requireAdmin:(_req,res)=>res.sendStatus(401)});
+  const server=app.listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));
+  t.after(async()=>{server.closeAllConnections();await new Promise(r=>server.close(r));db.close();fs.rmSync(dir,{recursive:true,force:true});});
+  const r=await fetch(`http://127.0.0.1:${server.address().port}/api/khutbah/compose`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(request_())});
+  const data=await r.json();
+  assert.equal(r.status,200);assert.equal(data.status,'success',data.message);
+  assert.equal(urls.length,2);
+  assert.ok(urls.every(u=>u.url==='https://api.anthropic.com/v1/messages'&&u.key.startsWith('sk-ant-test-')));
+});

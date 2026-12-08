@@ -49,7 +49,7 @@ export default function KhutbahCompose({ draft, loggedIn, onChange, onResult }: 
   return (
     <div className="space-y-3">
       <h2 className="text-lg font-bold">Susun dengan AI (opsional)</h2>
-      <p className="text-sm opacity-70">AI menulis terjemahan dan uraian berdasarkan ayat serta dalil terpilih. Tema, ayat, dan dalil dikirim ke layanan AI (Gemini). Rukun dan teks Arab tidak ditulis AI.</p>
+      <p className="text-sm opacity-70">AI menulis terjemahan dan uraian berdasarkan ayat serta dalil terpilih. Tema, ayat, dan dalil dikirim ke layanan AI. Rukun dan teks Arab tidak ditulis AI.</p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <label className="block text-sm font-semibold">Panjang teks
           <select className={`${field} mt-1 font-normal`} value={draft.length} onChange={e => onChange({ length: e.target.value as KhutbahLength })}>
