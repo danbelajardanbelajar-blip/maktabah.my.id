@@ -5488,3 +5488,50 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-08-15-41-00-54fee6.
 | 2026-12-08 15:39:57 +07:00 | `src/components/AiSettings.tsx` | 17–17 | 34–42 | export function AiSettings({ token, onLogout }: { token: string; onLogout: () => | modified |
 | 2026-12-08 15:39:57 +07:00 | `src/components/AiSettings.tsx` | — | 46–46 | export function AiSettings({ token, onLogout }: { token: string; onLogout: () => | modified |
 | 2026-12-08 15:39:57 +07:00 | `src/components/AiSettings.tsx` | 33–53 | 59–135 | export function AiSettings({ token, onLogout }: { token: string; onLogout: () => | modified |
+
+## [2026-12-08 15:47:44 +07:00] — Buat Khutbah: bahasa Jawa/Indonesia, shuffle pembukaan Arab, dan hadis di dalam teks
+
+Waktu pencatatan: **2026-12-08 15:47:44 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `22c0285`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: 84/84 tes khutbah dan ask-ai lulus; tsc --noEmit lulus; npm run build sukses
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-08-15-47-44-1a9756.json](docs/change-audit/2026-12-08-15-47-44-1a9756.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-08 15:47:32 +07:00 | `dist/assets/index.dev-BZJt5So0.js` | — | 1–35 | t, n, m, v, which, y, b, C | added |
+| 2026-12-08 15:47:32 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-08 15:46:27 +07:00 | `server/khutbah-compose.js` | — | 5–5 | const TYPES={jumat:'Khutbah Jumat',fitri:'Khutbah Idul Fitri',adha:'Khutbah Idul | modified |
+| 2026-12-08 15:46:27 +07:00 | `server/khutbah-compose.js` | 13–14 | 14–15 | export const composeReviewSchema={type:'OBJECT',properties:{faithful:{type:'BOOL | modified |
+| 2026-12-08 15:46:27 +07:00 | `server/khutbah-compose.js` | — | 26–27 | export function composeMaterial(db,body,additional) { | modified |
+| 2026-12-08 15:46:27 +07:00 | `server/khutbah-compose.js` | 38–38 | 41–41 | export function composeMaterial(db,body,additional) { | modified |
+| 2026-12-08 15:46:27 +07:00 | `server/khutbah-compose.js` | 41–41 | 44–44 | export function composeMaterial(db,body,additional) { | modified |
+| 2026-12-08 15:46:27 +07:00 | `server/khutbah-compose.js` | 45–45 | 48–48 | export function composePrompt({type,theme,length,minutes,ayah,dalil},correction= | modified |
+| 2026-12-08 15:46:55 +07:00 | `server/khutbah-compose.test.js` | — | 98–104 | test('text length and reading duration are validated and forwarded to the prompt | modified |
+| 2026-12-08 15:47:00 +07:00 | `server/khutbah.test.js` | 3–3 | 3–3 | import assert from 'node:assert/strict'; | modified |
+| 2026-12-08 15:47:00 +07:00 | `server/khutbah.test.js` | 60–60 | 60–60 | test('composition sends references only and fills the draft without overwriting | modified |
+| 2026-12-08 15:47:00 +07:00 | `server/khutbah.test.js` | — | 102–115 | test('the khutbah page has its own shareable, tracked route',()=>{ | modified |
+| 2026-12-08 15:46:40 +07:00 | `src/components/Khutbah.tsx` | 2–2 | 2–2 | import { useCallback, useEffect, useState } from 'react'; | modified |
+| 2026-12-08 15:46:40 +07:00 | `src/components/Khutbah.tsx` | 11–11 | 11–11 | import { | modified |
+| 2026-12-08 15:46:40 +07:00 | `src/components/Khutbah.tsx` | 14–14 | 14–14 | import { | modified |
+| 2026-12-08 15:46:40 +07:00 | `src/components/Khutbah.tsx` | 281–285 | 281–292 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 15:46:40 +07:00 | `src/components/Khutbah.tsx` | — | 298–314 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 15:46:40 +07:00 | `src/components/Khutbah.tsx` | — | 342–342 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 15:46:26 +07:00 | `src/lib/khutbah.ts` | — | 23–23 | export type KhutbahLength = 'ringkas' \| 'sedang' \| 'panjang'; | modified |
+| 2026-12-08 15:46:26 +07:00 | `src/lib/khutbah.ts` | — | 26–26 | export const KHUTBAH_LENGTHS: Record<KhutbahLength, string> = { ringkas: 'Ringka | modified |
+| 2026-12-08 15:46:26 +07:00 | `src/lib/khutbah.ts` | — | 33–34 | export interface KhutbahDraft { | modified |
+| 2026-12-08 15:46:26 +07:00 | `src/lib/khutbah.ts` | 57–61 | 61–85 | const THEME_LIMIT = 150, TEXT_LIMIT = 30000; | modified |
+| 2026-12-08 15:46:26 +07:00 | `src/lib/khutbah.ts` | — | 87–87 | export const FIRST_OPENING: KhutbahBlock[] = [ | modified |
+| 2026-12-08 15:46:26 +07:00 | `src/lib/khutbah.ts` | 82–82 | 107–107 | export const khutbahName = (draft: Pick<KhutbahDraft, 'type'>) => `Khutbah ${KHU | modified |
+| 2026-12-08 15:46:26 +07:00 | `src/lib/khutbah.ts` | 107–109 | — | export function toggleDalil(list: KhutbahDalil[], item: KhutbahDalil) { | modified |
+| 2026-12-08 15:46:26 +07:00 | `src/lib/khutbah.ts` | — | 137–173 | const quoted = (ayah: KhutbahAyah): KhutbahBlock[] => [ | modified |
+| 2026-12-08 15:46:26 +07:00 | `src/lib/khutbah.ts` | — | 176–177 | export function buildKhutbah(draft: KhutbahDraft): KhutbahSection[] { | modified |
+| 2026-12-08 15:46:26 +07:00 | `src/lib/khutbah.ts` | 120–120 | 181–181 | export function buildKhutbah(draft: KhutbahDraft): KhutbahSection[] { | modified |
+| 2026-12-08 15:46:26 +07:00 | `src/lib/khutbah.ts` | 122–125 | — | export function buildKhutbah(draft: KhutbahDraft): KhutbahSection[] { | modified |
+| 2026-12-08 15:46:26 +07:00 | `src/lib/khutbah.ts` | 128–128 | 185–185 | export function buildKhutbah(draft: KhutbahDraft): KhutbahSection[] { | modified |
+| 2026-12-08 15:46:26 +07:00 | `src/lib/khutbah.ts` | 130–130 | 187–187 | export function buildKhutbah(draft: KhutbahDraft): KhutbahSection[] { | modified |
+| 2026-12-08 15:46:26 +07:00 | `src/lib/khutbah.ts` | 136–136 | 193–193 | export function buildKhutbah(draft: KhutbahDraft): KhutbahSection[] { | modified |
+| 2026-12-08 15:46:26 +07:00 | `src/lib/khutbah.ts` | 173–173 | 230–230 | export function missingParts(draft: KhutbahDraft) { | modified |
+| 2026-12-08 15:46:26 +07:00 | `src/lib/khutbah.ts` | 175–175 | 232–233 | export function wordEstimate(draft: KhutbahDraft) { | modified |
+| 2026-12-08 15:46:26 +07:00 | `src/lib/khutbah.ts` | 183–183 | 241–241 | export function composeRequest(draft: KhutbahDraft) { | modified |
+| 2026-12-08 15:46:26 +07:00 | `src/lib/khutbah.ts` | — | 281–282 | export function sanitizeKhutbahDraft(saved: unknown): KhutbahDraft { | modified |

@@ -95,6 +95,13 @@ test('text length and reading duration are validated and forwarded to the prompt
   assert.ok(prompts[0].text.includes('PERKIRAAN LAMA BACA: sekitar 5 menit.'));
   assert.equal((await send({...request_(),length:'super'})).status,400);
 });
+test('language option accepts jawa and forwards it to the prompt',async t=>{
+  const {send,prompts}=await setup(t);
+  const {status,data}=await send({...request_(),language:'jawa'});
+  assert.equal(status,200);assert.equal(data.status,'success',data.message);
+  assert.ok(prompts[0].text.includes('BAHASA: Bahasa Jawa'));
+  assert.equal((await send({...request_(),language:'sunda'})).status,400);
+});
 test('claudeApiKey routes khutbah compose to Anthropic Messages API',async t=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'maktabah-claude-'));
   const configPath=path.join(dir,'ai-config.local.json');

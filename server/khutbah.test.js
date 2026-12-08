@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildKhutbah,khutbahText,emptyKhutbah,pickVerses,loadKhutbah,saveKhutbah,loadLocalKhutbahRecords,saveLocalKhutbahRecords,upsertLocalKhutbahRecord,deleteLocalKhutbahRecord,missingParts,wordEstimate,toggleDalil,composeRequest,applyComposition,KHUTBAH_TYPES,khutbahDocument,khutbahPrintHtml,KHUTBAH_STORAGE_KEY,KHUTBAH_MAX_DALIL} from '../src/lib/khutbah.ts';
+import {FIRST_OPENINGS,buildKhutbah,khutbahText,emptyKhutbah,pickVerses,loadKhutbah,saveKhutbah,loadLocalKhutbahRecords,saveLocalKhutbahRecords,upsertLocalKhutbahRecord,deleteLocalKhutbahRecord,missingParts,wordEstimate,toggleDalil,composeRequest,applyComposition,KHUTBAH_TYPES,khutbahDocument,khutbahPrintHtml,KHUTBAH_STORAGE_KEY,KHUTBAH_MAX_DALIL} from '../src/lib/khutbah.ts';
 import {parseNavigation,navigationHash} from '../src/lib/navigation.ts';
 import {visitPath} from '../src/lib/visit-tracker.js';
 
@@ -57,7 +57,7 @@ test('composition sends references only and fills the draft without overwriting 
   const item={bkid:7,pageId:3,title:'كتاب',juz:1,page:2,text:'نص'};
   const draft={...emptyKhutbah(),theme:' Amanah ',ayah,dalil:[item]};
   assert.equal(composeRequest(emptyKhutbah()),null);
-  assert.deepEqual(composeRequest(draft),{type:'jumat',theme:'Amanah',length:'sedang',minutes:10,ayah:{surah:3,from:102,to:102},dalil:[{bkid:7,pageId:3,text:'نص'}]});
+  assert.deepEqual(composeRequest(draft),{type:'jumat',theme:'Amanah',language:'indonesia',length:'sedang',minutes:10,ayah:{surah:3,from:102,to:102},dalil:[{bkid:7,pageId:3,text:'نص'}]});
   const result={ayahTranslation:'arti ayat',dalilTranslations:['arti dalil'],first:'satu',second:'dua'};
   const filled=applyComposition(draft,draft,result);
   assert.equal(filled.translation,'arti ayat');assert.equal(filled.dalil[0].translation,'arti dalil');
@@ -98,6 +98,20 @@ test('the khutbah page has its own shareable, tracked route',()=>{
   assert.equal(navigationHash('khutbah'),'#/buat-khutbah');
   assert.equal(parseNavigation('#/buat-khutbah').tab,'khutbah');
   assert.equal(visitPath('https://maktab.my.id/#/buat-khutbah'),'/buat-khutbah');
+});
+test('dalil is placed inside sermon text, Javanese uses Tegesipun, and openingIndex switches Arabic opening',()=>{
+  const item={bkid:7,pageId:3,title:'صحيح البخاري',juz:1,page:12,text:'أد الأمانة',translation:'Tunaikan amanah'};
+  const inlineDraft={...emptyKhutbah(),ayah,dalil:[item],language:'jawa',openingIndex:2,first:'Paragraf pembuka.\n\n[[DALIL:1]]\n\nParagraf penutup.'};
+  const text=khutbahText(inlineDraft);
+  assert.ok(text.indexOf('Paragraf pembuka.')<text.indexOf('أد الأمانة'));
+  assert.ok(text.indexOf('أد الأمانة')<text.indexOf('Paragraf penutup.'));
+  assert.ok(text.includes('Tegesipun: “Tunaikan amanah”'));
+  assert.ok(text.includes(FIRST_OPENINGS[2][0].text));
+  assert.deepEqual(rukun(buildKhutbah(inlineDraft)),[
+    ['Hamdalah','Shalawat','Wasiat takwa','Ayat Al-Qur’an'],
+    ['Hamdalah','Shalawat','Wasiat takwa','Doa untuk kaum mukminin'],
+  ]);
+  assert.equal(wordEstimate(inlineDraft).words,6);
 });
 test('local khutbah records support add, edit, delete and migrate legacy draft',()=>{
   const legacyStore={data:new Map([[KHUTBAH_STORAGE_KEY,JSON.stringify({...emptyKhutbah(),theme:'Amanah',first:'Isi'})]]),getItem(k){return this.data.get(k)??null;},setItem(k,v){this.data.set(k,v);}};

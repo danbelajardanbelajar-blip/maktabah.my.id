@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, Check, Copy, Pencil, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
+import { ArrowLeft, Check, Copy, Pencil, Plus, RotateCcw, Save, Shuffle, Trash2 } from 'lucide-react';
 import { webAPI } from '../api';
 import surahMetadata from '../data/quran-surahs.json';
 import { userAuthHeaders } from '../lib/user-auth';
@@ -8,10 +8,10 @@ import KhutbahDalilPicker from './KhutbahDalilPicker';
 import KhutbahCompose from './KhutbahCompose';
 import KhutbahOutput from './KhutbahOutput';
 import {
-  KHUTBAH_TYPES, NIKAH_VERSES, applyComposition, buildKhutbah, deleteLocalKhutbahRecord, emptyKhutbah,
+  FIRST_OPENINGS, KHUTBAH_LANGUAGES, KHUTBAH_TYPES, NIKAH_VERSES, applyComposition, buildKhutbah, deleteLocalKhutbahRecord, emptyKhutbah,
   khutbahName, khutbahRecordTitle, khutbahText, loadKhutbah, loadLocalKhutbahRecords, missingParts, pickVerses, saveKhutbah,
   saveLocalKhutbahRecords, sanitizeKhutbahDraft, upsertLocalKhutbahRecord, wordEstimate,
-  type KhutbahDraft, type KhutbahType, type LocalKhutbahRecord,
+  type KhutbahDraft, type KhutbahLanguage, type KhutbahType, type LocalKhutbahRecord,
 } from '../lib/khutbah';
 
 const field = 'w-full rounded-xl border border-black/15 bg-white text-gray-900 px-3 py-2.5 text-base focus-visible:outline-2 focus-visible:outline-[var(--app-primary)]';
@@ -278,14 +278,38 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
       </header>
 
       <div className={card}>
-        <label className="block text-sm font-semibold">Jenis khutbah
-          <select className={`${field} mt-1 font-normal`} value={draft.type} onChange={e => update({ type: e.target.value as KhutbahType })}>
-            {Object.entries(KHUTBAH_TYPES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-        </label>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label className="block text-sm font-semibold">Jenis khutbah
+            <select className={`${field} mt-1 font-normal`} value={draft.type} onChange={e => update({ type: e.target.value as KhutbahType })}>
+              {Object.entries(KHUTBAH_TYPES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </label>
+          <label className="block text-sm font-semibold">Bahasa khutbah
+            <select className={`${field} mt-1 font-normal`} value={draft.language} onChange={e => update({ language: e.target.value as KhutbahLanguage })}>
+              {Object.entries(KHUTBAH_LANGUAGES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </label>
+        </div>
         <label className="block text-sm font-semibold">Tema
           <input className={`${field} mt-1 font-normal`} value={draft.theme} maxLength={150} onChange={e => update({ theme: e.target.value })} placeholder="Contoh: Menjaga amanah" />
         </label>
+      </div>
+
+      <div className={card}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-lg font-bold">Pembukaan khutbah (Arab)</h2>
+            <p className="text-xs opacity-70">Pilihan {draft.openingIndex + 1} dari {FIRST_OPENINGS.length} (sudah mencakup hamdalah, syahadat, shalawat, wasiat takwa).</p>
+          </div>
+          <button type="button" onClick={() => update({ openingIndex: (draft.openingIndex + 1) % FIRST_OPENINGS.length })} className="flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-semibold hover:bg-black/5">
+            <Shuffle size={16} />Ganti pembukaan
+          </button>
+        </div>
+        <div className="space-y-1.5 rounded-xl bg-[var(--app-primary)]/5 p-3">
+          {(FIRST_OPENINGS[draft.openingIndex] ?? FIRST_OPENINGS[0]).map((block, i) => (
+            <p key={i} dir="rtl" lang="ar" className="text-xl leading-loose" style={{ fontFamily: 'var(--arabic-font)' }}>{block.text}</p>
+          ))}
+        </div>
       </div>
 
       <div className={card}>
@@ -315,6 +339,7 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
         <label className="block text-sm font-semibold">{nikah ? 'Isi khutbah nikah' : 'Isi khutbah pertama'}
           <textarea className={`${field} mt-1 font-normal`} rows={10} maxLength={30000} value={draft.first} onChange={e => update({ first: e.target.value })} />
         </label>
+        {draft.dalil.length > 0 && <p className="text-xs opacity-70">Penanda <code>[[DALIL:1]]</code>, <code>[[DALIL:2]]</code>, dst. di dalam teks akan diganti otomatis dengan teks Arab &amp; terjemahan dalil pada posisi tersebut.</p>}
         <p className="text-sm opacity-70">{estimate.words} kata, sekitar {estimate.minutes} menit. Target {draft.minutes} menit: ±{estimate.target} kata.</p>
         {!saved && <p role="alert" className="text-sm text-red-600">Draf tidak dapat disimpan di browser ini. Salin naskah sebelum menutup halaman.</p>}
       </div>
