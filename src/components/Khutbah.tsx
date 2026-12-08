@@ -77,7 +77,6 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
   useEffect(() => {
     setSaved(saveKhutbah(storage, draft));
     setCopyStatus('');
-    setSaveMessage('');
   }, [draft]);
 
   // Auto-save to local records when editing while not logged in and the draft has content.
@@ -91,7 +90,10 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
     });
   }, [view, loggedIn, draft, activeLocalId]);
 
-  const update = (values: Partial<KhutbahDraft>) => setDraft(current => ({ ...current, ...values }));
+  const update = (values: Partial<KhutbahDraft>) => {
+    setSaveMessage('');
+    setDraft(current => ({ ...current, ...values }));
+  };
   const goStep = (next: number) => {
     setStep(Math.max(0, Math.min(STEPS.length - 1, next)));
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -171,7 +173,7 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
       setBusy(true);
       try {
         const { id } = await savedApi('', { method: 'POST', body: JSON.stringify({ id: draft.savedId, title: khutbahRecordTitle(draft), draft }) });
-        update({ savedId: id });
+        setDraft(current => ({ ...current, savedId: id }));
         await refreshAccount();
         setSaveMessage('Tersimpan di akun Anda.');
       } catch (e) { setRecordError(e instanceof Error && e.name === 'Error' ? e.message : 'Gagal menyimpan khutbah.'); }
@@ -286,8 +288,8 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
           <Save size={16} />{busy ? 'Menyimpan…' : loggedIn ? (draft.savedId ? 'Simpan perubahan' : 'Simpan ke akun') : 'Simpan di perangkat'}
         </button>
       </div>
-      {saveMessage && <p role="status" className="text-sm font-medium text-[var(--app-primary)]">{saveMessage}</p>}
-      {recordError && <p role="alert" className="text-sm text-red-600">{recordError}</p>}
+      {saveMessage && <p role="status" className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-800"><Check size={16} />{saveMessage}</p>}
+      {recordError && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-700">{recordError}</p>}
 
       <header>
         <h1 id="khutbah-heading" className="text-2xl md:text-3xl font-bold">Buat {khutbahName(draft)}</h1>
@@ -424,6 +426,9 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
         </div>
       )}
 
+      {step === 4 && saveMessage && <p role="status" className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-800"><Check size={16} />{saveMessage}</p>}
+      {step === 4 && recordError && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-700">{recordError}</p>}
+
       <div className="flex items-center justify-between gap-3 pt-2">
         <button type="button" onClick={() => goStep(step - 1)} disabled={step === 0} className="flex items-center gap-2 rounded-xl border px-5 py-2.5 font-semibold disabled:opacity-40">
           <ArrowLeft size={18} />Sebelumnya
@@ -434,7 +439,7 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
           </button>
         ) : (
           <button type="button" onClick={() => void saveRecord()} disabled={busy} className="flex items-center gap-2 rounded-xl bg-[var(--app-primary)] text-white px-5 py-2.5 font-semibold disabled:opacity-50">
-            <Save size={18} />{busy ? 'Menyimpan…' : loggedIn ? 'Simpan ke akun' : 'Simpan di perangkat'}
+            <Save size={18} />{busy ? 'Menyimpan…' : loggedIn ? (draft.savedId ? 'Simpan perubahan' : 'Simpan ke akun') : 'Simpan di perangkat'}
           </button>
         )}
       </div>

@@ -5690,3 +5690,22 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-08-16-52-08-6444ac.
 | 2026-12-08 16:51:22 +07:00 | `src/components/Khutbah.tsx` | 362–378 | 435–439 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
 | 2026-12-08 16:50:54 +07:00 | `src/lib/khutbah.ts` | — | 98–121 | export const FIRST_OPENINGS: KhutbahBlock[][] = [ | modified |
 | 2026-12-08 16:50:54 +07:00 | `src/lib/khutbah.ts` | — | 163–186 | export const SECOND_OPENINGS: KhutbahBlock[][] = [ | modified |
+
+## [2026-12-08 16:58:26 +07:00] — Buat Khutbah: tampilkan notifikasi respon tombol Simpan ke akun
+
+Waktu pencatatan: **2026-12-08 16:58:26 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `2cf558a`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: tsc --noEmit lulus; npm run build sukses
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-08-16-58-26-6f951b.json](docs/change-audit/2026-12-08-16-58-26-6f951b.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-08 16:58:11 +07:00 | `dist/assets/index.dev-CssZd3RP.js` | — | 1–35 | t, n, m, v, which, y, b, C | added |
+| 2026-12-08 16:58:11 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-08 16:57:39 +07:00 | `src/components/Khutbah.tsx` | 80–80 | — | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 16:57:39 +07:00 | `src/components/Khutbah.tsx` | 94–94 | 93–96 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 16:57:39 +07:00 | `src/components/Khutbah.tsx` | 174–174 | 176–176 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 16:57:39 +07:00 | `src/components/Khutbah.tsx` | 289–290 | 291–292 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 16:57:39 +07:00 | `src/components/Khutbah.tsx` | — | 429–431 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 16:57:39 +07:00 | `src/components/Khutbah.tsx` | 437–437 | 442–442 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
