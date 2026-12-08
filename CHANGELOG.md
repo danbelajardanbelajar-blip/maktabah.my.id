@@ -5547,3 +5547,46 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-08-15-53-57-e024ef.
 | Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
 |---|---|---|---|---|---|
 | 2026-12-08 15:53:42 +07:00 | `server/khutbah-compose.js` | 14–15 | 14–15 | export const composeReviewSchema={type:'OBJECT',properties:{faithful:{type:'BOOL | modified |
+
+## [2026-12-08 16:03:44 +07:00] — Buat Khutbah: ayat di dalam teks tanpa arti awal, 6 pembukaan khutbah 1&2, potong sanad hadis
+
+Waktu pencatatan: **2026-12-08 16:03:44 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `16b8e2d`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: 84/84 tes khutbah dan ask-ai lulus; tsc --noEmit lulus; npm run build sukses
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-08-16-03-44-346abc.json](docs/change-audit/2026-12-08-16-03-44-346abc.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-08 16:03:26 +07:00 | `dist/assets/index.dev-DTLW1gK4.js` | — | 1–35 | t, n, m, v, which, y, b, C | added |
+| 2026-12-08 16:03:26 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-08 16:02:26 +07:00 | `server/khutbah-compose.js` | 14–15 | 14–15 | export const composeReviewSchema={type:'OBJECT',properties:{faithful:{type:'BOOL | modified |
+| 2026-12-08 16:02:26 +07:00 | `server/khutbah-dalil.js` | — | 59–69 | export function hadithPassage(page,word) { | modified |
+| 2026-12-08 16:02:26 +07:00 | `server/khutbah-dalil.js` | 60–60 | 71–71 | export function hadithPassage(page,word) { | modified |
+| 2026-12-08 16:02:26 +07:00 | `server/khutbah-dalil.js` | 64–64 | 75–78 | export function quotableSources(db,references,additional,words=[]) { | modified |
+| 2026-12-08 16:02:26 +07:00 | `server/khutbah-dalil.js` | 162–162 | 176–176 | export function registerKhutbahDalil(app,{getDb,hasAdditional,isMaintenance=()=> | modified |
+| 2026-12-08 16:03:27 +07:00 | `server/khutbah.test.js` | 3–3 | 3–3 | import assert from 'node:assert/strict'; | modified |
+| 2026-12-08 16:03:27 +07:00 | `server/khutbah.test.js` | 102–104 | 102–104 | test('the khutbah page has its own shareable, tracked route',()=>{ | modified |
+| 2026-12-08 16:03:27 +07:00 | `server/khutbah.test.js` | 106–106 | 106–108 | test('dalil is placed inside sermon text, Javanese uses Tegesipun, and openingIn | modified |
+| 2026-12-08 16:03:27 +07:00 | `server/khutbah.test.js` | 109–109 | 111–112 | test('dalil is placed inside sermon text, Javanese uses Tegesipun, and openingIn | modified |
+| 2026-12-08 16:03:27 +07:00 | `server/khutbah.test.js` | 114–114 | 117–117 | test('dalil is placed inside sermon text, Javanese uses Tegesipun, and openingIn | modified |
+| 2026-12-08 16:02:37 +07:00 | `src/components/Khutbah.tsx` | 11–11 | 11–11 | import { | modified |
+| 2026-12-08 16:02:37 +07:00 | `src/components/Khutbah.tsx` | 302–302 | 302–302 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 16:02:37 +07:00 | `src/components/Khutbah.tsx` | 308–311 | 308–320 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 16:02:37 +07:00 | `src/components/Khutbah.tsx` | 342–342 | 351–351 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-08 16:02:08 +07:00 | `src/lib/khutbah.ts` | — | 86–97 | export const FIRST_OPENINGS: KhutbahBlock[][] = [ | modified |
+| 2026-12-08 16:02:08 +07:00 | `src/lib/khutbah.ts` | 90–94 | 102–138 | export const FIRST_CLOSING: KhutbahBlock = { kind: 'arabic', text: 'بَارَك | modified |
+| 2026-12-08 16:02:08 +07:00 | `src/lib/khutbah.ts` | — | 140–140 | export const SECOND_OPENING: KhutbahBlock[] = [ | modified |
+| 2026-12-08 16:02:08 +07:00 | `src/lib/khutbah.ts` | — | 182–194 | const quoted = (ayah: KhutbahAyah): KhutbahBlock[] => [ | modified |
+| 2026-12-08 16:02:08 +07:00 | `src/lib/khutbah.ts` | 138–138 | 196–196 | const renderDalilBlocks = (item: KhutbahDalil, artPrefix: string): KhutbahBlock[ | modified |
+| 2026-12-08 16:02:08 +07:00 | `src/lib/khutbah.ts` | 142–143 | 200–213 | const renderDalilBlocks = (item: KhutbahDalil, artPrefix: string): KhutbahBlock[ | modified |
+| 2026-12-08 16:02:08 +07:00 | `src/lib/khutbah.ts` | 145–146 | 215–217 | function bodyWithDalil(text: string, placeholder: string, dalil: KhutbahDalil[], | modified |
+| 2026-12-08 16:02:08 +07:00 | `src/lib/khutbah.ts` | 151–154 | 222–229 | function bodyWithDalil(text: string, placeholder: string, dalil: KhutbahDalil[], | modified |
+| 2026-12-08 16:02:08 +07:00 | `src/lib/khutbah.ts` | 160–160 | 235–239 | function bodyWithDalil(text: string, placeholder: string, dalil: KhutbahDalil[], | modified |
+| 2026-12-08 16:02:08 +07:00 | `src/lib/khutbah.ts` | 162–163 | 241–241 | function bodyWithDalil(text: string, placeholder: string, dalil: KhutbahDalil[], | modified |
+| 2026-12-08 16:02:08 +07:00 | `src/lib/khutbah.ts` | — | 256–257 | export function buildKhutbah(draft: KhutbahDraft): KhutbahSection[] { | modified |
+| 2026-12-08 16:02:08 +07:00 | `src/lib/khutbah.ts` | 181–181 | 261–261 | export function buildKhutbah(draft: KhutbahDraft): KhutbahSection[] { | modified |
+| 2026-12-08 16:02:08 +07:00 | `src/lib/khutbah.ts` | 185–185 | 265–265 | export function buildKhutbah(draft: KhutbahDraft): KhutbahSection[] { | modified |
+| 2026-12-08 16:02:08 +07:00 | `src/lib/khutbah.ts` | 187–187 | 267–267 | export function buildKhutbah(draft: KhutbahDraft): KhutbahSection[] { | modified |
+| 2026-12-08 16:02:08 +07:00 | `src/lib/khutbah.ts` | 193–194 | 273–274 | export function buildKhutbah(draft: KhutbahDraft): KhutbahSection[] { | modified |
+| 2026-12-08 16:02:08 +07:00 | `src/lib/khutbah.ts` | 232–232 | 312–312 | export function wordEstimate(draft: KhutbahDraft) { | modified |

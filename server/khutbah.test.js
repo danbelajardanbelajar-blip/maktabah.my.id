@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {FIRST_OPENINGS,buildKhutbah,khutbahText,emptyKhutbah,pickVerses,loadKhutbah,saveKhutbah,loadLocalKhutbahRecords,saveLocalKhutbahRecords,upsertLocalKhutbahRecord,deleteLocalKhutbahRecord,missingParts,wordEstimate,toggleDalil,composeRequest,applyComposition,KHUTBAH_TYPES,khutbahDocument,khutbahPrintHtml,KHUTBAH_STORAGE_KEY,KHUTBAH_MAX_DALIL} from '../src/lib/khutbah.ts';
+import {FIRST_OPENINGS,SECOND_OPENINGS,stripHadithSanad,buildKhutbah,khutbahText,emptyKhutbah,pickVerses,loadKhutbah,saveKhutbah,loadLocalKhutbahRecords,saveLocalKhutbahRecords,upsertLocalKhutbahRecord,deleteLocalKhutbahRecord,missingParts,wordEstimate,toggleDalil,composeRequest,applyComposition,KHUTBAH_TYPES,khutbahDocument,khutbahPrintHtml,KHUTBAH_STORAGE_KEY,KHUTBAH_MAX_DALIL} from '../src/lib/khutbah.ts';
 import {parseNavigation,navigationHash} from '../src/lib/navigation.ts';
 import {visitPath} from '../src/lib/visit-tracker.js';
 
@@ -99,19 +99,22 @@ test('the khutbah page has its own shareable, tracked route',()=>{
   assert.equal(parseNavigation('#/buat-khutbah').tab,'khutbah');
   assert.equal(visitPath('https://maktab.my.id/#/buat-khutbah'),'/buat-khutbah');
 });
-test('dalil is placed inside sermon text, Javanese uses Tegesipun, and openingIndex switches Arabic opening',()=>{
-  const item={bkid:7,pageId:3,title:'صحيح البخاري',juz:1,page:12,text:'أد الأمانة',translation:'Tunaikan amanah'};
-  const inlineDraft={...emptyKhutbah(),ayah,dalil:[item],language:'jawa',openingIndex:2,first:'Paragraf pembuka.\n\n[[DALIL:1]]\n\nParagraf penutup.'};
+test('dalil and ayah are placed inside sermon text without translation before text, sanad is trimmed, and openingIndex updates both khutbahs',()=>{
+  const item={bkid:7,pageId:3,title:'صحيح البخاري',juz:1,page:12,text:'حدثنا مسدد حدثنا يحيى عن سفيان عن أبي هريرة قال رسول الله صلى الله عليه وسلم: أد الأمانة',translation:'Tunaikan amanah'};
+  const inlineDraft={...emptyKhutbah(),ayah,translation:'Bertakwalah',dalil:[item],language:'jawa',openingIndex:4,first:'Paragraf pembuka.\n\n[[AYAT]]\n\n[[DALIL:1]]\n\nParagraf penutup.'};
   const text=khutbahText(inlineDraft);
-  assert.ok(text.indexOf('Paragraf pembuka.')<text.indexOf('أد الأمانة'));
+  assert.ok(text.indexOf('Paragraf pembuka.')<text.indexOf('Tegesipun: “Bertakwalah”'));
+  assert.ok(text.indexOf('Paragraf pembuka.')<text.indexOf('قال رسول الله'));
+  assert.ok(!text.includes('حدثنا مسدد'));
   assert.ok(text.indexOf('أد الأمانة')<text.indexOf('Paragraf penutup.'));
   assert.ok(text.includes('Tegesipun: “Tunaikan amanah”'));
-  assert.ok(text.includes(FIRST_OPENINGS[2][0].text));
+  assert.ok(text.includes(FIRST_OPENINGS[4][0].text)&&text.includes(SECOND_OPENINGS[4][0].text));
+  assert.equal(stripHadithSanad(item.text),'قال رسول الله صلى الله عليه وسلم: أد الأمانة');
   assert.deepEqual(rukun(buildKhutbah(inlineDraft)),[
     ['Hamdalah','Shalawat','Wasiat takwa','Ayat Al-Qur’an'],
     ['Hamdalah','Shalawat','Wasiat takwa','Doa untuk kaum mukminin'],
   ]);
-  assert.equal(wordEstimate(inlineDraft).words,6);
+  assert.equal(wordEstimate(inlineDraft).words,7);
 });
 test('local khutbah records support add, edit, delete and migrate legacy draft',()=>{
   const legacyStore={data:new Map([[KHUTBAH_STORAGE_KEY,JSON.stringify({...emptyKhutbah(),theme:'Amanah',first:'Isi'})]]),getItem(k){return this.data.get(k)??null;},setItem(k,v){this.data.set(k,v);}};

@@ -56,12 +56,26 @@ export function hadithPassage(page,word) {
   return NARRATION.test(normalizeHadith(around.join(' ')))?around.join(' … '):null;
 }
 
+const TASHKEEL='[\\u064B-\\u065F\\u0670\\u0640]*';
+const SANAD_START=new RegExp(`^(?:[وف]?${TASHKEEL}(?:ح${TASHKEEL}د${TASHKEEL}ث${TASHKEEL}ن${TASHKEEL}[اي]|أ${TASHKEEL}خ${TASHKEEL}ب${TASHKEEL}ر${TASHKEEL}ن${TASHKEEL}[اي]|ا${TASHKEEL}خ${TASHKEEL}ب${TASHKEEL}ر${TASHKEEL}ن${TASHKEEL}[اي]))`,'u');
+const MATAN_START=new RegExp(`(?:ق${TASHKEEL}ا${TASHKEEL}ل${TASHKEEL}|ي${TASHKEEL}ق${TASHKEEL}و${TASHKEEL}ل${TASHKEEL}|س${TASHKEEL}م${TASHKEEL}ع${TASHKEEL}ت${TASHKEEL}|أ${TASHKEEL}ن${TASHKEEL}|ا${TASHKEEL}ن${TASHKEEL}|ع${TASHKEEL}ن${TASHKEEL})\\s+(?:ر${TASHKEEL}س${TASHKEEL}و${TASHKEEL}ل${TASHKEEL}\\s+ا${TASHKEEL}ل${TASHKEEL}ل${TASHKEEL}ه|ا${TASHKEEL}ل${TASHKEEL}ن${TASHKEEL}ب${TASHKEEL}ي)`,'u');
+export function stripHadithSanad(text) {
+  const trimmed=String(text||'').trim();
+  if(!SANAD_START.test(trimmed))return trimmed;
+  const match=MATAN_START.exec(trimmed);
+  if(!match||match.index===0||match.index>360)return trimmed;
+  return trimmed.slice(match.index).trim();
+}
+
 /** Each source with the literal sentences a khatib may quote; text always comes from the stored page. */
-export function quotableSources(db,references,additional,words=[]) {
+export function quotableSources(db,references,additional,words=[],{stripSanad=false}={}) {
   const usable=references.flatMap(reference=>{try{return verifiedReferences(db,[reference],additional);}catch{return [];}});
   const catalog=quoteCatalog(usable);
   return usable.map((reference,index)=>{
-    const units=[...catalog.values()].filter(unit=>unit.source===index+1).map(unit=>unit.text.replace(/\s+/g,' ').trim());
+    const units=[...catalog.values()].filter(unit=>unit.source===index+1).map(unit=>{
+      const clean=unit.text.replace(/\s+/g,' ').trim();
+      return stripSanad?stripHadithSanad(clean):clean;
+    }).filter(Boolean);
     // hits: which sentences carry a theme word, so the page can point at them.
     return {bkid:reference.bkid,pageId:reference.pageId,title:reference.title,juz:reference.juz,page:reference.page,units,
       hits:units.flatMap((unit,at)=>holds(unit,words)?[at]:[])};
@@ -159,7 +173,7 @@ export function registerKhutbahDalil(app,{getDb,hasAdditional,isMaintenance=()=>
           const excerpt=Number(page.page)===0?null:hadithPassage(page.text,word);
           return excerpt&&{...hit,title:page.title,juz:page.juz,page:page.page,excerpt};
         }});
-        hadith=quotableSources(db,await allowed(candidates),additional,words);
+        hadith=quotableSources(db,await allowed(candidates),additional,words,{stripSanad:true});
       } catch(error) {
         if(['CANCELLED','DATABASE_BUSY'].includes(error.code))throw error;
         hadithPending=error.code==='HADITH_INDEX_STALE';

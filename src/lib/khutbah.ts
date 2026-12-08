@@ -83,16 +83,61 @@ export const FIRST_OPENINGS: KhutbahBlock[][] = [
     { kind: 'arabic', rukun: 'Shalawat', text: 'اَللّٰهُمَّ صَلِّ وَسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ، وَعَلَى آلِهِ وَأَصْحَابِهِ الطَّاهِرِينَ.' },
     { kind: 'arabic', rukun: 'Wasiat takwa', text: 'أَمَّا بَعْدُ، فَيَا أَيُّهَا الْحَاضِرُونَ رَحِمَكُمُ اللّٰهُ، أُوصِيكُمْ وَنَفْسِي بِتَقْوَى اللّٰهِ، فَإِنَّ تَقْوَى اللّٰهِ خَيْرُ الزَّادِ.' },
   ],
+  [
+    { kind: 'arabic', rukun: 'Hamdalah', text: 'اَلْحَمْدُ لِلّٰهِ حَمْدًا كَثِيرًا طَيِّبًا مُبَارَكًا فِيهِ كَمَا يُحِبُّ رَبُّنَا وَيَرْضَى.' },
+    { kind: 'arabic', text: 'أَشْهَدُ أَنْ لَا إِلٰهَ إِلَّا اللّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ سَيِّدَنَا وَمَوْلَانَا مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ.' },
+    { kind: 'arabic', rukun: 'Shalawat', text: 'اَللّٰهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى سَيِّدِنَا مُحَمَّدٍ صَلَاةً تَرْضَاهَا، وَعَلَى آلِهِ وَصَحْبِهِ أَجْمَعِينَ.' },
+    { kind: 'arabic', rukun: 'Wasiat takwa', text: 'أَمَّا بَعْدُ، فَيَا عِبَادَ اللّٰهِ، اِتَّقُوا اللّٰهَ تَعَالَى وَأَطِيعُوهُ، فَإِنَّ اللّٰهَ مَعَ الَّذِينَ اتَّقَوْا وَالَّذِينَ هُمْ مُحْسِنُونَ.' },
+  ],
+  [
+    { kind: 'arabic', rukun: 'Hamdalah', text: 'اَلْحَمْدُ لِلّٰهِ الَّذِي جَعَلَ التَّقْوَى خَيْرَ لِبَاسٍ، وَأَمَرَ بِالْعَدْلِ وَالْإِحْسَانِ بَيْنَ النَّاسِ.' },
+    { kind: 'arabic', text: 'نَشْهَدُ أَنْ لَا إِلٰهَ إِلَّا اللّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَنَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ.' },
+    { kind: 'arabic', rukun: 'Shalawat', text: 'اَللّٰهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى سَيِّدِنَا إِبْرَاهِيمَ وَعَلَى آلِ سَيِّدِنَا إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ.' },
+    { kind: 'arabic', rukun: 'Wasiat takwa', text: 'أَمَّا بَعْدُ، فَيَا أَيُّهَا الْمُؤْمِنُونَ، أُوصِيكُمْ وَنَفْسِي بِتَقْوَى اللّٰهِ فِي كُلِّ حِينٍ وَأَوَانٍ.' },
+  ],
 ];
 export const FIRST_OPENING: KhutbahBlock[] = FIRST_OPENINGS[0];
 const AYAH_INTRO = 'قَالَ اللّٰهُ تَعَالَى فِي الْقُرْآنِ الْكَرِيمِ:';
 export const FIRST_CLOSING: KhutbahBlock = { kind: 'arabic', text: 'بَارَكَ اللّٰهُ لِي وَلَكُمْ فِي الْقُرْآنِ الْعَظِيمِ، وَنَفَعَنِي وَإِيَّاكُمْ بِمَا فِيهِ مِنَ الْآيَاتِ وَالذِّكْرِ الْحَكِيمِ. أَقُولُ قَوْلِي هٰذَا وَأَسْتَغْفِرُ اللّٰهَ الْعَظِيمَ لِي وَلَكُمْ، إِنَّهُ هُوَ الْغَفُورُ الرَّحِيمُ.' };
-export const SECOND_OPENING: KhutbahBlock[] = [
-  { kind: 'arabic', rukun: 'Hamdalah', text: 'اَلْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِينَ.' },
-  { kind: 'arabic', text: 'أَشْهَدُ أَنْ لَا إِلٰهَ إِلَّا اللّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ سَيِّدَنَا مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ.' },
-  { kind: 'arabic', rukun: 'Shalawat', text: 'اَللّٰهُمَّ صَلِّ وَسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ، وَعَلَى آلِهِ وَصَحْبِهِ أَجْمَعِينَ.' },
-  { kind: 'arabic', rukun: 'Wasiat takwa', text: 'أَمَّا بَعْدُ، فَيَا عِبَادَ اللّٰهِ، أُوصِيكُمْ وَنَفْسِي بِتَقْوَى اللّٰهِ.' },
+export const SECOND_OPENINGS: KhutbahBlock[][] = [
+  [
+    { kind: 'arabic', rukun: 'Hamdalah', text: 'اَلْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِينَ.' },
+    { kind: 'arabic', text: 'أَشْهَدُ أَنْ لَا إِلٰهَ إِلَّا اللّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ سَيِّدَنَا مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ.' },
+    { kind: 'arabic', rukun: 'Shalawat', text: 'اَللّٰهُمَّ صَلِّ وَسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ، وَعَلَى آلِهِ وَصَحْبِهِ أَجْمَعِينَ.' },
+    { kind: 'arabic', rukun: 'Wasiat takwa', text: 'أَمَّا بَعْدُ، فَيَا عِبَادَ اللّٰهِ، أُوصِيكُمْ وَنَفْسِي بِتَقْوَى اللّٰهِ.' },
+  ],
+  [
+    { kind: 'arabic', rukun: 'Hamdalah', text: 'اَلْحَمْدُ لِلّٰهِ حَمْدًا كَثِيرًا كَمَا أَمَرَ.' },
+    { kind: 'arabic', text: 'أَشْهَدُ أَنْ لَا إِلٰهَ إِلَّا اللّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ.' },
+    { kind: 'arabic', rukun: 'Shalawat', text: 'اَللّٰهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى سَيِّدِنَا مُحَمَّدٍ، وَعَلَى آلِهِ وَأَصْحَابِهِ وَمَنْ تَبِعَهُمْ بِإِحْسَانٍ.' },
+    { kind: 'arabic', rukun: 'Wasiat takwa', text: 'أَمَّا بَعْدُ، فَيَا أَيُّهَا الْمُسْلِمُونَ، اِتَّقُوا اللّٰهَ فِيمَا أَمَرَ، وَانْتَهُوا عَمَّا نَهَى عَنْهُ وَزَجَرَ.' },
+  ],
+  [
+    { kind: 'arabic', rukun: 'Hamdalah', text: 'اَلْحَمْدُ لِلّٰهِ الَّذِي هَدَانَا لِهٰذَا، وَالصَّلَاةُ وَالسَّلَامُ عَلَى رَسُولِهِ الْمُصْطَفَى.' },
+    { kind: 'arabic', text: 'أَشْهَدُ أَنْ لَا إِلٰهَ إِلَّا اللّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ سَيِّدَنَا مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ.' },
+    { kind: 'arabic', rukun: 'Shalawat', text: 'اَللّٰهُمَّ صَلِّ وَسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ خَاتَمِ النَّبِيِّينَ، وَعَلَى آلِهِ وَصَحْبِهِ أَجْمَعِينَ.' },
+    { kind: 'arabic', rukun: 'Wasiat takwa', text: 'أَمَّا بَعْدُ، فَيَا عِبَادَ اللّٰهِ، أُوصِيكُمْ وَنَفْسِي بِتَقْوَى اللّٰهِ، فَقَدْ فَازَ الْمُتَّقُونَ.' },
+  ],
+  [
+    { kind: 'arabic', rukun: 'Hamdalah', text: 'اَلْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِينَ، وَلِيِّ الصَّالِحِينَ.' },
+    { kind: 'arabic', text: 'أَشْهَدُ أَنْ لَا إِلٰهَ إِلَّا اللّٰهُ الْمَلِكُ الْحَقُّ الْمُبِينُ، وَأَشْهَدُ أَنَّ سَيِّدَنَا مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ.' },
+    { kind: 'arabic', rukun: 'Shalawat', text: 'اَللّٰهُمَّ صَلِّ وَسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ، وَعَلَى آلِهِ وَأَصْحَابِهِ الطَّاهِرِينَ.' },
+    { kind: 'arabic', rukun: 'Wasiat takwa', text: 'أَمَّا بَعْدُ، فَيَا أَيُّهَا الْحَاضِرُونَ، اِتَّقُوا اللّٰهَ حَقَّ تُقَاتِهِ.' },
+  ],
+  [
+    { kind: 'arabic', rukun: 'Hamdalah', text: 'اَلْحَمْدُ لِلّٰهِ حَمْدًا يَلِيقُ بِجَلَالِهِ وَعَظِيمِ سُلْطَانِهِ.' },
+    { kind: 'arabic', text: 'أَشْهَدُ أَنْ لَا إِلٰهَ إِلَّا اللّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ سَيِّدَنَا مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ.' },
+    { kind: 'arabic', rukun: 'Shalawat', text: 'اَللّٰهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى سَيِّدِنَا مُحَمَّدٍ، وَعَلَى آلِهِ وَصَحْبِهِ أَجْمَعِينَ.' },
+    { kind: 'arabic', rukun: 'Wasiat takwa', text: 'أَمَّا بَعْدُ، فَيَا عِبَادَ اللّٰهِ، أُوصِيكُمْ وَنَفْسِي بِتَقْوَى اللّٰهِ وَطَاعَتِهِ.' },
+  ],
+  [
+    { kind: 'arabic', rukun: 'Hamdalah', text: 'اَلْحَمْدُ لِلّٰهِ عَلَى إِحْسَانِهِ، وَالشُّكْرُ لَهُ عَلَى تَوْفِيقِهِ وَامْتِنَانِهِ.' },
+    { kind: 'arabic', text: 'أَشْهَدُ أَنْ لَا إِلٰهَ إِلَّا اللّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ سَيِّدَنَا مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ.' },
+    { kind: 'arabic', rukun: 'Shalawat', text: 'اَللّٰهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ، وَسَلِّمْ تَسْلِيمًا كَثِيرًا.' },
+    { kind: 'arabic', rukun: 'Wasiat takwa', text: 'أَمَّا بَعْدُ، فَيَا أَيُّهَا الْمُؤْمِنُونَ، أُوصِيكُمْ وَإِيَّايَ بِتَقْوَى اللّٰهِ عَزَّ وَجَلَّ.' },
+  ],
 ];
+export const SECOND_OPENING: KhutbahBlock[] = SECOND_OPENINGS[0];
 export const SECOND_CLOSING: KhutbahBlock[] = [
   { kind: 'arabic', rukun: 'Doa untuk kaum mukminin', text: 'اَللّٰهُمَّ اغْفِرْ لِلْمُسْلِمِينَ وَالْمُسْلِمَاتِ، وَالْمُؤْمِنِينَ وَالْمُؤْمِنَاتِ، الْأَحْيَاءِ مِنْهُمْ وَالْأَمْوَاتِ.' },
   { kind: 'arabic', text: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً، وَفِي الْآخِرَةِ حَسَنَةً، وَقِنَا عَذَابَ النَّارِ.' },
@@ -134,33 +179,66 @@ const quoted = (ayah: KhutbahAyah): KhutbahBlock[] => [
   { kind: 'latin', text: `(${ayahLabel(ayah)})` },
 ];
 
+const TASHKEEL = '[\\u064B-\\u065F\\u0670\\u0640]*';
+const SANAD_START = new RegExp(`^(?:[وف]?${TASHKEEL}(?:ح${TASHKEEL}د${TASHKEEL}ث${TASHKEEL}ن${TASHKEEL}[اي]|أ${TASHKEEL}خ${TASHKEEL}ب${TASHKEEL}ر${TASHKEEL}ن${TASHKEEL}[اي]|ا${TASHKEEL}خ${TASHKEEL}ب${TASHKEEL}ر${TASHKEEL}ن${TASHKEEL}[اي]))`, 'u');
+const MATAN_START = new RegExp(`(?:ق${TASHKEEL}ا${TASHKEEL}ل${TASHKEEL}|ي${TASHKEEL}ق${TASHKEEL}و${TASHKEEL}ل${TASHKEEL}|س${TASHKEEL}م${TASHKEEL}ع${TASHKEEL}ت${TASHKEEL}|أ${TASHKEEL}ن${TASHKEEL}|ا${TASHKEEL}ن${TASHKEEL}|ع${TASHKEEL}ن${TASHKEEL})\\s+(?:ر${TASHKEEL}س${TASHKEEL}و${TASHKEEL}ل${TASHKEEL}\\s+ا${TASHKEEL}ل${TASHKEEL}ل${TASHKEEL}ه|ا${TASHKEEL}ل${TASHKEEL}ن${TASHKEEL}ب${TASHKEEL}ي)`, 'u');
+
+/** Trims a leading narrator chain (sanad) so the quoted hadith starts at the matan. */
+export function stripHadithSanad(text: string): string {
+  const trimmed = text.trim();
+  if (!SANAD_START.test(trimmed)) return trimmed;
+  const match = MATAN_START.exec(trimmed);
+  if (!match || match.index === 0 || match.index > 360) return trimmed;
+  return trimmed.slice(match.index).trim();
+}
+
 const renderDalilBlocks = (item: KhutbahDalil, artPrefix: string): KhutbahBlock[] => [
-  { kind: 'arabic', text: item.text },
+  { kind: 'arabic', text: stripHadithSanad(item.text) },
   { kind: 'latin', text: item.translation?.trim() ? `${artPrefix}: “${item.translation.trim()}” (${dalilLabel(item)})` : `(${dalilLabel(item)})` },
 ];
 
-function bodyWithDalil(text: string, placeholder: string, dalil: KhutbahDalil[], artPrefix: string): KhutbahBlock[] {
-  if (!text.trim()) return [{ kind: 'latin', text: placeholder, placeholder: true }, ...dalil.flatMap(item => renderDalilBlocks(item, artPrefix))];
+const renderAyahBlocks = (ayah: KhutbahAyah, translation: string, artPrefix: string): KhutbahBlock[] => [
+  { kind: 'arabic', text: ayahText(ayah) },
+  { kind: 'latin', text: translation.trim() ? `${artPrefix}: “${translation.trim()}” (${ayahLabel(ayah)})` : `(${ayahLabel(ayah)})` },
+];
+
+function bodyWithDalil(text: string, placeholder: string, dalil: KhutbahDalil[], ayah: KhutbahAyah | null, translation: string, artPrefix: string): KhutbahBlock[] {
+  const inlineAyah = ayah ? renderAyahBlocks(ayah, translation, artPrefix) : [];
+  if (!text.trim()) {
+    return [
+      { kind: 'latin', text: placeholder, placeholder: true },
+      ...(translation.trim() ? inlineAyah : []),
+      ...dalil.flatMap(item => renderDalilBlocks(item, artPrefix)),
+    ];
+  }
   const blocks: KhutbahBlock[] = [];
-  const used = new Set<number>();
-  const marker = /\[\[DALIL:(\d+)\]\]/g;
+  const usedDalil = new Set<number>();
+  let usedAyah = false;
+  const marker = /\[\[(AYAT|DALIL:(\d+))\]\]/g;
   let last = 0;
   for (const match of text.matchAll(marker)) {
     const before = text.slice(last, match.index).trim();
     if (before) blocks.push({ kind: 'latin', text: before });
-    const idx = Number(match[1]);
-    if (idx >= 1 && idx <= dalil.length && !used.has(idx)) {
-      used.add(idx);
-      blocks.push(...renderDalilBlocks(dalil[idx - 1], artPrefix));
+    if (match[1] === 'AYAT') {
+      if (ayah && !usedAyah) { usedAyah = true; blocks.push(...inlineAyah); }
+    } else {
+      const idx = Number(match[2]);
+      if (idx >= 1 && idx <= dalil.length && !usedDalil.has(idx)) {
+        usedDalil.add(idx);
+        blocks.push(...renderDalilBlocks(dalil[idx - 1], artPrefix));
+      }
     }
     last = match.index + match[0].length;
   }
   const tail = text.slice(last).trim();
   if (tail) blocks.push({ kind: 'latin', text: tail });
-  const remaining = dalil.flatMap((item, i) => used.has(i + 1) ? [] : renderDalilBlocks(item, artPrefix));
+  const unplacedAyah = !usedAyah && ayah && translation.trim() ? inlineAyah : [];
+  const remaining = [
+    ...unplacedAyah,
+    ...dalil.flatMap((item, i) => usedDalil.has(i + 1) ? [] : renderDalilBlocks(item, artPrefix)),
+  ];
   if (remaining.length) {
-    // If no markers were placed and the sermon has multiple paragraphs, put unplaced dalil inside after paragraph 1.
-    if (!used.size && blocks.length === 1 && blocks[0].text.includes('\n\n')) {
+    if (!usedDalil.size && !usedAyah && blocks.length === 1 && blocks[0].text.includes('\n\n')) {
       const splitAt = blocks[0].text.indexOf('\n\n');
       const firstPara = blocks[0].text.slice(0, splitAt).trim();
       const restParas = blocks[0].text.slice(splitAt + 2).trim();
@@ -175,23 +253,25 @@ export function buildKhutbah(draft: KhutbahDraft): KhutbahSection[] {
   const nikah = draft.type === 'nikah';
   const artPrefix = draft.language === 'jawa' ? 'Tegesipun' : 'Artinya';
   const firstOpening = FIRST_OPENINGS[draft.openingIndex] ?? FIRST_OPENINGS[0];
+  const secondOpening = SECOND_OPENINGS[draft.openingIndex] ?? SECOND_OPENINGS[0];
+  // Before the first Indonesian/Javanese text: keep only the Arabic verse (rukun) without translation.
   const ayah: KhutbahBlock[] = draft.ayah ? [
     { kind: 'arabic', text: AYAH_INTRO },
     { kind: 'arabic', rukun: 'Ayat Al-Qur’an', text: ayahText(draft.ayah) },
-    { kind: 'latin', text: draft.translation.trim() ? `${artPrefix}: “${draft.translation.trim()}” (${ayahLabel(draft.ayah)})` : `(${ayahLabel(draft.ayah)})` },
+    { kind: 'latin', text: `(${ayahLabel(draft.ayah)})` },
   ] : nikah ? [] : [{ kind: 'latin', text: '[Ayat Al-Qur’an belum dipilih]', placeholder: true }];
   if (nikah) {
     // A wedding khutbah is a single sunnah khutbah: no pillar labels and no second part.
-    const opening = [...firstOpening.slice(0, 3), SECOND_OPENING[3], { kind: 'arabic' as const, text: AYAH_INTRO }];
+    const opening = [...firstOpening.slice(0, 3), secondOpening[3], { kind: 'arabic' as const, text: AYAH_INTRO }];
     const verses = draft.fixed.length ? draft.fixed.flatMap(quoted) : [{ kind: 'latin' as const, text: '[Ayat khutbah nikah belum dimuat]', placeholder: true }];
-    const blocks = [...opening, ...verses, ...ayah, ...bodyWithDalil(draft.first, '[Isi khutbah nikah belum ditulis]', draft.dalil, artPrefix),
+    const blocks = [...opening, ...verses, ...ayah, ...bodyWithDalil(draft.first, '[Isi khutbah nikah belum ditulis]', draft.dalil, draft.ayah, draft.translation, artPrefix),
       { kind: 'arabic' as const, text: 'أَقُولُ قَوْلِي هٰذَا وَأَسْتَغْفِرُ اللّٰهَ الْعَظِيمَ لِي وَلَكُمْ، إِنَّهُ هُوَ الْغَفُورُ الرَّحِيمُ.' }];
     return [{ title: 'Khutbah Nikah', blocks: blocks.map(({ rukun: _rukun, ...block }: KhutbahBlock) => block) }];
   }
   const eid = draft.type !== 'jumat';
   return [
-    { title: 'Khutbah Pertama', blocks: [...(eid ? [takbir(9)] : []), ...firstOpening, ...ayah, ...bodyWithDalil(draft.first, '[Isi khutbah pertama belum ditulis]', draft.dalil, artPrefix), FIRST_CLOSING] },
-    { title: 'Khutbah Kedua', blocks: [...(eid ? [takbir(7)] : []), ...SECOND_OPENING, ...SECOND_CLOSING] },
+    { title: 'Khutbah Pertama', blocks: [...(eid ? [takbir(9)] : []), ...firstOpening, ...ayah, ...bodyWithDalil(draft.first, '[Isi khutbah pertama belum ditulis]', draft.dalil, draft.ayah, draft.translation, artPrefix), FIRST_CLOSING] },
+    { title: 'Khutbah Kedua', blocks: [...(eid ? [takbir(7)] : []), ...secondOpening, ...SECOND_CLOSING] },
   ];
 }
 
@@ -229,7 +309,7 @@ export function missingParts(draft: KhutbahDraft) {
 
 /** Words the khatib wrote, compared with the room the chosen duration leaves for them. */
 export function wordEstimate(draft: KhutbahDraft) {
-  const cleanFirst = draft.first.replace(/\[\[DALIL:\d+\]\]/g, ' ');
+  const cleanFirst = draft.first.replace(/\[\[(?:AYAT|DALIL:\d+)\]\]/g, ' ');
   const words = [draft.translation, ...draft.dalil.map(item => item.translation || ''), cleanFirst].join(' ').split(/\s+/).filter(Boolean).length;
   return { words, minutes: Math.round(words / WORDS_PER_MINUTE), target: draft.minutes * WORDS_PER_MINUTE };
 }
