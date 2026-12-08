@@ -3,7 +3,7 @@ import {HadithBooks} from './components/HadithBooks';
 import type {AiRequest,AiHistoryItem} from './lib/ai-source';
 import { pushLocation, previousLocation, backFallback } from './lib/back-navigation';
 import { useState } from 'react';
-import { Upload, MessageSquare, Search, FolderSearch, Library, BookOpen, Menu, Info, Download, FileText, Shield, ChevronRight, ChevronLeft, BookMarked, Bot, GitPullRequest, HeartHandshake, User, SlidersHorizontal } from 'lucide-react';
+import { Upload, MessageSquare, Search, FolderSearch, Library, BookOpen, Menu, Info, Download, FileText, Shield, ChevronRight, ChevronLeft, BookMarked, Bot, GitPullRequest, HeartHandshake, User, Users, Feather, SlidersHorizontal } from 'lucide-react';
 import './App.css';
 import { webAPI } from './api';
 import ReaderModal from './components/ReaderModal';
@@ -672,6 +672,28 @@ function App() {
                  </div>
               )}
               
+              {activeTab === 'home' && (
+                <nav aria-label="Menu cepat" className="mb-5 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+                  {([
+                    { tab: 'rowa', label: 'Perawi', Icon: Users },
+                    { tab: 'authors', label: 'Penulis', Icon: Feather },
+                    { tab: 'khutbah', label: 'Buat Khutbah', Icon: FileText },
+                    { tab: 'hadith', label: 'Kutub Hadits', Icon: BookMarked },
+                    { tab: 'quran', label: "Al-Qur'an", Icon: BookOpen },
+                  ] as const).map(({ tab, label, Icon }) => (
+                    <button
+                      key={tab}
+                      type="button"
+                      onClick={() => { setActiveTab(tab); window.scrollTo(0, 0); }}
+                      className="flex items-center gap-2 rounded-xl border border-black/10 bg-[var(--reader-bg)] px-4 py-2.5 text-sm font-semibold text-[var(--app-text)] shadow-sm transition-all hover:border-[var(--app-primary)]/40 hover:bg-[var(--app-primary)]/10 hover:text-[var(--app-primary)] min-h-11"
+                    >
+                      <Icon size={17} className="text-[var(--app-primary)]" />
+                      <span>{label}</span>
+                    </button>
+                  ))}
+                </nav>
+              )}
+
               {activeTab !== 'home' && <button type="button" onClick={() => setActiveTab(activeTab === 'advanced_search' ? 'search' : 'advanced_search')} aria-expanded={activeTab === 'advanced_search'} className="mb-4 rounded-lg border px-4 py-2 text-sm font-semibold">{activeTab === 'advanced_search' ? 'Tutup pilihan tempat pencarian' : 'Pilih kategori & kitab / Cari lanjut'}</button>}
               {activeTab === 'advanced_search' && <>
                 {searchMode==='pdf'&&<p className="mb-3 text-sm opacity-70">Pilihan kitab berlaku untuk Teks dan Judul Kitab. Pencarian PDF menggunakan sumber eksternal.</p>}

@@ -5709,3 +5709,20 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-08-16-58-26-6f951b.
 | 2026-12-08 16:57:39 +07:00 | `src/components/Khutbah.tsx` | 289–290 | 291–292 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
 | 2026-12-08 16:57:39 +07:00 | `src/components/Khutbah.tsx` | — | 429–431 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
 | 2026-12-08 16:57:39 +07:00 | `src/components/Khutbah.tsx` | 437–437 | 442–442 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+
+## [2026-12-08 20:56:23 +07:00] — Beranda: tambah tombol cepat Perawi, Penulis, Buat Khutbah, Kutub Hadits, dan Al-Qur'an
+
+Waktu pencatatan: **2026-12-08 20:56:23 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `2c6d58a`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: tsc --noEmit lulus; npm run build sukses
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-08-20-56-23-2d7b07.json](docs/change-audit/2026-12-08-20-56-23-2d7b07.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-08 20:56:09 +07:00 | `dist/assets/index-8h7zKTZW.css` | — | 1–2 | module/file | added |
+| 2026-12-08 20:56:09 +07:00 | `dist/assets/index.dev-BfVJ4clF.js` | — | 1–35 | t, n, m, v, which, y, b, C | added |
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-CssZd3RP.js` | 1–35 | — | module/file | deleted |
+| 2026-12-08 20:56:09 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-08 20:55:38 +07:00 | `src/App.tsx` | 6–6 | 6–6 | import { useState } from 'react'; | modified |
+| 2026-12-08 20:55:38 +07:00 | `src/App.tsx` | — | 675–696 | function App() { | modified |
