@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-08 15:53:57 +07:00",
+  "title": "Buat Khutbah: perlonggar aturan terjemahan sanad dan bahasa Jawa pada review",
+  "baseCommit": "cc7e5168f4879c3d063ac340c968f6671b88359a",
+  "checks": "84/84 tes khutbah dan ask-ai lulus",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "server/khutbah-compose.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-08 15:53:42 +07:00",
+      "stagedSha256": "f196addc1a097c7df1f7d1d5fee29c0888370b75d49ed71da5a99cc46a0aff0b",
+      "diffSha256": "2dd282b6a91faae903dacd5b424fd110b513c30c59bc93a7d94bfd3d00cc8364",
+      "symbols": [
+        "TYPES",
+        "LANGUAGES",
+        "MINUTES",
+        "LENGTHS",
+        "NIKAH_LENGTHS",
+        "ARABIC",
+        "composeSchema",
+        "composeReviewSchema",
+        "COMPOSE_SYSTEM",
+        "REVIEW_SYSTEM",
+        "fault",
+        "invalid",
+        "composeMaterial",
+        "theme",
+        "type",
+        "language",
+        "length",
+        "verses",
+        "chosen",
+        "dalil",
+        "composePrompt",
+        "nikah",
+        "words",
+        "kind",
+        "readComposition",
+        "fields",
+        "clean",
+        "unrelated",
+        "readReview",
+        "data",
+        "registerKhutbahCompose",
+        "limits",
+        "reject",
+        "busy",
+        "db",
+        "now",
+        "entry",
+        "controller",
+        "heartbeat",
+        "finish",
+        "remaining",
+        "assertReady",
+        "written",
+        "reviewed",
+        "verdict"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 14,
+            "count": 2
+          },
+          "after": {
+            "line": 14,
+            "count": 2
+          },
+          "section": "export const composeReviewSchema={type:'OBJECT',properties:{faithful:{type:'BOOL"
+        }
+      ]
+    }
+  ]
+}
