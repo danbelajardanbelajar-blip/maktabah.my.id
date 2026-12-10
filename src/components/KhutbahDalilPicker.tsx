@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { BookOpen, Check, Search, Trash2 } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { BookOpen, Check, Loader2, Search, Trash2 } from 'lucide-react';
 import { KHUTBAH_MAX_DALIL, ayahLabel, ayahText, dalilKey, dalilLabel, toggleDalil, type KhutbahAyah, type KhutbahDalil } from '../lib/khutbah';
 
 interface Source { bkid: number; pageId: number; title: string; juz: number | null; page: number | null; units: string[]; hits: number[] }
@@ -19,31 +19,48 @@ export default function KhutbahDalilPicker({ theme, chosen, currentAyah, transla
   onTranslationChange: (translation: string) => void;
   readBook: (bookId: number, pageId: number) => void;
 }) {
-  const [result, setResult] = useState<Result | null>(lastResult);
-  const [loading, setLoading] = useState(false);
+  const trimmedTheme = theme.trim();
+  const cachedForTheme = lastResult?.theme === trimmedTheme ? lastResult : null;
+  const [result, setResult] = useState<Result | null>(cachedForTheme);
+  const [loading, setLoading] = useState(() => trimmedTheme.length >= 3 && !cachedForTheme);
   const [error, setError] = useState('');
   const request = useRef<AbortController | null>(null);
-  useEffect(() => () => request.current?.abort(), []);
 
-  const search = async () => {
+  const search = useCallback(async () => {
+    if (trimmedTheme.length < 3) return;
+    request.current?.abort();
     const controller = new AbortController();
     request.current = controller;
-    const timer = setTimeout(() => controller.abort(), 90000);
+    let timedOut = false;
+    const timer = setTimeout(() => { timedOut = true; controller.abort(); }, 90000);
     setLoading(true); setError('');
     try {
-      const response = await fetch('/api/khutbah/dalil', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ theme }), signal: controller.signal });
+      const response = await fetch('/api/khutbah/dalil', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ theme: trimmedTheme }), signal: controller.signal });
       const data = await response.json();
+      if (request.current !== controller) return;
       // A long search may already have sent HTTP 200 before failing, so the body decides.
       if (data.status !== 'success') setError(data.message || 'Pencarian dalil belum berhasil. Silakan coba lagi.');
       else {
-        setResult(lastResult = { ...data, theme: theme.trim() });
+        setResult(lastResult = { ...data, theme: trimmedTheme });
         // The Kutub Hadis page owns the index; one request there starts rebuilding a missing or outdated one.
         if (data.hadithPending) void fetch(`/api/hadith-books/search?q=${encodeURIComponent(data.keywords[0])}`).catch(() => {});
       }
-    } catch { setError('Pencarian dalil belum berhasil. Periksa koneksi lalu coba lagi.'); }
-    clearTimeout(timer);
-    setLoading(false);
-  };
+    } catch {
+      if (request.current === controller && (!controller.signal.aborted || timedOut)) {
+        setError('Pencarian dalil belum berhasil. Periksa koneksi lalu coba lagi.');
+      }
+    } finally {
+      clearTimeout(timer);
+      if (request.current === controller) setLoading(false);
+    }
+  }, [trimmedTheme]);
+
+  useEffect(() => {
+    if (trimmedTheme.length >= 3 && lastResult?.theme !== trimmedTheme) {
+      void search();
+    }
+    return () => { request.current?.abort(); };
+  }, [trimmedTheme, search]);
 
   const selected = new Set(chosen.map(dalilKey));
   const full = chosen.length >= KHUTBAH_MAX_DALIL;
@@ -79,10 +96,17 @@ export default function KhutbahDalilPicker({ theme, chosen, currentAyah, transla
     <div className="space-y-3">
       <h2 className="text-lg font-bold">Cari ayat Al-Qur’an &amp; dalil</h2>
       <p className="text-sm opacity-70">Pencarian otomatis ayat Al-Qur’an, hadis, dan kitab ulama sesuai tema di atas. Tema berbahasa Indonesia dikirim ke layanan AI untuk kata kunci dan penyaringan tema; teks diambil apa adanya dari database dan kitab.</p>
-      <button type="button" onClick={search} disabled={loading || theme.trim().length < 3} className="flex items-center gap-2 rounded-xl bg-[var(--app-primary)] text-white px-5 py-2.5 font-semibold disabled:opacity-50">
-        <Search size={18} />{loading ? 'Mencari ayat & dalil… (bisa sampai satu menit)' : 'Cari ayat & dalil'}
+      <button type="button" onClick={search} disabled={loading || trimmedTheme.length < 3} className="flex items-center gap-2 rounded-xl bg-[var(--app-primary)] text-white px-5 py-2.5 font-semibold disabled:opacity-50">
+        {loading ? <Loader2 size={18} className="animate-spin" /> : <Search size={18} />}
+        {loading ? 'Mencari ayat & dalil… (bisa sampai satu menit)' : result ? 'Cari ulang ayat & dalil' : 'Cari ayat & dalil'}
       </button>
-      {theme.trim().length < 3 && <p className="text-sm opacity-70">Isi tema terlebih dahulu.</p>}
+      {loading && (
+        <div role="status" className="flex items-center gap-2.5 rounded-xl border border-[var(--app-primary)]/20 bg-[var(--app-primary)]/5 px-4 py-3 text-sm font-medium">
+          <Loader2 size={18} className="animate-spin shrink-0 text-[var(--app-primary)]" />
+          <span>Sedang mencari ayat Al-Qur’an, hadis, dan dalil kitab sesuai tema…</span>
+        </div>
+      )}
+      {trimmedTheme.length < 3 && <p className="text-sm opacity-70">Isi tema terlebih dahulu.</p>}
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
 
       {currentAyah && <div className="space-y-2">

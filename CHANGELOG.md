@@ -5754,3 +5754,27 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-10-07-20-16-57eb40.
 | 2026-12-10 07:18:37 +07:00 | `src/components/Admin.tsx` | 1982–1982 | 1984–1985 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
 | 2026-12-10 07:18:37 +07:00 | `src/components/Admin.tsx` | 1999–1999 | 2002–2003 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
 | 2026-12-10 07:18:28 +07:00 | `src/components/KhutbahLogDetail.tsx` | — | 1–213 | parseMeta, v, KhutbahLogDetail, ref, meta, badge, statusLabel, copyText | added |
+
+## [2026-12-10 07:43:54 +07:00] — Pencarian otomatis ayat dan dalil pada pemilih khutbah
+
+Waktu pencatatan: **2026-12-10 07:43:54 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `1df7f1c`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: oxlint 0 error; tsc -b & vite build sukses; 29/29 tes khutbah lulus
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-10-07-43-54-093704.json](docs/change-audit/2026-12-10-07-43-54-093704.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-10 07:43:36 +07:00 | `dist/assets/index.dev-dTru7FZc.js` | — | 1–41 | t, n, m, v, which, y, b, C | added |
+| 2026-12-10 07:43:36 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-10 07:43:09 +07:00 | `src/components/KhutbahDalilPicker.tsx` | 1–2 | 1–2 | arabic, KhutbahDalilPicker, trimmedTheme, cachedForTheme, request, search, controller, timer | modified |
+| 2026-12-10 07:43:09 +07:00 | `src/components/KhutbahDalilPicker.tsx` | 22–23 | 22–25 | export default function KhutbahDalilPicker({ theme, chosen, currentAyah, transla | modified |
+| 2026-12-10 07:43:09 +07:00 | `src/components/KhutbahDalilPicker.tsx` | 26–26 | — | export default function KhutbahDalilPicker({ theme, chosen, currentAyah, transla | modified |
+| 2026-12-10 07:43:09 +07:00 | `src/components/KhutbahDalilPicker.tsx` | 28–28 | 29–31 | export default function KhutbahDalilPicker({ theme, chosen, currentAyah, transla | modified |
+| 2026-12-10 07:43:09 +07:00 | `src/components/KhutbahDalilPicker.tsx` | 31–31 | 34–35 | export default function KhutbahDalilPicker({ theme, chosen, currentAyah, transla | modified |
+| 2026-12-10 07:43:09 +07:00 | `src/components/KhutbahDalilPicker.tsx` | 34–34 | 38–38 | export default function KhutbahDalilPicker({ theme, chosen, currentAyah, transla | modified |
+| 2026-12-10 07:43:09 +07:00 | `src/components/KhutbahDalilPicker.tsx` | — | 40–40 | export default function KhutbahDalilPicker({ theme, chosen, currentAyah, transla | modified |
+| 2026-12-10 07:43:09 +07:00 | `src/components/KhutbahDalilPicker.tsx` | 39–39 | 44–44 | export default function KhutbahDalilPicker({ theme, chosen, currentAyah, transla | modified |
+| 2026-12-10 07:43:09 +07:00 | `src/components/KhutbahDalilPicker.tsx` | 43–46 | 48–63 | export default function KhutbahDalilPicker({ theme, chosen, currentAyah, transla | modified |
+| 2026-12-10 07:43:09 +07:00 | `src/components/KhutbahDalilPicker.tsx` | 82–83 | 99–101 | export default function KhutbahDalilPicker({ theme, chosen, currentAyah, transla | modified |
+| 2026-12-10 07:43:09 +07:00 | `src/components/KhutbahDalilPicker.tsx` | 85–85 | 103–109 | export default function KhutbahDalilPicker({ theme, chosen, currentAyah, transla | modified |
