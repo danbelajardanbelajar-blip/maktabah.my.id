@@ -94,7 +94,14 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
     setSaveMessage('');
     setDraft(current => ({ ...current, ...values }));
   };
+  const [themeTouched, setThemeTouched] = useState(false);
+  const themeInvalid = draft.theme.trim().length < 3;
   const goStep = (next: number) => {
+    if (step === 0 && next > 0 && themeInvalid) {
+      setThemeTouched(true);
+      document.getElementById('khutbah-theme')?.focus();
+      return;
+    }
     setStep(Math.max(0, Math.min(STEPS.length - 1, next)));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -323,8 +330,9 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
               </select>
             </label>
           </div>
-          <label className="block text-sm font-semibold">Tema
-            <input className={`${field} mt-1 font-normal`} value={draft.theme} maxLength={150} onChange={e => update({ theme: e.target.value })} placeholder="Contoh: Menjaga amanah" />
+          <label className="block text-sm font-semibold">Tema <span className="text-red-600" aria-hidden="true">*</span>
+            <input id="khutbah-theme" required aria-required="true" aria-invalid={themeTouched && themeInvalid} minLength={3} className={`${field} mt-1 font-normal`} value={draft.theme} maxLength={150} onChange={e => update({ theme: e.target.value })} onBlur={() => setThemeTouched(true)} placeholder="Contoh: Menjaga amanah" />
+            {themeTouched && themeInvalid && <span role="alert" className="mt-1 block text-xs font-semibold text-red-600">Tema wajib diisi (minimal 3 karakter).</span>}
           </label>
         </div>
       )}

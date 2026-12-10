@@ -5778,3 +5778,17 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-10-07-43-54-093704.
 | 2026-12-10 07:43:09 +07:00 | `src/components/KhutbahDalilPicker.tsx` | 43–46 | 48–63 | export default function KhutbahDalilPicker({ theme, chosen, currentAyah, transla | modified |
 | 2026-12-10 07:43:09 +07:00 | `src/components/KhutbahDalilPicker.tsx` | 82–83 | 99–101 | export default function KhutbahDalilPicker({ theme, chosen, currentAyah, transla | modified |
 | 2026-12-10 07:43:09 +07:00 | `src/components/KhutbahDalilPicker.tsx` | 85–85 | 103–109 | export default function KhutbahDalilPicker({ theme, chosen, currentAyah, transla | modified |
+
+## [2026-12-10 07:57:34 +07:00] — Buat Khutbah: kolom Tema wajib diisi (required)
+
+Waktu pencatatan: **2026-12-10 07:57:34 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `6e3ba27`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: tsc OK, npm run build OK, 29 tes khutbah lolos; Berikutnya dari langkah 1 diblokir bila tema <3 karakter
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-10-07-57-34-8f2805.json](docs/change-audit/2026-12-10-07-57-34-8f2805.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-10 07:56:59 +07:00 | `src/components/Khutbah.tsx` | — | 97–98 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-10 07:56:59 +07:00 | `src/components/Khutbah.tsx` | — | 100–104 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-10 07:56:59 +07:00 | `src/components/Khutbah.tsx` | 326–327 | 333–335 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |

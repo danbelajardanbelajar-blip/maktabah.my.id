@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-10 07:57:34 +07:00",
+  "title": "Buat Khutbah: kolom Tema wajib diisi (required)",
+  "baseCommit": "6e3ba277cf9f1e46c7437f8715b51de09801e9b0",
+  "checks": "tsc OK, npm run build OK, 29 tes khutbah lolos; Berikutnya dari langkah 1 diblokir bila tema <3 karakter",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "src/components/Khutbah.tsx",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-10 07:56:59 +07:00",
+      "stagedSha256": "00261ac1861eb9f5b2c61770d9b9c74e62b93e738fddee8ab853d28c27a00d90",
+      "diffSha256": "584960afd13e3e5e81af72e9d9a172888e2195dbc108f78d7d93321bdb809ebc",
+      "symbols": [
+        "field",
+        "card",
+        "RESUME_KEY",
+        "STEP_KEY",
+        "STEPS",
+        "storage",
+        "savedApi",
+        "response",
+        "data",
+        "hasContent",
+        "Khutbah",
+        "resume",
+        "savedStep",
+        "refreshAccount",
+        "update",
+        "themeInvalid",
+        "goStep",
+        "nikah",
+        "needsFixed",
+        "verses",
+        "startNew",
+        "editAccountRecord",
+        "parsed",
+        "deleteAccountRecord",
+        "editLocalRecord",
+        "deleteLocalRecord",
+        "next",
+        "saveRecord",
+        "backToList",
+        "openSource",
+        "copy",
+        "reset",
+        "emptyList",
+        "estimate",
+        "missing",
+        "same"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 96,
+            "count": 0
+          },
+          "after": {
+            "line": 97,
+            "count": 2
+          },
+          "section": "export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num"
+        },
+        {
+          "before": {
+            "line": 97,
+            "count": 0
+          },
+          "after": {
+            "line": 100,
+            "count": 5
+          },
+          "section": "export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num"
+        },
+        {
+          "before": {
+            "line": 326,
+            "count": 2
+          },
+          "after": {
+            "line": 333,
+            "count": 3
+          },
+          "section": "export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num"
+        }
+      ]
+    }
+  ]
+}
