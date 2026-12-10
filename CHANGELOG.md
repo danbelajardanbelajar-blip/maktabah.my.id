@@ -5839,3 +5839,19 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-10-08-24-45-79564e.
 | 2026-12-10 08:24:03 +07:00 | `src/components/KhutbahCompose.tsx` | 22–22 | — | export default function KhutbahCompose({ draft, loggedIn, onChange, onResult }: | modified |
 | 2026-12-10 08:24:03 +07:00 | `src/components/KhutbahCompose.tsx` | 37–37 | — | export default function KhutbahCompose({ draft, loggedIn, onChange, onResult }: | modified |
 | 2026-12-10 08:24:03 +07:00 | `src/components/KhutbahCompose.tsx` | 65–74 | 60–64 | export default function KhutbahCompose({ draft, loggedIn, onChange, onResult }: | modified |
+
+## [2026-12-10 08:41:01 +07:00] — Prioritaskan Riyadhus Shalihin di atas Bukhari dan Muslim pada dalil khutbah
+
+Waktu pencatatan: **2026-12-10 08:41:01 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `f4c43ab`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: oxlint 0 error; 30/30 tes khutbah lulus
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-10-08-41-01-1756ec.json](docs/change-audit/2026-12-10-08-41-01-1756ec.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-10 08:40:39 +07:00 | `server/khutbah-dalil.js` | — | 17–17 | const HADITH_GROUPS=[['two','bukhari'],['two','muslim'],['four',null]]; | modified |
+| 2026-12-10 08:40:39 +07:00 | `server/khutbah-dalil.js` | — | 48–75 | export function hadithCandidates({paths,indexPath,words,accept,limit=8}) { | modified |
+| 2026-12-10 08:40:39 +07:00 | `server/khutbah-dalil.js` | — | 194–195 | export function registerKhutbahDalil(app,{getDb,getStateDb,getProviderInfo,hasAd | modified |
+| 2026-12-10 08:40:39 +07:00 | `server/khutbah-dalil.js` | — | 214–214 | export function registerKhutbahDalil(app,{getDb,getStateDb,getProviderInfo,hasAd | modified |
+| 2026-12-10 08:40:44 +07:00 | `server/khutbah-dalil.test.js` | — | 102–111 | test('the search also runs inside the isolated AI process',async t=>{ | modified |

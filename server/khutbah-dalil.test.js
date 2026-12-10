@@ -99,3 +99,13 @@ test('the search also runs inside the isolated AI process',async t=>{
   assert.equal(status,200);assert.equal(data.status,'success',data.message);
   assert.deepEqual(data.hadith.map(s=>s.bkid),[1]);
 });
+test('Riyadus Shalihin appears ahead of Bukhari and Muslim in hadith results',async t=>{
+  const f=library(t);
+  const RIYADH='عن عمر قال رسول الله صلى الله عليه وسلم: أد الأمانة ولا تخن من خانك يا أخي.';
+  f.db.prepare('INSERT INTO books_meta VALUES(?,?,1)').run(4,'رياض الصالحين');
+  f.db.prepare('INSERT INTO pages VALUES(1,?,1,12,?)').run(4,RIYADH);
+  const request=await serve(t,registration(f,{fetchImpl:async()=>reply('{"quran":[],"hadith":[1,2],"ulama":[]}')}));
+  const {status,data}=await request({theme:'الأمانة'});
+  assert.equal(status,200);assert.equal(data.status,'success',data.message);
+  assert.deepEqual(data.hadith.map(s=>s.bkid),[4,1]);
+});

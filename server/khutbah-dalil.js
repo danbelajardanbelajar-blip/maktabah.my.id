@@ -14,6 +14,7 @@ export const KHUTBAH_RELEVANCE_SYSTEM='Anda pemeriksa relevansi dalil khutbah te
 export const KHUTBAH_RELEVANCE_SCHEMA={type:'OBJECT',properties:{quran:{type:'ARRAY',items:{type:'INTEGER'}},hadith:{type:'ARRAY',items:{type:'INTEGER'}},ulama:{type:'ARRAY',items:{type:'INTEGER'}}},required:['quran','hadith','ulama']};
 
 const HADITH_GROUPS=[['two','bukhari'],['two','muslim'],['four',null]];
+const RIYADH_TITLES=['رياض الصالحين','رياض الصالحين ط الرسالة'];
 // Words found in almost any chapter say nothing about the theme. Two-letter words are ambiguous without
 // vowel marks (بِرّ, devotion, would match بُرّ, wheat).
 const GENERIC=new Set(['باب','كتاب','فصل','حكم','فضل','صفات','آداب','المؤمنين','المسلمين'].map(word=>normalizeHadith(word)));
@@ -42,6 +43,34 @@ export function hadithCandidates({paths,indexPath,words,accept,limit=8}) {
     if(found.size>=3)break;
   }
   return [...found.values()];
+}
+
+/** Literal passages from Riyadus Shalihin editions, placed ahead of Kutub Hadis when matching. */
+export function riyadhCandidates(db,additional,words,limit=6) {
+  const schemas=additional?['main','tambahan']:['main'];
+  const found=[],seen=new Set();
+  const titleFilter=RIYADH_TITLES.map(()=>'?').join(',');
+  for(const schema of schemas) {
+    let books=[];
+    try{books=db.prepare(`SELECT bkid,bk FROM ${schema}.books_meta WHERE bk IN (${titleFilter}) ORDER BY bkid`).all(...RIYADH_TITLES);}
+    catch{continue;}
+    if(!books.length)continue;
+    const placeholders=books.map(()=>'?').join(',');
+    const rows=db.prepare(`SELECT id AS pageId,book_id AS bkid,part,page,nass FROM ${schema}.pages WHERE book_id IN (${placeholders}) AND page>0 ORDER BY book_id,id`).all(...books.map(b=>b.bkid));
+    const titleById=new Map(books.map(b=>[b.bkid,b.bk]));
+    for(const word of words) {
+      for(const row of rows) {
+        const id=`${row.bkid}:${row.pageId}`;
+        if(seen.has(id))continue;
+        const excerpt=hadithPassage(row.nass,word);
+        if(!excerpt)continue;
+        seen.add(id);
+        found.push({bkid:row.bkid,pageId:row.pageId,title:titleById.get(row.bkid)||'رياض الصالحين',juz:row.part,page:row.page,excerpt});
+        if(found.length>=limit)return found;
+      }
+    }
+  }
+  return found;
 }
 
 const NARRATION=/(?:^| )[وف]?(?:حدثنا|حدثني|اخبرنا|اخبرني|رسول الله|النبي)(?: |$)/u;
@@ -162,6 +191,8 @@ export function registerKhutbahDalil(app,{getDb,getStateDb,getProviderInfo,hasAd
       const allowed=async references=>references.length?check(references).catch(error=>{if(error.code!=='AI_SOURCE_CHANGED')throw error;return check(references);}):[];
 
       const quranPool=quranCandidates(db,words,12);
+      const riyadhRaw=riyadhCandidates(db,additional,words.slice(0,3),6);
+      const riyadh=riyadhRaw.length?quotableSources(db,await allowed(riyadhRaw),additional,words,{stripSanad:true}).slice(0,3):[];
       let hadith=[];
       try {
         const files=db.pragma('database_list');
@@ -180,6 +211,7 @@ export function registerKhutbahDalil(app,{getDb,getStateDb,getProviderInfo,hasAd
         hadithPending=error.code==='HADITH_INDEX_STALE';
         notes.push('Pencarian di Kutub Hadis belum tersedia saat ini. Coba lagi beberapa saat lagi.');
       }
+      hadith=[...riyadh,...hadith].filter((source,index,all)=>all.findIndex(other=>other.units.join()===source.units.join())===index);
       assertReady();
 
       const hadithIds=new Set(hadith.map(source=>source.bkid));

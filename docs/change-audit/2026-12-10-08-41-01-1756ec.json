@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-10 08:41:01 +07:00",
+  "title": "Prioritaskan Riyadhus Shalihin di atas Bukhari dan Muslim pada dalil khutbah",
+  "baseCommit": "f4c43ab49e680b8c1372e6f3a63792f99ffb07f8",
+  "checks": "oxlint 0 error; 30/30 tes khutbah lulus",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "server/khutbah-dalil.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-10 08:40:39 +07:00",
+      "stagedSha256": "d6d442d8fcb0084051694f1a3d9e6e59fd83831fd71a64609e283dbb7e8c8fa0",
+      "diffSha256": "beab5dcd629253bbf48204cba7dc9a973b23915da48b763dd35944811ce9cbde",
+      "symbols": [
+        "SURAH_NAMES",
+        "KHUTBAH_KEYWORDS_SYSTEM",
+        "KHUTBAH_RELEVANCE_SYSTEM",
+        "KHUTBAH_RELEVANCE_SCHEMA",
+        "HADITH_GROUPS",
+        "RIYADH_TITLES",
+        "GENERIC",
+        "themeWords",
+        "fault",
+        "hadithCandidates",
+        "found",
+        "id",
+        "reference",
+        "riyadhCandidates",
+        "schemas",
+        "titleFilter",
+        "placeholders",
+        "rows",
+        "titleById",
+        "excerpt",
+        "NARRATION",
+        "holds",
+        "plain",
+        "hadithPassage",
+        "units",
+        "around",
+        "TASHKEEL",
+        "SANAD_START",
+        "MATAN_START",
+        "stripHadithSanad",
+        "trimmed",
+        "match",
+        "quotableSources",
+        "usable",
+        "catalog",
+        "clean",
+        "stripArabicPrefix",
+        "quranCandidates",
+        "terms",
+        "scored",
+        "tokens",
+        "tokenStem",
+        "pickVerified",
+        "registerKhutbahDalil",
+        "limits",
+        "reject",
+        "busy",
+        "theme",
+        "db",
+        "ip",
+        "entry",
+        "controller",
+        "heartbeat",
+        "assertReady",
+        "finish",
+        "directWords",
+        "words",
+        "notes",
+        "check",
+        "allowed",
+        "quranPool",
+        "riyadhRaw",
+        "riyadh",
+        "files",
+        "paths",
+        "indexPath",
+        "candidates",
+        "page",
+        "hadithIds",
+        "excluded",
+        "picked",
+        "ulamaPool",
+        "verified",
+        "info",
+        "message",
+        "hadithDirectoryFor"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 16,
+            "count": 0
+          },
+          "after": {
+            "line": 17,
+            "count": 1
+          },
+          "section": "const HADITH_GROUPS=[['two','bukhari'],['two','muslim'],['four',null]];"
+        },
+        {
+          "before": {
+            "line": 46,
+            "count": 0
+          },
+          "after": {
+            "line": 48,
+            "count": 28
+          },
+          "section": "export function hadithCandidates({paths,indexPath,words,accept,limit=8}) {"
+        },
+        {
+          "before": {
+            "line": 164,
+            "count": 0
+          },
+          "after": {
+            "line": 194,
+            "count": 2
+          },
+          "section": "export function registerKhutbahDalil(app,{getDb,getStateDb,getProviderInfo,hasAd"
+        },
+        {
+          "before": {
+            "line": 182,
+            "count": 0
+          },
+          "after": {
+            "line": 214,
+            "count": 1
+          },
+          "section": "export function registerKhutbahDalil(app,{getDb,getStateDb,getProviderInfo,hasAd"
+        }
+      ]
+    },
+    {
+      "file": "server/khutbah-dalil.test.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-10 08:40:44 +07:00",
+      "stagedSha256": "ba5cff4404196d11f83d4afb3bc51414244216289cd9b2d3233658bfbf9690aa",
+      "diffSha256": "e020c40c2d7f8770b26eb4ceb320ee264c2bfde11e2d6bfcd9ccc0aecaaabe65",
+      "symbols": [
+        "title",
+        "HADITH",
+        "ULAMA",
+        "BLOCKED",
+        "reply",
+        "library",
+        "dir",
+        "file",
+        "db",
+        "add",
+        "serve",
+        "app",
+        "server",
+        "r",
+        "registration",
+        "other",
+        "page",
+        "passage",
+        "f",
+        "request",
+        "body",
+        "RIYADH"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 101,
+            "count": 0
+          },
+          "after": {
+            "line": 102,
+            "count": 10
+          },
+          "section": "test('the search also runs inside the isolated AI process',async t=>{"
+        }
+      ]
+    }
+  ]
+}
