@@ -5792,3 +5792,17 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-10-07-57-34-8f2805.
 | 2026-12-10 07:56:59 +07:00 | `src/components/Khutbah.tsx` | — | 97–98 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
 | 2026-12-10 07:56:59 +07:00 | `src/components/Khutbah.tsx` | — | 100–104 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
 | 2026-12-10 07:56:59 +07:00 | `src/components/Khutbah.tsx` | 326–327 | 333–335 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+
+## [2026-12-10 07:57:48 +07:00] — Build dist: bundel Buat Khutbah dengan Tema wajib
+
+Waktu pencatatan: **2026-12-10 07:57:48 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `99951ad`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: build lokal OK; hanya artefak dist
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-10-07-57-48-c1aa41.json](docs/change-audit/2026-12-10-07-57-48-c1aa41.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-10 07:57:18 +07:00 | `dist/assets/index.dev-CwWXoCag.js` | — | 1–41 | t, n, m, v, which, y, b, C | added |
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-dTru7FZc.js` | 1–41 | — | module/file | deleted |
+| 2026-12-10 07:57:18 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
