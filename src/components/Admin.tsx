@@ -16,6 +16,7 @@ import { restoreAdminEntities } from '../lib/admin-loader';
 import { StorageCleanup } from './StorageCleanup';
 import { AdminUsers } from './AdminUsers';
 import { AskLogDetail } from './AskLogDetail';
+import { KhutbahLogDetail } from './KhutbahLogDetail';
 import { LibraryLogData } from './LibraryLogData';
 import {AdminLogSummary} from './AdminLogSummary';
 import { BackButton } from './BackButton';
@@ -1893,11 +1894,12 @@ const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: (
               data.length === 0 ? <tr><td colSpan={6} className="p-8 text-center text-gray-400">{hasFilter ? 'Tidak ada aktivitas sesuai filter.' : 'Belum ada log'}</td></tr> :
               paginated.map(d => {
                 const askStatus = type === 'ask' ? getAskLogStatus(d) : null;
+                const clickable = type === 'ask' || type === 'khutbah';
                 return (
-                <tr key={d.id} className={type === 'ask' ? ('hover:bg-blue-50/60 cursor-pointer ' + (askStatus?.rowBorder || '')) : 'hover:bg-gray-50'}
-                  onClick={type === 'ask' ? () => setDetail(d) : undefined}
-                  onKeyDown={type === 'ask' ? (e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setDetail(d); } } : undefined}
-                  tabIndex={type === 'ask' ? 0 : undefined} title={type === 'ask' ? 'Klik untuk melihat pertanyaan dan jawaban lengkap' : undefined}>
+                <tr key={d.id} className={type === 'ask' ? ('hover:bg-blue-50/60 cursor-pointer ' + (askStatus?.rowBorder || '')) : clickable ? 'hover:bg-emerald-50/50 cursor-pointer' : 'hover:bg-gray-50'}
+                  onClick={clickable ? () => setDetail(d) : undefined}
+                  onKeyDown={clickable ? (e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setDetail(d); } } : undefined}
+                  tabIndex={clickable ? 0 : undefined} title={type === 'ask' ? 'Klik untuk melihat pertanyaan dan jawaban lengkap' : type === 'khutbah' ? 'Klik untuk melihat detail & isi khutbah' : undefined}>
                 <td className="p-3 text-center"><input type="checkbox" checked={!!selected.find(s => s.id === d.id)} onChange={(e) => toggleOne(e, d)} onClick={(e) => e.stopPropagation()} /></td>
                   <td className="p-3 text-gray-500">{d.id}</td>
                   <td className="p-3 whitespace-nowrap text-gray-600">{new Date((d.created_at || '').replace(' ', 'T') + 'Z').toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})} WIB</td>
@@ -1979,7 +1981,8 @@ const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: (
                               {meta.dalilCount != null && `Dalil: ${meta.dalilCount}${meta.length ? ` · ${meta.length}` : ''}${meta.minutes ? ` · ${meta.minutes} mnt` : ''}${meta.attempts ? ` · ${meta.attempts}x` : ''}`}
                             </span>
                           )}
-                          {d.reason && <span className="text-xs text-rose-700 whitespace-pre-wrap break-words">{d.reason}</span>}
+                          {d.reason && <span className="text-xs text-rose-700 whitespace-pre-wrap break-words line-clamp-2">{d.reason}</span>}
+                          <span className="text-[11px] text-emerald-700 font-medium hover:underline flex items-center gap-1">Lihat detail &amp; isi khutbah →</span>
                         </div>
                       );
                     })()}
@@ -1996,7 +1999,8 @@ const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: (
       </div>
     
       <Pagination page={currentPage} total={matchedTotal} limit={limit} onLimitChange={(l: any) => { setLimit(l); setCurrentPage(1); }} onChange={(p: number) => setCurrentPage(p)} loading={loading} />
-      {detail && <AskLogDetail row={detail} onClose={() => setDetail(null)} />}
+      {detail && type === 'ask' && <AskLogDetail row={detail} onClose={() => setDetail(null)} />}
+      {detail && type === 'khutbah' && <KhutbahLogDetail row={detail} onClose={() => setDetail(null)} />}
     </div>
   );
 };

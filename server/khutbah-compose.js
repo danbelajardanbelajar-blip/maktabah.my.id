@@ -100,7 +100,15 @@ export function registerKhutbahCompose(app,{getDb,getStateDb,getProviderInfo,has
         throw fault('Salah satu dalil berasal dari kitab yang dikecualikan dari rujukan AI. Hapus dalil itu lalu coba lagi.','AI_SOURCE_EXCLUDED',403);
       let correction='';
       let attempts=0;
+      let lastResult=null;
       const info=getProviderInfo?getProviderInfo('compose'):{};
+      const buildMeta=(res)=>({
+        length:material.length,minutes:material.minutes,dalilCount:material.dalil.length,attempts,elapsedMs:Date.now()-now,
+        unrelatedDalil:res?.unrelatedDalil||[],
+        ayah:{surah:material.ayah.surah,from:material.ayah.from,to:material.ayah.to,text:material.ayah.text,translation:res?.ayahTranslation||''},
+        dalil:material.dalil.map((item,i)=>({bkid:item.bkid,pageId:item.pageId,title:item.title,juz:item.juz,page:item.page,excerpt:item.excerpt,translation:res?.dalilTranslations?.[i]||''})),
+        first:res?.first||'',
+      });
       for(let attempt=0;attempt<2;attempt++) {
         if(attempt&&remaining()<25000)break;
         attempts=attempt+1;
@@ -108,19 +116,20 @@ export function registerKhutbahCompose(app,{getDb,getStateDb,getProviderInfo,has
         const written=await generate('write',composePrompt(material,correction),{signal:controller.signal,timeout:Math.min(55000,Math.max(1,remaining())),maxTokens:16384,json:true,schema:composeSchema,system:COMPOSE_SYSTEM});
         const {result,error}=readComposition(written.text,material.dalil.length);
         if(error){correction=error;continue;}
+        lastResult=result;
         assertReady();onStage(req,'khutbah-review');
         const reviewed=await generate('review',JSON.stringify({theme:material.theme,sources:{ayah:material.ayah.text,dalil:material.dalil.map(item=>item.excerpt)},script:result}),{signal:controller.signal,timeout:Math.min(30000,Math.max(1,remaining())),maxTokens:4096,json:true,schema:composeReviewSchema,system:REVIEW_SYSTEM});
         const verdict=readReview(reviewed.text);
         if(verdict.accepted){
           assertReady();
-          recordKhutbahLog(getStateDb,req,{action:'compose',theme:material.theme,khutbahType:material.type,language:material.language,provider:info.provider,model:info.model,status:'success',meta:{length:material.length,minutes:material.minutes,dalilCount:material.dalil.length,attempts,elapsedMs:Date.now()-now,unrelatedDalil:result.unrelatedDalil}});
+          recordKhutbahLog(getStateDb,req,{action:'compose',theme:material.theme,khutbahType:material.type,language:material.language,provider:info.provider,model:info.model,status:'success',meta:buildMeta(result)});
           return finish({status:'success',...result});
         }
         correction=verdict.reason;
       }
       // An unchecked script is never handed to a khatib.
       console.warn('[Khutbah] rejected:',correction);
-      recordKhutbahLog(getStateDb,req,{action:'compose',theme:material.theme,khutbahType:material.type,language:material.language,provider:info.provider,model:info.model,status:'rejected',reason:correction,meta:{length:material.length,minutes:material.minutes,dalilCount:material.dalil.length,attempts,elapsedMs:Date.now()-now}});
+      recordKhutbahLog(getStateDb,req,{action:'compose',theme:material.theme,khutbahType:material.type,language:material.language,provider:info.provider,model:info.model,status:'rejected',reason:correction,meta:buildMeta(lastResult)});
       finish({status:'error',code:'UNVERIFIED_SCRIPT',message:'Naskah buatan AI belum lolos pemeriksaan terhadap ayat dan dalil, jadi tidak ditampilkan. Coba susun lagi, atau pilih dalil yang lebih sesuai dengan tema.'});
     } catch(error) {
       const info=getProviderInfo?getProviderInfo('compose'):{};

@@ -52,7 +52,7 @@ export function registerKhutbahLibrary(app,{getStateDb,requireUser}) {
     try {
       const script=readScript(req.body);
       const buffer=await generateKhutbahDocx(script);
-      recordKhutbahLog(getStateDb,req,{action:'export_docx',theme:script.title,status:'success'});
+      recordKhutbahLog(getStateDb,req,{action:'export_docx',theme:script.title,status:'success',meta:{sections:script.sections}});
       res.set({'Content-Type':'application/vnd.openxmlformats-officedocument.wordprocessingml.document','Content-Disposition':'attachment; filename="khutbah.docx"','Cache-Control':'no-store'}).send(buffer);
     } catch(error) {
       res.status(error.status||500).json({error:error.status?error.message:'File Word belum dapat dibuat. Silakan coba lagi.'});

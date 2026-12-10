@@ -125,4 +125,8 @@ test('claudeApiKey routes khutbah compose to Anthropic Messages API',async t=>{
   assert.equal(r.status,200);assert.equal(data.status,'success',data.message);
   assert.equal(urls.length,2);
   assert.ok(urls.every(u=>u.url==='https://api.anthropic.com/v1/messages'&&u.key.startsWith('sk-ant-test-')));
+  const log=db.prepare('SELECT action,status,meta_json FROM khutbah_logs ORDER BY id DESC LIMIT 1').get();
+  const meta=JSON.parse(log.meta_json);
+  assert.equal(log.action,'compose');assert.equal(log.status,'success');
+  assert.equal(meta.first,good.first);assert.equal(meta.ayah.translation,good.ayahTranslation);
 });

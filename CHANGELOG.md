@@ -5726,3 +5726,31 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-08-20-56-23-2d7b07.
 | 2026-12-08 20:56:09 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
 | 2026-12-08 20:55:38 +07:00 | `src/App.tsx` | 6–6 | 6–6 | import { useState } from 'react'; | modified |
 | 2026-12-08 20:55:38 +07:00 | `src/App.tsx` | — | 675–696 | function App() { | modified |
+
+## [2026-12-10 07:20:16 +07:00] — Admin Log Khutbah: modal detail isi khutbah hasil AI, ayat, dalil, dan naskah ekspor
+
+Waktu pencatatan: **2026-12-10 07:20:16 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `9426025`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: 96/96 tes lulus; tsc --noEmit lulus; npm run build sukses
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-10-07-20-16-57eb40.json](docs/change-audit/2026-12-10-07-20-16-57eb40.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| waktu penghapusan tidak direkam | `dist/assets/index-8h7zKTZW.css` | 1–2 | — | module/file | deleted |
+| 2026-12-10 07:19:56 +07:00 | `dist/assets/index-DHczKYlI.css` | — | 1–2 | module/file | added |
+| 2026-12-10 07:19:56 +07:00 | `dist/assets/index.dev-C51Yw916.js` | — | 1–41 | t, n, m, v, which, y, b, C | added |
+| 2026-12-10 07:19:56 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-10 07:18:10 +07:00 | `server/khutbah-compose.js` | — | 103–103 | export function registerKhutbahCompose(app,{getDb,getStateDb,getProviderInfo,has | modified |
+| 2026-12-10 07:18:10 +07:00 | `server/khutbah-compose.js` | — | 105–111 | export function registerKhutbahCompose(app,{getDb,getStateDb,getProviderInfo,has | modified |
+| 2026-12-10 07:18:10 +07:00 | `server/khutbah-compose.js` | — | 119–119 | export function registerKhutbahCompose(app,{getDb,getStateDb,getProviderInfo,has | modified |
+| 2026-12-10 07:18:10 +07:00 | `server/khutbah-compose.js` | 116–116 | 125–125 | export function registerKhutbahCompose(app,{getDb,getStateDb,getProviderInfo,has | modified |
+| 2026-12-10 07:18:10 +07:00 | `server/khutbah-compose.js` | 123–123 | 132–132 | export function registerKhutbahCompose(app,{getDb,getStateDb,getProviderInfo,has | modified |
+| 2026-12-10 07:18:49 +07:00 | `server/khutbah-compose.test.js` | — | 128–131 | test('claudeApiKey routes khutbah compose to Anthropic Messages API',async t=>{ | modified |
+| 2026-12-10 07:18:10 +07:00 | `server/khutbah-library.js` | 55–55 | 55–55 | export function registerKhutbahLibrary(app,{getStateDb,requireUser}) { | modified |
+| 2026-12-10 07:18:37 +07:00 | `src/components/Admin.tsx` | — | 19–19 | import { AskLogDetail } from './AskLogDetail'; | modified |
+| 2026-12-10 07:18:37 +07:00 | `src/components/Admin.tsx` | — | 1897–1897 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-10 07:18:37 +07:00 | `src/components/Admin.tsx` | 1897–1900 | 1899–1902 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-10 07:18:37 +07:00 | `src/components/Admin.tsx` | 1982–1982 | 1984–1985 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-10 07:18:37 +07:00 | `src/components/Admin.tsx` | 1999–1999 | 2002–2003 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-10 07:18:28 +07:00 | `src/components/KhutbahLogDetail.tsx` | — | 1–213 | parseMeta, v, KhutbahLogDetail, ref, meta, badge, statusLabel, copyText | added |
