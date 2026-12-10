@@ -53,6 +53,25 @@ const downloadCSV = (data: any[], filename: string) => {
   document.body.removeChild(link);
 };
 
+const formatIntervalDuration = (seconds: number | null | undefined) => {
+  if (seconds == null || !Number.isFinite(seconds)) return '—';
+  const totalSec = Math.max(0, Math.round(seconds));
+  if (totalSec < 60) return `${totalSec} dtk`;
+  if (totalSec < 3600) {
+    const m = Math.floor(totalSec / 60);
+    const s = totalSec % 60;
+    return s > 0 ? `${m} mnt ${s} dtk` : `${m} mnt`;
+  }
+  if (totalSec < 86400) {
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    return m > 0 ? `${h} jam ${m} mnt` : `${h} jam`;
+  }
+  const d = Math.floor(totalSec / 86400);
+  const h = Math.floor((totalSec % 86400) / 3600);
+  return h > 0 ? `${d} hr ${h} jam` : `${d} hr`;
+};
+
 const SelectionBar = ({ count, onDownload, extraActions }: { count: number, onDownload: () => void, extraActions?: React.ReactNode }) => {
   if (count === 0) return null;
   return (
@@ -1711,7 +1730,7 @@ const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: (
   const [capabilities,setCapabilities]=useState({action:false,outcome:false,status:false});
   const [matchedTotal,setMatchedTotal]=useState(0);
   const [preview,setPreview]=useState<{key:string;filters:Record<string,string>;snapshotId:number;total:number}|null>(null);
-  const [stats,setStats]=useState<any>({total:0,today:0,weekly:0,monthly:0,unique_ips:0,answered:0,failed:0});
+  const [stats,setStats]=useState<any>({total:0,today:0,weekly:0,monthly:0,unique_ips:0,answered:0,failed:0,interval:null});
   const filters={q:search,action:actionFilter,outcome,status:statusFilter,from,to,...group};
   const filterKey=JSON.stringify([type,filters]);
   const readyPreview=!loading&&!deleting&&preview?.key===filterKey&&logFilter.trim()===search;
@@ -1757,11 +1776,38 @@ const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: (
       </div>
       
       {/* Infografis Statistik Log */}
-      <div className={`grid gap-3 md:gap-4 p-4 border-b bg-white ${type === 'ask' ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6' : 'grid-cols-2 md:grid-cols-4'}`}>
+      <div className={`grid gap-3 md:gap-4 p-4 border-b bg-white ${type === 'ask' ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6' : type === 'search' ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5' : 'grid-cols-2 md:grid-cols-4'}`}>
         <div className="flex items-center gap-3 md:gap-4 p-3 md:p-4 rounded-xl border shadow-2xs bg-gray-50/70 border-gray-200">
           <div className="p-2.5 md:p-3 bg-gray-200 text-gray-700 rounded-lg"><Layers size={22} /></div>
           <div><div className="text-xs md:text-sm text-gray-500 font-medium">{type === 'ask' ? 'Total Pertanyaan' : type === 'visit' ? 'Total Kunjungan' : 'Total Aktivitas'}</div><div className="text-xl md:text-2xl font-bold text-gray-800">{stats.total.toLocaleString('id-ID')}</div></div>
         </div>
+
+        {type === 'search' && (
+          <div className="flex items-center gap-3 md:gap-4 p-3 md:p-4 rounded-xl border shadow-2xs bg-amber-50/60 border-amber-200 col-span-2 sm:col-span-1">
+            <div className="p-2.5 md:p-3 bg-amber-100 text-amber-700 rounded-lg shrink-0"><Clock size={22} /></div>
+            <div className="min-w-0 flex-1">
+              <div className="text-xs md:text-sm text-amber-800 font-bold">Interval Pencarian</div>
+              {stats.interval && stats.interval.count > 0 ? (
+                <div className="mt-1 space-y-0.5 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-gray-600">Rata-rata</span>
+                    <span className="font-bold text-amber-950">{formatIntervalDuration(stats.interval.avgSeconds)}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-gray-600">Tercepat</span>
+                    <span className="font-semibold text-emerald-700">{formatIntervalDuration(stats.interval.minSeconds)}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-gray-600">Terlama</span>
+                    <span className="font-semibold text-rose-700">{formatIntervalDuration(stats.interval.maxSeconds)}</span>
+                  </div>
+                </div>
+              ) : (
+                <div className="text-xs text-amber-700/80 mt-0.5">Belum cukup data</div>
+              )}
+            </div>
+          </div>
+        )}
 
         {type === 'ask' && (
           <>

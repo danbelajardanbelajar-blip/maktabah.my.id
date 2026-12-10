@@ -89,6 +89,19 @@ export function readAdminLogs(db,type,raw={}) {
     stats.answered_today=askStats.answered_today;
     stats.failed_today=askStats.failed_today;
   }
+  if(type==='search'){
+    const iv=db.prepare(`WITH ordered AS (
+      SELECT (julianday(created_at) - LAG(julianday(created_at)) OVER (ORDER BY created_at ASC, id ASC)) * 86400.0 AS diff_sec
+      FROM ${def.table}
+      WHERE created_at IS NOT NULL AND julianday(created_at) IS NOT NULL
+    )
+    SELECT COUNT(*) AS count, MIN(diff_sec) AS min_sec, MAX(diff_sec) AS max_sec, AVG(diff_sec) AS avg_sec
+    FROM ordered
+    WHERE diff_sec IS NOT NULL AND diff_sec >= 0`).get();
+    stats.interval=iv&&iv.count>0
+      ? {count:iv.count,minSeconds:Math.round(iv.min_sec),maxSeconds:Math.round(iv.max_sec),avgSeconds:Math.round(iv.avg_sec)}
+      : {count:0,minSeconds:null,maxSeconds:null,avgSeconds:null};
+  }
   const scope=db.prepare(`SELECT COUNT(*) total,COALESCE(MAX(id),0) snapshot FROM ${def.table}${f.where}`).get(...f.params);
   const page=Math.min(requested,Math.max(1,Math.ceil(scope.total/limit)));
   const data=db.prepare(`SELECT * FROM ${def.table}${f.where} ORDER BY id DESC LIMIT ? OFFSET ?`).all(...f.params,limit,(page-1)*limit);

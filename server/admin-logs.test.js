@@ -156,3 +156,16 @@ test('khutbah logs support action, status filtering and theme grouping',t=>{
   assert.equal(readAdminLogs(db,'khutbah',{status:'failed'}).data[0].reason,'Atribusi di luar sumber');
   assert.equal(readAdminLogs(db,'khutbah',{action:'dalil'}).total,1);
 });
+
+test('search logs compute fastest, longest and average intervals between searches',t=>{
+  const db=fixture(t);
+  assert.deepEqual(readAdminLogs(db,'search').stats.interval,{count:0,minSeconds:null,maxSeconds:null,avgSeconds:null});
+  db.exec(`INSERT INTO search_logs(query,created_at) VALUES('satu','2026-12-10 01:00:00');`);
+  assert.deepEqual(readAdminLogs(db,'search').stats.interval,{count:0,minSeconds:null,maxSeconds:null,avgSeconds:null});
+  db.exec(`INSERT INTO search_logs(query,created_at) VALUES
+    ('dua','2026-12-10 01:00:10'),
+    ('tiga','2026-12-10 01:01:40'),
+    ('empat','2026-12-10 01:01:40');`);
+  // Gaps: 10s, 90s, 0s -> count=3, min=0, max=90, avg=33.33 -> 33
+  assert.deepEqual(readAdminLogs(db,'search').stats.interval,{count:3,minSeconds:0,maxSeconds:90,avgSeconds:33});
+});

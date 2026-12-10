@@ -5855,3 +5855,25 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-10-08-41-01-1756ec.
 | 2026-12-10 08:40:39 +07:00 | `server/khutbah-dalil.js` | — | 194–195 | export function registerKhutbahDalil(app,{getDb,getStateDb,getProviderInfo,hasAd | modified |
 | 2026-12-10 08:40:39 +07:00 | `server/khutbah-dalil.js` | — | 214–214 | export function registerKhutbahDalil(app,{getDb,getStateDb,getProviderInfo,hasAd | modified |
 | 2026-12-10 08:40:44 +07:00 | `server/khutbah-dalil.test.js` | — | 102–111 | test('the search also runs inside the isolated AI process',async t=>{ | modified |
+
+## [2026-12-10 10:30:07 +07:00] — Tambah card interval pencarian di Log Pencarian
+
+Waktu pencatatan: **2026-12-10 10:30:07 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `0a25f4e`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --test server/admin-logs.test.js (11/11 lulus), npm run build (tsc + vite build sukses), oxlint (0 error)
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-10-10-30-07-92daf2.json](docs/change-audit/2026-12-10-10-30-07-92daf2.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-10 10:29:40 +07:00 | `dist/assets/index-C55A-lM9.css` | — | 1–2 | module/file | added |
+| waktu penghapusan tidak direkam | `dist/assets/index-DHczKYlI.css` | 1–2 | — | module/file | deleted |
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-_r7cN_LK.js` | 1–41 | — | module/file | deleted |
+| 2026-12-10 10:29:40 +07:00 | `dist/assets/index.dev-oTt_2fZc.js` | — | 1–41 | t, n, m, v, which, y, b, C | added |
+| 2026-12-10 10:29:40 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-10 10:28:47 +07:00 | `server/admin-logs.js` | — | 92–104 | export function readAdminLogs(db,type,raw={}) { | modified |
+| 2026-12-10 10:28:47 +07:00 | `server/admin-logs.test.js` | — | 159–171 | test('khutbah logs support action, status filtering and theme grouping',t=>{ | modified |
+| 2026-12-10 10:29:00 +07:00 | `src/components/Admin.tsx` | — | 56–74 | const downloadCSV = (data: any[], filename: string) => { | modified |
+| 2026-12-10 10:29:00 +07:00 | `src/components/Admin.tsx` | 1714–1714 | 1733–1733 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-10 10:29:00 +07:00 | `src/components/Admin.tsx` | 1760–1760 | 1779–1779 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-10 10:29:00 +07:00 | `src/components/Admin.tsx` | — | 1785–1811 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
