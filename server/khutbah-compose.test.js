@@ -49,15 +49,15 @@ test('a reviewed script is returned and the model only sees database text',async
   assert.ok(prompts[0].text.includes(AYAH)&&prompts[0].text.includes(DALIL)&&!prompts[0].text.includes('teks palsu'));
   assert.deepEqual(prompts.map(p=>p.review),[false,true]);
 });
-test('login is required and invented or excluded dalil never reach the model',async t=>{
+test('anonymous users can compose while invented or excluded dalil never reach the model',async t=>{
   const anonymous=await setup(t,{user:null});
-  assert.equal((await anonymous.send(request_())).status,401);
+  assert.equal((await anonymous.send(request_())).status,200);
   const {send,prompts}=await setup(t);
   for(const [change,status] of [[{dalil:[{bkid:1,pageId:1,text:'حديث مختلق لا وجود له'}]},400],[{ayah:{surah:3,from:999,to:999}},400],[{minutes:60},400]])
     assert.equal((await send({...request_(),...change})).status,status,JSON.stringify(change));
   const blocked=await send({...request_(),dalil:[{bkid:2,pageId:1,text:BLOCKED}]});
   assert.equal(blocked.data.code,'AI_SOURCE_EXCLUDED');
-  assert.equal(anonymous.prompts.length+prompts.length,0);
+  assert.equal(prompts.length,0);
 });
 test('Arabic written by the model is rewritten, and a rejected script is never shown',async t=>{
   const retried=await setup(t,{writes:[{...good,first:'Allah berfirman: إن الله مع الصابرين'},good]});

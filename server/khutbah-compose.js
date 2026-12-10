@@ -72,17 +72,17 @@ export function registerKhutbahCompose(app,{getDb,getStateDb,getProviderInfo,has
     const reject=(status,code,message)=>res.status(status).json({status:'error',code,message});
     const busy='Penyusunan khutbah sementara tidak tersedia karena pembaruan database sedang berlangsung.';
     if(isMaintenance())return reject(409,'DATABASE_BUSY',busy);
-    if(!req.authUserId)return reject(401,'LOGIN_REQUIRED','Masuk dengan akun Google untuk menyusun khutbah dengan AI.');
     const db=getDb(),additional=hasAdditional();
     if(!db)return reject(503,'DATABASE_UNAVAILABLE','Database kitab belum tersedia.');
     let material;
     try{material=composeMaterial(db,req.body,additional);}
     catch(error){return reject(error.status||503,error.code||'SOURCE_ERROR',error.status?error.message:'Ayat atau dalil belum dapat dimuat. Silakan coba lagi.');}
     const now=Date.now();
+    const limitKey=req.authUserId?`user:${req.authUserId}`:`ip:${req.ip||'anon'}`;
     for(const [id,entry] of limits)if(now-entry.start>600000)limits.delete(id);
-    const entry=limits.get(req.authUserId)||{start:now,count:0};
+    const entry=limits.get(limitKey)||{start:now,count:0};
     if(entry.count>=4)return reject(429,'RATE_LIMIT','Batas penyusunan tercapai. Coba lagi sekitar 10 menit lagi.');
-    entry.count++;limits.set(req.authUserId,entry);
+    entry.count++;limits.set(limitKey,entry);
 
     const controller=new AbortController();
     res.on('close',()=>controller.abort());

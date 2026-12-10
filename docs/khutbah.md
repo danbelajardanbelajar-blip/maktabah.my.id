@@ -14,7 +14,7 @@ Teks Arab dan dalil tidak boleh dikarang oleh AI.
 
 1. **Selesai:** kerangka tanpa AI, pemilih ayat, pratinjau, salin naskah. Draf disimpan di browser (`maktabah-khutbah-draft-v1`), tidak dikirim ke server.
 2. **Selesai:** pencarian dalil (`POST /api/khutbah/dalil`, `server/khutbah-dalil.js`). Maksimal 6 kalimat dalil per naskah.
-3. **Selesai:** penyusunan terjemahan dan uraian dengan AI dari dalil terpilih (`POST /api/khutbah/compose`, wajib login Google).
+3. **Selesai:** penyusunan terjemahan dan uraian dengan AI dari dalil terpilih (`POST /api/khutbah/compose`, tanpa wajib login; draf tersimpan lokal di perangkat bila belum login).
 4. **Selesai:** unduh Word, cetak/PDF, simpan per akun, khutbah Id dan nikah.
 
 ## Pencarian dalil
@@ -28,7 +28,7 @@ Teks Arab dan dalil tidak boleh dikarang oleh AI.
 
 - Server memuat ulang ayat dan dalil dari database; teks kiriman browser hanya dipakai untuk dicocokkan.
 - Keluaran model yang memuat huruf Arab ditolak. Pemeriksa kedua menilai kesetiaan terjemahan, tidak adanya dalil tambahan, dan keamanan isi. Naskah yang tidak lolos tidak ditampilkan.
-- Batas 4 penyusunan per akun per 10 menit (disimpan di memori proses AI).
+- Batas 4 penyusunan per akun atau IP per 10 menit (disimpan di memori proses AI).
 - Pemeriksaan dilakukan model, bukan jaminan benar. Khatib tetap wajib membaca naskah.
 
 ## Jenis, ekspor, dan penyimpanan

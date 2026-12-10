@@ -5806,3 +5806,36 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-10-07-57-48-c1aa41.
 | 2026-12-10 07:57:18 +07:00 | `dist/assets/index.dev-CwWXoCag.js` | — | 1–41 | t, n, m, v, which, y, b, C | added |
 | waktu penghapusan tidak direkam | `dist/assets/index.dev-dTru7FZc.js` | 1–41 | — | module/file | deleted |
 | 2026-12-10 07:57:18 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+
+## [2026-12-10 08:24:45 +07:00] — Hapus kewajiban login pada halaman Buat Khutbah
+
+Waktu pencatatan: **2026-12-10 08:24:45 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `03db97f`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: oxlint 0 error; tsc -b & vite build sukses; 29/29 tes khutbah lulus
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-10-08-24-45-79564e.json](docs/change-audit/2026-12-10-08-24-45-79564e.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-10 08:24:29 +07:00 | `dist/assets/index.dev-_r7cN_LK.js` | — | 1–41 | t, n, m, v, which, y, b, C | added |
+| 2026-12-10 08:24:29 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-10 08:24:03 +07:00 | `docs/khutbah.md` | 17–17 | 17–17 | Teks Arab dan dalil tidak boleh dikarang oleh AI. | modified |
+| 2026-12-10 08:24:03 +07:00 | `docs/khutbah.md` | 31–31 | 31–31 | Teks Arab dan dalil tidak boleh dikarang oleh AI. | modified |
+| 2026-12-10 08:24:03 +07:00 | `server/khutbah-compose.js` | 75–75 | — | export function registerKhutbahCompose(app,{getDb,getStateDb,getProviderInfo,has | modified |
+| 2026-12-10 08:24:03 +07:00 | `server/khutbah-compose.js` | — | 81–81 | export function registerKhutbahCompose(app,{getDb,getStateDb,getProviderInfo,has | modified |
+| 2026-12-10 08:24:03 +07:00 | `server/khutbah-compose.js` | 83–83 | 83–83 | export function registerKhutbahCompose(app,{getDb,getStateDb,getProviderInfo,has | modified |
+| 2026-12-10 08:24:03 +07:00 | `server/khutbah-compose.js` | 85–85 | 85–85 | export function registerKhutbahCompose(app,{getDb,getStateDb,getProviderInfo,has | modified |
+| 2026-12-10 08:24:03 +07:00 | `server/khutbah-compose.test.js` | 52–52 | 52–52 | test('a reviewed script is returned and the model only sees database text',async | modified |
+| 2026-12-10 08:24:03 +07:00 | `server/khutbah-compose.test.js` | 54–54 | 54–54 | test('login is required and invented or excluded dalil never reach the model',as | modified |
+| 2026-12-10 08:24:03 +07:00 | `server/khutbah-compose.test.js` | 60–60 | 60–60 | test('login is required and invented or excluded dalil never reach the model',as | modified |
+| 2026-12-10 08:24:03 +07:00 | `src/components/Khutbah.tsx` | 6–6 | — | import { userAuthHeaders } from '../lib/user-auth'; | modified |
+| 2026-12-10 08:24:03 +07:00 | `src/components/Khutbah.tsx` | 232–232 | 231–231 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-10 08:24:03 +07:00 | `src/components/Khutbah.tsx` | 240–244 | — | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-10 08:24:03 +07:00 | `src/components/Khutbah.tsx` | 397–397 | 391–391 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-10 08:24:03 +07:00 | `src/components/KhutbahCompose.tsx` | 5–5 | — | import { KHUTBAH_LENGTHS, KHUTBAH_MINUTES, composeRequest, dalilLabel, type Khut | modified |
+| 2026-12-10 08:24:03 +07:00 | `src/components/KhutbahCompose.tsx` | 9–9 | 8–8 | const field = 'w-full rounded-xl border border-black/15 bg-white text-gray-900 p | modified |
+| 2026-12-10 08:24:03 +07:00 | `src/components/KhutbahCompose.tsx` | 11–11 | — | export default function KhutbahCompose({ draft, loggedIn, onChange, onResult }: | modified |
+| 2026-12-10 08:24:03 +07:00 | `src/components/KhutbahCompose.tsx` | 17–17 | — | export default function KhutbahCompose({ draft, loggedIn, onChange, onResult }: | modified |
+| 2026-12-10 08:24:03 +07:00 | `src/components/KhutbahCompose.tsx` | 22–22 | — | export default function KhutbahCompose({ draft, loggedIn, onChange, onResult }: | modified |
+| 2026-12-10 08:24:03 +07:00 | `src/components/KhutbahCompose.tsx` | 37–37 | — | export default function KhutbahCompose({ draft, loggedIn, onChange, onResult }: | modified |
+| 2026-12-10 08:24:03 +07:00 | `src/components/KhutbahCompose.tsx` | 65–74 | 60–64 | export default function KhutbahCompose({ draft, loggedIn, onChange, onResult }: | modified |

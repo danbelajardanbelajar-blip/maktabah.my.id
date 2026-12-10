@@ -3,7 +3,6 @@ import { ArrowLeft, ArrowRight, Check, Copy, Pencil, Plus, RotateCcw, Save, Shuf
 import { webAPI } from '../api';
 import surahMetadata from '../data/quran-surahs.json';
 import { userAuthHeaders } from '../lib/user-auth';
-import { GoogleLoginButton } from './GoogleLoginButton';
 import KhutbahDalilPicker from './KhutbahDalilPicker';
 import KhutbahCompose from './KhutbahCompose';
 import KhutbahOutput from './KhutbahOutput';
@@ -229,18 +228,13 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
             <p className="mt-1 text-sm opacity-75">
               {loggedIn
                 ? 'Naskah khutbah Anda tersimpan di akun Google.'
-                : 'Naskah khutbah tersimpan di perangkat ini (lokal). Masuk Google bila ingin menyimpan ke akun.'}
+                : 'Naskah khutbah tersimpan di perangkat ini (lokal).'}
             </p>
           </div>
           <button type="button" onClick={startNew} className="flex items-center gap-2 rounded-xl bg-[var(--app-primary)] text-white px-5 py-2.5 font-semibold">
             <Plus size={18} />Tambah khutbah
           </button>
         </header>
-
-        {!loggedIn && <div className={card}>
-          <p className="text-sm opacity-75">Masuk dengan akun Google untuk menyimpan khutbah ke akun dan menyusun naskah dengan AI:</p>
-          <GoogleLoginButton stayOnPage onSuccess={() => void refreshAccount()} />
-        </div>}
 
         <div className={card}>
           <h2 className="text-lg font-bold">Daftar khutbah tersimpan</h2>
@@ -394,7 +388,7 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
       {step === 3 && (
         <div className="space-y-4">
           <div className={card}>
-            <KhutbahCompose draft={draft} loggedIn={loggedIn} onChange={update} onResult={(sent, result) => setDraft(current => applyComposition(current, sent, result))} />
+            <KhutbahCompose draft={draft} onChange={update} onResult={(sent, result) => setDraft(current => applyComposition(current, sent, result))} />
           </div>
           <div className={card}>
             <label className="block text-sm font-semibold">{nikah ? 'Isi khutbah nikah' : 'Isi khutbah pertama'}
