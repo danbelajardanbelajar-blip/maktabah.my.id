@@ -1288,6 +1288,7 @@ function App() {
           highlightQuery={readingConfig.highlightQuery}
           settings={settings}
           onFontSizeChange={changeReaderFontSize}
+          onSettingsChange={patch => setSettings(previous => ({...previous, ...patch}))}
           onOpenBook={(bookId, pageId) => openReader({ bookId, pageId })}
           favorites={favorites}
           setFavorites={setFavorites}

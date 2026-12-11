@@ -1,0 +1,5 @@
+/* Reader highlights (CSS Custom Highlight API): painted over the page text without changing it. */
+::highlight(reader-note-yellow){background-color:rgba(250,204,21,.45)}
+::highlight(reader-note-green){background-color:rgba(74,222,128,.4)}
+::highlight(reader-note-blue){background-color:rgba(96,165,250,.4)}
+::highlight(reader-note-pink){background-color:rgba(244,114,182,.4)}
