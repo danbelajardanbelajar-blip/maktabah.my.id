@@ -121,7 +121,7 @@ export function nuKhutbahSections(paragraphs) {
   const sections=[];
   let current={title:'Pengantar',blocks:[]},headings=0;
   for(const raw of paragraphs||[]) {
-    const text=String(raw).replace(/\s*Untuk mencetak naskah[\s\S]*$/i,'').trim();
+    const text=String(raw).replace(/\s*Untuk mencetak(?:nya|\s+naskah)\b[\s\S]*$/i,'').trim();
     if(!text)continue;
     const heading=text.match(/^khutbah\s+(i{1,2}|pertama|kedua|1|2)\s*[.:]?$/i);
     if(heading) {

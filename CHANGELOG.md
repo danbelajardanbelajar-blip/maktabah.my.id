@@ -6481,3 +6481,16 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-03-26-19-3c429e.
 | 2026-12-12 03:25:08 +07:00 | `src/components/NuKhutbahList.tsx` | 114–116 | 136–143 | export default function NuKhutbahList() { | modified |
 | 2026-12-12 03:24:55 +07:00 | `src/components/NuKhutbahReader.tsx` | — | 1–115 | button, date, parsed, NuKhutbahReader, controller, copy, word, response | added |
 | 2026-12-12 03:24:55 +07:00 | `src/lib/nu-khutbah.ts` | — | 1–29 | nuKhutbahReaderHash, nuKhutbahUrlFromSlug, sourceLine, nuKhutbahText, escapeHtml, nuKhutbahPrintHtml, source, body | added |
+
+## [2026-12-12 03:27:29 +07:00] — fix(khutbah): reader membuang petunjuk cetak NU 'Untuk mencetaknya'
+
+Waktu pencatatan: **2026-12-12 03:27:29 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `ce38773`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: oxlint 0 temuan; node --test nu-khutbah 14/14
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-03-27-29-ed9f8b.json](docs/change-audit/2026-12-12-03-27-29-ed9f8b.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-12 03:27:11 +07:00 | `server/nu-khutbah.js` | 124–124 | 124–124 | export function nuKhutbahSections(paragraphs) { | modified |
+| 2026-12-12 03:27:11 +07:00 | `server/nu-khutbah.test.js` | — | 227–227 | test('the reader splits an article into its opening, Khutbah I and Khutbah II, w | modified |

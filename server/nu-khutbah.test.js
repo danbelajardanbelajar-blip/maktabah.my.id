@@ -224,6 +224,7 @@ test('the reader splits an article into its opening, Khutbah I and Khutbah II, w
   assert.deepEqual(sections[1].blocks.map(block=>block.kind),['arabic','latin']);
   assert.deepEqual(sections[2].blocks.map(block=>block.kind),['arabic','latin']);
   assert.deepEqual(nuKhutbahSections(['Khutbah nikah tanpa judul bagian, hanya satu naskah.']).map(section=>section.title),['Naskah khutbah']);
+  assert.equal(nuKhutbahSections(['Berikut naskah khutbah Jumat yang berjudul “Rajab”. Untuk mencetaknya, silakan klik ikon print berwarna merah. Semoga bermanfaat.'])[0].blocks[0].text,'Berikut naskah khutbah Jumat yang berjudul “Rajab”.');
 });
 
 test('a stored khutbah opens in full; an older one is fetched once, and only a stored khutbah opens',async()=>{
