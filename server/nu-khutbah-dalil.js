@@ -51,7 +51,18 @@ function quranRows(db) {
   return quranIndex.get(db);
 }
 
-/** Verses a quotation holds: whole verses inside it, or a fragment of 5+ words of one verse. */
+/** How many words of the quotation appear in the verse in the same order (gaps allowed). */
+function inOrder(quote,verse) {
+  let at=0,n=0;
+  for(const word of quote){const found=verse.indexOf(word,at);if(found>=0){n++;at=found+1;}}
+  return n;
+}
+
+/**
+ * Verses a quotation holds: whole verses inside it, or a fragment of one verse. A fragment starts
+ * with 5 words exactly as in the verse; quoters often leave words out in the middle
+ * ("… مِنْهَا أَرْبَعَةٌ حُرُمٌ فَلَا تَظْلِمُوا …" without ذلك الدين القيم), so 85% of its words in order is enough.
+ */
 export function quranMatch(db,arabic) {
   const rows=quranRows(db),words=skeleton(arabic);
   if(words.length<3)return null;
@@ -60,9 +71,13 @@ export function quranMatch(db,arabic) {
   if(!hits.length) {
     // A fragment, possibly after an opening such as "Allah berfirman" or ta'awwudz.
     for(let skip=0;skip<=12&&!hits.length&&words.length-skip>=5;skip++) {
-      const part=` ${words.slice(skip).join(' ')} `;
-      hits=rows.filter(row=>row.skel.includes(part));
-      if(hits.length>1)hits=[];
+      const rest=words.slice(skip),head=` ${rest.slice(0,5).join(' ')} `;
+      const scored=rows.filter(row=>row.skel.includes(head))
+        .map(row=>({row,share:inOrder(rest,row.skel.trim().split(' '))/rest.length}))
+        .filter(item=>item.share>=0.85)
+        .sort((a,b)=>b.share-a.share);
+      // Two verses fitting equally well cannot be told apart.
+      if(scored.length&&(scored.length===1||scored[0].share>scored[1].share))hits=[scored[0].row];
     }
   }
   if(!hits.length)return null;
@@ -109,8 +124,8 @@ export async function hadithMatch(db,additional,arabic,{paths,indexPath,signal}=
     for(const at of [0,Math.floor((words.length-size)/2),words.length-size])windows.push(words.slice(at,at+size).join(' '));
   }
   if(words.length<5)windows.push(words.join(' '));
-  // Bukhari and Muslim first, then every book of Kutub Hadis.
-  for(const [group,phrase] of ['two','all'].flatMap(group=>[...new Set(windows)].map(phrase=>[group,phrase]))) {
+  // Bukhari and Muslim first, then the nine books (Kutub Tis'ah), then every book of Kutub Hadis.
+  for(const [group,phrase] of ['two','nine','all'].flatMap(group=>[...new Set(windows)].map(phrase=>[group,phrase]))) {
     let results=[];
     try{({results}=searchHadith({paths,indexPath,query:{q:phrase,matching:'phrase',group}}));}catch{return null;}
     const candidates=[];
@@ -129,7 +144,8 @@ export async function hadithMatch(db,additional,arabic,{paths,indexPath,signal}=
     for(const reference of allowed) {
       const [source]=quotableSources(db,[reference],additional,[],{stripSanad:true});
       if(!source?.units.length)continue;
-      const unit=source.units.reduce((best,text)=>{
+      // A chapter heading (باب …) often quotes a verse; it is not a hadith.
+      const unit=source.units.filter(text=>!/^[\d\s\-–.()]*باب\b/u.test(normalizeHadith(text))).reduce((best,text)=>{
         const n=sharedWords(text,quoteWords);
         return n>best.n?{text,n}:best;
       },{text:'',n:0});

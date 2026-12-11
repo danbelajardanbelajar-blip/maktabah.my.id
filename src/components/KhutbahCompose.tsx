@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Loader2, RefreshCw, Trash2 } from 'lucide-react';
 import { userAuthHeaders } from '../lib/user-auth';
-import { composeKey, composeRequest, dalilLabel, fillFromReference, khutbahSegments, referenceToFill, removeDalilSegment, wordEstimate, type KhutbahComposition, type KhutbahDraft, type KhutbahReference } from '../lib/khutbah';
+import { composeKey, composeRequest, dalilLabel, filledMark, fillFromReference, khutbahSegments, referenceToFill, removeDalilSegment, wordEstimate, type KhutbahComposition, type KhutbahDraft, type KhutbahReference } from '../lib/khutbah';
 
 const arabic = { fontFamily: 'var(--arabic-font)' };
 const SEGMENT_TITLES = { intro: 'Pembuka uraian', ayah: 'Ayat Al-Qur’an & penjelasan', closing: 'Penutup uraian' } as const;
@@ -125,6 +125,8 @@ export default function KhutbahCompose({ draft, onResult, onDraftChange, goBack 
     <Loader2 size={18} className="animate-spin shrink-0 text-[var(--app-primary)]" />
     <span>Mengambil ayat dan hadis dari khutbah NU Online, lalu mencocokkannya dengan database…</span>
   </div>;
+  // The reference was already read and held no verse found in the database.
+  const triedReference = Boolean(draft.reference && !draft.ayah && draft.autoFilledFrom === filledMark(draft.reference.url));
   const retryFill = () => { fillAttempted.current = ''; setFillError(''); if (fillTarget) void fill(); };
 
   if (!body) return (
@@ -132,9 +134,11 @@ export default function KhutbahCompose({ draft, onResult, onDraftChange, goBack 
       <h2 className="text-lg font-bold">Naskah AI</h2>
       {fillStatus}
       {!filling && fillError && <p role="alert" className="text-sm text-red-600">{fillError}</p>}
-      {!filling && !fillError && <p className="text-sm opacity-70">{draft.theme.trim().length < 3 ? 'Isi tema terlebih dahulu.' : 'Pilih ayat Al-Qur’an atau referensi khutbah NU Online di langkah Ayat & Dalil.'}</p>}
+      {!filling && !fillError && <p className={triedReference ? 'text-sm text-amber-700' : 'text-sm opacity-70'}>{draft.theme.trim().length < 3 ? 'Isi tema terlebih dahulu.'
+        : triedReference ? `Ayat dalam khutbah NU Online “${draft.reference!.title}” tidak dapat dipastikan di database Al-Qur’an (misalnya kutipannya terlalu pendek atau terpotong). Pilih ayat di langkah Ayat & Dalil, atau pilih referensi lain.`
+        : 'Pilih ayat Al-Qur’an atau referensi khutbah NU Online di langkah Ayat & Dalil.'}</p>}
       {!filling && <div className="flex flex-wrap gap-2">
-        {fillError && fillTarget && <button type="button" onClick={retryFill} className="rounded-xl border px-4 py-2 text-sm font-semibold">Coba lagi</button>}
+        {((fillError && fillTarget) || triedReference) && <button type="button" onClick={triedReference ? () => { fillAttempted.current = ''; onDraftChange({ ...draft, autoFilledFrom: undefined }); } : retryFill} className="rounded-xl border px-4 py-2 text-sm font-semibold">Coba ambil lagi</button>}
         <button type="button" onClick={goBack} className="rounded-xl border px-4 py-2 text-sm font-semibold">Kembali ke Ayat &amp; Dalil</button>
       </div>}
     </div>

@@ -6255,3 +6255,33 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-00-11-28-bfc823.
 | 2026-12-12 00:11:07 +07:00 | `server/nu-khutbah.test.js` | 91–92 | 91–92 | test('sync lists every page once, stores readable bodies, and search ranks by th | modified |
 | 2026-12-12 00:11:07 +07:00 | `server/nu-khutbah.test.js` | 103–103 | 103–103 | test('the public search route validates the theme and reports an index still bei | modified |
 | 2026-12-12 00:11:07 +07:00 | `server/nu-khutbah.test.js` | — | 122–134 | test('a rare theme word outranks a common one',()=>{ | modified |
+
+## [2026-12-12 00:20:32 +07:00] — Fix: ayat NU Online yang dikutip terpotong, hadis Kutub Tis'ah
+
+Waktu pencatatan: **2026-12-12 00:20:32 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `fae6663`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: Kasus: khutbah 'Menjaga Kemuliaan Bulan Rajab' (QS 9:36 tanpa ذلك الدين القيم) tidak cocok dan ayatnya tertangkap sebagai judul bab Bukhari. oxlint 0; tsc lolos; node --test 108/108; build sukses; uji 12 khutbah NU terbaru: 16/17 kutipan ayat cocok (1 sisa: frasa 3 kata yang ada di 3 surah)
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-00-20-32-8bca19.json](docs/change-audit/2026-12-12-00-20-32-8bca19.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-12 00:20:14 +07:00 | `dist/assets/index.dev-BRDPRWy3.js` | — | 1–44 | t, n, m, v, which, y, b, C | added |
+| 2026-12-12 00:20:14 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-12 00:20:31 +07:00 | `docs/khutbah.md` | 52–52 | 52–52 | Tema & Jenis → Pembukaan → Ayat & Dalil (+ referensi NU Online) → Panjang | modified |
+| 2026-12-12 00:20:31 +07:00 | `docs/khutbah.md` | 54–55 | 54–55 | Tema & Jenis → Pembukaan → Ayat & Dalil (+ referensi NU Online) → Panjang | modified |
+| 2026-12-12 00:18:23 +07:00 | `server/khutbah.test.js` | 173–173 | 173–174 | test('verse and hadith come from the NU Online reference only when none was chos | modified |
+| 2026-12-12 00:18:23 +07:00 | `server/nu-khutbah-dalil.js` | 54–54 | 54–65 | function quranRows(db) { | modified |
+| 2026-12-12 00:18:23 +07:00 | `server/nu-khutbah-dalil.js` | 63–65 | 74–80 | export function quranMatch(db,arabic) { | modified |
+| 2026-12-12 00:18:23 +07:00 | `server/nu-khutbah-dalil.js` | 112–113 | 127–128 | export async function hadithMatch(db,additional,arabic,{paths,indexPath,signal}= | modified |
+| 2026-12-12 00:18:23 +07:00 | `server/nu-khutbah-dalil.js` | 132–132 | 147–148 | export async function hadithMatch(db,additional,arabic,{paths,indexPath,signal}= | modified |
+| 2026-12-12 00:19:42 +07:00 | `server/nu-khutbah-dalil.test.js` | — | 8–8 | const AMANAH='إِنَّ اللَّهَ يَأْمُرُكُمْ أَنْ تُؤ | modified |
+| 2026-12-12 00:19:42 +07:00 | `server/nu-khutbah-dalil.test.js` | — | 15–15 | function quranDb() { | modified |
+| 2026-12-12 00:19:42 +07:00 | `server/nu-khutbah-dalil.test.js` | — | 46–53 | test('an article gives its verse from the database; without a hadith index no ha | modified |
+| 2026-12-12 00:19:42 +07:00 | `src/components/KhutbahCompose.tsx` | 4–4 | 4–4 | import { userAuthHeaders } from '../lib/user-auth'; | modified |
+| 2026-12-12 00:19:42 +07:00 | `src/components/KhutbahCompose.tsx` | — | 128–129 | export default function KhutbahCompose({ draft, onResult, onDraftChange, goBack | modified |
+| 2026-12-12 00:19:42 +07:00 | `src/components/KhutbahCompose.tsx` | 135–135 | 137–139 | export default function KhutbahCompose({ draft, onResult, onDraftChange, goBack | modified |
+| 2026-12-12 00:19:42 +07:00 | `src/components/KhutbahCompose.tsx` | 137–137 | 141–141 | export default function KhutbahCompose({ draft, onResult, onDraftChange, goBack | modified |
+| 2026-12-12 00:18:23 +07:00 | `src/lib/khutbah.ts` | — | 449–451 | export function composeRequest(draft: KhutbahDraft) { | modified |
+| 2026-12-12 00:18:23 +07:00 | `src/lib/khutbah.ts` | 451–451 | 454–454 | export function referenceToFill(draft: KhutbahDraft): KhutbahReference \| null { | modified |
+| 2026-12-12 00:18:23 +07:00 | `src/lib/khutbah.ts` | 463–463 | 466–466 | export function fillFromReference(draft: KhutbahDraft, url: string, found: { aya | modified |

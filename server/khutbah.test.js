@@ -170,7 +170,8 @@ test('verse and hadith come from the NU Online reference only when none was chos
   assert.equal(referenceToFill({...empty,reference:null}),null);
   assert.deepEqual(referenceToFill(empty),reference);
   const filled=fillFromReference(empty,reference.url,{ayah,dalil:[hadith]});
-  assert.deepEqual([filled.ayah,filled.dalil,filled.autoFilledFrom],[ayah,[hadith],reference.url]);
+  assert.deepEqual([filled.ayah,filled.dalil,filled.autoFilledFrom],[ayah,[hadith],`${reference.url}#v2`]);
+  assert.deepEqual(referenceToFill({...empty,autoFilledFrom:reference.url}),reference,'an attempt by the older matcher is repeated once');
   assert.equal(referenceToFill(filled),null);
   assert.equal(referenceToFill({...filled,dalil:[]}),null,'removing every hadith does not bring them back');
   const own={...empty,ayah:{...ayah,surah:2},translation:'Terjemah sendiri',dalil:[{...hadith,bkid:1}]};

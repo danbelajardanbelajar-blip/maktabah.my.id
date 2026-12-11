@@ -446,9 +446,12 @@ export function composeRequest(draft: KhutbahDraft) {
   return { type: draft.type, theme: draft.theme.trim(), language: draft.language, length: draft.length, minutes: draft.minutes, ayah: { surah, from, to: from + verses.length - 1 }, dalil: draft.dalil.map(({ bkid, pageId, text }) => ({ bkid, pageId, text })), ...(draft.reference ? { reference: { url: draft.reference.url } } : {}) };
 }
 
+/** Raised when matching improves, so a draft whose earlier attempt found nothing is tried once more. */
+const FILL_VERSION = 2;
+export const filledMark = (url: string) => `${url}#v${FILL_VERSION}`;
 /** The NU Online khutbah to take verse and hadith from when the khatib chose none; null when nothing is missing. */
 export function referenceToFill(draft: KhutbahDraft): KhutbahReference | null {
-  if (!draft.reference || draft.autoFilledFrom === draft.reference.url) return null;
+  if (!draft.reference || draft.autoFilledFrom === filledMark(draft.reference.url)) return null;
   return !draft.ayah || !draft.dalil.length ? draft.reference : null;
 }
 
@@ -460,7 +463,7 @@ export function fillFromReference(draft: KhutbahDraft, url: string, found: { aya
     ayah,
     translation: draft.ayah ? draft.translation : '',
     dalil: draft.dalil.length ? draft.dalil : found.dalil.slice(0, KHUTBAH_MAX_DALIL).map(({ bkid, pageId, title, juz, page, text }) => ({ bkid, pageId, title, juz, page, text })),
-    autoFilledFrom: url,
+    autoFilledFrom: filledMark(url),
   };
 }
 

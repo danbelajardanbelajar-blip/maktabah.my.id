@@ -5,12 +5,14 @@ import {nuQuotes,quranMatch,skeleton,nuKhutbahDalil} from './nu-khutbah-dalil.js
 
 const FALAQ=['قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ','مِنْ شَرِّ مَا خَلَقَ','وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ','وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ','وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ'];
 const AMANAH='إِنَّ اللَّهَ يَأْمُرُكُمْ أَنْ تُؤَدُّوا الْأَمَانَاتِ إِلَى أَهْلِهَا وَإِذَا حَكَمْتُمْ بَيْنَ النَّاسِ أَنْ تَحْكُمُوا بِالْعَدْلِ';
+const TAUBAH='إِنَّ عِدَّةَ الشُّهُورِ عِنْدَ اللَّهِ اثْنَا عَشَرَ شَهْرًا فِي كِتَابِ اللَّهِ يَوْمَ خَلَقَ السَّمَاوَاتِ وَالْأَرْضَ مِنْهَا أَرْبَعَةٌ حُرُمٌ ذَلِكَ الدِّينُ الْقَيِّمُ فَلَا تَظْلِمُوا فِيهِنَّ أَنْفُسَكُمْ وَقَاتِلُوا الْمُشْرِكِينَ كَافَّةً';
 function quranDb() {
   const db=new Database(':memory:');
   db.exec('CREATE TABLE quran_ayah(surah_id INTEGER,ayah_no INTEGER,text TEXT)');
   FALAQ.forEach((text,i)=>db.prepare('INSERT INTO quran_ayah VALUES(113,?,?)').run(i+1,text));
   db.prepare('INSERT INTO quran_ayah VALUES(4,58,?)').run(AMANAH);
   db.prepare('INSERT INTO quran_ayah VALUES(2,1,?)').run('الم');
+  db.prepare('INSERT INTO quran_ayah VALUES(9,36,?)').run(TAUBAH);
   return db;
 }
 
@@ -39,5 +41,13 @@ test('an article gives its verse from the database; without a hadith index no ha
   assert.deepEqual([result.ayah.surah,result.ayah.from,result.ayah.verses.length],[113,1,5]);
   assert.deepEqual(result.dalil,[]);
   assert.equal(result.unmatched,1);
+  db.close();
+});
+
+test('a verse quoted with words left out in the middle is still found; a short common phrase is not guessed',()=>{
+  const db=quranDb();
+  const gap=quranMatch(db,'إِنَّ عِدَّةَ الشُّهُوْرِ عِنْدَ اللهِ اثْنَا عَشَرَ شَهْرًا فِيْ كِتَابِ اللهِ يَوْمَ خَلَقَ السَّمٰوٰتِ وَالْاَرْضَ مِنْهَآ اَرْبَعَةٌ حُرُمٌ ۗ فَلَا تَظْلِمُوْا فِيْهِنَّ اَنْفُسَكُمْ');
+  assert.deepEqual([gap.surah,gap.from,gap.verses[0].text],[9,36,TAUBAH]);
+  assert.equal(quranMatch(db,'مِنْ شَرِّ مَا'),null);
   db.close();
 });
