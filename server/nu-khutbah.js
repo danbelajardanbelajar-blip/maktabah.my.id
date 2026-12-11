@@ -635,6 +635,9 @@ export function registerNuKhutbahBook(app,{getStateDb,fetchImpl=fetch,allowFetch
   route('/api/book/:id/last','id',only);
   route('/api/book/:id/page/:pageId','id',(khutbah,req,res)=>res.json({error:null,data:Number(req.params.pageId)<=1?page(khutbah):null}));
   for(const path of ['/api/book/:id/next/:currentPageId','/api/book/:id/prev/:currentPageId','/api/book/:id/next_juz/:currentPageId','/api/book/:id/prev_juz/:currentPageId'])route(path,'id',none);
+  route('/api/book/:id/position/:pageId','id',(_khutbah,_req,res)=>res.json({error:null,data:{index:1,total:1,part:1,page:1,parts:[{part:1,count:1,first:1,last:1}]}}));
+  route('/api/book/:id/goto','id',only);
+  route('/api/book/:id/pages','id',(khutbah,req,res)=>res.json({error:null,done:true,data:Number(req.query.after)>=1?[]:[page(khutbah)]}));
   route('/api/toc/:bookId','bookId',(khutbah,_req,res)=>res.json({error:null,data:khutbah.sections.map((section,i)=>({id:1,lvl:1,sub:i,tit:section.title}))}));
   route('/api/matn_sharh/:bookId/:pageId','bookId',(_khutbah,_req,res)=>res.json({data:[],groups:[],error:null}));
   route('/api/book/:id/search','id',(khutbah,req,res)=>{

@@ -5,6 +5,8 @@ import {registerRowaBrowser} from './rowa-browse.js';
 import {registerRowaMentions} from './rowa-mentions.js';
 import {registerHadithSearch} from './hadith-search.js';
 import {registerBookSearch} from './book-search.js';
+import {registerReaderPages} from './reader-pages.js';
+import {registerReaderNotes} from './reader-notes.js';
 import {registerMatnSharh} from './matn-sharh.js';
 import {registerHadithBooks} from './hadith-books.js';
 import {registerCompactTransfer} from './compact-transfer.js';
@@ -927,6 +929,7 @@ registerBookSubmissions(app, {
 
 registerSubmissionConversations(app, { getStateDb: () => stateDb, requireAdmin, requireUser: googleAuth.requireUser });
 registerKhutbahLibrary(app, { getStateDb: () => stateDb, requireUser: googleAuth.requireUser });
+registerReaderNotes(app, { getStateDb: () => stateDb, requireUser: googleAuth.requireUser });
 
 // ========= USER SUBMISSIONS =========
 app.post('/api/feedback', googleAuth.requireUser, (req, res) => {
@@ -1313,6 +1316,8 @@ app.get('/api/book/:id/prev/:currentPageId', (req, res) => {
 });
 
 
+// Reader: progress, jump to a page, pages in bulk (continuous scrolling, offline copies).
+registerReaderPages(app,{getDb:()=>db,pagesUnion});
 // Matn ↔ sharh links (reader side panel): in-memory index, all linked books, nearest link between pages.
 invalidateMatnSharh=registerMatnSharh(app,{getDb:()=>db,hasAdditional:()=>hasTambahan,isBusy:()=>Boolean(transferRuntime.importing||transferRuntime.deleting||transferRuntime.compactSession)});
 

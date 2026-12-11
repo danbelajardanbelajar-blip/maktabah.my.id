@@ -6592,3 +6592,22 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-03-39-48-13f5ca.
 | 2026-12-12 03:38:26 +07:00 | `src/components/ReaderModal.tsx` | — | 90–113 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
 | 2026-12-12 03:38:26 +07:00 | `src/components/ReaderModal.tsx` | — | 455–457 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
 | 2026-12-12 03:38:26 +07:00 | `src/components/ReaderModal.tsx` | 442–442 | 469–471 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+
+## [2026-12-12 04:34:55 +07:00] — feat(reader): API posisi/lompat/halaman massal dan sorotan-catatan per akun
+
+Waktu pencatatan: **2026-12-12 04:34:55 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `52e8961`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --check; oxlint 0 temuan baru; node --test reader-pages, reader-notes, nu-khutbah lulus; server/index.js di-stage hanya baris pendaftaran reader (perubahan android-compat-api pengguna tidak ikut)
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-04-34-55-cfd7f8.json](docs/change-audit/2026-12-12-04-34-55-cfd7f8.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-12 04:34:46 +07:00 | `server/index.js` | — | 8–9 | import {registerBookSearch} from './book-search.js'; | modified |
+| 2026-12-12 04:34:46 +07:00 | `server/index.js` | — | 932–932 | registerKhutbahLibrary(app, { getStateDb: () => stateDb, requireUser: googleAuth | modified |
+| 2026-12-12 04:34:46 +07:00 | `server/index.js` | — | 1319–1320 | app.get('/api/book/:id/prev/:currentPageId', (req, res) => { | modified |
+| 2026-12-12 04:18:37 +07:00 | `server/nu-khutbah.js` | — | 638–640 | export function registerNuKhutbahBook(app,{getStateDb,fetchImpl=fetch,allowFetch | modified |
+| 2026-12-12 04:18:58 +07:00 | `server/reader-notes.js` | — | 1–84 | COLORS, MAX_NOTES, invalid, ensureReaderNotesSchema, integer, text, clean, color | added |
+| 2026-12-12 04:19:32 +07:00 | `server/reader-notes.test.js` | — | 1–37 | db, app, requireUser, id, server, call, response | added |
+| 2026-12-12 04:18:32 +07:00 | `server/reader-pages.js` | — | 1–61 | MAX_BULK, fail, positive, number, pagePosition, current, index, total | added |
+| 2026-12-12 04:19:32 +07:00 | `server/reader-pages.test.js` | — | 1–54 | library, db, insert, rest, app, server, get, response | added |
