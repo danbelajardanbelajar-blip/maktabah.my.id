@@ -692,12 +692,12 @@ function App() {
               {activeTab === 'home' && (
                 <nav aria-label="Menu cepat" className="mb-5 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
                   {([
-                    { tab: 'rowa', label: 'Perawi', Icon: Users },
-                    { tab: 'authors', label: 'Penulis', Icon: Feather },
+                    { tab: 'rowa', label: "Jarh Ta'dil Perawi", Icon: Users },
+                    { tab: 'authors', label: 'Penulis / Muallif', Icon: Feather },
                     { tab: 'khutbah', label: 'Buat Khutbah', Icon: FileText },
                     { tab: 'nu_khutbah', label: 'Khutbah NU Online', Icon: ScrollText },
                     { tab: 'hadith', label: 'Kutub Hadits', Icon: BookMarked },
-                    { tab: 'quran', label: "Al-Qur'an", Icon: BookOpen },
+                    { tab: 'quran', label: "Al-Qur'an dan Tafsir", Icon: BookOpen },
                   ] as const).map(({ tab, label, Icon }) => (
                     <button
                       key={tab}

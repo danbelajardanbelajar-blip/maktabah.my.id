@@ -6861,3 +6861,18 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-06-55-19-698587.
 | 2026-12-12 06:55:18 +07:00 | `docs/khutbah.md` | 54–54 | 54–54 | Tema & Jenis → Pembukaan → Ayat & Dalil (+ referensi NU Online) → Panjang | modified |
 | 2026-12-12 06:54:09 +07:00 | `src/App.tsx` | 6–6 | 6–6 | import { useState } from 'react'; | modified |
 | 2026-12-12 06:54:09 +07:00 | `src/App.tsx` | — | 698–698 | function App() { | modified |
+
+## [2026-12-12 06:58:18 +07:00] — feat(home): label menu cepat Jarh Ta'dil Perawi, Penulis / Muallif, Al-Qur'an dan Tafsir
+
+Waktu pencatatan: **2026-12-12 06:58:18 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `eef8acd`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: tsc -b lulus; npm run build berhasil; cek tampilan menu cepat di maktab.my.id setelah deploy
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-06-58-18-f2ddc0.json](docs/change-audit/2026-12-12-06-58-18-f2ddc0.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-12 06:58:12 +07:00 | `dist/assets/index.dev-DOo8udvw.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| 2026-12-12 06:58:12 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-12 06:57:32 +07:00 | `src/App.tsx` | 695–696 | 695–696 | function App() { | modified |
+| 2026-12-12 06:57:32 +07:00 | `src/App.tsx` | 700–700 | 700–700 | function App() { | modified |
