@@ -24,7 +24,7 @@ import { ReaderNotesList } from './reader/ReaderNotesList';
 import { ReaderShareMenu } from './reader/ReaderShareMenu';
 import { ReaderSpeech } from './reader/ReaderSpeech';
 import './reader/reader.css';
-import { ChevronLeft, ChevronRight, ChevronDown, BookOpen, Heart, Bookmark, Download, FileText, ChevronsLeft, ChevronsRight, SkipBack, SkipForward, Menu, Search, List, Copy, Check, Share2, StickyNote, WifiOff} from 'lucide-react';
+import { ChevronLeft, ChevronRight, ChevronDown, BookOpen, Sparkles, Languages, PenLine, Loader2, Heart, Bookmark, Download, FileText, ChevronsLeft, ChevronsRight, SkipBack, SkipForward, Menu, Search, List, Copy, Check, Share2, StickyNote, WifiOff} from 'lucide-react';
 
 export interface ReaderModalProps {
   bookId: number;
@@ -77,6 +77,9 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
     return()=>{clearTimeout(timer);document.removeEventListener('selectionchange',change);};
   },[]);
   const [aiRequest,setAiRequest]=useState<AiRequest|null>(null),[aiBusy,setAiBusy]=useState(false);
+  // The tools stay at the top while the text scrolls: an answer opening above the page is brought into view.
+  const aiPanelRef=useRef<HTMLDivElement>(null);
+  useEffect(()=>{if(aiRequest)requestAnimationFrame(()=>aiPanelRef.current?.scrollIntoView({block:'start',behavior:'smooth'}));},[aiRequest]);
   const aiActive=useRef(false);
   const onAiBusy=useCallback((busy:boolean)=>{aiActive.current=busy;setAiBusy(busy);},[]);
   const closeAi=()=>{setAiRequest(null);onAiBusy(false);};
@@ -496,6 +499,7 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
     );
   }
 
+  const tool = "inline-flex shrink-0 items-center gap-1.5 min-h-9 rounded-full border px-3.5 py-1 text-sm font-semibold disabled:opacity-40 transition-colors";
   const icon = "p-1 md:p-2 rounded-full hover:bg-[var(--reader-surface-alt)] text-[var(--reader-muted)] hover:text-[var(--reader-accent)] transition-colors";
   return (
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Pembaca kitab" tabIndex={-1} className="fixed inset-0 flex flex-col z-[70] shadow-2xl" dir="auto" style={{ backgroundColor: 'var(--reader-bg)', color: 'var(--app-text)', fontFamily: 'var(--latin-font)', colorScheme: 'var(--reader-scheme)' }}>
@@ -555,6 +559,15 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
           {bookInfo.author_inf ? bookInfo.auth : 'al Maktabah As Sunniyyah'}
         </div>
       </div>
+      {/* AI tools: a fixed row under the header, outside the scrolling text, so they stay put while reading. */}
+      {showUi && <div className="shrink-0 border-b border-[var(--reader-line)] bg-[var(--reader-surface)] font-sans z-20" onClick={e=>e.stopPropagation()}>
+        <div role="toolbar" aria-label="Alat AI untuk halaman ini" className="mx-auto flex max-w-5xl items-center justify-start sm:justify-center gap-2 overflow-x-auto px-2 py-1.5 [scrollbar-width:none]">
+          <button type="button" disabled={loading||aiBusy||offline} onMouseDown={e=>e.preventDefault()} onClick={()=>askPage('explain')} title="Jelaskan halaman ini dengan AI" className={`${tool} bg-[var(--app-primary-hover)] text-white border-transparent hover:opacity-90`}><Sparkles size={16}/>Jelaskan</button>
+          <button type="button" disabled={loading||aiBusy||offline} onMouseDown={e=>e.preventDefault()} onClick={()=>askPage('translate')} title="Terjemahkan halaman ini dengan AI" className={`${tool} border-[var(--app-primary)] text-[var(--app-text)] hover:bg-[var(--reader-surface-alt)]`}><Languages size={16}/>Terjemahkan</button>
+          <button type="button" disabled={loading||harakatBusy||!hasArabic||(offline&&!harakat)} onMouseDown={e=>e.preventDefault()} onClick={giveHarakat} aria-pressed={harakatShown} title={hasArabic?'AI memberi harakat pada teks Arab halaman ini':'Halaman ini tidak memuat teks Arab'} className={`${tool} ${harakatShown?'bg-[var(--app-primary-hover)] text-white border-transparent':'border-[var(--app-primary)] text-[var(--app-text)] hover:bg-[var(--reader-surface-alt)]'}`}>{harakatBusy?<Loader2 size={16} className="animate-spin"/>:<PenLine size={16}/>}{harakatBusy?'Memberi harakat…':harakatShown?'Teks asli':harakat?.key===harakatKey?'Tampilkan harakat':'Harakat'}</button>
+        </div>
+        {(harakatShown||harakatError)&&<p role={harakatError?'alert':'status'} className={`px-3 pb-1.5 text-center text-xs ${harakatError?'text-red-600':'text-[var(--reader-muted)]'}`}>{harakatError||`Harakat dibuat AI; periksa sebelum dipakai. Huruf teks tidak diubah.${harakat!.rejected?` ${harakat!.rejected} baris tetap tanpa harakat karena tidak lolos pemeriksaan.`:''}`}</p>}
+      </div>}
       {offline && <div role="status" className="flex items-center justify-center gap-2 bg-amber-100 px-3 py-1.5 text-xs font-semibold text-amber-900 shrink-0"><WifiOff size={14} />Tanpa koneksi: menampilkan salinan offline di perangkat ini.</div>}
 
       {/* Sidebar Overlay */}
@@ -601,15 +614,7 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
               <span>Jilid: {currentPage?.part} • Hal: {currentPage?.page}</span>
             </div>
 
-            <div className={`flex flex-wrap gap-2 px-4 md:px-8 py-3 border-b border-[var(--reader-line)] font-sans ${scrollMode ? 'sticky top-0 z-10' : ''}`} style={scrollMode ? { backgroundColor: 'var(--reader-paper)' } : undefined} onClick={e=>e.stopPropagation()}>
-              <button type="button" disabled={loading||aiBusy||offline} onMouseDown={e=>e.preventDefault()} onClick={()=>askPage('explain')} className="min-h-11 rounded-xl px-4 py-2 bg-[var(--app-primary-hover)] text-white text-sm font-semibold hover:opacity-90 disabled:opacity-40">Jelaskan halaman ini</button>
-              <button type="button" disabled={loading||aiBusy||offline} onMouseDown={e=>e.preventDefault()} onClick={()=>askPage('translate')} className="min-h-11 rounded-xl px-4 py-2 border border-[var(--app-primary)] text-[var(--app-text)] text-sm font-semibold hover:bg-[var(--reader-surface-alt)] disabled:opacity-40">Terjemahkan halaman ini</button>
-              <button type="button" disabled={!selectedNarrator||loading} onMouseDown={e=>e.preventDefault()} onClick={()=>openRowa(selectedNarrator)} className="min-h-11 rounded-xl border border-[var(--reader-line)] px-4 py-2 text-sm font-semibold hover:bg-[var(--reader-surface-alt)] disabled:opacity-40">Bithaqah perawi pilihan</button>
-              <button type="button" disabled={loading||harakatBusy||!hasArabic||(offline&&!harakat)} onMouseDown={e=>e.preventDefault()} onClick={giveHarakat} aria-pressed={harakatShown} title={hasArabic?'AI memberi harakat pada teks Arab halaman ini':'Halaman ini tidak memuat teks Arab'} className={`min-h-11 rounded-xl border px-4 py-2 text-sm font-semibold disabled:opacity-40 ${harakatShown?'bg-[var(--app-primary-hover)] text-white border-transparent':'border-[var(--app-primary)] text-[var(--app-text)] hover:bg-[var(--reader-surface-alt)]'}`}>{harakatBusy?'Memberi harakat…':harakatShown?'Tampilkan teks asli':harakat?.key===harakatKey?'Tampilkan harakat':'Beri harakat'}</button>
-              {harakatShown&&<p role="status" className="w-full text-xs text-[var(--reader-muted)]">Harakat dibuat AI; periksa sebelum dipakai. Huruf teks tidak diubah.{harakat!.rejected?` ${harakat!.rejected} baris tetap tanpa harakat karena tidak lolos pemeriksaan.`:''}</p>}
-              {harakatError&&<p role="alert" className="w-full text-xs text-red-600">{harakatError}</p>}
-            </div>
-            {aiRequest&&!loading&&aiRequest.source?.bookId===bookId&&aiRequest.source?.pageId===currentPage.id&&<ReaderAiPanel request={aiRequest} onBusyChange={onAiBusy} onClose={closeAi} onShowSource={()=>currentText()?.scrollIntoView({block:'start'})}/>}
+            {aiRequest&&!loading&&aiRequest.source?.bookId===bookId&&aiRequest.source?.pageId===currentPage.id&&<div ref={aiPanelRef} className="scroll-mt-2"><ReaderAiPanel request={aiRequest} onBusyChange={onAiBusy} onClose={closeAi} onShowSource={()=>currentText()?.scrollIntoView({block:'start'})}/></div>}
             <div className="p-4 md:p-8 lg:p-12 flex-1">
               {/* While the next page loads the current one stays, slightly faded: no blank flash between pages. */}
               {loading && !scrollMode && <div className="reader-progress" role="status" aria-label="Memuat halaman" />}
@@ -658,6 +663,7 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
 
       {selected && <ReaderSelectionBar key={`${selected.pageId}:${selected.text}`} selected={selected} source={shareSource(pageOf(selected.pageId))}
         onHighlight={color => void saveSelection(color)} onNote={(note, color) => void saveSelection(color, note)}
+        onRowa={selectedNarrator ? () => openRowa(selectedNarrator) : undefined}
         onBusy={lockSelection} onDone={() => { selectionLocked.current = false; window.getSelection()?.removeAllRanges(); setSelected(null); }} />}
 
       {showUi && <details className="sm:hidden absolute bottom-24 right-3 z-30"><summary className="bg-[var(--reader-surface)] text-[var(--app-text)] rounded-xl shadow border border-[var(--reader-line)] px-3 py-2 text-sm cursor-pointer">Navigasi lainnya</summary><div className="absolute bottom-full right-0 mb-2 bg-[var(--reader-surface)] text-[var(--app-text)] shadow-xl rounded-xl border border-[var(--reader-line)] p-2 w-52 flex flex-col text-sm"><button onClick={firstPage} disabled={loading} className="p-2 text-left">Halaman pertama</button><button onClick={prevJuz} disabled={loading} className="p-2 text-left">Jilid sebelumnya</button><button onClick={nextJuz} disabled={loading} className="p-2 text-left">Jilid selanjutnya</button><button onClick={lastPage} disabled={loading} className="p-2 text-left">Halaman terakhir</button></div></details>}

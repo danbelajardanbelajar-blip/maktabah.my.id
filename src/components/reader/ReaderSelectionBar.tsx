@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Check, Copy, Highlighter, MessageSquarePlus, Share2 } from 'lucide-react';
+import { Check, Copy, Highlighter, MessageSquarePlus, Share2, UserRound } from 'lucide-react';
 import { NOTE_COLORS, type NoteColor } from '../../lib/reader-notes';
 import { ReaderShareMenu } from './ReaderShareMenu';
 import type { ShareSource } from '../../lib/reader-text';
@@ -7,14 +7,17 @@ import type { ShareSource } from '../../lib/reader-text';
 export type Selected = { text: string; pageId: number; rect: { top: number; bottom: number; left: number; width: number } };
 
 /**
- * Floating actions for text selected in the reader: highlight in a colour, add a note, copy, share.
+ * Floating actions for text selected in the reader: highlight in a colour, add a note, copy, share, and the
+ * narrator card (bithaqah perawi) for a short selection such as a name.
  * Buttons keep the selection (mouse down does not clear it).
  */
-export function ReaderSelectionBar({ selected, source, onHighlight, onNote, onDone, onBusy }: {
+export function ReaderSelectionBar({ selected, source, onHighlight, onNote, onDone, onBusy, onRowa }: {
   selected: Selected; source: ShareSource;
   onHighlight: (color: NoteColor) => void; onNote: (note: string, color: NoteColor) => void; onDone: () => void;
   /** True while the note or share form is open: the selection may then collapse without closing it. */
   onBusy?: (busy: boolean) => void;
+  /** Opens the narrator card for the selected name; absent when the selection is too long to be one. */
+  onRowa?: () => void;
 }) {
   const [mode, setMode] = useState<'bar' | 'note' | 'share'>('bar');
   const [note, setNote] = useState('');
@@ -42,6 +45,7 @@ export function ReaderSelectionBar({ selected, source, onHighlight, onNote, onDo
         <span className="mx-1 h-6 w-px bg-[var(--reader-line)]" />
         <button type="button" onClick={() => setMode('note')} title="Tambah catatan" className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2 text-sm font-semibold hover:bg-[var(--reader-surface-alt)]"><MessageSquarePlus size={17} /><span className="hidden sm:inline">Catatan</span></button>
         <button type="button" onClick={() => { navigator.clipboard.writeText(selected.text).then(() => { setCopied(true); setTimeout(onDone, 800); }, () => {}); }} title="Salin" aria-label="Salin teks terpilih" className="inline-flex min-h-9 items-center rounded-lg px-2 hover:bg-[var(--reader-surface-alt)]">{copied ? <Check size={17} className="text-emerald-600" /> : <Copy size={17} />}</button>
+        {onRowa && <button type="button" onClick={() => { onRowa(); onDone(); }} title="Bithaqah perawi: kartu perawi untuk nama yang dipilih" className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2 text-sm font-semibold hover:bg-[var(--reader-surface-alt)]"><UserRound size={17} /><span className="hidden sm:inline">Perawi</span></button>}
         <button type="button" onClick={() => setMode('share')} title="Bagikan kutipan" aria-label="Bagikan kutipan" className="inline-flex min-h-9 items-center rounded-lg px-2 hover:bg-[var(--reader-surface-alt)]"><Share2 size={17} /></button>
       </div>}
       {mode === 'note' && <form onSubmit={e => { e.preventDefault(); onNote(note, color); }} className="w-[min(20rem,calc(100vw-1rem))] rounded-2xl border border-[var(--reader-line)] bg-[var(--reader-surface)] p-3 text-[var(--app-text)] shadow-2xl space-y-2">

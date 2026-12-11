@@ -7,6 +7,10 @@
 - Tema (Terang, Krem, Zamrud, Malam), ukuran huruf, huruf Arab dan Latin: pengaturan yang sama dengan halaman Pengaturan (`maktabah_settings`), berlaku langsung.
 - Jarak baris (`readerLineHeight`: 1,6 / 1,9 / 2,2 / 2,6 / 3), lebar teks (`readerWidth`: sempit 42rem, sedang 56rem, lebar 80rem), mode baca (`readerMode`: per halaman atau gulir bersambung). Nilai yang tidak dikenal kembali ke bawaan (`readerDisplay`).
 
+## Baris alat AI
+
+Tombol **Jelaskan**, **Terjemahkan**, dan **Harakat** berada di satu baris tetap tepat di bawah header, di luar area teks yang digulir, sehingga tidak ikut naik-turun saat membaca (tersembunyi di Mode fokus; di layar sempit baris bisa digeser ke samping). Pesan harakat dan galatnya tampil sebagai satu baris kecil di bawahnya. Panel jawaban AI tetap muncul di atas halaman dan otomatis digulir ke tampilan saat diminta. **Bithaqah perawi** pindah ke bilah aksi teks terpilih (tombol **Perawi**, untuk pilihan 2–250 huruf).
+
 ## Navigasi
 
 - Keyboard (mode per halaman): → / PageDown halaman berikutnya, ← / PageUp sebelumnya, Home pertama, End terakhir. Tidak aktif saat mengetik di kolom, dengan Ctrl/Alt/Meta, saat dialog lain terbuka, atau dalam mode gulir (`pageKey`).
@@ -18,7 +22,7 @@
 
 ## Gulir bersambung
 
-Halaman berikutnya dimuat saat ujung terlihat (IntersectionObserver, maksimal 40 halaman di layar), tombol "Muat halaman sebelumnya" di atas (posisi gulir dijaga). Halaman yang berada di bagian atas layar menjadi halaman aktif: alamat, posisi baca, Jelaskan/Terjemahkan, harakat, salin, dan catatan mengikuti halaman itu. Bilah tombol AI menempel di atas.
+Halaman berikutnya dimuat saat ujung terlihat (IntersectionObserver, maksimal 40 halaman di layar), tombol "Muat halaman sebelumnya" di atas (posisi gulir dijaga). Halaman yang berada di bagian atas layar menjadi halaman aktif: alamat, posisi baca, Jelaskan/Terjemahkan, harakat, salin, dan catatan mengikuti halaman itu.
 
 ## Sorotan dan catatan
 

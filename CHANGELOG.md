@@ -6813,3 +6813,33 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-06-38-20-51ef96.
 | 2026-12-12 06:36:29 +07:00 | `src/components/KhutbahNuReference.tsx` | 16–16 | 16–16 | const date = (value: string \| null) => { | modified |
 | 2026-12-12 06:36:29 +07:00 | `src/components/KhutbahNuReference.tsx` | — | 22–23 | export default function KhutbahNuReference({ theme, type, language, chosen, onCh | modified |
 | 2026-12-12 06:36:29 +07:00 | `src/components/KhutbahNuReference.tsx` | — | 99–100 | export default function KhutbahNuReference({ theme, type, language, chosen, onCh | modified |
+
+## [2026-12-12 06:46:43 +07:00] — feat(reader): tombol AI di baris tetap bawah header, Bithaqah perawi ke bilah teks terpilih
+
+Waktu pencatatan: **2026-12-12 06:46:43 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `5fa81d2`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: tsc -b lulus; oxlint tanpa temuan baru; node --test reader-ui lulus; npm run build berhasil; uji browser lokal: baris Jelaskan/Terjemahkan/Harakat tetap di y=101 saat teks digulir 258 px, tombol lama Bithaqah perawi pilihan hilang, bilah teks terpilih menampilkan Perawi dan membuka dialog Pilih profil perawi, Jelaskan saat tergulir membawa panel jawaban ke tampilan, tampilan HP 375 px memuat ketiga tombol dalam satu baris
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-06-46-43-90fa02.json](docs/change-audit/2026-12-12-06-46-43-90fa02.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-12 06:45:54 +07:00 | `dist/assets/index-BjEzMO6y.css` | — | 1–2 | module/file | added |
+| waktu penghapusan tidak direkam | `dist/assets/index-CpuUdZyH.css` | 1–2 | — | module/file | deleted |
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-AAYQCeY6.js` | 1–46 | — | module/file | deleted |
+| 2026-12-12 06:45:54 +07:00 | `dist/assets/index.dev-Cj-3AVk8.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| 2026-12-12 06:45:54 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-12 06:46:42 +07:00 | `docs/hadith-books.md` | 58–58 | 58–58 | Ini kecocokan nama dalam database, bukan identifikasi sanad terverifikasi. Inspe | modified |
+| 2026-12-12 06:46:42 +07:00 | `docs/reader.md` | — | 10–13 | module/file | modified |
+| 2026-12-12 06:46:42 +07:00 | `docs/reader.md` | 21–21 | 25–25 | module/file | modified |
+| 2026-12-12 06:45:05 +07:00 | `src/components/ReaderModal.tsx` | 27–27 | 27–27 | import './reader/reader.css'; | modified |
+| 2026-12-12 06:45:05 +07:00 | `src/components/ReaderModal.tsx` | — | 80–82 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-12 06:45:05 +07:00 | `src/components/ReaderModal.tsx` | — | 502–502 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-12 06:45:05 +07:00 | `src/components/ReaderModal.tsx` | — | 562–570 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-12 06:45:05 +07:00 | `src/components/ReaderModal.tsx` | 604–612 | 617–617 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-12 06:45:05 +07:00 | `src/components/ReaderModal.tsx` | — | 666–666 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-12 06:45:05 +07:00 | `src/components/reader/ReaderSelectionBar.tsx` | 2–2 | 2–2 | import { useEffect, useLayoutEffect, useRef, useState } from 'react'; | modified |
+| 2026-12-12 06:45:05 +07:00 | `src/components/reader/ReaderSelectionBar.tsx` | 10–10 | 10–11 | export type Selected = { text: string; pageId: number; rect: { top: number; bott | modified |
+| 2026-12-12 06:45:05 +07:00 | `src/components/reader/ReaderSelectionBar.tsx` | 13–13 | 14–14 | export type Selected = { text: string; pageId: number; rect: { top: number; bott | modified |
+| 2026-12-12 06:45:05 +07:00 | `src/components/reader/ReaderSelectionBar.tsx` | — | 19–20 | export function ReaderSelectionBar({ selected, source, onHighlight, onNote, onDo | modified |
+| 2026-12-12 06:45:05 +07:00 | `src/components/reader/ReaderSelectionBar.tsx` | — | 48–48 | export function ReaderSelectionBar({ selected, source, onHighlight, onNote, onDo | modified |
