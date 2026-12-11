@@ -6568,3 +6568,27 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-03-35-44-0f25a2.
 | 2026-12-12 03:34:59 +07:00 | `src/components/RowaLinkedText.tsx` | — | 11–18 | function safeTemplate(html:string){ | modified |
 | 2026-12-12 03:34:59 +07:00 | `src/components/RowaLinkedText.tsx` | 49–49 | 57–57 | export function RowaLinkedText({html,highlight,className='',style}:{html:string; | modified |
 | 2026-12-12 03:34:53 +07:00 | `src/components/rowa-links.css` | — | 3–4 | module/file | modified |
+
+## [2026-12-12 03:39:48 +07:00] — feat(reader): tombol Beri harakat dengan pemeriksaan huruf tidak berubah
+
+Waktu pencatatan: **2026-12-12 03:39:48 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `cb40c95`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --check; oxlint 0 temuan pada file baru; tsc -b lulus; node --test reader-harakat, ask-ai, nu-khutbah, khutbah, khutbah-compose 100/100; npm run build berhasil
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-03-39-48-13f5ca.json](docs/change-audit/2026-12-12-03-39-48-13f5ca.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-W9g3JC4F.js` | 1–44 | — | module/file | deleted |
+| 2026-12-12 03:39:35 +07:00 | `dist/assets/index.dev-dlrI8rBY.js` | — | 1–44 | t, n, m, v, which, y, b, C | added |
+| 2026-12-12 03:39:35 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-12 03:39:10 +07:00 | `docs/ai-improvements.md` | — | 50–53 | Renderer Markdown dipakai bersama dengan Tanya AI dan melakukan escape HTML sebe | modified |
+| 2026-12-12 03:37:37 +07:00 | `server/ai-subprocess.js` | 31–31 | 31–31 | process.once('message', ({ token, mainPath, extraPath, statePath, configPath, lo | modified |
+| 2026-12-12 03:37:37 +07:00 | `server/ask-ai.js` | — | 9–9 | import {registerKhutbahCompose} from './khutbah-compose.js'; | modified |
+| 2026-12-12 03:37:37 +07:00 | `server/ask-ai.js` | — | 247–254 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-12-12 03:37:36 +07:00 | `server/reader-harakat.js` | — | 1–87 | MAX_LINES, MARKS, ARABIC, harakatSchema, HARAKAT_SYSTEM, fault, stripHarakat, acceptHarakat | added |
+| 2026-12-12 03:37:58 +07:00 | `server/reader-harakat.test.js` | — | 1–55 | PLAIN, VOWELED, prompts, generate, result, broken, app, server | added |
+| 2026-12-12 03:38:26 +07:00 | `src/components/ReaderModal.tsx` | 1–1 | 1–1 | readingTextRef, openRowa, change, selection, aiActive, onAiBusy, closeAi, askPage | modified |
+| 2026-12-12 03:38:26 +07:00 | `src/components/ReaderModal.tsx` | — | 90–113 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-12 03:38:26 +07:00 | `src/components/ReaderModal.tsx` | — | 455–457 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-12 03:38:26 +07:00 | `src/components/ReaderModal.tsx` | 442–442 | 469–471 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |

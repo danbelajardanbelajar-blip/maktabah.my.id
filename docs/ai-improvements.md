@@ -47,6 +47,10 @@ Panel menampilkan intent, bagian/halaman sumber, teks pilihan, tahap proses, jaw
 
 Renderer Markdown dipakai bersama dengan Tanya AI dan melakukan escape HTML sebelum format diterapkan. `webAPI.askAI` mendukung AbortSignal opsional dengan batas waktu 90 detik. Percakapan Tanya AI tidak ditimpa oleh panel pembaca. Uji browser menggunakan respons AI terkendali untuk memeriksa seluruh halaman, pilihan teks, error 409/coba lagi, penutupan saat memuat, navigasi saat memuat, HTML ter-escape, serta tampilan ponsel.
 
+## Tombol Beri harakat di pembaca
+
+Tombol **Beri harakat** (`ReaderModal`) mengirim baris halaman yang memuat huruf Arab ke `POST /api/reader/harakat` (`server/reader-harakat.js`, dijalankan di proses AI terpisah, provider dan model sama dengan Buat Khutbah). AI hanya boleh menambah harakat; server membuang harakat dari hasil AI dan membandingkannya dengan baris asli, jadi baris yang huruf, kata, atau tanda bacanya berubah tetap ditampilkan tanpa harakat (jumlahnya disebut di bawah tombol). Batas: 6.000 huruf Arab per halaman (dikirim per kelompok ± 2.000 huruf), 10 permintaan per 10 menit per pengguna/IP. Tombol yang sama menukar tampilan harakat ↔ teks asli; baris yang diberi harakat kehilangan format inline-nya. Berlaku juga untuk Khutbah NU Online di pembaca, karena teks dikirim dari halaman yang sedang dibaca.
+
 ## Relevansi jawaban dan konteks percakapan (kasus witir–tarawih)
 
 Masalah: FTS semula dapat beralih dari AND ke OR dan mengambil kata umum seperti salat/rakaat. Pemeriksaan kutipan membuktikan teks ada di database, tetapi belum membuktikan teks menjawab aspek pertanyaan. Saat JSON/kutipan jawaban gagal, fallback `sources_only` menampilkan kutipan pertama tanpa pemeriksaan makna. Contoh: keterangan kebiasaan witir tiga rakaat atau jumlah tarawih belum membuktikan jumlah witir yang paling utama.

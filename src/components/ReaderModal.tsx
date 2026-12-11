@@ -1,4 +1,4 @@
-import {RowaLinkedText} from './RowaLinkedText';
+import {RowaLinkedText, escapeRowaHtml} from './RowaLinkedText';
 import { classifyBahtsulMasailLine, type BahtsulMasailSection } from '../lib/bahtsul-masail-format';
 import {useRowaCards} from './RowaCards';
 import {ReaderAiPanel} from './ReaderAiPanel';
@@ -87,6 +87,30 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
   const toggleLinked = (hidden: boolean) => { setLinkedHidden(hidden); rememberLinkedPanel(hidden); };
   const showSplit = !linkedHidden && linked.groups.length > 0;
 
+  // "Beri harakat": the AI vowels the page's Arabic lines; the server keeps only lines whose letters are unchanged.
+  const pageLines = (currentPage?.text || '').split(/\r\n|\n|\r|<br\s*\/?>|<\/br>|\u2028|\u2029/i) as string[];
+  const plainLines = pageLines.map(line => { const t = document.createElement('template'); t.innerHTML = line; return (t.content.textContent || '').replace(/\s+/g, ' ').trim(); });
+  const hasArabic = plainLines.some(line => /[\u0600-\u06FF]/.test(line));
+  const harakatKey = `${bookId}:${currentPage?.id}`;
+  const [harakat, setHarakat] = useState<{key: string; lines: string[]; rejected: number; show: boolean} | null>(null);
+  const [harakatState, setHarakatState] = useState<{key: string; busy: boolean; error: string}>({key: '', busy: false, error: ''});
+  const harakatShown = harakat?.key === harakatKey && harakat.show;
+  const harakatBusy = harakatState.key === harakatKey && harakatState.busy;
+  const harakatError = harakatState.key === harakatKey ? harakatState.error : '';
+  const giveHarakat = async () => {
+    if (harakat?.key === harakatKey) { setHarakat({...harakat, show: !harakat.show}); return; }
+    const key = harakatKey;
+    setHarakatState({key, busy: true, error: ''});
+    try {
+      const response = await fetch('/api/reader/harakat', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({lines: plainLines}), signal: AbortSignal.timeout(90000)});
+      const data = await response.json().catch(() => null);
+      if (data?.status !== 'success' || !Array.isArray(data.lines)) throw new Error(data?.message || 'Harakat belum dapat dibuat. Silakan coba lagi.');
+      setHarakat({key, lines: data.lines, rejected: data.rejected || 0, show: true});
+      setHarakatState({key, busy: false, error: ''});
+    } catch (e) {
+      setHarakatState({key, busy: false, error: e instanceof Error && e.name !== 'TimeoutError' && e.name !== 'TypeError' ? e.message : 'Harakat belum dapat dibuat. Periksa koneksi lalu coba lagi.'});
+    }
+  };
   // Copies the page as shown; a page without its own source line gets the book, volume and page.
   const [copied, setCopied] = useState<'' | 'ok' | 'fail'>('');
   const copyPage = async (e: React.MouseEvent) => {
@@ -428,6 +452,9 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
               <button type="button" disabled={loading||aiBusy} onMouseDown={e=>e.preventDefault()} onClick={()=>askPage('explain')} className="min-h-11 rounded-xl px-4 py-2 bg-[var(--app-primary-hover)] text-white text-sm font-semibold hover:opacity-90 disabled:opacity-40">Jelaskan halaman ini</button>
               <button type="button" disabled={loading||aiBusy} onMouseDown={e=>e.preventDefault()} onClick={()=>askPage('translate')} className="min-h-11 rounded-xl px-4 py-2 border border-[var(--app-primary)] text-[var(--app-text)] text-sm font-semibold hover:bg-[var(--reader-surface-alt)] disabled:opacity-40">Terjemahkan halaman ini</button>
               <button type="button" disabled={!selectedNarrator||loading} onMouseDown={e=>e.preventDefault()} onClick={()=>openRowa(selectedNarrator)} className="min-h-11 rounded-xl border border-[var(--reader-line)] px-4 py-2 text-sm font-semibold hover:bg-[var(--reader-surface-alt)] disabled:opacity-40">Bithaqah perawi pilihan</button>
+              <button type="button" disabled={loading||harakatBusy||!hasArabic} onMouseDown={e=>e.preventDefault()} onClick={giveHarakat} aria-pressed={harakatShown} title={hasArabic?'AI memberi harakat pada teks Arab halaman ini':'Halaman ini tidak memuat teks Arab'} className={`min-h-11 rounded-xl border px-4 py-2 text-sm font-semibold disabled:opacity-40 ${harakatShown?'bg-[var(--app-primary-hover)] text-white border-transparent':'border-[var(--app-primary)] text-[var(--app-text)] hover:bg-[var(--reader-surface-alt)]'}`}>{harakatBusy?'Memberi harakat…':harakatShown?'Tampilkan teks asli':harakat?.key===harakatKey?'Tampilkan harakat':'Beri harakat'}</button>
+              {harakatShown&&<p role="status" className="w-full text-xs text-[var(--reader-muted)]">Harakat dibuat AI; periksa sebelum dipakai. Huruf teks tidak diubah.{harakat!.rejected?` ${harakat!.rejected} baris tetap tanpa harakat karena tidak lolos pemeriksaan.`:''}</p>}
+              {harakatError&&<p role="alert" className="w-full text-xs text-red-600">{harakatError}</p>}
             </div>
             {aiRequest&&!loading&&aiRequest.source?.bookId===bookId&&aiRequest.source?.pageId===currentPage.id&&<ReaderAiPanel request={aiRequest} onBusyChange={onAiBusy} onClose={closeAi} onShowSource={()=>readingTextRef.current?.scrollIntoView({block:'start'})}/>}
             <div className="p-4 md:p-8 lg:p-12 flex-1">
@@ -439,7 +466,9 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
                 <div ref={readingTextRef} key={pageKey} className={`flex flex-col ${slideDir ? 'animate-slide-' + slideDir : ''}`} style={{ fontSize: `${fontSize}px`, lineHeight: '2.2', fontFamily: 'var(--arabic-font)' }}>
                     <RowaLinkedText html={(() => {
                       let bmSection: BahtsulMasailSection = null;
-                      return (currentPage?.text || '').split(/\r\n|\n|\r|<br\s*\/?>|<\/br>|\u2028|\u2029/i).map((line: string) => {
+                      return pageLines.map((original: string, index: number) => {
+                        // With harakat shown, a vowelled Arabic line replaces the original (its inline formatting goes).
+                        const line = harakatShown && harakat!.lines[index] && harakat!.lines[index] !== plainLines[index] ? escapeRowaHtml(harakat!.lines[index]) : original;
                         const bm = classifyBahtsulMasailLine(line, bmSection);
                         bmSection = bm.section;
                         const isArabicLine = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(line);

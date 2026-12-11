@@ -28,7 +28,7 @@ process.once('message', ({ token, mainPath, extraPath, statePath, configPath, lo
   const app = express();
   app.set('trust proxy', 'loopback');
   app.use((req, res, next) => {
-    if (req.method !== 'POST' || !['/api/ask', '/api/khutbah/dalil', '/api/khutbah/compose'].includes(req.path) || req.headers['x-ai-private-token'] !== token) return res.sendStatus(404);
+    if (req.method !== 'POST' || !['/api/ask', '/api/khutbah/dalil', '/api/khutbah/compose', '/api/reader/harakat'].includes(req.path) || req.headers['x-ai-private-token'] !== token) return res.sendStatus(404);
     req.isAdminActivity = req.headers['x-ai-admin'] === '1';
     req.authUserId = Number(req.headers['x-ai-user-id']) || null;
     const startedAt = performance.now();

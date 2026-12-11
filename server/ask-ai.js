@@ -6,6 +6,7 @@ import path from 'node:path';
 import {registerAiHistory} from './ai-history.js';
 import {registerKhutbahDalil,hadithDirectoryFor,KHUTBAH_KEYWORDS_SYSTEM,KHUTBAH_RELEVANCE_SYSTEM,KHUTBAH_RELEVANCE_SCHEMA} from './khutbah-dalil.js';
 import {registerKhutbahCompose} from './khutbah-compose.js';
+import { registerReaderHarakat } from './reader-harakat.js';
 import {resolveAiSource} from './ai-source.js';
 import crypto from 'node:crypto';
 import {AI_BOOK_POLICY_VERSION,filterAllowedAiReferences,assertAllowedAiBook} from './ai-book-policy.js';
@@ -241,6 +242,14 @@ export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd
     generate: (_role, prompt, options) => {
       const settings = config();
       if (settings.khutbahProvider === 'claude' && settings.claudeKey) return generateClaude({ key: settings.claudeKey, model: settings.claudeModel }, prompt, { fetchImpl, ...options });
+      return generateGemini(settings, prompt, { fetchImpl, ...options });
+    } });
+  // Reader "Beri harakat": the same provider and model as Buat Khutbah, in the isolated process.
+  registerReaderHarakat(app, { isMaintenance, handler: askHandler,
+    generate: (prompt, options) => {
+      const settings = config();
+      if (settings.khutbahProvider === 'claude' && settings.claudeKey) return generateClaude({ key: settings.claudeKey, model: settings.claudeModel }, prompt, { fetchImpl, ...options });
+      if (!settings.keys.length) throw Object.assign(new Error('Layanan AI belum diaktifkan.'), { code: 'NOT_CONFIGURED', status: 503 });
       return generateGemini(settings, prompt, { fetchImpl, ...options });
     } });
   let active = 0;
