@@ -8,6 +8,14 @@ function safeTemplate(html:string){
   const template=document.createElement('template');template.innerHTML=html;
   for(const node of Array.from(template.content.querySelectorAll('*'))){
     if(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','IMG','LINK','META','BASE'].includes(node.tagName)){node.remove();continue;}
+    // Links stay only as plain https addresses, always opening in a new tab (e.g. a khutbah's source on NU Online).
+    if(node.tagName==='A'){
+      const href=node.getAttribute('href')||'';
+      if(!/^https:\/\/[^\s"'<>]+$/i.test(href)){node.replaceWith(...node.childNodes);continue;}
+      for(const attr of Array.from(node.attributes))node.removeAttribute(attr.name);
+      node.setAttribute('href',href);node.setAttribute('target','_blank');node.setAttribute('rel','noopener noreferrer');node.setAttribute('class','reader-source-link');
+      continue;
+    }
     if(!tags.has(node.tagName)){node.replaceWith(...node.childNodes);continue;}
     for(const attr of Array.from(node.attributes)){if(!['dir','color','size','face','align','colspan','rowspan','style','class'].includes(attr.name))node.removeAttribute(attr.name);}
     const el=node as HTMLElement;const style=el.style;if(style){for(const property of Array.from(style)){if(!['color','background-color','font-weight','font-style','font-size','font-family','text-align','text-decoration','min-height','word-break'].includes(property)||/url\s*\(|expression\s*\(/i.test(style.getPropertyValue(property)))style.removeProperty(property);}}
@@ -46,5 +54,5 @@ export function RowaLinkedText({html,highlight,className='',style}:{html:string;
   },[text]);
   const rendered=useMemo(()=>reply?.text===text?linkNames(clean,reply.mentions):clean,[clean,text,reply]);
   const content=useMemo(()=>({__html:rendered}),[rendered]);
-  return <div ref={root} data-rowa-linked-text className={className} style={style} onClick={e=>{const button=(e.target as HTMLElement).closest<HTMLButtonElement>('button[data-rowa-name]');if(button){e.preventDefault();e.stopPropagation();open(button.dataset.rowaName!);}}} dangerouslySetInnerHTML={content}/>;
+  return <div ref={root} data-rowa-linked-text className={className} style={style} onClick={e=>{if((e.target as HTMLElement).closest('a[href]')){e.stopPropagation();return;}const button=(e.target as HTMLElement).closest<HTMLButtonElement>('button[data-rowa-name]');if(button){e.preventDefault();e.stopPropagation();open(button.dataset.rowaName!);}}} dangerouslySetInnerHTML={content}/>;
 }

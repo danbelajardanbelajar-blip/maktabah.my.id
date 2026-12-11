@@ -6550,3 +6550,21 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-03-34-16-c9455d.
 |---|---|---|---|---|---|
 | 2026-12-12 03:34:06 +07:00 | `server/nu-khutbah.js` | 597–597 | 597–598 | export function nuKhutbahPageText(khutbah) { | modified |
 | 2026-12-12 03:34:06 +07:00 | `server/nu-khutbah.test.js` | — | 278–278 | test('khutbah open in the library reader as books of one page, with the NU Onlin | modified |
+
+## [2026-12-12 03:35:44 +07:00] — fix(reader): tautan https di teks halaman bisa diklik (sumber khutbah NU Online)
+
+Waktu pencatatan: **2026-12-12 03:35:44 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `5fc7675`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: tsc -b lulus; oxlint tanpa temuan baru; node --test khutbah, nu-khutbah 31/31; npm run build berhasil
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-03-35-44-0f25a2.json](docs/change-audit/2026-12-12-03-35-44-0f25a2.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-12 03:35:35 +07:00 | `dist/assets/index-Ib2jqEBC.css` | — | 1–2 | module/file | added |
+| waktu penghapusan tidak direkam | `dist/assets/index-gHQ26RvA.css` | 1–2 | — | module/file | deleted |
+| 2026-12-12 03:35:35 +07:00 | `dist/assets/index.dev-W9g3JC4F.js` | — | 1–44 | t, n, m, v, which, y, b, C | added |
+| 2026-12-12 03:35:35 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-12 03:34:59 +07:00 | `src/components/RowaLinkedText.tsx` | — | 11–18 | function safeTemplate(html:string){ | modified |
+| 2026-12-12 03:34:59 +07:00 | `src/components/RowaLinkedText.tsx` | 49–49 | 57–57 | export function RowaLinkedText({html,highlight,className='',style}:{html:string; | modified |
+| 2026-12-12 03:34:53 +07:00 | `src/components/rowa-links.css` | — | 3–4 | module/file | modified |
