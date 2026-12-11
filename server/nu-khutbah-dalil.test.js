@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import Database from 'better-sqlite3';
-import {nuQuotes,quranMatch,skeleton,nuKhutbahDalil,quoteSpan,plainWords,libraryMatch} from './nu-khutbah-dalil.js';
+import {nuQuotes,quranMatch,skeleton,nuKhutbahDalil,quoteSpan,plainWords,libraryMatch,matanSpan} from './nu-khutbah-dalil.js';
+import {normalizeHadith} from './hadith-search-core.js';
 
 const FALAQ=['قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ','مِنْ شَرِّ مَا خَلَقَ','وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ','وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ','وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ'];
 const AMANAH='إِنَّ اللَّهَ يَأْمُرُكُمْ أَنْ تُؤَدُّوا الْأَمَانَاتِ إِلَى أَهْلِهَا وَإِذَا حَكَمْتُمْ بَيْنَ النَّاسِ أَنْ تَحْكُمُوا بِالْعَدْلِ';
@@ -72,4 +73,32 @@ test('a saying outside hadith books is found in any book through the full-text i
   assert.deepEqual([found.bkid,found.pageId,found.page,found.title],[7,36,36,'لطائف المعارف']);
   assert.ok(found.text.startsWith('عن الحسن قال')&&found.text.endsWith('من المحرم'));
   db.close();
+});
+
+test('a fragment shared by two verses (An-Nisa\' 48 and 116) is still a verse, not a hadith',()=>{
+  const db=quranDb();
+  db.prepare('INSERT INTO quran_ayah VALUES(4,48,?)').run('إِنَّ اللَّهَ لَا يَغْفِرُ أَنْ يُشْرَكَ بِهِ وَيَغْفِرُ مَا دُونَ ذَلِكَ لِمَنْ يَشَاءُ وَمَنْ يُشْرِكْ بِاللَّهِ فَقَدِ افْتَرَى إِثْمًا عَظِيمًا');
+  db.prepare('INSERT INTO quran_ayah VALUES(4,116,?)').run('إِنَّ اللَّهَ لَا يَغْفِرُ أَنْ يُشْرَكَ بِهِ وَيَغْفِرُ مَا دُونَ ذَلِكَ لِمَنْ يَشَاءُ وَمَنْ يُشْرِكْ بِاللَّهِ فَقَدْ ضَلَّ ضَلَالًا بَعِيدًا');
+  const verse=quranMatch(db,'إِنَّ اللَّهَ لَا يَغْفِرُ أَنْ يُشْرَكَ بِهِ وَيَغْفِرُ مَا دُونَ ذَلِكَ لِمَنْ يَشَاءُ');
+  assert.deepEqual([verse.surah,verse.from],[4,48]);
+  db.close();
+});
+
+const words=text=>new Set(normalizeHadith(text).split(' ').filter(Boolean));
+const IBN_MAJAH='1390 - حَدَّثَنَا رَاشِدُ بْنُ سَعِيدٍ قَالَ: حَدَّثَنَا الْوَلِيدُ، عَنْ أَبِي مُوسَى الْأَشْعَرِيِّ، عَنْ رَسُولِ اللَّهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ قَالَ: «إِنَّ اللَّهَ لَيَطَّلِعُ فِي لَيْلَةِ النِّصْفِ مِنْ شَعْبَانَ فَيَغْفِرُ لِجَمِيعِ خَلْقِهِ إِلَّا لِمُشْرِكٍ أَوْ مُشَاحِنٍ» ، حَدَّثَنَا مُحَمَّدُ بْنُ إِسْحَاقَ قَالَ: حَدَّثَنَا أَبُو الْأَسْوَدِ النَّضْرُ بْنُ عَبْدِ الْجَبَّارِ قَالَ: حَدَّثَنَا ابْنُ لَهِيعَةَ، عَنِ الزُّبَيْرِ بْنِ';
+const NISFU='يَطْلُعُ اللَّهُ إِلَى خَلْقِهِ فِي لَيْلَةِ النِّصْفِ مِنْ شَعْبَانَ فَيَغْفِرُ لِجَمِيعِ خَلْقِهِ إِلَّا لِمُشْرِكٍ أَوْ مُشَاحِنٍ';
+
+test('a hadith is taken whole, from its opening mark to its end, without the chain of narrators',()=>{
+  const quote=words(NISFU);
+  assert.equal(matanSpan(IBN_MAJAH,quote,Math.ceil(quote.size*0.8)),'«إِنَّ اللَّهَ لَيَطَّلِعُ فِي لَيْلَةِ النِّصْفِ مِنْ شَعْبَانَ فَيَغْفِرُ لِجَمِيعِ خَلْقِهِ إِلَّا لِمُشْرِكٍ أَوْ مُشَاحِنٍ»');
+});
+
+test('a hadith cut off by the end of the page, or a chapter heading, is not taken',()=>{
+  const quote=words('إِنَّ اللَّهَ عَزَّ وَجَلَّ يَنْزِلُ لَيْلَةَ النِّصْفِ مِنْ شَعْبَانَ إِلَى السَّمَاءِ الدُّنْيَا فَيَغْفِرُ لأَكْثَرَ مِنْ عَدَدِ شَعْرِ غَنَمِ كَلْبٍ');
+  const cut='739 - حَدَّثَنَا أَحْمَدُ بْنُ مَنِيعٍ، عَنْ عَائِشَةَ قَالَتْ: فَقَدْتُ رَسُولَ اللهِ لَيْلَةً فَقَالَ: إِنَّ اللَّهَ عَزَّ وَجَلَّ يَنْزِلُ لَيْلَةَ النِّصْفِ مِنْ شَعْبَانَ إِلَى السَّمَاءِ الدُّنْيَا، فَيَغْفِرُ لأَكْثَرَ مِنْ عَدَدِ';
+  assert.equal(matanSpan(cut,quote,Math.ceil(quote.size*0.8)),null);
+  assert.ok(matanSpan(cut+' شَعْرِ غَنَمِ كَلْبٍ. وَفِي البَابِ عَنْ أَبِي بَكْرٍ',quote,Math.ceil(quote.size*0.8)).endsWith('كَلْبٍ.'));
+  const verse=words('إِنَّ اللَّهَ لَا يَغْفِرُ أَنْ يُشْرَكَ بِهِ وَيَغْفِرُ مَا دُونَ ذَلِكَ لِمَنْ يَشَاءُ');
+  const heading='بَابٌ: المَعَاصِي مِنْ أَمْرِ الجَاهِلِيَّةِ، وَقَوْلِ اللَّهِ تَعَالَى: {إِنَّ اللَّهَ لاَ يَغْفِرُ أَنْ يُشْرَكَ بِهِ وَيَغْفِرُ مَا دُونَ ذَلِكَ لِمَنْ يَشَاءُ} [النساء: 48] 30 - حَدَّثَنَا سُلَيْمَانُ';
+  assert.equal(matanSpan(heading,verse,Math.ceil(verse.size*0.8)),null);
 });

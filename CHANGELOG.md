@@ -6349,3 +6349,27 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-00-47-45-82870d.
 | 2026-12-12 00:46:47 +07:00 | `src/components/KhutbahCompose.tsx` | 4–4 | 4–4 | import { userAuthHeaders } from '../lib/user-auth'; | modified |
 | 2026-12-12 00:46:47 +07:00 | `src/components/KhutbahCompose.tsx` | 114–114 | 114–114 | export default function KhutbahCompose({ draft, onResult, onDraftChange, goBack | modified |
 | 2026-12-12 00:46:47 +07:00 | `src/lib/khutbah.ts` | — | 476–496 | export const composeKey = (draft: KhutbahDraft) => { | modified |
+
+## [2026-12-12 02:36:52 +07:00] — fix(khutbah): hadis NU Online diambil utuh, kutipan ayat ganda tidak jadi hadis
+
+Waktu pencatatan: **2026-12-12 02:36:52 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `458b954`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --check; oxlint 0 temuan; tsc -b lulus; node --test khutbah, khutbah-dalil, khutbah-compose, nu-khutbah, nu-khutbah-dalil, nu-online 56/56; npm run build berhasil
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-02-36-52-6f1090.json](docs/change-audit/2026-12-12-02-36-52-6f1090.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-12 02:36:45 +07:00 | `dist/assets/index.dev-B854Lo1X.js` | — | 1–44 | t, n, m, v, which, y, b, C | added |
+| 2026-12-12 02:36:45 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-12 02:35:58 +07:00 | `docs/khutbah.md` | 53–53 | 53–53 | Tema & Jenis → Pembukaan → Ayat & Dalil (+ referensi NU Online) → Panjang | modified |
+| 2026-12-12 02:35:58 +07:00 | `docs/khutbah.md` | 55–56 | 55–56 | Tema & Jenis → Pembukaan → Ayat & Dalil (+ referensi NU Online) → Panjang | modified |
+| 2026-12-12 02:35:58 +07:00 | `server/khutbah.test.js` | 173–173 | 173–173 | test('verse and hadith come from the NU Online reference only when none was chos | modified |
+| 2026-12-12 02:35:58 +07:00 | `server/khutbah.test.js` | — | 175–175 | test('verse and hadith come from the NU Online reference only when none was chos | modified |
+| 2026-12-12 02:34:39 +07:00 | `server/nu-khutbah-dalil.js` | 9–9 | — | import {normalizeHadith,searchHadith,activeHadithIndex} from './hadith-search-co | modified |
+| 2026-12-12 02:34:39 +07:00 | `server/nu-khutbah-dalil.js` | 79–80 | 78–80 | export function quranMatch(db,arabic) { | modified |
+| 2026-12-12 02:34:39 +07:00 | `server/nu-khutbah-dalil.js` | 163–171 | 163–167 | async function pickQuote(db,additional,candidates,quoteWords,needed,signal,arabi | modified |
+| 2026-12-12 02:34:39 +07:00 | `server/nu-khutbah-dalil.js` | — | 172–206 | async function pickQuote(db,additional,candidates,quoteWords,needed,signal,arabi | modified |
+| 2026-12-12 02:35:00 +07:00 | `server/nu-khutbah-dalil.test.js` | 4–4 | 4–5 | import Database from 'better-sqlite3'; | modified |
+| 2026-12-12 02:35:00 +07:00 | `server/nu-khutbah-dalil.test.js` | — | 77–104 | test('a saying outside hadith books is found in any book through the full-text i | modified |
+| 2026-12-12 02:35:46 +07:00 | `src/lib/khutbah.ts` | 450–450 | 450–450 | export function composeRequest(draft: KhutbahDraft) { | modified |

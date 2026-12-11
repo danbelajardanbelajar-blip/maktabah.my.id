@@ -447,7 +447,7 @@ export function composeRequest(draft: KhutbahDraft) {
 }
 
 /** Raised when matching improves, so a draft whose earlier attempt found nothing is tried once more. */
-const FILL_VERSION = 2;
+const FILL_VERSION = 3;
 export const filledMark = (url: string) => `${url}#v${FILL_VERSION}`;
 /** The NU Online khutbah to take verse and hadith from when the khatib chose none; null when nothing is missing. */
 export function referenceToFill(draft: KhutbahDraft): KhutbahReference | null {

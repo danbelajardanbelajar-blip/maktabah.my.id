@@ -6,7 +6,6 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {parseNuOnlineArticleHtml,validateNuOnlineUrl} from './nu-online.js';
 import {normalizeHadith,searchHadith,activeHadithIndex} from './hadith-search-core.js';
-import {quotableSources} from './khutbah-dalil.js';
 import {filterAllowedAiReferences,policyBody} from './ai-book-policy.js';
 import {quoteUnits} from './ai-evidence.js';
 import {loadAiPage} from './ai-source.js';
@@ -76,8 +75,9 @@ export function quranMatch(db,arabic) {
         .map(row=>({row,share:inOrder(rest,row.skel.trim().split(' '))/rest.length}))
         .filter(item=>item.share>=0.85)
         .sort((a,b)=>b.share-a.share);
-      // Two verses fitting equally well cannot be told apart.
-      if(scored.length&&(scored.length===1||scored[0].share>scored[1].share))hits=[scored[0].row];
+      // Verses sharing the quoted words (An-Nisa' 48 and 116) are still a verse, never a hadith:
+      // the first in mushaf order is taken.
+      if(scored.length)hits=[scored[0].row];
     }
   }
   if(!hits.length)return null;
@@ -160,17 +160,48 @@ async function pickQuote(db,additional,candidates,quoteWords,needed,signal,arabi
       if(span)return {bkid:reference.bkid,pageId:reference.pageId,title:reference.title,juz:reference.juz,page:reference.page,text:span};
       continue;
     }
-    const [source]=quotableSources(db,[reference],additional,[],{stripSanad:true});
-    if(!source?.units.length)continue;
-    // A chapter heading (باب …) often quotes a verse; it is not a hadith.
-    const unit=source.units.filter(text=>!/^[\d\s\-–.()]*باب\b/u.test(normalizeHadith(text))).reduce((best,text)=>{
-      const n=sharedWords(text,quoteWords);
-      return n>best.n?{text,n}:best;
-    },{text:'',n:0});
-    if(unit.n<needed)continue;
-    return {bkid:source.bkid,pageId:source.pageId,title:source.title,juz:source.juz,page:source.page,text:unit.text};
+    // The hadith itself, from its opening to its end, without the chain of narrators; a hadith
+    // running over to the next page is incomplete, so another edition is tried.
+    const span=matanSpan(loadAiPage(db,reference.bkid,reference.pageId,additional).text,quoteWords,needed);
+    if(!span)continue;
+    return {bkid:reference.bkid,pageId:reference.pageId,title:reference.title,juz:reference.juz,page:reference.page,text:span};
   }
   return null;
+}
+
+/**
+ * The stretch of a hadith page holding the quotation's words (any order, at most three other words
+ * between two of them), widened to the opening quotation mark before it and to the end of the
+ * hadith after it. Null when the hadith runs past the end of the page or sits in a chapter heading.
+ */
+export function matanSpan(pageText,quoteWords,needed) {
+  const text=String(pageText);
+  const words=[...quoteWords];
+  const tokens=[...text.matchAll(/[\p{L}\p{M}]+/gu)].map(m=>({norm:normalizeHadith(m[0]),start:m.index,end:m.index+m[0].length})).filter(t=>t.norm);
+  const hit=tokens.map(token=>words.some(q=>sameWord(token.norm,q)));
+  let best={count:0,from:-1,to:-1};
+  for(let i=0;i<tokens.length;i++) {
+    if(!hit[i])continue;
+    let count=1,last=i;
+    for(let j=i+1;j<tokens.length&&j-last<=4;j++)if(hit[j]){count++;last=j;}
+    if(count>best.count)best={count,from:i,to:last};
+  }
+  if(best.count<needed)return null;
+  let start=tokens[best.from].start,end=tokens[best.to].end;
+  // The opening quotation mark of the saying, when it is close before the first matched word.
+  const open=Math.max(text.lastIndexOf('«',start),text.lastIndexOf('"',start),text.lastIndexOf('“',start));
+  if(open>=0&&start-open<=40&&!/[»”.؟!]/u.test(text.slice(open+1,start)))start=open;
+  // The end of the saying: its closing mark or the end of its sentence, within a short distance.
+  const rest=text.slice(end);
+  const close=rest.search(/[»”"]|[.؟!](?=\s|$)/u);
+  if(close>=0&&close<=200)end+=close+1;
+  // No end before the page does: unless its last word closes the quotation, the hadith goes on overleaf.
+  else if(close<0&&rest.trim().length<200&&!sameWord(tokens[best.to].norm,words[words.length-1]))return null;
+  const span=text.slice(start,end).trim();
+  // A chapter heading (باب …) often quotes a verse; it is not a hadith.
+  const before=text.slice(Math.max(0,start-120),start).replace(HARAKAT,'');
+  if(/^[\d\s\-–.()«"“]*باب(?!\p{L})/u.test(normalizeHadith(span))||/(?:^|\s)باب(?!\p{L})[^.\d]*$/u.test(before))return null;
+  return span;
 }
 
 const sameWord=(w,q)=>w===q||Math.min(w.length,q.length)>=3&&(w.startsWith(q)||q.startsWith(w));
