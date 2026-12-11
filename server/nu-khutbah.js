@@ -8,6 +8,7 @@ import {fileURLToPath} from 'node:url';
 import Database from 'better-sqlite3';
 import {parseNuOnlineArticleHtml,validateNuOnlineUrl,decodeHtmlEntities} from './nu-online.js';
 import {generateKhutbahDocx} from './khutbah-library.js';
+import {registerKhutbahSuggest} from './khutbah-suggest.js';
 
 const fail=(message,status=400)=>Object.assign(new Error(message),{status});
 const LIST_BASE='https://islam.nu.or.id/khutbah';
@@ -366,7 +367,7 @@ export function themeTokens(text) {
   const words=String(text||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[’'`]/g,'').split(/[^a-z0-9]+/).filter(w=>w.length>=3&&!STOPWORDS.has(w));
   return [...new Set(words.map(stem))].filter(w=>w.length>=3);
 }
-function stem(word) {
+export function stem(word) {
   let w=word.replace(/(?:lah|kah|nya|pun)$/,'');
   w=w.replace(/(?:kan|an|i)$/,m=>w.length-m.length>=4?'':m);
   w=w.replace(/^(?:meng|meny|mem|men|me|peng|peny|pem|pen|pe|ber|be|ter|di|ke|se)/,m=>w.length-m.length>=4?'':m);
@@ -500,6 +501,7 @@ export function registerNuKhutbah(app,{getStateDb:getLegacyDb,requireAdmin,fetch
     }
     return db;
   });
+  registerKhutbahSuggest(app,{getStateDb});
   const sync=startNuKhutbahSync({getStateDb,fetchImpl,env});
   const limits=new Map();
   app.get('/api/khutbah/nu-online',(req,res)=>{

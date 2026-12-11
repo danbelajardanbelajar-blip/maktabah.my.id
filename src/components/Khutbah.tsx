@@ -5,6 +5,7 @@ import surahMetadata from '../data/quran-surahs.json';
 import { userAuthHeaders } from '../lib/user-auth';
 import KhutbahDalilPicker from './KhutbahDalilPicker';
 import KhutbahCompose from './KhutbahCompose';
+import KhutbahThemeInput from './KhutbahThemeInput';
 import KhutbahNuReference from './KhutbahNuReference';
 import KhutbahOutput from './KhutbahOutput';
 import {
@@ -333,7 +334,8 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
             </label>
           </div>
           <label className="block text-sm font-semibold">Tema <span className="text-red-600" aria-hidden="true">*</span>
-            <input id="khutbah-theme" required aria-required="true" aria-invalid={themeTouched && themeInvalid} minLength={3} className={`${field} mt-1 font-normal`} value={draft.theme} maxLength={150} onChange={e => update({ theme: e.target.value })} onBlur={() => setThemeTouched(true)} placeholder="Contoh: Menjaga amanah" />
+            <div className="mt-1"><KhutbahThemeInput className={`${field} font-normal`} value={draft.theme} onChange={theme => update({ theme })} onBlur={() => setThemeTouched(true)}
+              type={draft.type} language={draft.language} invalid={themeTouched && themeInvalid} /></div>
             {themeTouched && themeInvalid && <span role="alert" className="mt-1 block text-xs font-semibold text-red-600">Tema wajib diisi (minimal 3 karakter).</span>}
           </label>
         </div>

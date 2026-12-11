@@ -6767,3 +6767,26 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-06-14-57-dec278.
 | 2026-12-12 06:13:18 +07:00 | `src/components/ReaderModal.tsx` | 570–572 | 624–626 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
 | 2026-12-12 06:13:18 +07:00 | `src/components/ReaderModal.tsx` | — | 631–638 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
 | 2026-12-12 06:11:46 +07:00 | `src/components/reader/reader.css` | — | 6–20 | module/file | modified |
+
+## [2026-12-12 06:32:19 +07:00] — feat(khutbah): saran tema cerdas dari koleksi khutbah NU Online saat mengetik tema
+
+Waktu pencatatan: **2026-12-12 06:32:19 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `938e18e`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --check lulus; tsc -b lulus; oxlint tanpa temuan; node --test khutbah-suggest (6/6), nu-khutbah, khutbah lulus (total 36 + 6); npm run build berhasil; uji kualitas pada 1.953 judul produksi (salinan baca saja): sab→Sabar, menjaga ama→Menjaga Amanah, ramadan→Ramadhan, shalat berjamaah→Solat Berjamaah, qurban→Kurban, 7–28 ms per kueri; uji browser lokal: dropdown muncul dengan awal kata ditebalkan, panah+Enter dan klik mengisi tema lalu menutup daftar, jenis Idul Adha mengutamakan khutbah Idul Adha
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-06-32-19-a1b8b1.json](docs/change-audit/2026-12-12-06-32-19-a1b8b1.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-12 06:31:09 +07:00 | `dist/assets/index.dev-BXXIzKW7.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| 2026-12-12 06:31:09 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-12 06:32:11 +07:00 | `docs/khutbah.md` | — | 24–24 | Tema & Jenis → Pembukaan → Ayat & Dalil (+ referensi NU Online) → Panjang | modified |
+| 2026-12-12 06:28:35 +07:00 | `server/khutbah-suggest.js` | — | 1–153 | MAX_RESULTS, QUERY_STOP, KIND_LABEL, words, canon, titleTheme, text, theme | added |
+| 2026-12-12 06:30:35 +07:00 | `server/khutbah-suggest.test.js` | — | 1–89 | rows, index, themes, amanah, sabar, db, insert, app | added |
+| 2026-12-12 06:27:43 +07:00 | `server/nu-khutbah.js` | — | 11–11 | import {generateKhutbahDocx} from './khutbah-library.js'; | modified |
+| 2026-12-12 06:27:43 +07:00 | `server/nu-khutbah.js` | 369–369 | 370–370 | export function themeTokens(text) { | modified |
+| 2026-12-12 06:27:43 +07:00 | `server/nu-khutbah.js` | — | 504–504 | export function registerNuKhutbah(app,{getStateDb:getLegacyDb,requireAdmin,fetch | modified |
+| 2026-12-12 06:30:03 +07:00 | `src/components/Khutbah.tsx` | — | 8–8 | import KhutbahCompose from './KhutbahCompose'; | modified |
+| 2026-12-12 06:30:03 +07:00 | `src/components/Khutbah.tsx` | 336–336 | 337–338 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-12 06:29:54 +07:00 | `src/components/KhutbahThemeInput.tsx` | — | 1–93 | KhutbahThemeInput, listId, typed, q, controller, timer, params, response | added |
+| 2026-12-12 06:29:55 +07:00 | `src/lib/khutbah-suggest.ts` | — | 1–14 | highlightParts, fold, typed, lower, length | added |
