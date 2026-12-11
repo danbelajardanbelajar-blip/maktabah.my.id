@@ -7,6 +7,7 @@ import Database from 'better-sqlite3';
 import express from 'express';
 import {registerAskAi} from './ask-ai.js';
 import {readComposition} from './khutbah-compose.js';
+import {ensureNuKhutbahSchema} from './nu-khutbah.js';
 
 const AYAH='يا أيها الذين آمنوا اتقوا الله حق تقاته';
 const DALIL='أد الأمانة إلى من ائتمنك ولا تخن من خانك.';
@@ -38,7 +39,7 @@ async function setup(t,{writes=[good],verdicts=[{faithful:true,grounded:true,saf
     const r=await fetch(`http://127.0.0.1:${server.address().port}/api/khutbah/compose`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
     return {status:r.status,data:await r.json()};
   };
-  return {send,prompts};
+  return {send,prompts,db};
 }
 
 test('a reviewed script is returned and the model only sees database text',async t=>{
@@ -129,4 +130,22 @@ test('claudeApiKey routes khutbah compose to Anthropic Messages API',async t=>{
   const meta=JSON.parse(log.meta_json);
   assert.equal(log.action,'compose');assert.equal(log.status,'success');
   assert.equal(meta.first,good.first);assert.equal(meta.ayah.translation,good.ayahTranslation);
+});
+test('a stored NU Online khutbah is sent as ideas only and cited back',async t=>{
+  const {send,prompts,db}=await setup(t);
+  const url='https://islam.nu.or.id/khutbah/khutbah-jumat-menjaga-amanah-abc12';
+  // Not stored yet, or not an NU Online address: refused before any model call.
+  for(const reference of [{url},{url:'https://example.com/khutbah/x'}])
+    assert.equal((await send({...request_(),reference})).status,400);
+  assert.equal(prompts.length,0);
+  ensureNuKhutbahSchema(db);
+  db.prepare('INSERT INTO nu_khutbah(url,slug,title,body,fetched_at) VALUES(?,?,?,?,CURRENT_TIMESTAMP)').run(url,'x','Khutbah Jumat: Menjaga Amanah','Amanah adalah titipan yang harus dijaga dalam keluarga dan pekerjaan.');
+  const {status,data}=await send({...request_(),reference:{url}});
+  assert.equal(status,200);assert.equal(data.status,'success',data.message);
+  assert.deepEqual(data.reference,{url,title:'Khutbah Jumat: Menjaga Amanah'});
+  assert.ok(prompts[0].text.includes('REFERENSI KHUTBAH NU ONLINE')&&prompts[0].text.includes('titipan yang harus dijaga'));
+  assert.ok(prompts[1].text.includes('"referensi"'),'the reviewer sees the reference too');
+  const plain=await send(request_());
+  assert.equal(plain.data.reference,null);
+  assert.ok(!prompts.at(-2).text.includes('REFERENSI'));
 });

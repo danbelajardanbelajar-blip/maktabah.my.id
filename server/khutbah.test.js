@@ -128,3 +128,18 @@ test('local khutbah records support add, edit, delete and migrate legacy draft',
   assert.equal(loadLocalKhutbahRecords(legacyStore)[0].draft.theme,'Syukur');
   assert.deepEqual(deleteLocalKhutbahRecord(edited.records,added.id),[]);
 });
+test('an NU Online reference is requested by link, cited after the script, and only kept for NU Online',()=>{
+  const reference={url:'https://islam.nu.or.id/khutbah/khutbah-jumat-sabar-AAA11',title:'Khutbah Jumat: Sabar'};
+  const draft={...emptyKhutbah(),theme:'Sabar',ayah:{surah:3,from:102,surahName:'Ali Imran',verses:[{no:102,text:'نص'}]},reference};
+  assert.deepEqual(composeRequest(draft).reference,{url:reference.url});
+  const sections=buildKhutbah(draft);
+  assert.equal(sections.at(-1).title,'Rujukan');
+  assert.ok(sections.at(-1).blocks[0].text.includes(reference.url));
+  assert.equal(buildKhutbah({...draft,type:'nikah'}).at(-1).title,'Rujukan');
+  assert.ok(!buildKhutbah({...draft,reference:null}).some(section=>section.title==='Rujukan'));
+  const store=new Map();const storage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)};
+  saveKhutbah(storage,draft);
+  assert.deepEqual(loadKhutbah(storage).reference,reference);
+  saveKhutbah(storage,{...draft,reference:{url:'https://example.com/khutbah',title:'Lain'}});
+  assert.equal(loadKhutbah(storage).reference,null);
+});

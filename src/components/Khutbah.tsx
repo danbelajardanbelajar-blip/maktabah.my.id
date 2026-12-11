@@ -5,6 +5,7 @@ import surahMetadata from '../data/quran-surahs.json';
 import { userAuthHeaders } from '../lib/user-auth';
 import KhutbahDalilPicker from './KhutbahDalilPicker';
 import KhutbahCompose from './KhutbahCompose';
+import KhutbahNuReference from './KhutbahNuReference';
 import KhutbahOutput from './KhutbahOutput';
 import {
   FIRST_OPENINGS, SECOND_OPENINGS, KHUTBAH_LANGUAGES, KHUTBAH_TYPES, NIKAH_VERSES, applyComposition, buildKhutbah, deleteLocalKhutbahRecord, emptyKhutbah,
@@ -382,6 +383,11 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
             onTranslationChange={translation => update({ translation })}
             readBook={openSource}
           />
+        </div>
+      )}
+      {step === 2 && (
+        <div className={card}>
+          <KhutbahNuReference theme={draft.theme} type={draft.type} language={draft.language} chosen={draft.reference} onChange={reference => update({ reference })} />
         </div>
       )}
 

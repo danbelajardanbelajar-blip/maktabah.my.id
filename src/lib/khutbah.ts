@@ -17,7 +17,9 @@ export interface KhutbahDalil {
   text: string;
   translation?: string;
 }
-export interface KhutbahComposition { ayahTranslation: string; dalilTranslations: string[]; unrelatedDalil?: number[]; first: string; second?: string }
+/** A khutbah on NU Online used only for ideas; its text stays on the server and its link is cited. */
+export interface KhutbahReference { url: string; title: string }
+export interface KhutbahComposition { ayahTranslation: string; dalilTranslations: string[]; unrelatedDalil?: number[]; first: string; second?: string; reference?: KhutbahReference | null }
 export type KhutbahType = 'jumat' | 'fitri' | 'adha' | 'nikah';
 export type KhutbahLength = 'ringkas' | 'sedang' | 'panjang';
 export type KhutbahLanguage = 'indonesia' | 'jawa';
@@ -37,6 +39,7 @@ export interface KhutbahDraft {
   ayah: KhutbahAyah | null;
   translation: string;
   dalil: KhutbahDalil[];
+  reference: KhutbahReference | null;
   first: string;
   second: string;
 }
@@ -197,7 +200,7 @@ export const NIKAH_VERSES: [number, number, number][] = [[3, 102, 102], [4, 1, 1
 const takbir = (count: number): KhutbahBlock => ({ kind: 'arabic', text: Array(count).fill('اَللّٰهُ أَكْبَرُ').join('، ') + '، وَلِلّٰهِ الْحَمْدُ.' });
 export const khutbahName = (draft: Pick<KhutbahDraft, 'type'>) => `Khutbah ${KHUTBAH_TYPES[draft.type]}`;
 
-export const emptyKhutbah = (): KhutbahDraft => ({ type: 'jumat', fixed: [], theme: '', language: 'indonesia', openingIndex: 0, length: 'sedang', minutes: 10, ayah: null, translation: '', dalil: [], first: '', second: '' });
+export const emptyKhutbah = (): KhutbahDraft => ({ type: 'jumat', fixed: [], theme: '', language: 'indonesia', openingIndex: 0, length: 'sedang', minutes: 10, ayah: null, translation: '', dalil: [], reference: null, first: '', second: '' });
 
 const arabicDigits = (value: number) => String(value).replace(/\d/g, digit => '٠١٢٣٤٥٦٧٨٩'[Number(digit)]);
 export const ayahText = (ayah: KhutbahAyah) => ayah.verses.map(verse => `${verse.text} ﴿${arabicDigits(verse.no)}﴾`).join(' ');
@@ -297,6 +300,12 @@ function bodyWithDalil(text: string, placeholder: string, dalil: KhutbahDalil[],
   return blocks;
 }
 
+/** Cited after the script, not read aloud: the NU Online khutbah the ideas came from. */
+const referenceSection = (draft: KhutbahDraft): KhutbahSection[] => draft.reference ? [{
+  title: 'Rujukan',
+  blocks: [{ kind: 'latin', text: `Sebagian gagasan uraian merujuk pada naskah NU Online: “${draft.reference.title}”, ${draft.reference.url}` }],
+}] : [];
+
 export function buildKhutbah(draft: KhutbahDraft): KhutbahSection[] {
   const nikah = draft.type === 'nikah';
   const artPrefix = draft.language === 'jawa' ? 'Tegesipun' : 'Artinya';
@@ -314,12 +323,13 @@ export function buildKhutbah(draft: KhutbahDraft): KhutbahSection[] {
     const verses = draft.fixed.length ? draft.fixed.flatMap(quoted) : [{ kind: 'latin' as const, text: '[Ayat khutbah nikah belum dimuat]', placeholder: true }];
     const blocks = [...opening, ...verses, ...ayah, ...bodyWithDalil(draft.first, '[Isi khutbah nikah belum ditulis]', draft.dalil, draft.ayah, draft.translation, artPrefix),
       { kind: 'arabic' as const, text: 'أَقُولُ قَوْلِي هٰذَا وَأَسْتَغْفِرُ اللّٰهَ الْعَظِيمَ لِي وَلَكُمْ، إِنَّهُ هُوَ الْغَفُورُ الرَّحِيمُ.' }];
-    return [{ title: 'Khutbah Nikah', blocks: blocks.map(({ rukun: _rukun, ...block }: KhutbahBlock) => block) }];
+    return [{ title: 'Khutbah Nikah', blocks: blocks.map(({ rukun: _rukun, ...block }: KhutbahBlock) => block) }, ...referenceSection(draft)];
   }
   const eid = draft.type !== 'jumat';
   return [
     { title: 'Khutbah Pertama', blocks: [...(eid ? [takbir(9)] : []), ...firstOpening, ...ayah, ...bodyWithDalil(draft.first, '[Isi khutbah pertama belum ditulis]', draft.dalil, draft.ayah, draft.translation, artPrefix), FIRST_CLOSING] },
     { title: 'Khutbah Kedua', blocks: [...(eid ? [takbir(7)] : []), ...secondOpening, ...SECOND_CLOSING] },
+    ...referenceSection(draft),
   ];
 }
 
@@ -366,7 +376,7 @@ export function wordEstimate(draft: KhutbahDraft) {
 export function composeRequest(draft: KhutbahDraft) {
   if (draft.theme.trim().length < 3 || !draft.ayah) return null;
   const { surah, from, verses } = draft.ayah;
-  return { type: draft.type, theme: draft.theme.trim(), language: draft.language, length: draft.length, minutes: draft.minutes, ayah: { surah, from, to: from + verses.length - 1 }, dalil: draft.dalil.map(({ bkid, pageId, text }) => ({ bkid, pageId, text })) };
+  return { type: draft.type, theme: draft.theme.trim(), language: draft.language, length: draft.length, minutes: draft.minutes, ayah: { surah, from, to: from + verses.length - 1 }, dalil: draft.dalil.map(({ bkid, pageId, text }) => ({ bkid, pageId, text })), ...(draft.reference ? { reference: { url: draft.reference.url } } : {}) };
 }
 
 /** Puts the result into the draft as it is now: the user may have changed verse or dalil while waiting. */
@@ -391,6 +401,14 @@ function readAyah(value: any): KhutbahAyah | null {
 }
 
 const reference = (value: unknown) => typeof value === 'number' || typeof value === 'string' ? value : null;
+const NU_HOSTS = new Set(['islam.nu.or.id', 'nu.or.id', 'www.nu.or.id']);
+function readReference(value: any): KhutbahReference | null {
+  if (!value || typeof value.url !== 'string' || typeof value.title !== 'string' || !value.title.trim()) return null;
+  try {
+    const url = new URL(value.url);
+    return url.protocol === 'https:' && NU_HOSTS.has(url.hostname) ? { url: url.toString().slice(0, 500), title: text(value.title, 300) } : null;
+  } catch { return null; }
+}
 function readDalil(value: unknown): KhutbahDalil[] {
   if (!Array.isArray(value)) return [];
   return value.filter(item => item && Number.isSafeInteger(item.bkid) && Number.isSafeInteger(item.pageId) && typeof item.text === 'string' && item.text)
@@ -413,6 +431,7 @@ export function sanitizeKhutbahDraft(saved: unknown): KhutbahDraft {
     ayah: readAyah(s.ayah),
     translation: text(s.translation, TEXT_LIMIT),
     dalil: readDalil(s.dalil),
+    reference: readReference(s.reference),
     first: text(s.first, TEXT_LIMIT),
     second: text(s.second, TEXT_LIMIT),
   };

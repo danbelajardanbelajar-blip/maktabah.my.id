@@ -31,6 +31,14 @@ Teks Arab dan dalil tidak boleh dikarang oleh AI.
 - Batas 4 penyusunan per akun atau IP per 10 menit (disimpan di memori proses AI).
 - Pemeriksaan dilakukan model, bukan jaminan benar. Khatib tetap wajib membaca naskah.
 
+## Referensi khutbah NU Online
+
+- Sumber: daftar `https://islam.nu.or.id/khutbah` (`server/nu-khutbah.js`, didaftarkan dari `registerNuOnline`). NU Online tidak punya pencarian sisi server, jadi judul dan isi khutbah pertama disalin bertahap ke tabel `nu_khutbah` di database state.
+- Sinkron otomatis di proses web: mulai 90 detik setelah start, tiap 5 menit selama masih ada halaman/isi yang belum diambil (3 halaman daftar + 25 artikel per putaran, jeda 1,5 detik), lalu tiap 6 jam untuk khutbah baru. Matikan dengan `NU_KHUTBAH_SYNC=0`. Status admin: `GET /api/admin/nu-khutbah/status`; jalankan satu putaran: `POST /api/admin/nu-khutbah/sync`.
+- Isi yang disimpan hanya prosa khutbah pertama: paragraf berhuruf Arab, catatan cetak redaksi, khutbah kedua, dan kredit penulis dibuang.
+- Pencarian: `GET /api/khutbah/nu-online?theme=&type=&language=` mencocokkan kata tema (imbuhan sederhana dibuang) dengan judul dan isi, mengutamakan jenis dan bahasa yang sama. Halaman hanya menampilkan judul, tanggal, cuplikan pendek, dan tautan ke NU Online. Batas 30 pencarian per menit per IP.
+- Penyusunan AI: pengguna boleh memilih satu khutbah sebagai referensi. Server memuat isinya dari `nu_khutbah` (URL harus resmi nu.or.id dan sudah tersimpan) dan mengirimnya sebagai bahan gagasan. AI diminta tidak menyalin kalimat dan tidak memakai ayat/hadis/kisah/pendapat ulama dari referensi; pemeriksa kedua menolak naskah yang melanggar. Naskah memuat bagian **Rujukan** berisi judul dan tautan NU Online.
+
 ## Jenis, ekspor, dan penyimpanan
 
 - Idul Fitri dan Adha: rukun sama dengan Jumat, ditambah takbir 9 kali (khutbah pertama) dan 7 kali (kedua).
@@ -40,4 +48,4 @@ Teks Arab dan dalil tidak boleh dikarang oleh AI.
 
 ## Uji
 
-`node --test server/khutbah.test.js server/khutbah-dalil.test.js server/khutbah-compose.test.js server/khutbah-library.test.js`
+`node --test server/khutbah.test.js server/khutbah-dalil.test.js server/khutbah-compose.test.js server/khutbah-library.test.js server/nu-khutbah.test.js`
