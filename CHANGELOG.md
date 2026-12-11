@@ -6843,3 +6843,21 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-06-46-43-90fa02.
 | 2026-12-12 06:45:05 +07:00 | `src/components/reader/ReaderSelectionBar.tsx` | 13–13 | 14–14 | export type Selected = { text: string; pageId: number; rect: { top: number; bott | modified |
 | 2026-12-12 06:45:05 +07:00 | `src/components/reader/ReaderSelectionBar.tsx` | — | 19–20 | export function ReaderSelectionBar({ selected, source, onHighlight, onNote, onDo | modified |
 | 2026-12-12 06:45:05 +07:00 | `src/components/reader/ReaderSelectionBar.tsx` | — | 48–48 | export function ReaderSelectionBar({ selected, source, onHighlight, onNote, onDo | modified |
+
+## [2026-12-12 06:55:19 +07:00] — feat(home): menu cepat Khutbah NU Online di samping Buat Khutbah
+
+Waktu pencatatan: **2026-12-12 06:55:19 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `ebbdb45`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: tsc -b lulus; npm run build berhasil; uji browser lokal: menu cepat beranda menampilkan Perawi, Penulis, Buat Khutbah, Khutbah NU Online, Kutub Hadits, Al-Qur'an; klik Khutbah NU Online membuka #/khutbah-nu-online
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-06-55-19-698587.json](docs/change-audit/2026-12-12-06-55-19-698587.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| waktu penghapusan tidak direkam | `dist/assets/index-BjEzMO6y.css` | 1–2 | — | module/file | deleted |
+| 2026-12-12 06:54:53 +07:00 | `dist/assets/index-DE0eacKo.css` | — | 1–2 | module/file | added |
+| 2026-12-12 06:54:53 +07:00 | `dist/assets/index.dev-BVLkEXZG.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| 2026-12-12 06:54:53 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-12 06:55:18 +07:00 | `docs/khutbah.md` | 54–54 | 54–54 | Tema & Jenis → Pembukaan → Ayat & Dalil (+ referensi NU Online) → Panjang | modified |
+| 2026-12-12 06:54:09 +07:00 | `src/App.tsx` | 6–6 | 6–6 | import { useState } from 'react'; | modified |
+| 2026-12-12 06:54:09 +07:00 | `src/App.tsx` | — | 698–698 | function App() { | modified |

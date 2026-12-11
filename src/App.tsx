@@ -3,7 +3,7 @@ import {HadithBooks} from './components/HadithBooks';
 import type {AiRequest,AiHistoryItem} from './lib/ai-source';
 import { pushLocation, previousLocation, backFallback } from './lib/back-navigation';
 import { useState } from 'react';
-import { Upload, MessageSquare, Search, FolderSearch, Library, BookOpen, Menu, Info, Download, FileText, Shield, ChevronRight, ChevronLeft, BookMarked, Bot, GitPullRequest, HeartHandshake, User, Users, Feather, SlidersHorizontal } from 'lucide-react';
+import { Upload, MessageSquare, Search, FolderSearch, Library, BookOpen, Menu, Info, Download, FileText, Shield, ChevronRight, ChevronLeft, BookMarked, Bot, GitPullRequest, HeartHandshake, User, Users, Feather, SlidersHorizontal, ScrollText } from 'lucide-react';
 import './App.css';
 import { webAPI } from './api';
 import ReaderModal from './components/ReaderModal';
@@ -695,6 +695,7 @@ function App() {
                     { tab: 'rowa', label: 'Perawi', Icon: Users },
                     { tab: 'authors', label: 'Penulis', Icon: Feather },
                     { tab: 'khutbah', label: 'Buat Khutbah', Icon: FileText },
+                    { tab: 'nu_khutbah', label: 'Khutbah NU Online', Icon: ScrollText },
                     { tab: 'hadith', label: 'Kutub Hadits', Icon: BookMarked },
                     { tab: 'quran', label: "Al-Qur'an", Icon: BookOpen },
                   ] as const).map(({ tab, label, Icon }) => (
