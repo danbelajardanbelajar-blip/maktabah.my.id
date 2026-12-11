@@ -144,6 +144,9 @@ test('the public list pages through every stored khutbah, filtered by words, kin
   assert.ok(all.items[0].excerpt.length<=240);
   assert.deepEqual(listNuKhutbah(db,{q:'menjaga lisan'}).items.map(item=>item.language).sort(),['indonesia','jawa']);
   assert.deepEqual(listNuKhutbah(db,{kind:'fitri'}).items.map(item=>item.kind),['fitri']);
+  // Both bodies speak of patience; the khutbah named after it comes first.
+  db.prepare("UPDATE nu_khutbah SET published_at='2027-01-01T00:00:00+07:00' WHERE kind='fitri'").run();
+  assert.equal(listNuKhutbah(db,{q:'sabar'}).items[0].title,'Khutbah Jumat: Meraih Keberkahan dengan Sabar');
   assert.deepEqual(listNuKhutbah(db,{language:'jawa'}).items.map(item=>item.title),['Khutbah Jumat Bahasa Jawa: Njagi Lisan']);
   const pending=listNuKhutbah(db,{status:'pending'},{admin:true});
   assert.deepEqual(pending.items.map(item=>[item.title,item.ready,item.failures]),[['Khutbah Jumat: Tanpa Isi yang Terbaca',false,1]]);

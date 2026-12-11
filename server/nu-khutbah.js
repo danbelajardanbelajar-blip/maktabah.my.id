@@ -243,13 +243,14 @@ export async function importNuKhutbahUrls({stateDb,fetchImpl=fetch,urls,delayMs=
 const KINDS=new Set(['jumat','fitri','adha','nikah']);
 const LANGS=new Set(['indonesia','jawa','sunda','madura','daerah']);
 /**
- * One page of stored khutbah, newest first. Every theme word must be in the title or the body.
+ * One page of stored khutbah, newest first (with words: titles holding more of them first). Every
+ * word must be in the title or the body.
  * Public: titles, dates, and a short opening only; the reader goes to NU Online for the khutbah.
  */
 export function listNuKhutbah(stateDb,{q='',kind='',language='',status='',page=1,pageSize=20}={},{admin=false}={}) {
   ensureNuKhutbahSchema(stateDb);
-  const where=[],args=[];
-  for(const token of themeTokens(q).slice(0,8)){where.push('(title LIKE ? OR body LIKE ?)');args.push(`%${token}%`,`%${token}%`);}
+  const where=[],args=[],tokens=themeTokens(q).slice(0,8);
+  for(const token of tokens){where.push('(title LIKE ? OR body LIKE ?)');args.push(`%${token}%`,`%${token}%`);}
   if(KINDS.has(kind)){where.push('kind=?');args.push(kind);}
   if(LANGS.has(language)){where.push('language=?');args.push(language);}
   if(admin&&status==='ready')where.push('body IS NOT NULL');
@@ -260,7 +261,8 @@ export function listNuKhutbah(stateDb,{q='',kind='',language='',status='',page=1
   const size=Math.min(50,Math.max(1,Number(pageSize)||20));
   const current=Math.min(Math.max(1,Math.floor(Number(page))||1),Math.max(1,Math.ceil(total/size)));
   const rows=stateDb.prepare(`SELECT url,title,kind,language,author,published_at,excerpt,body IS NOT NULL ready,fetch_failures,fetched_at FROM nu_khutbah ${clause}
-    ORDER BY published_at IS NULL, published_at DESC, rowid ASC LIMIT ? OFFSET ?`).all(...args,size,(current-1)*size);
+    ORDER BY ${tokens.length?`(${tokens.map(()=>'(title LIKE ?)').join('+')}) DESC, `:''}published_at IS NULL, published_at DESC, rowid ASC LIMIT ? OFFSET ?`)
+    .all(...args,...tokens.map(token=>`%${token}%`),size,(current-1)*size);
   const items=rows.map(row=>({url:row.url,title:row.title,kind:row.kind,language:row.language,author:row.author||null,publishedAt:row.published_at||null,
     excerpt:String(row.excerpt||'').replace(/\s+/g,' ').slice(0,240),
     ...(admin?{ready:Boolean(row.ready),failures:row.fetch_failures,fetchedAt:row.fetched_at||null}:{})}));

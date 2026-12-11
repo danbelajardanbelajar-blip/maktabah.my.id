@@ -6422,3 +6422,18 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-03-17-20-6ebbed.
 | 2026-12-12 03:14:56 +07:00 | `src/lib/navigation.ts` | 1–2 | 1–2 | parseNavigation, params, found, navigationHash, routePage, routeCategories | modified |
 | 2026-12-12 03:14:56 +07:00 | `src/lib/seo-client.ts` | — | 15–15 | const TAB_DESCRIPTIONS: Partial<Record<AppTab, string>> = { | modified |
 | 2026-12-12 03:14:56 +07:00 | `src/lib/visit-tracker.js` | 2–2 | 2–2 | routes, parameters, prefix, lifetime, visitPath, url, path, params | modified |
+
+## [2026-12-12 03:18:27 +07:00] — fix(khutbah): pencarian daftar NU Online mendahulukan judul yang cocok
+
+Waktu pencatatan: **2026-12-12 03:18:27 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `1a3cd53`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: oxlint 0 temuan; node --test nu-khutbah, khutbah lulus; tes urutan gagal tanpa perbaikan
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-03-18-27-2a8e58.json](docs/change-audit/2026-12-12-03-18-27-2a8e58.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-12 03:18:18 +07:00 | `server/nu-khutbah.js` | 246–246 | 246–247 | const LANGS=new Set(['indonesia','jawa','sunda','madura','daerah']); | modified |
+| 2026-12-12 03:18:18 +07:00 | `server/nu-khutbah.js` | 251–252 | 252–253 | export function listNuKhutbah(stateDb,{q='',kind='',language='',status='',page=1 | modified |
+| 2026-12-12 03:18:18 +07:00 | `server/nu-khutbah.js` | 263–263 | 264–265 | export function listNuKhutbah(stateDb,{q='',kind='',language='',status='',page=1 | modified |
+| 2026-12-12 03:18:15 +07:00 | `server/nu-khutbah.test.js` | — | 147–149 | test('the public list pages through every stored khutbah, filtered by words, kin | modified |
