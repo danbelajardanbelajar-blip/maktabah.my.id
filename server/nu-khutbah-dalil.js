@@ -124,10 +124,14 @@ export async function hadithMatch(db,additional,arabic,{paths,indexPath,signal}=
     for(const at of [0,Math.floor((words.length-size)/2),words.length-size])windows.push(words.slice(at,at+size).join(' '));
   }
   if(words.length<5)windows.push(words.join(' '));
+  const search=(phrase,group)=>{try{return searchHadith({paths,indexPath,query:{q:phrase,matching:'phrase',group}}).results;}catch{return null;}};
+  // One look in every hadith book first: a scholar's saying is in none of them, so skip the rest.
+  const present=[...new Set(windows)].filter(phrase=>search(phrase,'all')?.length);
+  if(!present.length)return null;
   // Bukhari and Muslim first, then the nine books (Kutub Tis'ah), then every book of Kutub Hadis.
-  for(const [group,phrase] of ['two','nine','all'].flatMap(group=>[...new Set(windows)].map(phrase=>[group,phrase]))) {
-    let results=[];
-    try{({results}=searchHadith({paths,indexPath,query:{q:phrase,matching:'phrase',group}}));}catch{return null;}
+  for(const [group,phrase] of ['two','nine','all'].flatMap(group=>present.map(phrase=>[group,phrase]))) {
+    const results=search(phrase,group);
+    if(!results)return null;
     const candidates=[];
     for(const hit of results) {
       if(candidates.length>=8)break;
@@ -276,16 +280,21 @@ export function registerNuKhutbahDalil(app,{getDb,hasAdditional,fetchImpl=fetch,
     const entry=limits.get(ip)||{start:now,count:0};
     if(entry.count>=10)return reject(429,'Terlalu banyak permintaan. Tunggu sebentar.');
     entry.count++;limits.set(ip,entry);
+    // Matching can take tens of seconds: whitespace keeps proxies from closing the connection
+    // (JSON allows leading spaces), so errors after the first byte are reported in the body.
+    res.set({'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Accel-Buffering':'no'});
+    const heartbeat=setInterval(()=>{if(!res.destroyed)res.write(' ');},10000);heartbeat.unref();
+    const finish=payload=>{if(!res.destroyed)res.end(JSON.stringify(payload));};
     try {
       const page=await fetchImpl(url,{headers:{'User-Agent':'MaktabahIndexer/1.0 (+https://maktab.my.id)'},signal:AbortSignal.timeout(15000)});
-      if(!page.ok)return reject(502,'Khutbah NU Online belum dapat dibuka. Coba lagi.');
+      if(!page.ok)return finish({status:'error',message:'Khutbah NU Online belum dapat dibuka. Coba lagi.'});
       const result=await nuKhutbahDalil({db,additional:hasAdditional(),html:await page.text(),url});
       if(cache.size>=200)cache.delete(cache.keys().next().value);
       cache.set(url,{at:now,result});
-      res.set('Cache-Control','no-store').json({status:'success',...result});
+      finish({status:'success',...result});
     } catch(error) {
       console.warn('[NU khutbah dalil]',error.message);
-      reject(error.status||500,'Ayat dan hadis dari referensi belum dapat diambil. Coba lagi.');
-    }
+      finish({status:'error',message:'Ayat dan hadis dari referensi belum dapat diambil. Coba lagi.'});
+    } finally {clearInterval(heartbeat);}
   });
 }

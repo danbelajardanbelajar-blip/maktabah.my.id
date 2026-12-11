@@ -6308,3 +6308,20 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-00-39-26-bdc975.
 | 2026-12-12 00:38:40 +07:00 | `server/nu-khutbah-dalil.test.js` | 4–4 | 4–4 | import Database from 'better-sqlite3'; | modified |
 | 2026-12-12 00:38:40 +07:00 | `server/nu-khutbah-dalil.test.js` | — | 54–75 | test('a verse quoted with words left out in the middle is still found; a short c | modified |
 | 2026-12-12 00:38:40 +07:00 | `src/components/KhutbahCompose.tsx` | 66–68 | 66–68 | export default function KhutbahCompose({ draft, onResult, onDraftChange, goBack | modified |
+
+## [2026-12-12 00:41:07 +07:00] — Percepat pencocokan dalil NU Online + detak koneksi
+
+Waktu pencatatan: **2026-12-12 00:41:07 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `918933e`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: Pencocokan pertama khutbah Muharram di server 47 dtk (18 pencarian hadis per kutipan ulama). Kini satu cek semua kitab hadis dulu; bila frasa tak ada, langsung ke pencarian kitab umum. Respons memakai detak spasi tiap 10 dtk. oxlint 0; node --test nu-khutbah-dalil + nu-online 14/14
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-00-41-07-3013cf.json](docs/change-audit/2026-12-12-00-41-07-3013cf.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-12 00:40:53 +07:00 | `server/nu-khutbah-dalil.js` | — | 127–130 | export async function hadithMatch(db,additional,arabic,{paths,indexPath,signal}= | modified |
+| 2026-12-12 00:40:53 +07:00 | `server/nu-khutbah-dalil.js` | 128–130 | 132–134 | export async function hadithMatch(db,additional,arabic,{paths,indexPath,signal}= | modified |
+| 2026-12-12 00:40:53 +07:00 | `server/nu-khutbah-dalil.js` | — | 283–287 | export function registerNuKhutbahDalil(app,{getDb,hasAdditional,fetchImpl=fetch, | modified |
+| 2026-12-12 00:40:53 +07:00 | `server/nu-khutbah-dalil.js` | 281–281 | 290–290 | export function registerNuKhutbahDalil(app,{getDb,hasAdditional,fetchImpl=fetch, | modified |
+| 2026-12-12 00:40:53 +07:00 | `server/nu-khutbah-dalil.js` | 285–285 | 294–294 | export function registerNuKhutbahDalil(app,{getDb,hasAdditional,fetchImpl=fetch, | modified |
+| 2026-12-12 00:40:53 +07:00 | `server/nu-khutbah-dalil.js` | 288–289 | 297–298 | export function registerNuKhutbahDalil(app,{getDb,hasAdditional,fetchImpl=fetch, | modified |

@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-12 00:41:07 +07:00",
+  "title": "Percepat pencocokan dalil NU Online + detak koneksi",
+  "baseCommit": "918933e2346841f68bdc597e10c49ebe121fa9d3",
+  "checks": "Pencocokan pertama khutbah Muharram di server 47 dtk (18 pencarian hadis per kutipan ulama). Kini satu cek semua kitab hadis dulu; bila frasa tak ada, langsung ke pencarian kitab umum. Respons memakai detak spasi tiap 10 dtk. oxlint 0; node --test nu-khutbah-dalil + nu-online 14/14",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "server/nu-khutbah-dalil.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-12 00:40:53 +07:00",
+      "stagedSha256": "c60c98b11ccce3e2f8d226a1639dab564b0eda1093b1f3802d694c9154b7143a",
+      "diffSha256": "9ada6e6745b29232a42a6366ebce3f01345750c1451a8707ae2d0f1689c13c64",
+      "symbols": [
+        "SURAHS",
+        "HADITH_DIRECTORY",
+        "ARABIC",
+        "MAX_VERSES",
+        "arabicShare",
+        "letters",
+        "skeleton",
+        "nuQuotes",
+        "list",
+        "start",
+        "end",
+        "body",
+        "quotes",
+        "p",
+        "quranIndex",
+        "quranRows",
+        "inOrder",
+        "found",
+        "quranMatch",
+        "rows",
+        "quote",
+        "rest",
+        "scored",
+        "run",
+        "last",
+        "sharedWords",
+        "words",
+        "bestUnit",
+        "n",
+        "hadithMatch",
+        "quoteWords",
+        "needed",
+        "windows",
+        "search",
+        "present",
+        "results",
+        "candidates",
+        "picked",
+        "pickQuote",
+        "allowed",
+        "span",
+        "unit",
+        "sameWord",
+        "quoteSpan",
+        "tokens",
+        "k",
+        "hit",
+        "HARAKAT",
+        "plainWords",
+        "libraryMatch",
+        "plain",
+        "schemas",
+        "tried",
+        "fts",
+        "id",
+        "nuKhutbahDalil",
+        "article",
+        "files",
+        "paths",
+        "indexPath",
+        "dalil",
+        "verse",
+        "registerNuKhutbahDalil",
+        "limits",
+        "cache",
+        "reject",
+        "db",
+        "ip",
+        "cached",
+        "entry",
+        "heartbeat",
+        "finish",
+        "page",
+        "result"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 126,
+            "count": 0
+          },
+          "after": {
+            "line": 127,
+            "count": 4
+          },
+          "section": "export async function hadithMatch(db,additional,arabic,{paths,indexPath,signal}="
+        },
+        {
+          "before": {
+            "line": 128,
+            "count": 3
+          },
+          "after": {
+            "line": 132,
+            "count": 3
+          },
+          "section": "export async function hadithMatch(db,additional,arabic,{paths,indexPath,signal}="
+        },
+        {
+          "before": {
+            "line": 278,
+            "count": 0
+          },
+          "after": {
+            "line": 283,
+            "count": 5
+          },
+          "section": "export function registerNuKhutbahDalil(app,{getDb,hasAdditional,fetchImpl=fetch,"
+        },
+        {
+          "before": {
+            "line": 281,
+            "count": 1
+          },
+          "after": {
+            "line": 290,
+            "count": 1
+          },
+          "section": "export function registerNuKhutbahDalil(app,{getDb,hasAdditional,fetchImpl=fetch,"
+        },
+        {
+          "before": {
+            "line": 285,
+            "count": 1
+          },
+          "after": {
+            "line": 294,
+            "count": 1
+          },
+          "section": "export function registerNuKhutbahDalil(app,{getDb,hasAdditional,fetchImpl=fetch,"
+        },
+        {
+          "before": {
+            "line": 288,
+            "count": 2
+          },
+          "after": {
+            "line": 297,
+            "count": 2
+          },
+          "section": "export function registerNuKhutbahDalil(app,{getDb,hasAdditional,fetchImpl=fetch,"
+        }
+      ]
+    }
+  ]
+}
