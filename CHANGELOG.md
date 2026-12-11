@@ -5945,3 +5945,38 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-11-11-25-28-846a51.
 | 2026-12-11 11:22:23 +07:00 | `src/components/RowaLinkedText.tsx` | — | 32–33 | function linkNames(html:string,mentions:Mention[]){ | modified |
 | 2026-12-11 11:22:23 +07:00 | `src/components/RowaLinkedText.tsx` | 27–28 | 35–36 | export const escapeRowaHtml=(text:string)=>text.replace(/&/g,'&amp;').replace(/< | modified |
 | 2026-12-11 11:19:58 +07:00 | `src/lib/reader-highlight.ts` | — | 1–112 | HIGHLIGHT_MARK_CLASS, MAX_TERMS, MAX_TERM_LENGTH, IGNORED_MARKS, STRIP_MARKS, escapeRegex, highlightTerms, words | added |
+
+## [2026-12-11 11:57:50 +07:00] — Reader: Cari dalam kitab menyeluruh (harakat diabaikan, paginasi, total, aman, error, keyboard)
+
+Waktu pencatatan: **2026-12-11 11:57:50 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `5857790`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --test server/*.test.js 412/412 lulus (termasuk book-search 7/7, reader-highlight 7/7); oxlint 0 error; npm run build sukses; node --check index.js staged OK; uji lokal data asli: kitab 1681 'حدثنا' 0 -> 86 halaman, kitab terbesar 4898 (124.569 hal) 8 dtk pertama lalu 0,03 dtk/halaman hasil (cache); browser: total+paginasi 5 halaman, klik hasil ke hal. 29 tersorot, hasil tetap saat pindah tab Daftar Isi, ketikan diubah tetap menyorot kata asli, error input tanpa tombol ulang, frasa berurutan membedakan urutan; search_logs tidak bertambah untuk pencarian per kitab
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-11-11-57-50-3cff79.json](docs/change-audit/2026-12-11-11-57-50-3cff79.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-11 11:57:01 +07:00 | `dist/assets/index-BO6YCJw1.css` | — | 1–2 | module/file | added |
+| waktu penghapusan tidak direkam | `dist/assets/index-BSt-vwM3.css` | 1–2 | — | module/file | deleted |
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-DNFyDa2a.js` | 1–41 | — | module/file | deleted |
+| 2026-12-11 11:57:01 +07:00 | `dist/assets/index.dev-DRN_XA1Q.js` | — | 1–41 | t, n, m, v, which, y, b, C | added |
+| 2026-12-11 11:57:01 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-11 11:42:32 +07:00 | `server/book-search-worker.js` | — | 1–13 | module/file | added |
+| 2026-12-11 11:50:24 +07:00 | `server/book-search.js` | — | 1–177 | BOOK_SEARCH_PAGE_SIZE, BOOK_SEARCH_TIMEOUT, MAX_WORKERS, fail, TAGS, MARKS, LETTERS, ENTITIES | added |
+| 2026-12-11 11:51:54 +07:00 | `server/book-search.test.js` | — | 1–115 | schema, library, db, add, serve, app, invalidate, server | added |
+| 2026-12-11 11:53:26 +07:00 | `server/index.js` | — | 7–7 | import {registerHadithSearch} from './hadith-search.js'; | modified |
+| 2026-12-11 11:53:26 +07:00 | `server/index.js` | — | 219–219 | let invalidateHadithIndex=()=>{}; | modified |
+| 2026-12-11 11:53:26 +07:00 | `server/index.js` | 222–222 | 224–224 | let invalidateShortBookReview=()=>{}; | modified |
+| 2026-12-11 11:53:26 +07:00 | `server/index.js` | — | 815–816 | const authorStore=createAuthorStore(path.resolve(process.env.AUTHOR_DATABASE_DIR | modified |
+| 2026-12-11 11:53:26 +07:00 | `server/index.js` | 1055–1055 | 1059–1060 | app.get('/api/search', async (req, res) => { | modified |
+| 2026-12-11 11:52:57 +07:00 | `server/reader-highlight.test.js` | — | 32–32 | test('Arabic matching ignores harakat, tatweel and alif/ta marbuta/ya variants', | modified |
+| 2026-12-11 11:56:34 +07:00 | `src/components/ReaderBookSearch.tsx` | — | 1–102 | snippetNodes, failure, ReaderBookSearch, listTop, controller, params, body, submit | added |
+| 2026-12-11 11:52:52 +07:00 | `src/components/ReaderModal.tsx` | — | 5–5 | import {ReaderAiPanel} from './ReaderAiPanel'; | modified |
+| 2026-12-11 11:52:52 +07:00 | `src/components/ReaderModal.tsx` | 67–69 | — | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 11:52:52 +07:00 | `src/components/ReaderModal.tsx` | 83–96 | — | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 11:52:52 +07:00 | `src/components/ReaderModal.tsx` | 136–136 | 120–120 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 11:52:52 +07:00 | `src/components/ReaderModal.tsx` | 406–407 | 390–391 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 11:52:52 +07:00 | `src/components/ReaderModal.tsx` | 410–411 | 394–395 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 11:52:52 +07:00 | `src/components/ReaderModal.tsx` | 427–457 | 411–412 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 11:52:52 +07:00 | `src/components/ReaderModal.tsx` | 459–459 | — | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 11:52:52 +07:00 | `src/lib/reader-highlight.ts` | 16–17 | 16–18 | const LETTER_VARIANTS: Record<string, string> = { | modified |

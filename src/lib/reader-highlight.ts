@@ -13,8 +13,9 @@ const STRIP_MARKS = /[ً-ٰٟـ]/g;
 const LETTER_VARIANTS: Record<string, string> = {
   'ا': '[اأإآٱ]', 'أ': '[اأإآٱ]', 'إ': '[اأإآٱ]', 'آ': '[اأإآٱ]', 'ٱ': '[اأإآٱ]',
   'ة': '[ةه]', 'ه': '[ةه]',
-  'ي': '[يى]', 'ى': '[يى]',
-  'ؤ': '[ؤو]', 'ئ': '[ئي]',
+  // Same letter groups as the in-book search (server/book-search.js), so every page it finds is highlighted.
+  'ي': '[يىئ]', 'ى': '[يىئ]', 'ئ': '[يىئ]',
+  'و': '[وؤ]', 'ؤ': '[وؤ]',
 };
 const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 

@@ -29,6 +29,7 @@ test('Arabic matching ignores harakat, tatweel and alif/ta marbuta/ya variants',
   assert.deepEqual(hits('الصـــلاة والصلاه','الصلاة'),['الصـــلاة','الصلاه']);
   assert.deepEqual(hits('مصطفى مصطفي','مصطفى'),['مصطفى','مصطفي']);
   assert.deepEqual(hits('ٱلْحَمْدُ','الحمد'),['ٱلْحَمْدُ']);
+  assert.deepEqual(hits('رؤية مسئول','روية مسيول'),['رؤية','مسئول']);
 });
 
 test('Latin matching is case-insensitive and regex characters are literal',()=>{

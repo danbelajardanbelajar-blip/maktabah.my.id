@@ -4,6 +4,7 @@ import {addSearchResultCategories} from './search-result-categories.js';
 import {registerRowaBrowser} from './rowa-browse.js';
 import {registerRowaMentions} from './rowa-mentions.js';
 import {registerHadithSearch} from './hadith-search.js';
+import {registerBookSearch} from './book-search.js';
 import {registerHadithBooks} from './hadith-books.js';
 import {registerCompactTransfer} from './compact-transfer.js';
 import express from 'express';
@@ -215,11 +216,12 @@ let hasTafsir = false;
 // Cache untuk query AI
 const askCache = createAiCache({ getStateDb: () => stateDb });
 let invalidateHadithIndex=()=>{};
+let invalidateBookSearch=()=>{};
 let invalidateBookSeo=()=>{};
 let invalidateDirectorySeo=()=>{};
 let invalidateSitemapSeo=()=>{};
 let invalidateShortBookReview=()=>{};
-const invalidateLibraryCache=()=>{askCache.clear();invalidateAiBookPolicy(db);invalidateHadithIndex();invalidateBookSeo();invalidateDirectorySeo();invalidateSitemapSeo();invalidateShortBookReview();scheduleSearchPolicyScan();};
+const invalidateLibraryCache=()=>{askCache.clear();invalidateAiBookPolicy(db);invalidateHadithIndex();invalidateBookSearch();invalidateBookSeo();invalidateDirectorySeo();invalidateSitemapSeo();invalidateShortBookReview();scheduleSearchPolicyScan();};
 // Search policy (search-policy.js): a background worker decides every book new, changed or decided under an older
 // policy version. Runs shortly after start, a minute after library changes, and every 6 hours as a safety net;
 // it waits while an import, deletion or compact transfer is running.
@@ -810,6 +812,8 @@ registerRowaDatabase(app, {store:rowaStore, requireAdmin});
 registerRowaMentions(app,()=>rowaStore.getDb());
 registerRowaBrowser(app,()=>rowaStore.getDb());
 const authorStore=createAuthorStore(path.resolve(process.env.AUTHOR_DATABASE_DIR || path.join(rootDir,'dev-data','authors-database')));
+// Search inside one book (reader side panel): folds harakat/letter variants, so vocalised books are found too.
+invalidateBookSearch=registerBookSearch(app,{getDb:()=>db,hasAdditional:()=>hasTambahan,isBusy:()=>Boolean(transferRuntime.importing||transferRuntime.deleting||transferRuntime.compactSession)});
 invalidateHadithIndex=registerHadithSearch(app,{onActivity:(req,event)=>libraryActivity.record('hadith',req,event),directory:path.join(rootDir,'dev-data','hadith-search'),getPaths:()=>db?[path.resolve(dbPath),...(hasTambahan?[path.resolve(tambDbPath)]:[])]:[],isBusy:()=>Boolean(transferRuntime.importing||transferRuntime.deleting||transferRuntime.compactSession)});
 registerHadithBooks(app,()=>{if(!db)throw Error('Database unavailable');return db.prepare(`SELECT bkid,bk FROM ${booksMeta()}`).all();});
 const authorService=createAuthorService(
@@ -1052,7 +1056,8 @@ app.get('/api/search', async (req, res) => {
     const { total, capped } = found;
     const results=addSearchResultCategories(db,found.results,hasTambahan);
 
-    if (!req.isAdminActivity && page===1 && query.length>=3) {
+    // A search inside one book (book_id) is not a library search: keep it out of the search statistics.
+    if (!req.isAdminActivity && page===1 && query.length>=3 && targetBookId===null) {
       try {stateDb.prepare('INSERT INTO search_logs(query,ip,user_agent,result_count,mode,user_id) VALUES(?,?,?,?,?,?)').run(query,req.ip,req.headers['user-agent'],total,'text',req.authUserId||null);}catch{}
     }
     res.json({ results, total, capped, error: null });
