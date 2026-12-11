@@ -6790,3 +6790,26 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-06-32-19-a1b8b1.
 | 2026-12-12 06:30:03 +07:00 | `src/components/Khutbah.tsx` | 336–336 | 337–338 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
 | 2026-12-12 06:29:54 +07:00 | `src/components/KhutbahThemeInput.tsx` | — | 1–93 | KhutbahThemeInput, listId, typed, q, controller, timer, params, response | added |
 | 2026-12-12 06:29:55 +07:00 | `src/lib/khutbah-suggest.ts` | — | 1–14 | highlightParts, fold, typed, lower, length | added |
+
+## [2026-12-12 06:38:20 +07:00] — feat(khutbah): tombol Buka khutbah ini di hasil referensi NU Online
+
+Waktu pencatatan: **2026-12-12 06:38:20 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `11e5207`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: tsc -b lulus; node --test nu-khutbah, khutbah, khutbah-suggest lulus (37/37, ditambah cek bookId pada hasil searchNuKhutbah); npm run build berhasil; uji browser lokal: tombol berada di antara Jadikan referensi dan Baca di NU Online pada kelima hasil, membuka #/read/1800000103/1 dengan naskah lengkap di reader, Kembali dari reader kembali ke Langkah 3 Ayat & Dalil dengan daftar referensi tetap
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-06-38-20-51ef96.json](docs/change-audit/2026-12-12-06-38-20-51ef96.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-12 06:37:13 +07:00 | `dist/assets/index.dev-AAYQCeY6.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| 2026-12-12 06:37:13 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-12 06:38:19 +07:00 | `docs/khutbah.md` | 49–49 | 49–49 | Tema & Jenis → Pembukaan → Ayat & Dalil (+ referensi NU Online) → Panjang | modified |
+| 2026-12-12 06:36:29 +07:00 | `server/nu-khutbah.js` | 383–383 | 383–383 | export function searchNuKhutbah(stateDb,{theme,type='jumat',language='indonesia' | modified |
+| 2026-12-12 06:36:29 +07:00 | `server/nu-khutbah.js` | 413–413 | 413–413 | export function searchNuKhutbah(stateDb,{theme,type='jumat',language='indonesia' | modified |
+| 2026-12-12 06:37:22 +07:00 | `server/nu-khutbah.test.js` | — | 82–83 | test('sync lists every page once, stores readable bodies, and search ranks by th | modified |
+| 2026-12-12 06:36:29 +07:00 | `src/components/Khutbah.tsx` | 399–399 | 399–399 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-12 06:36:29 +07:00 | `src/components/KhutbahNuReference.tsx` | 2–2 | 2–2 | import { useCallback, useEffect, useRef, useState } from 'react'; | modified |
+| 2026-12-12 06:36:29 +07:00 | `src/components/KhutbahNuReference.tsx` | 5–5 | 5–5 | import type { KhutbahLanguage, KhutbahReference, KhutbahType } from '../lib/khut | modified |
+| 2026-12-12 06:36:29 +07:00 | `src/components/KhutbahNuReference.tsx` | 16–16 | 16–16 | const date = (value: string \| null) => { | modified |
+| 2026-12-12 06:36:29 +07:00 | `src/components/KhutbahNuReference.tsx` | — | 22–23 | export default function KhutbahNuReference({ theme, type, language, chosen, onCh | modified |
+| 2026-12-12 06:36:29 +07:00 | `src/components/KhutbahNuReference.tsx` | — | 99–100 | export default function KhutbahNuReference({ theme, type, language, chosen, onCh | modified |

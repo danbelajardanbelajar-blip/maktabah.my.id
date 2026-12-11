@@ -380,7 +380,7 @@ export function searchNuKhutbah(stateDb,{theme,type='jumat',language='indonesia'
   const tokens=themeTokens(theme).slice(0,8);
   if(!tokens.length)return [];
   const where=tokens.map(()=>'(title LIKE ? OR body LIKE ?)').join(' OR ');
-  const rows=stateDb.prepare(`SELECT url,title,kind,language,published_at,excerpt,body FROM nu_khutbah WHERE body IS NOT NULL AND (${where})`)
+  const rows=stateDb.prepare(`SELECT url,title,kind,language,published_at,excerpt,body,book_no FROM nu_khutbah WHERE body IS NOT NULL AND (${where})`)
     .all(...tokens.flatMap(token=>[`%${token}%`,`%${token}%`]));
   const wanted=['fitri','adha','nikah'].includes(type)?type:'jumat';
   // Rare words decide the match: in "menjaga amanah", amanah says more than menjaga.
@@ -410,7 +410,7 @@ export function searchNuKhutbah(stateDb,{theme,type='jumat',language='indonesia'
     scored.push({row,score});
   }
   scored.sort((a,b)=>b.score-a.score||String(b.row.published_at||'').localeCompare(String(a.row.published_at||'')));
-  return scored.slice(0,limit).map(({row})=>({url:row.url,title:row.title,kind:row.kind,language:row.language,publishedAt:row.published_at||null,
+  return scored.slice(0,limit).map(({row})=>({url:row.url,bookId:nuBookId(row.book_no),title:row.title,kind:row.kind,language:row.language,publishedAt:row.published_at||null,
     excerpt:String(row.excerpt||'').slice(0,240)}));
 }
 

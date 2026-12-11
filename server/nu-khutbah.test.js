@@ -79,6 +79,8 @@ test('sync lists every page once, stores readable bodies, and search ranks by th
   const lisan=searchNuKhutbah(db,{theme:'Menjaga lisan',type:'jumat',language:'indonesia'});
   assert.equal(lisan[0].title,'Khutbah Jumat: Menjaga Lisan di Media Sosial');
   assert.ok(lisan[0].excerpt.length>20&&lisan[0].publishedAt);
+  // Each result can be opened in the library reader.
+  assert.ok(isNuBookId(lisan[0].bookId));
   // A closer title still wins; the regional-language khutbah only drops below it for other languages.
   assert.deepEqual(searchNuKhutbah(db,{theme:'menjaga lisan',type:'jumat',language:'jawa'}).map(item=>item.language),['indonesia','jawa']);
   assert.deepEqual(searchNuKhutbah(db,{theme:'lisan',type:'jumat',language:'jawa'}).map(item=>item.language),['jawa','indonesia']);

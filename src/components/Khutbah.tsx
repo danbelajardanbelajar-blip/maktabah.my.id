@@ -396,7 +396,7 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
       )}
       {step === 2 && (
         <div className={card}>
-          <KhutbahNuReference theme={draft.theme} type={draft.type} language={draft.language} chosen={draft.reference} onChange={reference => update({ reference })} />
+          <KhutbahNuReference theme={draft.theme} type={draft.type} language={draft.language} chosen={draft.reference} onChange={reference => update({ reference })} readBook={openSource} />
         </div>
       )}
 

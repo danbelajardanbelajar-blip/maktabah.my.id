@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, ExternalLink, Loader2, Search, Trash2 } from 'lucide-react';
+import { BookOpen, Check, ExternalLink, Loader2, Search, Trash2 } from 'lucide-react';
 import type { KhutbahLanguage, KhutbahReference, KhutbahType } from '../lib/khutbah';
 
-interface Item { url: string; title: string; language: string; publishedAt: string | null; excerpt: string }
+interface Item { url: string; bookId: number | null; title: string; language: string; publishedAt: string | null; excerpt: string }
 interface Result { key: string; results: Item[]; indexed: number }
 
 // Opening a source replaces this page with the reader; keep the last result for the way back.
@@ -13,12 +13,14 @@ const date = (value: string | null) => {
   return Number.isNaN(parsed.getTime()) ? '' : parsed.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 };
 
-export default function KhutbahNuReference({ theme, type, language, chosen, onChange }: {
+export default function KhutbahNuReference({ theme, type, language, chosen, onChange, readBook }: {
   theme: string;
   type: KhutbahType;
   language: KhutbahLanguage;
   chosen: KhutbahReference | null;
   onChange: (reference: KhutbahReference | null) => void;
+  /** Opens the khutbah in the library reader (the builder keeps its step for the way back). */
+  readBook: (bookId: number, pageId: number) => void;
 }) {
   const trimmed = theme.trim();
   const key = `${type}:${language}:${trimmed}`;
@@ -94,6 +96,8 @@ export default function KhutbahNuReference({ theme, type, language, chosen, onCh
               className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold ${active ? 'bg-[var(--app-primary)]/15 text-[var(--app-primary)]' : 'bg-[var(--app-primary)] text-white'}`}>
               {active && <Check size={15} />}{active ? 'Sedang dipakai' : 'Jadikan referensi'}
             </button>
+            {item.bookId && <a href={`#/read/${item.bookId}/1`} onClick={event => { if (!event.ctrlKey && !event.metaKey && !event.shiftKey) { event.preventDefault(); readBook(item.bookId!, 1); } }}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--app-primary)] min-h-11"><BookOpen size={16} />Buka khutbah ini</a>}
             {link(item.url)}
           </div>
         </div>;
