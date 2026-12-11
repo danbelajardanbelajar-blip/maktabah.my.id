@@ -5877,3 +5877,41 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-10-10-30-07-92daf2.
 | 2026-12-10 10:29:00 +07:00 | `src/components/Admin.tsx` | 1714–1714 | 1733–1733 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
 | 2026-12-10 10:29:00 +07:00 | `src/components/Admin.tsx` | 1760–1760 | 1779–1779 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
 | 2026-12-10 10:29:00 +07:00 | `src/components/Admin.tsx` | — | 1785–1811 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+
+## [2026-12-11 11:10:50 +07:00] — Reader: ukuran huruf A+/A− tersimpan permanen dan satu sumber dengan Pengaturan
+
+Waktu pencatatan: **2026-12-11 11:10:50 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `294faea`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --test server/app-settings.test.js (5/5 lulus) + back-navigation (4/4); oxlint 0 error; npm run build (tsc + vite) sukses; uji browser lokal port 3091 dari worktree bersih HEAD+perubahan: A+ 24→32 tersimpan, bertahan setelah reload, terbawa ke kitab lain, batas 64 menonaktifkan A+, JSON rusak kembali ke 24 tanpa crash, Pengaturan 24→28 langsung dipakai reader
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-11-11-10-50-19261d.json](docs/change-audit/2026-12-11-11-10-50-19261d.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-11 11:09:02 +07:00 | `dist/assets/index-B5tQRRtR.css` | — | 1–2 | module/file | added |
+| waktu penghapusan tidak direkam | `dist/assets/index-C55A-lM9.css` | 1–2 | — | module/file | deleted |
+| 2026-12-11 11:09:02 +07:00 | `dist/assets/index.dev-BoTg3_CW.js` | — | 1–41 | t, n, m, v, which, y, b, C | added |
+| 2026-12-11 11:09:02 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-11 11:08:34 +07:00 | `server/app-settings.test.js` | — | 1–49 | memory, values, storage, loaded, partial, broken | added |
+| 2026-12-11 11:08:03 +07:00 | `src/App.tsx` | — | 31–31 | import {SearchCategoryLabel} from './components/SearchCategoryLabel'; | modified |
+| 2026-12-11 11:08:03 +07:00 | `src/App.tsx` | 48–48 | 49–49 | import Settings, { THEMES } from './components/Settings'; | modified |
+| 2026-12-11 11:08:03 +07:00 | `src/App.tsx` | 286–292 | 287–295 | function App() { | modified |
+| 2026-12-11 11:08:03 +07:00 | `src/App.tsx` | 294–294 | 297–299 | function App() { | modified |
+| 2026-12-11 11:08:03 +07:00 | `src/App.tsx` | 297–297 | 302–302 | function App() { | modified |
+| 2026-12-11 11:08:03 +07:00 | `src/App.tsx` | — | 1278–1278 | function App() { | modified |
+| 2026-12-11 11:08:21 +07:00 | `src/components/ReaderModal.tsx` | — | 13–13 | import type {AiRequest} from '../lib/ai-source'; | modified |
+| 2026-12-11 11:08:21 +07:00 | `src/components/ReaderModal.tsx` | — | 21–22 | export interface ReaderModalProps { | modified |
+| 2026-12-11 11:08:21 +07:00 | `src/components/ReaderModal.tsx` | 70–70 | 73–73 | const highlightText = (text: string, query?: string) => { | modified |
+| 2026-12-11 11:08:21 +07:00 | `src/components/ReaderModal.tsx` | 95–95 | 98–99 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 11:08:21 +07:00 | `src/components/ReaderModal.tsx` | 383–384 | 387–389 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 11:08:21 +07:00 | `src/components/ReaderModal.tsx` | — | 391–391 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 11:08:21 +07:00 | `src/components/ReaderModal.tsx` | — | 395–395 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 11:08:21 +07:00 | `src/components/ReaderModal.tsx` | 390–391 | 397–399 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 11:08:21 +07:00 | `src/components/ReaderModal.tsx` | — | 401–401 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 11:08:21 +07:00 | `src/components/ReaderModal.tsx` | 565–565 | 574–574 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 11:08:21 +07:00 | `src/components/Settings.tsx` | — | 2–2 | import React from 'react'; | modified |
+| 2026-12-11 11:08:21 +07:00 | `src/components/Settings.tsx` | — | 32–32 | const Settings: React.FC<SettingsProps> = ({ settings, setSettings }) => { | modified |
+| 2026-12-11 11:08:21 +07:00 | `src/components/Settings.tsx` | 104–105 | 106–109 | const Settings: React.FC<SettingsProps> = ({ settings, setSettings }) => { | modified |
+| 2026-12-11 11:08:21 +07:00 | `src/components/Settings.tsx` | 110–111 | 114–115 | const Settings: React.FC<SettingsProps> = ({ settings, setSettings }) => { | modified |
+| 2026-12-11 11:08:21 +07:00 | `src/components/Settings.tsx` | 114–115 | 118–121 | const Settings: React.FC<SettingsProps> = ({ settings, setSettings }) => { | modified |
+| 2026-12-11 11:07:49 +07:00 | `src/lib/app-settings.ts` | — | 1–36 | SETTINGS_STORAGE_KEY, READER_FONT_SIZE, normalizeReaderFontSize, number, stepReaderFontSize, parseStoredSettings, values, text | added |

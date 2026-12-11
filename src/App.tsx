@@ -28,6 +28,7 @@ import { SearchHistoryPanel } from './components/SearchHistoryPanel';
 import { saveLocalSearch, useLocalSearches } from './lib/search-history';
 import {SearchScopePicker} from './components/SearchScopePicker';
 import {SearchCategoryLabel} from './components/SearchCategoryLabel';
+import {loadSettings, parseStoredSettings, saveSettings, sameSettings, SETTINGS_STORAGE_KEY, type AppSettings} from './lib/app-settings';
 import {emptySearchScope,loadSearchScope,saveSearchScope,scopeParams,scopeKey,scopeFromParams,scopeDescription,unrestrictedScope,type SearchScope} from './lib/search-scope';
 import { parseNavigation, navigationHash, routePage } from './lib/navigation';
 import type { AppTab } from './lib/navigation';
@@ -45,7 +46,7 @@ import type { AuthUser } from './lib/user-auth';
 import { BackButton } from './components/BackButton';
 import { loadSelectedFonts } from './lib/fonts';
 import Settings, { THEMES } from './components/Settings';
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 
 const pageTitles:Record<AppTab,string> = {hadith:'Kutub Hadis',authors:'Penulis & Karya',home:'Beranda',search:'Pencarian',advanced_search:'Pencarian Lanjut',catalog:'Katalog Kitab',quran:'Al-Qur’an & Tafsir',rowa:'Kamus Perawi',about:'Tentang Kami',privacy:'Kebijakan Privasi',settings:'Pengaturan Tampilan',more:'Lainnya',ask:'Tanya AI',admin:'Administrator',feedback:'Masukan',book_request:'Permintaan Kitab',book_submit:'Kirim Kitab',collection:'Koleksi Saya',donation:'Dukung Maktabah',khutbah:'Buat Khutbah'};
@@ -283,18 +284,22 @@ function App() {
     }
   }, [readingConfig]);
 
-  const [settings, setSettings] = useState(() => {
-    const saved = localStorage.getItem('maktabah_settings');
-    return saved ? JSON.parse(saved) : {
-      arabicFont: 'Amiri',
-      latinFont: 'Inter',
-      theme: 'green',
-      fontSize: 24
+  const [settings, setSettings] = useState<AppSettings>(() => loadSettings(localStorage));
+  const changeReaderFontSize = useCallback((fontSize: number) => setSettings(previous => previous.fontSize === fontSize ? previous : {...previous, fontSize}), []);
+
+  // Another tab changed the settings (e.g. the reader font size): follow it without writing back a different value.
+  useEffect(() => {
+    const sync = (event: StorageEvent) => {
+      if (event.key !== SETTINGS_STORAGE_KEY || event.newValue === null) return;
+      const next = parseStoredSettings(event.newValue);
+      setSettings(previous => sameSettings(previous, next) ? previous : next);
     };
-  });
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
+  }, []);
 
   useEffect(() => {
-    localStorage.setItem('maktabah_settings', JSON.stringify(settings));
+    saveSettings(localStorage, settings);
     const theme = THEMES.find(t => t.id === settings.theme) || THEMES[0];
     const root = document.documentElement;
     root.style.setProperty('--app-bg', theme.bg);
@@ -1270,6 +1275,7 @@ function App() {
           initialPageId={readingConfig.pageId}
           highlightQuery={readingConfig.highlightQuery}
           settings={settings}
+          onFontSizeChange={changeReaderFontSize}
           favorites={favorites}
           setFavorites={setFavorites}
           bookmarks={bookmarks}

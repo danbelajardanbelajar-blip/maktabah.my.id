@@ -1,4 +1,5 @@
 import React from 'react';
+import { normalizeReaderFontSize, stepReaderFontSize, READER_FONT_SIZE } from '../lib/app-settings';
 
 export const THEMES = [
   { id: 'light', name: 'Terang (Modern)', bg: '#f8fafc', text: '#1e293b', readerBg: '#f1f5f9', readerPaper: '#ffffff', primary: '#0f172a', primaryHover: '#1e293b' },
@@ -28,6 +29,7 @@ const Settings: React.FC<SettingsProps> = ({ settings, setSettings }) => {
   const handleChange = (key: string, value: any) => {
     setSettings({ ...settings, [key]: value });
   };
+  const fontSize = normalizeReaderFontSize(settings.fontSize);
 
   return (
     <div className="bg-white p-6 md:p-10 rounded-xl shadow-lg border border-[#d7ccc8] w-full my-4">
@@ -101,18 +103,22 @@ const Settings: React.FC<SettingsProps> = ({ settings, setSettings }) => {
           <h3 className="text-xl font-bold mb-4 border-b pb-2">Ukuran Font Default (Baca Kitab)</h3>
           <div className="flex items-center gap-6 bg-gray-50 p-6 rounded-lg border border-gray-200">
             <button 
-              onClick={() => handleChange('fontSize', Math.max(16, settings.fontSize - 2))}
-              className="bg-gray-300 hover:bg-gray-400 text-gray-800 w-12 h-12 rounded-full font-bold text-xl flex items-center justify-center"
+              onClick={() => handleChange('fontSize', stepReaderFontSize(fontSize, -READER_FONT_SIZE.settingsStep))}
+              disabled={fontSize <= READER_FONT_SIZE.min}
+              aria-label="Perkecil ukuran huruf baca kitab"
+              className="bg-gray-300 hover:bg-gray-400 text-gray-800 w-12 h-12 rounded-full font-bold text-xl flex items-center justify-center disabled:opacity-40 disabled:hover:bg-gray-300"
             >
               A-
             </button>
             <div className="flex-1 text-center">
-              <span className="text-3xl font-bold text-gray-800">{settings.fontSize} px</span>
-              <p className="text-sm text-gray-500 mt-2">Ukuran ini akan dipakai setiap kali Anda membuka kitab.</p>
+              <span className="text-3xl font-bold text-gray-800" aria-live="polite">{fontSize} px</span>
+              <p className="text-sm text-gray-500 mt-2">Ukuran ini dipakai setiap kali Anda membuka kitab. Tombol A+/A− di pembaca kitab juga mengubah dan menyimpan nilai ini.</p>
             </div>
             <button 
-              onClick={() => handleChange('fontSize', Math.min(48, settings.fontSize + 2))}
-              className="bg-gray-300 hover:bg-gray-400 text-gray-800 w-12 h-12 rounded-full font-bold text-xl flex items-center justify-center"
+              onClick={() => handleChange('fontSize', stepReaderFontSize(fontSize, READER_FONT_SIZE.settingsStep))}
+              disabled={fontSize >= READER_FONT_SIZE.max}
+              aria-label="Perbesar ukuran huruf baca kitab"
+              className="bg-gray-300 hover:bg-gray-400 text-gray-800 w-12 h-12 rounded-full font-bold text-xl flex items-center justify-center disabled:opacity-40 disabled:hover:bg-gray-300"
             >
               A+
             </button>

@@ -10,6 +10,7 @@ import { rememberReadingPosition, swipeDirection } from '../lib/reading-position
 import { useModalFocus } from '../lib/use-modal-focus';
 import { BackButton } from './BackButton';
 import type {AiRequest} from '../lib/ai-source';
+import { normalizeReaderFontSize, stepReaderFontSize, READER_FONT_SIZE } from '../lib/app-settings';
 import { ChevronLeft, ChevronRight, BookOpen, Heart, Bookmark, Download, FileText, ChevronsLeft, ChevronsRight, SkipBack, SkipForward, Menu, Search, List} from 'lucide-react';
 
 export interface ReaderModalProps {
@@ -17,6 +18,8 @@ export interface ReaderModalProps {
   initialPageId?: number;
   highlightQuery?: string;
   settings?: any;
+  /** Persists the reader font size (shared with the Settings page). */
+  onFontSizeChange: (fontSize: number) => void;
   favorites?: any[];
   setFavorites?: any;
   bookmarks?: any[];
@@ -67,7 +70,7 @@ const highlightText = (text: string, query?: string) => {
 };
 
 
-const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highlightQuery, settings, favorites = [], setFavorites, bookmarks = [], setBookmarks, onClose, onPageChange }) => {
+const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highlightQuery, settings, onFontSizeChange, favorites = [], setFavorites, bookmarks = [], setBookmarks, onClose, onPageChange }) => {
   const readingTextRef=useRef<HTMLDivElement>(null);
   const openRowa=useRowaCards(),[selectedNarrator,setSelectedNarrator]=useState('');
   useEffect(()=>{const change=()=>{const selection=window.getSelection(),text=selection?.toString().trim()||'';setSelectedNarrator(selection&&readingTextRef.current?.contains(selection.anchorNode)&&readingTextRef.current?.contains(selection.focusNode)&&text.length>=2&&text.length<=250?text:'');};document.addEventListener('selectionchange',change);return()=>document.removeEventListener('selectionchange',change);},[]);
@@ -92,7 +95,8 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
   const loadRequest = useRef(0);
   
   // Customization states
-  const [fontSize, setFontSize] = useState(settings?.fontSize || 32);
+  const fontSize = normalizeReaderFontSize(settings?.fontSize);
+  const changeFontSize = (delta: number) => { const next = stepReaderFontSize(fontSize, delta); if (next !== fontSize) onFontSizeChange(next); };
   const [showUi, setShowUi] = useState(true);
   const [slideDir, setSlideDir] = useState<'left'|'right'|''>('');
   const [pageKey, setPageKey] = useState(0);
@@ -380,16 +384,21 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
           <BackButton onClick={onClose} title="Kembali dari pembaca"/>
           <div className="flex bg-gray-100 rounded-lg p-1 gap-1">
             <button 
-              onClick={() => setFontSize((f: number) => Math.min(f + 4, 64))}
-              className="px-2 md:px-3 py-1 hover:bg-white rounded shadow-sm text-base md:text-lg font-bold"
+              onClick={() => changeFontSize(READER_FONT_SIZE.readerStep)}
+              disabled={fontSize >= READER_FONT_SIZE.max}
+              className="px-2 md:px-3 py-1 hover:bg-white rounded shadow-sm text-base md:text-lg font-bold disabled:opacity-40 disabled:hover:bg-transparent"
               title="Perbesar Huruf"
+              aria-label={`Perbesar huruf (sekarang ${fontSize} px)`}
             >
               A+
             </button>
+            <span className="self-center min-w-9 text-center text-xs text-gray-500 tabular-nums" aria-live="polite" title="Ukuran huruf tersimpan untuk kitab berikutnya">{fontSize}px</span>
             <button 
-              onClick={() => setFontSize((f: number) => Math.max(f - 4, 16))}
-              className="px-2 md:px-3 py-1 hover:bg-white rounded shadow-sm text-base md:text-lg font-bold"
+              onClick={() => changeFontSize(-READER_FONT_SIZE.readerStep)}
+              disabled={fontSize <= READER_FONT_SIZE.min}
+              className="px-2 md:px-3 py-1 hover:bg-white rounded shadow-sm text-base md:text-lg font-bold disabled:opacity-40 disabled:hover:bg-transparent"
               title="Perkecil Huruf"
+              aria-label={`Perkecil huruf (sekarang ${fontSize} px)`}
             >
               A-
             </button>
@@ -562,7 +571,7 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
                     <div className="w-8 h-8 border-4 border-gray-500 border-t-transparent rounded-full animate-spin"></div>
                   </div>
                 ) : (
-                  <div key={pageKey} className={`flex flex-col ${slideDir ? 'animate-slide-' + slideDir : ''}`} style={{ fontSize: `${Math.max(fontSize - 4, 16)}px`, lineHeight: '2.2', fontFamily: 'var(--arabic-font)', color: 'var(--app-text)' }}>
+                  <div key={pageKey} className={`flex flex-col ${slideDir ? 'animate-slide-' + slideDir : ''}`} style={{ fontSize: `${Math.max(fontSize - READER_FONT_SIZE.readerStep, READER_FONT_SIZE.min)}px`, lineHeight: '2.2', fontFamily: 'var(--arabic-font)', color: 'var(--app-text)' }}>
                       {(relatedPage?.text || '').split(/\r\n|\n|\r|<br\s*\/?>|<\/br>|\u2028|\u2029/i).map((line: string, i: number) => (
                         <div 
                           key={i} 
