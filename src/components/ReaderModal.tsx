@@ -278,12 +278,12 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
 
   if (loadError || !bookInfo || !currentPage) {
     return (
-      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Pembaca kitab" tabIndex={-1} className="fixed inset-0 bg-[#fbf8f1] flex justify-center items-center z-[70]">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Pembaca kitab" tabIndex={-1} className="fixed inset-0 bg-[var(--reader-bg)] text-[var(--app-text)] flex justify-center items-center z-[70]" style={{ colorScheme: 'var(--reader-scheme)' }}>
         <div className="flex flex-col items-center gap-4 max-w-lg p-6 text-center">
-          {!loadError && <div className="w-12 h-12 border-4 border-[#8d6e63] border-t-transparent rounded-full animate-spin" />}
-          <div role={loadError ? 'alert' : 'status'} className="text-[#5d4037] text-xl font-bold">{loadError || 'Memuat Kitab…'}</div>
+          {!loadError && <div className="w-12 h-12 border-4 border-[var(--app-primary)] border-t-transparent rounded-full animate-spin" />}
+          <div role={loadError ? 'alert' : 'status'} className="text-xl font-bold">{loadError || 'Memuat Kitab…'}</div>
           <div className="flex flex-wrap justify-center gap-3">
-            {loadError && <button onClick={() => void loadBookAndPage()} disabled={loading} className="rounded-lg bg-emerald-700 text-white px-4 py-2 disabled:opacity-50">Coba lagi</button>}
+            {loadError && <button onClick={() => void loadBookAndPage()} disabled={loading} className="rounded-lg bg-[var(--app-primary-hover)] text-white px-4 py-2 disabled:opacity-50">Coba lagi</button>}
             <BackButton onClick={onClose} title="Kembali dari pembaca"/>
           </div>
         </div>
@@ -292,28 +292,28 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
   }
 
   return (
-    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Pembaca kitab" tabIndex={-1} className="fixed inset-0 flex flex-col z-[70] shadow-2xl" dir="auto" style={{ backgroundColor: 'var(--reader-bg)', color: 'var(--app-text)', fontFamily: 'var(--latin-font)' }}>
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Pembaca kitab" tabIndex={-1} className="fixed inset-0 flex flex-col z-[70] shadow-2xl" dir="auto" style={{ backgroundColor: 'var(--reader-bg)', color: 'var(--app-text)', fontFamily: 'var(--latin-font)', colorScheme: 'var(--reader-scheme)' }}>
       
-      {!showUi && <div className="absolute top-3 right-3 z-50 flex gap-2 rounded-xl bg-white/95 shadow p-2"><BackButton onClick={onClose} title="Kembali dari pembaca"/><button onClick={() => setShowUi(true)} className="px-3 py-2 text-sm font-semibold">Tampilkan kontrol</button></div>}
+      {!showUi && <div className="absolute top-3 right-3 z-50 flex gap-2 rounded-xl bg-[var(--reader-surface)] border border-[var(--reader-line)] shadow p-2"><BackButton onClick={onClose} title="Kembali dari pembaca"/><button onClick={() => setShowUi(true)} className="px-3 py-2 text-sm font-semibold">Tampilkan kontrol</button></div>}
       {/* Sleek Header */}
-      <div className={`bg-white/80 backdrop-blur-md text-[#3e2723] h-auto min-h-16 flex flex-wrap gap-y-2 justify-between items-center px-2 md:px-6 py-2 shadow-sm border-b border-[#d7ccc8] z-30 transition-all duration-300 w-full shrink-0 ${showUi ? "relative" : "-translate-y-full opacity-0 absolute pointer-events-none"}`}>
+      <div className={`bg-[var(--reader-surface)] text-[var(--app-text)] h-auto min-h-16 flex flex-wrap gap-y-2 justify-between items-center px-2 md:px-6 py-2 shadow-sm border-b border-[var(--reader-line)] z-30 transition-all duration-300 w-full shrink-0 ${showUi ? "relative" : "-translate-y-full opacity-0 absolute pointer-events-none"}`}>
         <div className="flex flex-wrap items-center gap-2 md:gap-4 w-full lg:w-auto">
           <BackButton onClick={onClose} title="Kembali dari pembaca"/>
-          <div className="flex bg-gray-100 rounded-lg p-1 gap-1">
+          <div className="flex bg-[var(--reader-surface-alt)] rounded-lg p-1 gap-1">
             <button 
               onClick={() => changeFontSize(READER_FONT_SIZE.readerStep)}
               disabled={fontSize >= READER_FONT_SIZE.max}
-              className="px-2 md:px-3 py-1 hover:bg-white rounded shadow-sm text-base md:text-lg font-bold disabled:opacity-40 disabled:hover:bg-transparent"
+              className="px-2 md:px-3 py-1 hover:bg-[var(--reader-surface)] rounded shadow-sm text-base md:text-lg font-bold disabled:opacity-40 disabled:hover:bg-transparent"
               title="Perbesar Huruf"
               aria-label={`Perbesar huruf (sekarang ${fontSize} px)`}
             >
               A+
             </button>
-            <span className="self-center min-w-9 text-center text-xs text-gray-500 tabular-nums" aria-live="polite" title="Ukuran huruf tersimpan untuk kitab berikutnya">{fontSize}px</span>
+            <span className="self-center min-w-9 text-center text-xs text-[var(--reader-muted)] tabular-nums" aria-live="polite" title="Ukuran huruf tersimpan untuk kitab berikutnya">{fontSize}px</span>
             <button 
               onClick={() => changeFontSize(-READER_FONT_SIZE.readerStep)}
               disabled={fontSize <= READER_FONT_SIZE.min}
-              className="px-2 md:px-3 py-1 hover:bg-white rounded shadow-sm text-base md:text-lg font-bold disabled:opacity-40 disabled:hover:bg-transparent"
+              className="px-2 md:px-3 py-1 hover:bg-[var(--reader-surface)] rounded shadow-sm text-base md:text-lg font-bold disabled:opacity-40 disabled:hover:bg-transparent"
               title="Perkecil Huruf"
               aria-label={`Perkecil huruf (sekarang ${fontSize} px)`}
             >
@@ -321,26 +321,26 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
             </button>
           </div>
           <div className="flex items-center gap-1 md:gap-2 ml-1">
-            <button onClick={toggleFavorite} className="p-1 md:p-2 rounded-full hover:bg-red-50 text-gray-500 transition-colors" title={isFavorite ? "Hapus dari Favorit" : "Tambahkan ke Favorit"}>
+            <button onClick={toggleFavorite} className="p-1 md:p-2 rounded-full hover:bg-[var(--reader-surface-alt)] text-[var(--reader-muted)] transition-colors" title={isFavorite ? "Hapus dari Favorit" : "Tambahkan ke Favorit"}>
               <Heart size={20} className={isFavorite ? "text-red-500" : ""} fill={isFavorite ? "currentColor" : "none"} />
             </button>
-            <button onClick={toggleBookmark} className="p-1 md:p-2 rounded-full hover:bg-yellow-50 text-gray-500 transition-colors" title={isBookmarked ? "Hapus Bookmark Halaman" : "Bookmark Halaman Ini"}>
+            <button onClick={toggleBookmark} className="p-1 md:p-2 rounded-full hover:bg-[var(--reader-surface-alt)] text-[var(--reader-muted)] transition-colors" title={isBookmarked ? "Hapus Bookmark Halaman" : "Bookmark Halaman Ini"}>
               <Bookmark size={20} className={isBookmarked ? "text-yellow-500" : ""} fill={isBookmarked ? "currentColor" : "none"} />
             </button>
-            <a href={`/api/download/${bookId}`} target="_blank" className="p-1 md:p-2 rounded-full hover:bg-green-50 text-gray-500 hover:text-green-600 transition-colors" title="Download Word" onClick={e => e.stopPropagation()}>
+            <a href={`/api/download/${bookId}`} target="_blank" className="p-1 md:p-2 rounded-full hover:bg-[var(--reader-surface-alt)] text-[var(--reader-muted)] hover:text-[var(--reader-accent)] transition-colors" title="Download Word" onClick={e => e.stopPropagation()}>
               <Download size={20} />
             </a>
-            <a href={`/api/download/${bookId}/pdf`} target="_blank" rel="noopener noreferrer" className="p-1 md:p-2 rounded-full hover:bg-red-50 text-gray-500 hover:text-red-600 transition-colors" title="Download / Cetak PDF" onClick={e => e.stopPropagation()}>
+            <a href={`/api/download/${bookId}/pdf`} target="_blank" rel="noopener noreferrer" className="p-1 md:p-2 rounded-full hover:bg-[var(--reader-surface-alt)] text-[var(--reader-muted)] hover:text-[var(--reader-accent)] transition-colors" title="Download / Cetak PDF" onClick={e => e.stopPropagation()}>
               <FileText size={20} />
             </a>
             {linked.groups.length > 0 && <button type="button" onClick={(e) => { e.stopPropagation(); toggleLinked(!linkedHidden); }} aria-pressed={!linkedHidden}
-              className={`px-2 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1 border transition-colors ${linkedHidden ? 'text-gray-600 hover:bg-gray-100' : 'bg-[var(--app-primary)] text-white border-transparent'}`}
+              className={`px-2 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1 border transition-colors ${linkedHidden ? 'text-[var(--reader-muted)] border-[var(--reader-line)] hover:bg-[var(--reader-surface-alt)]' : 'bg-[var(--app-primary-hover)] text-white border-transparent'}`}
               title={linkedHidden ? 'Tampilkan kitab terkait di samping' : 'Sembunyikan kitab terkait'}>
               <BookOpen size={16}/>{roleLabel(linked.groups[0].role)}{linked.groups.length > 1 ? ` ${linked.groups.length}` : ''}
             </button>}
             <button 
               onClick={(e) => { e.stopPropagation(); setShowSidebar(!showSidebar); loadToc(); }} 
-              className="p-1 md:p-2 rounded-full hover:bg-blue-50 text-gray-500 transition-colors" 
+              className="p-1 md:p-2 rounded-full hover:bg-[var(--reader-surface-alt)] text-[var(--reader-muted)] transition-colors" 
               title="Daftar Isi & Pencarian"
             >
               <Menu size={20} />
@@ -348,10 +348,11 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
           </div>
         </div>
         
-        <button onClick={() => setShowUi(false)} className="px-2 py-1 text-xs border rounded mr-2" title="Sembunyikan kontrol pembaca">Mode fokus</button>
-        <h2 className="text-lg md:text-2xl font-bold flex-1 min-w-0 text-center truncate px-2" dir="auto" style={{ fontFamily: 'var(--arabic-font)' }}>{bookInfo.bk}</h2>
+        <button onClick={() => setShowUi(false)} className="px-2 py-1 text-xs border border-[var(--reader-line)] rounded mr-2 hover:bg-[var(--reader-surface-alt)]" title="Sembunyikan kontrol pembaca">Mode fokus</button>
+        {/* min-w keeps the title readable: when the row is too narrow it wraps to its own line instead of shrinking to "…" */}
+        <h2 className="text-lg md:text-2xl font-bold flex-1 min-w-[12rem] text-center truncate px-2" dir="auto" title={bookInfo.bk} style={{ fontFamily: 'var(--arabic-font)' }}>{bookInfo.bk}</h2>
         
-        <div className="hidden md:flex w-1/3 justify-end text-sm font-sans text-gray-500 font-medium truncate">
+        <div className="hidden xl:block max-w-[16rem] shrink-0 text-end text-sm font-sans text-[var(--reader-muted)] font-medium truncate" title={bookInfo.author_inf ? bookInfo.auth : undefined}>
           {bookInfo.author_inf ? bookInfo.auth : 'al Maktabah As Sunniyyah'}
         </div>
       </div>
@@ -365,21 +366,21 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
       )}
 
       {/* Sidebar for TOC and Search */}
-      <div className={`absolute right-0 top-0 bottom-0 w-80 max-w-[85vw] bg-white shadow-2xl z-[40] transform transition-transform duration-300 flex flex-col ${showSidebar ? 'translate-x-0' : 'translate-x-full'}`}>
-        <div className="flex bg-gray-100 p-2 gap-2 mt-16 md:mt-20">
-          <button onClick={() => setSidebarTab('toc')} aria-pressed={sidebarTab === 'toc'} className={`flex-1 py-2 text-sm font-bold rounded-lg flex items-center justify-center gap-2 ${sidebarTab === 'toc' ? 'bg-white shadow text-[#8d6e63]' : 'text-gray-500 hover:bg-gray-200'}`}><List size={16}/> Daftar Isi</button>
-          <button onClick={() => setSidebarTab('search')} aria-pressed={sidebarTab === 'search'} className={`flex-1 py-2 text-sm font-bold rounded-lg flex items-center justify-center gap-2 ${sidebarTab === 'search' ? 'bg-white shadow text-[#8d6e63]' : 'text-gray-500 hover:bg-gray-200'}`}><Search size={16}/> Cari</button>
+      <div className={`absolute right-0 top-0 bottom-0 w-80 max-w-[85vw] bg-[var(--reader-surface)] text-[var(--app-text)] border-s border-[var(--reader-line)] shadow-2xl z-[40] transform transition-transform duration-300 flex flex-col ${showSidebar ? 'translate-x-0' : 'translate-x-full'}`}>
+        <div className="flex bg-[var(--reader-surface-alt)] p-2 gap-2 mt-16 md:mt-20">
+          <button onClick={() => setSidebarTab('toc')} aria-pressed={sidebarTab === 'toc'} className={`flex-1 py-2 text-sm font-bold rounded-lg flex items-center justify-center gap-2 ${sidebarTab === 'toc' ? 'bg-[var(--reader-surface)] shadow text-[var(--reader-accent)]' : 'text-[var(--reader-muted)] hover:bg-[var(--reader-surface)]'}`}><List size={16}/> Daftar Isi</button>
+          <button onClick={() => setSidebarTab('search')} aria-pressed={sidebarTab === 'search'} className={`flex-1 py-2 text-sm font-bold rounded-lg flex items-center justify-center gap-2 ${sidebarTab === 'search' ? 'bg-[var(--reader-surface)] shadow text-[var(--reader-accent)]' : 'text-[var(--reader-muted)] hover:bg-[var(--reader-surface)]'}`}><Search size={16}/> Cari</button>
         </div>
         <div className="flex-1 overflow-y-auto p-4 flex flex-col">
           {/* Both tabs stay mounted so search results survive switching to the table of contents and back. */}
             <div className={`flex flex-col gap-1 ${sidebarTab === 'toc' ? '' : 'hidden'}`}>
-              {!tocLoaded ? <div className="text-center text-gray-400 p-4">Memuat daftar isi...</div> :
-               toc.length === 0 ? <div className="text-center text-gray-400 p-4">Tidak ada daftar isi untuk kitab ini.</div> :
+              {!tocLoaded ? <div role="status" className="text-center text-[var(--reader-muted)] p-4">Memuat daftar isi…</div> :
+               toc.length === 0 ? <div className="text-center text-[var(--reader-muted)] p-4">Tidak ada daftar isi untuk kitab ini.</div> :
                toc.map(item => (
                  <button 
                    key={item.id} 
                    onClick={() => { setCurrentPageId(item.id); setShowSidebar(false); }}
-                   className={`text-right p-2 hover:bg-[#8d6e63]/10 rounded text-sm font-medium ${item.lvl === 1 ? 'font-bold text-[#5d4037]' : item.lvl === 2 ? 'pr-4 text-[#8d6e63]' : 'pr-8 text-gray-600'}`}
+                   className={`text-right p-2 hover:bg-[var(--reader-surface-alt)] rounded text-sm font-medium ${item.lvl === 1 ? 'font-bold text-[var(--app-text)]' : item.lvl === 2 ? 'pr-4 text-[var(--reader-accent)]' : 'pr-8 text-[var(--reader-muted)]'}`}
                    dir="auto"
                    style={{ fontFamily: 'var(--arabic-font)' }}
                  >
@@ -404,22 +405,22 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
         
         {/* Main Book Page */}
         <div className={`flex-1 p-0 md:p-4 lg:p-8 overflow-y-auto custom-scrollbar ${showUi ? "pb-24 md:pb-8" : "pb-4"}`}>
-          <div className="w-full max-w-4xl mx-auto md:rounded-sm shadow-[0_0_25px_rgba(0,0,0,0.05)] border-0 md:border border-gray-200 flex flex-col min-h-full" style={{ backgroundColor: 'var(--reader-paper)' }}>
-            <div className="px-4 md:px-8 py-3 md:py-4 border-b border-gray-200 flex justify-between items-center text-gray-600 font-sans text-xs md:text-sm">
+          <div className="w-full max-w-4xl mx-auto md:rounded-sm shadow-[0_0_25px_rgba(0,0,0,0.05)] border-0 md:border border-[var(--reader-line)] flex flex-col min-h-full" style={{ backgroundColor: 'var(--reader-paper)' }}>
+            <div className="px-4 md:px-8 py-3 md:py-4 border-b border-[var(--reader-line)] flex justify-between items-center text-[var(--reader-muted)] font-sans text-xs md:text-sm">
               <span className="font-bold truncate max-w-[50%]" dir="auto" style={{ fontFamily: 'var(--arabic-font)' }}>{bookInfo?.bk}</span>
               <span>Jilid: {currentPage?.part} • Hal: {currentPage?.page}</span>
             </div>
             
-            <div className="flex flex-wrap gap-2 px-4 md:px-8 py-3 border-b border-gray-200 font-sans" onClick={e=>e.stopPropagation()}>
-              <button type="button" disabled={loading||aiBusy} onMouseDown={e=>e.preventDefault()} onClick={()=>askPage('explain')} className="min-h-11 rounded-xl px-4 py-2 bg-emerald-700 text-white text-sm font-semibold disabled:opacity-40">Jelaskan halaman ini</button>
-              <button type="button" disabled={loading||aiBusy} onMouseDown={e=>e.preventDefault()} onClick={()=>askPage('translate')} className="min-h-11 rounded-xl px-4 py-2 border border-emerald-700 text-emerald-800 text-sm font-semibold disabled:opacity-40">Terjemahkan halaman ini</button>
-              <button type="button" disabled={!selectedNarrator||loading} onMouseDown={e=>e.preventDefault()} onClick={()=>openRowa(selectedNarrator)} className="min-h-11 rounded-xl border px-4 py-2 text-sm font-semibold disabled:opacity-40">Bithaqah perawi pilihan</button>
+            <div className="flex flex-wrap gap-2 px-4 md:px-8 py-3 border-b border-[var(--reader-line)] font-sans" onClick={e=>e.stopPropagation()}>
+              <button type="button" disabled={loading||aiBusy} onMouseDown={e=>e.preventDefault()} onClick={()=>askPage('explain')} className="min-h-11 rounded-xl px-4 py-2 bg-[var(--app-primary-hover)] text-white text-sm font-semibold hover:opacity-90 disabled:opacity-40">Jelaskan halaman ini</button>
+              <button type="button" disabled={loading||aiBusy} onMouseDown={e=>e.preventDefault()} onClick={()=>askPage('translate')} className="min-h-11 rounded-xl px-4 py-2 border border-[var(--app-primary)] text-[var(--app-text)] text-sm font-semibold hover:bg-[var(--reader-surface-alt)] disabled:opacity-40">Terjemahkan halaman ini</button>
+              <button type="button" disabled={!selectedNarrator||loading} onMouseDown={e=>e.preventDefault()} onClick={()=>openRowa(selectedNarrator)} className="min-h-11 rounded-xl border border-[var(--reader-line)] px-4 py-2 text-sm font-semibold hover:bg-[var(--reader-surface-alt)] disabled:opacity-40">Bithaqah perawi pilihan</button>
             </div>
             {aiRequest&&!loading&&aiRequest.source?.bookId===bookId&&aiRequest.source?.pageId===currentPage.id&&<ReaderAiPanel request={aiRequest} onBusyChange={onAiBusy} onClose={closeAi} onShowSource={()=>readingTextRef.current?.scrollIntoView({block:'start'})}/>}
             <div className="p-4 md:p-8 lg:p-12 flex-1">
               {loading ? (
                 <div className="flex h-full items-center justify-center">
-                  <div className="w-8 h-8 border-4 border-gray-500 border-t-transparent rounded-full animate-spin"></div>
+                  <div className="w-8 h-8 border-4 border-[var(--reader-muted)] border-t-transparent rounded-full animate-spin"></div>
                 </div>
               ) : (
                 <div ref={readingTextRef} key={pageKey} className={`flex flex-col ${slideDir ? 'animate-slide-' + slideDir : ''}`} style={{ fontSize: `${fontSize}px`, lineHeight: '2.2', fontFamily: 'var(--arabic-font)' }}>
@@ -432,9 +433,9 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
                         const sectionStyle = bm.isReference
                           ? `background-color:rgba(148,163,184,0.16);border:1px solid rgba(148,163,184,0.45);padding:6px 12px;border-radius:8px;margin-bottom:4px;${!isArabicLine ? 'font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:0.85em;' : ''}${bm.isHeading ? 'font-weight:700;' : ''}`
                           : bm.section === 'question'
-                            ? `background-color:rgba(59,130,246,0.09);border-inline-start:4px solid #2563eb;padding:4px 12px;border-radius:4px;margin-bottom:4px;${bm.isHeading ? 'color:#1d4ed8;font-weight:700;' : ''}`
+                            ? `background-color:rgba(59,130,246,0.09);border-inline-start:4px solid #2563eb;padding:4px 12px;border-radius:4px;margin-bottom:4px;${bm.isHeading ? 'color:var(--reader-question);font-weight:700;' : ''}`
                             : bm.section === 'answer'
-                              ? `background-color:rgba(16,185,129,0.09);border-inline-start:4px solid #059669;padding:4px 12px;border-radius:4px;margin-bottom:4px;${bm.isHeading ? 'color:#047857;font-weight:700;' : ''}`
+                              ? `background-color:rgba(16,185,129,0.09);border-inline-start:4px solid #059669;padding:4px 12px;border-radius:4px;margin-bottom:4px;${bm.isHeading ? 'color:var(--reader-answer);font-weight:700;' : ''}`
                               : '';
                         return `<div dir="auto" class="whitespace-pre-wrap text-justify" style="min-height:${line.trim()===''?'1.5em':'auto'};word-break:break-word;${sectionStyle}">${line}</div>`;
                       }).join('\n');
@@ -456,14 +457,14 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
 
       </div>
 
-      {showUi && <details className="sm:hidden absolute bottom-24 right-3 z-30"><summary className="bg-white rounded-xl shadow border px-3 py-2 text-sm cursor-pointer">Navigasi lainnya</summary><div className="absolute bottom-full right-0 mb-2 bg-white shadow-xl rounded-xl border p-2 w-52 flex flex-col text-sm"><button onClick={firstPage} disabled={loading} className="p-2 text-left">Halaman pertama</button><button onClick={prevJuz} disabled={loading} className="p-2 text-left">Jilid sebelumnya</button><button onClick={nextJuz} disabled={loading} className="p-2 text-left">Jilid selanjutnya</button><button onClick={lastPage} disabled={loading} className="p-2 text-left">Halaman terakhir</button></div></details>}
+      {showUi && <details className="sm:hidden absolute bottom-24 right-3 z-30"><summary className="bg-[var(--reader-surface)] text-[var(--app-text)] rounded-xl shadow border border-[var(--reader-line)] px-3 py-2 text-sm cursor-pointer">Navigasi lainnya</summary><div className="absolute bottom-full right-0 mb-2 bg-[var(--reader-surface)] text-[var(--app-text)] shadow-xl rounded-xl border border-[var(--reader-line)] p-2 w-52 flex flex-col text-sm"><button onClick={firstPage} disabled={loading} className="p-2 text-left">Halaman pertama</button><button onClick={prevJuz} disabled={loading} className="p-2 text-left">Jilid sebelumnya</button><button onClick={nextJuz} disabled={loading} className="p-2 text-left">Jilid selanjutnya</button><button onClick={lastPage} disabled={loading} className="p-2 text-left">Halaman terakhir</button></div></details>}
       {/* Floating Bottom Navigation */}
-      <div className={`absolute bottom-4 md:bottom-6 left-1/2 transform -translate-x-1/2 flex items-center bg-white/95 backdrop-blur-lg shadow-2xl rounded-full p-1 md:p-2 border border-[#e0e0e0] z-30 font-sans w-[95%] md:w-auto justify-between md:justify-center transition-all duration-300 ${showUi ? "translate-y-0 opacity-100" : "translate-y-24 opacity-0 pointer-events-none"} `}>
+      <div className={`absolute bottom-4 md:bottom-6 left-1/2 transform -translate-x-1/2 flex items-center bg-[var(--reader-surface)] shadow-2xl rounded-full p-1 md:p-2 border border-[var(--reader-line)] z-30 font-sans w-[95%] md:w-auto justify-between md:justify-center transition-all duration-300 ${showUi ? "translate-y-0 opacity-100" : "translate-y-24 opacity-0 pointer-events-none"} `}>
         <div className="flex gap-1 md:gap-2">
-          <button onClick={(e) => { e.stopPropagation(); setSlideDir('right'); firstPage(); }} disabled={loading} className="hidden sm:inline-flex bg-black/5 text-[var(--app-primary)] hover:bg-[var(--app-primary)] hover:text-white p-2 md:p-3 rounded-full transition-all disabled:opacity-50" aria-label="Halaman Pertama" title="Halaman Pertama">
+          <button onClick={(e) => { e.stopPropagation(); setSlideDir('right'); firstPage(); }} disabled={loading} className="hidden sm:inline-flex bg-[var(--reader-surface-alt)] text-[var(--reader-accent)] hover:bg-[var(--app-primary)] hover:text-white p-2 md:p-3 rounded-full transition-all disabled:opacity-50" aria-label="Halaman Pertama" title="Halaman Pertama">
             <SkipBack size={20} />
           </button>
-          <button onClick={(e) => { e.stopPropagation(); setSlideDir('right'); prevJuz(); }} disabled={loading} className="hidden sm:inline-flex bg-black/5 text-[var(--app-primary)] hover:bg-[var(--app-primary)] hover:text-white p-2 md:p-3 rounded-full transition-all disabled:opacity-50" aria-label="Juz/Jilid Sebelumnya" title="Juz/Jilid Sebelumnya">
+          <button onClick={(e) => { e.stopPropagation(); setSlideDir('right'); prevJuz(); }} disabled={loading} className="hidden sm:inline-flex bg-[var(--reader-surface-alt)] text-[var(--reader-accent)] hover:bg-[var(--app-primary)] hover:text-white p-2 md:p-3 rounded-full transition-all disabled:opacity-50" aria-label="Juz/Jilid Sebelumnya" title="Juz/Jilid Sebelumnya">
             <ChevronsLeft size={20} />
           </button>
           <button onClick={(e) => { e.stopPropagation(); setSlideDir('right'); prevPage(); }} disabled={loading} className="bg-[var(--app-primary)] text-white hover:bg-[var(--app-primary-hover)] p-2 md:p-3 rounded-full transition-all disabled:opacity-50 shadow-md" title="Halaman Sebelumnya">
@@ -471,8 +472,8 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
           </button>
         </div>
         
-        <div className="px-2 md:px-6 font-bold text-[var(--app-primary)] flex flex-col items-center flex-1">
-          <span className="text-[10px] md:text-sm text-gray-500 uppercase tracking-widest truncate max-w-full">Posisi</span>
+        <div className="px-2 md:px-6 font-bold text-[var(--reader-accent)] flex flex-col items-center flex-1">
+          <span className="text-[10px] md:text-sm text-[var(--reader-muted)] uppercase tracking-widest truncate max-w-full">Posisi</span>
           <span className="text-sm md:text-base whitespace-nowrap">Hal {currentPage?.page ?? '-'}</span>
         </div>
         
@@ -480,10 +481,10 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
           <button onClick={(e) => { e.stopPropagation(); setSlideDir('left'); nextPage(); }} disabled={loading} className="bg-[var(--app-primary)] text-white hover:bg-[var(--app-primary-hover)] p-2 md:p-3 rounded-full transition-all disabled:opacity-50 shadow-md" title="Halaman Selanjutnya">
             <ChevronRight size={24} />
           </button>
-          <button onClick={(e) => { e.stopPropagation(); setSlideDir('left'); nextJuz(); }} disabled={loading} className="hidden sm:inline-flex bg-black/5 text-[var(--app-primary)] hover:bg-[var(--app-primary)] hover:text-white p-2 md:p-3 rounded-full transition-all disabled:opacity-50" aria-label="Juz/Jilid Selanjutnya" title="Juz/Jilid Selanjutnya">
+          <button onClick={(e) => { e.stopPropagation(); setSlideDir('left'); nextJuz(); }} disabled={loading} className="hidden sm:inline-flex bg-[var(--reader-surface-alt)] text-[var(--reader-accent)] hover:bg-[var(--app-primary)] hover:text-white p-2 md:p-3 rounded-full transition-all disabled:opacity-50" aria-label="Juz/Jilid Selanjutnya" title="Juz/Jilid Selanjutnya">
             <ChevronsRight size={20} />
           </button>
-          <button onClick={(e) => { e.stopPropagation(); setSlideDir('left'); lastPage(); }} disabled={loading} className="hidden sm:inline-flex bg-black/5 text-[var(--app-primary)] hover:bg-[var(--app-primary)] hover:text-white p-2 md:p-3 rounded-full transition-all disabled:opacity-50" aria-label="Halaman Terakhir" title="Halaman Terakhir">
+          <button onClick={(e) => { e.stopPropagation(); setSlideDir('left'); lastPage(); }} disabled={loading} className="hidden sm:inline-flex bg-[var(--reader-surface-alt)] text-[var(--reader-accent)] hover:bg-[var(--app-primary)] hover:text-white p-2 md:p-3 rounded-full transition-all disabled:opacity-50" aria-label="Halaman Terakhir" title="Halaman Terakhir">
             <SkipForward size={20} />
           </button>
         </div>

@@ -1,0 +1,1504 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-11 13:45:36 +07:00",
+  "title": "Reader: semua warna mengikuti tema (Terang, Krem, Zamrud, Malam), kontras WCAG AA",
+  "baseCommit": "806e0b5f5c6aad122a0062633b08344fc3eb4892",
+  "checks": "oxlint 0 error; npm run build (tsc+vite) sukses; node --test app-settings+reader-highlight 12/12; audit kontras otomatis di browser (rasio WCAG dari warna terhitung) untuk 4 tema x 3 tampilan (halaman+panel syarah, Daftar Isi, Cari): 767 teks per tema, 0 gagal (awalnya Malam 2, Terang 4, Zamrud 9); cek visual desktop+ponsel tema Zamrud & Malam, layar error ikut tema, judul kitab tidak lagi terpotong",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "dist/assets/index-Chv3fvAd.css",
+      "status": "added",
+      "lastFileModifiedAt": "2026-12-11 13:44:00 +07:00",
+      "stagedSha256": "5600fd12f83d1f9706358a67d97b307813ea1c3b9617eace8f76115eb4c4dbe4",
+      "diffSha256": "89e743101298c8ce15f8a6863d2378676d1831216bafee0265de4aa62d017dd0",
+      "symbols": [],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 2
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "dist/assets/index-DhPCkiAP.css",
+      "status": "deleted",
+      "lastFileModifiedAt": null,
+      "stagedSha256": null,
+      "diffSha256": "88d23dcc61b273e63bcf76b3a1e9dca0e00114136dcdd21cb326afd7d15c4ba1",
+      "symbols": [],
+      "hunks": [
+        {
+          "before": {
+            "line": 1,
+            "count": 2
+          },
+          "after": {
+            "line": 0,
+            "count": 0
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "dist/assets/index.dev-1rOC9L24.js",
+      "status": "added",
+      "lastFileModifiedAt": "2026-12-11 13:44:00 +07:00",
+      "stagedSha256": "052273d9876511eea7601cedc166145e7610b8741901be9013ecea6f70713c07",
+      "diffSha256": "17ca58f0a9d6d6ad035600ea7dc874883ad658efbbf46d7f8596e61034affae4",
+      "symbols": [
+        "t",
+        "n",
+        "m",
+        "v",
+        "which",
+        "y",
+        "b",
+        "C",
+        "E",
+        "D",
+        "O",
+        "k",
+        "j",
+        "M",
+        "N",
+        "P",
+        "F",
+        "r",
+        "o",
+        "c",
+        "ht",
+        "_t",
+        "vt",
+        "kt",
+        "At",
+        "Nt",
+        "Pt",
+        "Ft",
+        "It",
+        "zt",
+        "i",
+        "x",
+        "a",
+        "s",
+        "l",
+        "d",
+        "p",
+        "B",
+        "V",
+        "H",
+        "G",
+        "ne",
+        "K",
+        "re",
+        "J",
+        "oe",
+        "se",
+        "ce",
+        "Te",
+        "ke",
+        "Ne",
+        "Pe",
+        "Fe",
+        "Ie",
+        "Le",
+        "Re",
+        "ze",
+        "Be",
+        "Ve",
+        "He",
+        "Ue",
+        "We",
+        "Ge",
+        "Ke",
+        "qe",
+        "rt",
+        "it",
+        "at",
+        "ot",
+        "st",
+        "ct",
+        "dt",
+        "ft",
+        "gt",
+        "Y",
+        "yt",
+        "bt",
+        "xt",
+        "St",
+        "Ct",
+        "wt",
+        "Et",
+        "Dt",
+        "Ot",
+        "jt",
+        "Mt",
+        "Lt",
+        "Bt",
+        "Ht",
+        "Wt",
+        "qt",
+        "Yt",
+        "Xt",
+        "rn",
+        "an",
+        "on",
+        "sn",
+        "cn",
+        "En",
+        "Dn",
+        "Vn",
+        "Hn",
+        "Wn",
+        "Gn",
+        "qn",
+        "Jn",
+        "Zn",
+        "Qn",
+        "ir",
+        "ar",
+        "or",
+        "sr",
+        "cr",
+        "X",
+        "lr",
+        "dr",
+        "fr",
+        "pr",
+        "Z",
+        "mr",
+        "hr",
+        "xr",
+        "Sr",
+        "Er",
+        "Ir",
+        "Vr",
+        "Hr",
+        "Ur",
+        "Wr",
+        "Gr",
+        "Kr",
+        "Jr",
+        "Yr",
+        "Xr",
+        "Zr",
+        "Qr",
+        "ei",
+        "ti",
+        "ni",
+        "ri",
+        "ai",
+        "hi",
+        "gi",
+        "_i",
+        "vi",
+        "yi",
+        "Ei",
+        "Di",
+        "Oi",
+        "ki",
+        "Ai",
+        "ji",
+        "Mi",
+        "Ii",
+        "Li",
+        "Ri",
+        "zi",
+        "Bi",
+        "Vi",
+        "Hi",
+        "Ui",
+        "Wi",
+        "Gi",
+        "Q",
+        "Xi",
+        "ta",
+        "na",
+        "ra",
+        "oa",
+        "sa",
+        "ca",
+        "pa",
+        "ma",
+        "ha",
+        "_a",
+        "va",
+        "xa",
+        "Sa",
+        "Ca",
+        "wa",
+        "u",
+        "f",
+        "h",
+        "Oa",
+        "ka",
+        "Aa",
+        "ja",
+        "Ma",
+        "Na",
+        "Fa",
+        "Ia",
+        "La",
+        "Ra",
+        "Va",
+        "Ha",
+        "Ua",
+        "Ka",
+        "qa",
+        "Ja",
+        "Ya",
+        "Xa",
+        "Qa",
+        "lo",
+        "uo",
+        "fo",
+        "po",
+        "mo",
+        "ho",
+        "go",
+        "_o",
+        "vo",
+        "yo",
+        "bo",
+        "xo",
+        "So",
+        "Co",
+        "wo",
+        "To",
+        "Eo",
+        "Do",
+        "Oo",
+        "ko",
+        "Ao",
+        "jo",
+        "Mo",
+        "No",
+        "Po",
+        "Fo",
+        "Io",
+        "Lo",
+        "Ro",
+        "zo",
+        "Bo",
+        "Vo",
+        "Ho",
+        "Uo",
+        "Wo",
+        "Go",
+        "Ko",
+        "qo",
+        "Jo",
+        "Yo",
+        "Xo",
+        "Zo",
+        "Qo",
+        "es",
+        "ts",
+        "ns",
+        "rs",
+        "is",
+        "as",
+        "os",
+        "ss",
+        "cs",
+        "ls",
+        "us",
+        "ds",
+        "fs",
+        "ps",
+        "ms",
+        "hs",
+        "gs",
+        "_s",
+        "vs",
+        "ys",
+        "bs",
+        "xs",
+        "Ss",
+        "Cs",
+        "ws",
+        "Ts",
+        "Es",
+        "Ds",
+        "Ms",
+        "Ps",
+        "Fs",
+        "Is",
+        "Ls",
+        "Rs",
+        "zs",
+        "Bs",
+        "Vs",
+        "Hs",
+        "Us",
+        "Ws",
+        "Gs",
+        "Js",
+        "Ys",
+        "Xs",
+        "Zs",
+        "Qs",
+        "ec",
+        "tc",
+        "nc",
+        "rc",
+        "ic",
+        "ac",
+        "oc",
+        "sc",
+        "cc",
+        "uc",
+        "dc",
+        "fc",
+        "pc",
+        "mc",
+        "hc",
+        "gc",
+        "_c",
+        "vc",
+        "yc",
+        "bc",
+        "xc",
+        "Sc",
+        "Cc",
+        "wc",
+        "Tc",
+        "Ec",
+        "Dc",
+        "Oc",
+        "kc",
+        "Ac",
+        "jc",
+        "Mc",
+        "Nc",
+        "Pc",
+        "Fc",
+        "Ic",
+        "Lc",
+        "Rc",
+        "zc",
+        "Bc",
+        "Vc",
+        "Hc",
+        "Uc",
+        "Wc",
+        "Xc",
+        "Zc",
+        "Qc",
+        "tl",
+        "nl",
+        "rl",
+        "il",
+        "al",
+        "ol",
+        "sl",
+        "ll",
+        "ul",
+        "dl",
+        "fl",
+        "pl",
+        "ml",
+        "hl",
+        "gl",
+        "_l",
+        "vl",
+        "yl",
+        "bl",
+        "Sl",
+        "Cl",
+        "wl",
+        "Tl",
+        "El",
+        "Dl",
+        "Ol",
+        "uu",
+        "du",
+        "fu",
+        "pu",
+        "mu",
+        "hu",
+        "gu",
+        "_u",
+        "vu",
+        "yu",
+        "bu",
+        "xu",
+        "Su",
+        "Cu",
+        "wu",
+        "Tu",
+        "Eu",
+        "Du",
+        "Ou",
+        "ku",
+        "Au",
+        "ju",
+        "Mu",
+        "Nu",
+        "Pu",
+        "Fu",
+        "Iu",
+        "Lu",
+        "Ru",
+        "zu",
+        "Bu",
+        "Vu",
+        "Hu",
+        "Uu",
+        "Wu",
+        "Gu",
+        "Ku",
+        "qu",
+        "Ju",
+        "td",
+        "nd",
+        "rd",
+        "id",
+        "ad",
+        "od",
+        "sd",
+        "cd",
+        "ld",
+        "ud",
+        "dd",
+        "fd",
+        "_d",
+        "vd",
+        "yd",
+        "xd",
+        "Sd",
+        "Cd",
+        "wd",
+        "Td",
+        "Ed",
+        "Dd",
+        "Ad",
+        "jd",
+        "Md",
+        "Nd",
+        "Pd",
+        "Fd",
+        "Id",
+        "Ld",
+        "Bd",
+        "Vd",
+        "Hd",
+        "Ud",
+        "Gd",
+        "Xd",
+        "Zd",
+        "Qd",
+        "ef",
+        "tf",
+        "nf",
+        "rf",
+        "af",
+        "of",
+        "sf",
+        "cf",
+        "uf",
+        "df",
+        "ff",
+        "pf",
+        "gf",
+        "vf",
+        "yf",
+        "xf",
+        "Sf",
+        "Cf",
+        "wf",
+        "Tf",
+        "Ef",
+        "Df",
+        "Of",
+        "kf",
+        "Af",
+        "jf",
+        "Mf",
+        "Nf",
+        "Pf",
+        "Ff",
+        "If",
+        "Lf",
+        "Rf",
+        "zf",
+        "Vf",
+        "Hf",
+        "Uf",
+        "Wf",
+        "Gf",
+        "qf",
+        "Jf",
+        "Xf",
+        "Zf",
+        "ep",
+        "tp",
+        "np",
+        "rp",
+        "ip",
+        "ap",
+        "op",
+        "cp",
+        "lp",
+        "up",
+        "dp",
+        "pp",
+        "mp",
+        "Cp",
+        "wp",
+        "Tp",
+        "Ep",
+        "Dp",
+        "Op",
+        "kp",
+        "Ap",
+        "Mp",
+        "Np",
+        "Pp",
+        "e",
+        "Fp",
+        "Ip",
+        "Zt",
+        "Qt",
+        "en",
+        "ln",
+        "dn",
+        "fn",
+        "pn",
+        "mn",
+        "gn",
+        "_n",
+        "yn",
+        "bn",
+        "xn",
+        "Sn",
+        "wn",
+        "On",
+        "An",
+        "Pn",
+        "Fn",
+        "In",
+        "Ln",
+        "Rn",
+        "zn",
+        "Un",
+        "Yn",
+        "tr",
+        "nr",
+        "ur",
+        "Cr",
+        "wr",
+        "Tr",
+        "Dr",
+        "Or",
+        "Ar",
+        "Mr",
+        "Nr",
+        "Fr",
+        "Lr",
+        "Rr",
+        "zr",
+        "Br",
+        "qr",
+        "ii",
+        "li",
+        "_",
+        "di",
+        "pi",
+        "mi",
+        "Si",
+        "Ji",
+        "Qi",
+        "aa",
+        "la",
+        "ua",
+        "fa",
+        "ga",
+        "ya",
+        "ba",
+        "Ta",
+        "Da",
+        "to",
+        "no",
+        "io",
+        "oo",
+        "extends",
+        "Os",
+        "Ns",
+        "Gc",
+        "qc",
+        "Jc",
+        "Yc",
+        "el",
+        "xl",
+        "Nl",
+        "Pl",
+        "Fl"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 42
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "dist/index.dev.html",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-11 13:44:00 +07:00",
+      "stagedSha256": "8b3fde1e31845ff1f87a9bab5768b68091f387629ac46609d00563ed6c554622",
+      "diffSha256": "4d7007fc516607cb5404fef5997948c17d801d0cc9e5b8894220f5a8fe0b4175",
+      "symbols": [],
+      "hunks": [
+        {
+          "before": {
+            "line": 63,
+            "count": 2
+          },
+          "after": {
+            "line": 63,
+            "count": 2
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "src/App.tsx",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-11 13:43:34 +07:00",
+      "stagedSha256": "9c39182822550cd49fd2bd8335ef2e8cde0f6debf25a234466dfd2c239d88348",
+      "diffSha256": "1382105203066f9c791cf80e5088334812853f5ce790c09e7465fc8bbddcd1db",
+      "symbols": [
+        "App",
+        "navigationHandler",
+        "loadedSearch",
+        "lastTabLocations",
+        "pendingSearch",
+        "searchRequest",
+        "localSearches",
+        "openAiQuestion",
+        "cancelAiRedirect",
+        "q",
+        "update",
+        "handler",
+        "syncAuth",
+        "syncUserBooks",
+        "token",
+        "localPos",
+        "localRecent",
+        "byId",
+        "prev",
+        "mergedLocal",
+        "res",
+        "data",
+        "nextPositions",
+        "limit",
+        "setSearchScope",
+        "setActiveTab",
+        "hash",
+        "goBack",
+        "bookDialogRef",
+        "openReader",
+        "saved",
+        "closeReader",
+        "handlePopState",
+        "parts",
+        "scrollRef",
+        "changeReaderFontSize",
+        "sync",
+        "next",
+        "theme",
+        "root",
+        "homeHistoryVisible",
+        "executeSearch",
+        "detection",
+        "requestId",
+        "scope",
+        "key",
+        "targetTab",
+        "isAdvanced",
+        "combinedResults",
+        "route",
+        "mode",
+        "page",
+        "previous",
+        "known",
+        "handle",
+        "y",
+        "repeatSearch",
+        "isSearchTab",
+        "showSearchResultsArea",
+        "renderSearchHistoryCards",
+        "handleSearch",
+        "targetQuery",
+        "resultsEl",
+        "handleNextPage",
+        "handlePrevPage",
+        "openBookInfo",
+        "infoRes",
+        "tocRes",
+        "totalPages",
+        "askInputRef",
+        "keyboardViewport",
+        "url",
+        "authorById",
+        "mergedItems"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 312,
+            "count": 0
+          },
+          "after": {
+            "line": 313,
+            "count": 9
+          },
+          "section": "function App() {"
+        }
+      ]
+    },
+    {
+      "file": "src/components/ReaderBookSearch.tsx",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-11 13:43:34 +07:00",
+      "stagedSha256": "4fd18cd6927179c5b4e2cf908a4af472792bbbf2515de6070d80b022d6f84792",
+      "diffSha256": "19bb2f40c2bdc684a77b224f76af7955d4ff114d4587db11c1c1804adfc88fdd",
+      "symbols": [
+        "snippetNodes",
+        "failure",
+        "ReaderBookSearch",
+        "listTop",
+        "controller",
+        "params",
+        "body",
+        "submit",
+        "q",
+        "data",
+        "current"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 57,
+            "count": 2
+          },
+          "after": {
+            "line": 57,
+            "count": 2
+          },
+          "section": "export function ReaderBookSearch({bookId, currentPageId, onOpen}: {bookId: numbe"
+        },
+        {
+          "before": {
+            "line": 60,
+            "count": 2
+          },
+          "after": {
+            "line": 60,
+            "count": 2
+          },
+          "section": "export function ReaderBookSearch({bookId, currentPageId, onOpen}: {bookId: numbe"
+        },
+        {
+          "before": {
+            "line": 66,
+            "count": 1
+          },
+          "after": {
+            "line": 66,
+            "count": 1
+          },
+          "section": "export function ReaderBookSearch({bookId, currentPageId, onOpen}: {bookId: numbe"
+        },
+        {
+          "before": {
+            "line": 69,
+            "count": 1
+          },
+          "after": {
+            "line": 69,
+            "count": 1
+          },
+          "section": "export function ReaderBookSearch({bookId, currentPageId, onOpen}: {bookId: numbe"
+        },
+        {
+          "before": {
+            "line": 75,
+            "count": 1
+          },
+          "after": {
+            "line": 75,
+            "count": 1
+          },
+          "section": "export function ReaderBookSearch({bookId, currentPageId, onOpen}: {bookId: numbe"
+        },
+        {
+          "before": {
+            "line": 85,
+            "count": 2
+          },
+          "after": {
+            "line": 85,
+            "count": 2
+          },
+          "section": "export function ReaderBookSearch({bookId, currentPageId, onOpen}: {bookId: numbe"
+        },
+        {
+          "before": {
+            "line": 90,
+            "count": 1
+          },
+          "after": {
+            "line": 90,
+            "count": 1
+          },
+          "section": "export function ReaderBookSearch({bookId, currentPageId, onOpen}: {bookId: numbe"
+        },
+        {
+          "before": {
+            "line": 97,
+            "count": 1
+          },
+          "after": {
+            "line": 97,
+            "count": 1
+          },
+          "section": "export function ReaderBookSearch({bookId, currentPageId, onOpen}: {bookId: numbe"
+        },
+        {
+          "before": {
+            "line": 99,
+            "count": 1
+          },
+          "after": {
+            "line": 99,
+            "count": 1
+          },
+          "section": "export function ReaderBookSearch({bookId, currentPageId, onOpen}: {bookId: numbe"
+        }
+      ]
+    },
+    {
+      "file": "src/components/ReaderLinkedPanel.tsx",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-11 13:43:34 +07:00",
+      "stagedSha256": "e1686ae8f7ae73f6db39c73e0dead4fa9b4b9844cf13e25e0a8bd768dafe59cf",
+      "diffSha256": "b2bf910a12c1f49b82a3397fa023d2b983a401bca854dbecbb52b5b7c6968090",
+      "symbols": [
+        "PANEL_KEY",
+        "linkedPanelHidden",
+        "rememberLinkedPanel",
+        "roleLabel",
+        "useLinkedPages",
+        "controller",
+        "body",
+        "pageHtml",
+        "ReaderLinkedPanel",
+        "group",
+        "linkKey",
+        "partIndex",
+        "linkedPage",
+        "targetPageId",
+        "step",
+        "response",
+        "html",
+        "drifted",
+        "stop"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 84,
+            "count": 1
+          },
+          "after": {
+            "line": 84,
+            "count": 1
+          },
+          "section": "export function ReaderLinkedPanel({groups, fontSize, highlight, onClose, onOpenB"
+        },
+        {
+          "before": {
+            "line": 86,
+            "count": 1
+          },
+          "after": {
+            "line": 86,
+            "count": 1
+          },
+          "section": "export function ReaderLinkedPanel({groups, fontSize, highlight, onClose, onOpenB"
+        },
+        {
+          "before": {
+            "line": 91,
+            "count": 1
+          },
+          "after": {
+            "line": 91,
+            "count": 1
+          },
+          "section": "export function ReaderLinkedPanel({groups, fontSize, highlight, onClose, onOpenB"
+        },
+        {
+          "before": {
+            "line": 95,
+            "count": 1
+          },
+          "after": {
+            "line": 95,
+            "count": 1
+          },
+          "section": "export function ReaderLinkedPanel({groups, fontSize, highlight, onClose, onOpenB"
+        },
+        {
+          "before": {
+            "line": 98,
+            "count": 1
+          },
+          "after": {
+            "line": 98,
+            "count": 1
+          },
+          "section": "export function ReaderLinkedPanel({groups, fontSize, highlight, onClose, onOpenB"
+        },
+        {
+          "before": {
+            "line": 101,
+            "count": 1
+          },
+          "after": {
+            "line": 101,
+            "count": 1
+          },
+          "section": "export function ReaderLinkedPanel({groups, fontSize, highlight, onClose, onOpenB"
+        },
+        {
+          "before": {
+            "line": 106,
+            "count": 1
+          },
+          "after": {
+            "line": 106,
+            "count": 1
+          },
+          "section": "export function ReaderLinkedPanel({groups, fontSize, highlight, onClose, onOpenB"
+        },
+        {
+          "before": {
+            "line": 108,
+            "count": 3
+          },
+          "after": {
+            "line": 108,
+            "count": 3
+          },
+          "section": "export function ReaderLinkedPanel({groups, fontSize, highlight, onClose, onOpenB"
+        },
+        {
+          "before": {
+            "line": 118,
+            "count": 1
+          },
+          "after": {
+            "line": 118,
+            "count": 1
+          },
+          "section": "export function ReaderLinkedPanel({groups, fontSize, highlight, onClose, onOpenB"
+        }
+      ]
+    },
+    {
+      "file": "src/components/ReaderModal.tsx",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-11 13:43:34 +07:00",
+      "stagedSha256": "9f4158a8c3bfe9cd03aee45d5bb014a7aba4266b1000313178ee7d982b5c5920",
+      "diffSha256": "349d3639c81a67388617d8e457b810be66fa7531ac130af5e03a8cb85cc22c5c",
+      "symbols": [
+        "readingTextRef",
+        "openRowa",
+        "change",
+        "selection",
+        "aiActive",
+        "onAiBusy",
+        "closeAi",
+        "askPage",
+        "text",
+        "loadRequest",
+        "fontSize",
+        "changeFontSize",
+        "next",
+        "dialogRef",
+        "loadToc",
+        "res",
+        "linked",
+        "toggleLinked",
+        "showSplit",
+        "isFavorite",
+        "toggleFavorite",
+        "isBookmarked",
+        "toggleBookmark",
+        "userToken",
+        "touchStartX",
+        "touchStartY",
+        "handleTouchStart",
+        "handleTouchEnd",
+        "startX",
+        "direction",
+        "toggleUi",
+        "loadBookAndPage",
+        "request",
+        "data",
+        "nextPage",
+        "prevPage",
+        "firstPage",
+        "lastPage",
+        "nextJuz",
+        "prevJuz",
+        "bm",
+        "isArabicLine",
+        "sectionStyle"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 281,
+            "count": 1
+          },
+          "after": {
+            "line": 281,
+            "count": 1
+          },
+          "section": "const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli"
+        },
+        {
+          "before": {
+            "line": 283,
+            "count": 2
+          },
+          "after": {
+            "line": 283,
+            "count": 2
+          },
+          "section": "const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli"
+        },
+        {
+          "before": {
+            "line": 286,
+            "count": 1
+          },
+          "after": {
+            "line": 286,
+            "count": 1
+          },
+          "section": "const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli"
+        },
+        {
+          "before": {
+            "line": 295,
+            "count": 1
+          },
+          "after": {
+            "line": 295,
+            "count": 1
+          },
+          "section": "const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli"
+        },
+        {
+          "before": {
+            "line": 297,
+            "count": 1
+          },
+          "after": {
+            "line": 297,
+            "count": 1
+          },
+          "section": "const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli"
+        },
+        {
+          "before": {
+            "line": 299,
+            "count": 1
+          },
+          "after": {
+            "line": 299,
+            "count": 1
+          },
+          "section": "const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli"
+        },
+        {
+          "before": {
+            "line": 302,
+            "count": 1
+          },
+          "after": {
+            "line": 302,
+            "count": 1
+          },
+          "section": "const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli"
+        },
+        {
+          "before": {
+            "line": 306,
+            "count": 1
+          },
+          "after": {
+            "line": 306,
+            "count": 1
+          },
+          "section": "const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli"
+        },
+        {
+          "before": {
+            "line": 312,
+            "count": 1
+          },
+          "after": {
+            "line": 312,
+            "count": 1
+          },
+          "section": "const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli"
+        },
+        {
+          "before": {
+            "line": 316,
+            "count": 1
+          },
+          "after": {
+            "line": 316,
+            "count": 1
+          },
+          "section": "const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli"
+        },
+        {
+          "before": {
+            "line": 324,
+            "count": 1
+          },
+          "after": {
+            "line": 324,
+            "count": 1
+          },
+          "section": "const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli"
+        },
+        {
+          "before": {
+            "line": 327,
+            "count": 1
+          },
+          "after": {
+            "line": 327,
+            "count": 1
+          },
+          "section": "const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli"
+        },
+        {
+          "before": {
+            "line": 330,
+            "count": 1
+          },
+          "after": {
+            "line": 330,
+            "count": 1
+          },
+          "section": "const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli"
+        },
+        {
+          "before": {
+            "line": 333,
+            "count": 1
+          },
+          "after": {
+            "line": 333,
+            "count": 1
+          },
+          "section": "const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli"
+        },
+        {
+          "before": {
+            "line": 337,
+            "count": 1
+          },
+          "after": {
+            "line": 337,
+            "count": 1
+          },
+          "section": "const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli"
+        },
+        {
+          "before": {
+            "line": 343,
+            "count": 1
+          },
+          "after": {
+            "line": 343,
+            "count": 1
+          },
+          "section": "const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli"
+        },
+        {
+          "before": {
+            "line": 351,
+            "count": 2
+          },
+          "after": {
+            "line": 351,
+            "count": 3
+          },
+          "section": "const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli"
+        },
+        {
+          "before": {
+            "line": 354,
+            "count": 1
+          },
+          "after": {
+            "line": 355,
+            "count": 1
+          },
+          "section": "const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli"
+        },
+        {
+          "before": {
+            "line": 368,
+            "count": 4
+          },
+          "after": {
+            "line": 369,
+            "count": 4
+          },
+          "section": "const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli"
+        },
+        {
+          "before": {
+            "line": 376,
+            "count": 2
+          },
+          "after": {
+            "line": 377,
+            "count": 2
+          },
+          "section": "const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli"
+        },
+        {
+          "before": {
+            "line": 382,
+            "count": 1
+          },
+          "after": {
+            "line": 383,
+            "count": 1
+          },
+          "section": "const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli"
+        },
+        {
+          "before": {
+            "line": 407,
+            "count": 2
+          },
+          "after": {
+            "line": 408,
+            "count": 2
+          },
+          "section": "const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli"
+        },
+        {
+          "before": {
+            "line": 413,
+            "count": 4
+          },
+          "after": {
+            "line": 414,
+            "count": 4
+          },
+          "section": "const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli"
+        },
+        {
+          "before": {
+            "line": 422,
+            "count": 1
+          },
+          "after": {
+            "line": 423,
+            "count": 1
+          },
+          "section": "const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli"
+        },
+        {
+          "before": {
+            "line": 435,
+            "count": 1
+          },
+          "after": {
+            "line": 436,
+            "count": 1
+          },
+          "section": "const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli"
+        },
+        {
+          "before": {
+            "line": 437,
+            "count": 1
+          },
+          "after": {
+            "line": 438,
+            "count": 1
+          },
+          "section": "const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli"
+        },
+        {
+          "before": {
+            "line": 459,
+            "count": 1
+          },
+          "after": {
+            "line": 460,
+            "count": 1
+          },
+          "section": "const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli"
+        },
+        {
+          "before": {
+            "line": 461,
+            "count": 1
+          },
+          "after": {
+            "line": 462,
+            "count": 1
+          },
+          "section": "const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli"
+        },
+        {
+          "before": {
+            "line": 463,
+            "count": 1
+          },
+          "after": {
+            "line": 464,
+            "count": 1
+          },
+          "section": "const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli"
+        },
+        {
+          "before": {
+            "line": 466,
+            "count": 1
+          },
+          "after": {
+            "line": 467,
+            "count": 1
+          },
+          "section": "const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli"
+        },
+        {
+          "before": {
+            "line": 474,
+            "count": 2
+          },
+          "after": {
+            "line": 475,
+            "count": 2
+          },
+          "section": "const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli"
+        },
+        {
+          "before": {
+            "line": 483,
+            "count": 1
+          },
+          "after": {
+            "line": 484,
+            "count": 1
+          },
+          "section": "const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli"
+        },
+        {
+          "before": {
+            "line": 486,
+            "count": 1
+          },
+          "after": {
+            "line": 487,
+            "count": 1
+          },
+          "section": "const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli"
+        }
+      ]
+    },
+    {
+      "file": "src/components/Settings.tsx",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-11 13:43:34 +07:00",
+      "stagedSha256": "7306d4e32b199995467cccb77ab34f8008a3d149c4eecc9fa8990895598e0028",
+      "diffSha256": "ce1044d539aa0d1cf3699e19bb19289c2aa99c2a27315bebbc5a2adf2ea7c2dd",
+      "symbols": [
+        "THEMES",
+        "ARABIC_FONTS",
+        "LATIN_FONTS",
+        "handleChange",
+        "fontSize"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 3,
+            "count": 0
+          },
+          "after": {
+            "line": 4,
+            "count": 3
+          },
+          "section": "import { normalizeReaderFontSize, stepReaderFontSize, READER_FONT_SIZE } from '."
+        },
+        {
+          "before": {
+            "line": 5,
+            "count": 4
+          },
+          "after": {
+            "line": 8,
+            "count": 8
+          },
+          "section": "export const THEMES = ["
+        }
+      ]
+    },
+    {
+      "file": "src/index.css",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-11 13:41:02 +07:00",
+      "stagedSha256": "73b9726d20414946f4a0b48d1108655677c72a927744ebdd4f62a8b15113c1ce",
+      "diffSha256": "21e4cfd97caea662fa12dd4ecf50b7eefc1d577cf163b331ab8168d5d67ef894",
+      "symbols": [],
+      "hunks": [
+        {
+          "before": {
+            "line": 7,
+            "count": 1
+          },
+          "after": {
+            "line": 7,
+            "count": 2
+          },
+          "section": "module/file"
+        }
+      ]
+    }
+  ]
+}

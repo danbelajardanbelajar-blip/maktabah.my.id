@@ -1,11 +1,18 @@
 import React from 'react';
 import { normalizeReaderFontSize, stepReaderFontSize, READER_FONT_SIZE } from '../lib/app-settings';
 
+// Reader chrome colours per theme (all text/background pairs meet WCAG AA 4.5:1):
+// surface = bars and panels, surfaceAlt = inputs/chips/hover, line = borders, muted = secondary text,
+// accent = primary colour for text on those surfaces, question/answer = Bahtsul Masail heading colours.
 export const THEMES = [
-  { id: 'light', name: 'Terang (Modern)', bg: '#f8fafc', text: '#1e293b', readerBg: '#f1f5f9', readerPaper: '#ffffff', primary: '#0f172a', primaryHover: '#1e293b' },
-  { id: 'sepia', name: 'Krem (Elegan)', bg: '#fff7ed', text: '#431407', readerBg: '#fff7ed', readerPaper: '#ffedd5', primary: '#9a3412', primaryHover: '#7c2d12' },
-  { id: 'green', name: 'Zamrud (Islami)', bg: '#f0fdf4', text: '#064e3b', readerBg: '#ecfdf5', readerPaper: '#dcfce7', primary: '#059669', primaryHover: '#047857' },
-  { id: 'dark', name: 'Malam (Nyaman)', bg: '#0f172a', text: '#f8fafc', readerBg: '#020617', readerPaper: '#1e293b', primary: '#3b82f6', primaryHover: '#2563eb' }
+  { id: 'light', name: 'Terang (Modern)', bg: '#f8fafc', text: '#1e293b', readerBg: '#f1f5f9', readerPaper: '#ffffff', primary: '#0f172a', primaryHover: '#1e293b',
+    surface: '#ffffff', surfaceAlt: '#f1f5f9', line: '#e2e8f0', muted: '#475569', accent: '#0f172a', question: '#1d4ed8', answer: '#047857' },
+  { id: 'sepia', name: 'Krem (Elegan)', bg: '#fff7ed', text: '#431407', readerBg: '#fff7ed', readerPaper: '#ffedd5', primary: '#9a3412', primaryHover: '#7c2d12',
+    surface: '#fffaf3', surfaceAlt: '#ffedd5', line: '#fed7aa', muted: '#7c5a45', accent: '#9a3412', question: '#1d4ed8', answer: '#047857' },
+  { id: 'green', name: 'Zamrud (Islami)', bg: '#f0fdf4', text: '#064e3b', readerBg: '#ecfdf5', readerPaper: '#dcfce7', primary: '#059669', primaryHover: '#047857',
+    surface: '#f7fef9', surfaceAlt: '#dcfce7', line: '#bbf7d0', muted: '#3f6f5a', accent: '#047857', question: '#1d4ed8', answer: '#047857' },
+  { id: 'dark', name: 'Malam (Nyaman)', bg: '#0f172a', text: '#f8fafc', readerBg: '#020617', readerPaper: '#1e293b', primary: '#3b82f6', primaryHover: '#2563eb',
+    surface: '#0f172a', surfaceAlt: '#1e293b', line: '#334155', muted: '#94a3b8', accent: '#60a5fa', question: '#93c5fd', answer: '#6ee7b7' }
 ];
 
 export const ARABIC_FONTS = [

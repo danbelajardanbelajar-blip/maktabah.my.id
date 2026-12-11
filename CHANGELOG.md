@@ -6023,3 +6023,73 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-11-12-52-31-ad47e5.
 | 2026-12-11 12:45:20 +07:00 | `src/components/ReaderModal.tsx` | — | 336–340 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
 | 2026-12-11 12:45:20 +07:00 | `src/components/ReaderModal.tsx` | 469–470 | 449–450 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
 | 2026-12-11 12:45:20 +07:00 | `src/components/ReaderModal.tsx` | 472–499 | 452–453 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+
+## [2026-12-11 13:45:36 +07:00] — Reader: semua warna mengikuti tema (Terang, Krem, Zamrud, Malam), kontras WCAG AA
+
+Waktu pencatatan: **2026-12-11 13:45:36 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `806e0b5`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: oxlint 0 error; npm run build (tsc+vite) sukses; node --test app-settings+reader-highlight 12/12; audit kontras otomatis di browser (rasio WCAG dari warna terhitung) untuk 4 tema x 3 tampilan (halaman+panel syarah, Daftar Isi, Cari): 767 teks per tema, 0 gagal (awalnya Malam 2, Terang 4, Zamrud 9); cek visual desktop+ponsel tema Zamrud & Malam, layar error ikut tema, judul kitab tidak lagi terpotong
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-11-13-45-36-c6fb47.json](docs/change-audit/2026-12-11-13-45-36-c6fb47.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-11 13:44:00 +07:00 | `dist/assets/index-Chv3fvAd.css` | — | 1–2 | module/file | added |
+| waktu penghapusan tidak direkam | `dist/assets/index-DhPCkiAP.css` | 1–2 | — | module/file | deleted |
+| 2026-12-11 13:44:00 +07:00 | `dist/assets/index.dev-1rOC9L24.js` | — | 1–42 | t, n, m, v, which, y, b, C | added |
+| 2026-12-11 13:44:00 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/App.tsx` | — | 313–321 | function App() { | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderBookSearch.tsx` | 57–58 | 57–58 | export function ReaderBookSearch({bookId, currentPageId, onOpen}: {bookId: numbe | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderBookSearch.tsx` | 60–61 | 60–61 | export function ReaderBookSearch({bookId, currentPageId, onOpen}: {bookId: numbe | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderBookSearch.tsx` | 66–66 | 66–66 | export function ReaderBookSearch({bookId, currentPageId, onOpen}: {bookId: numbe | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderBookSearch.tsx` | 69–69 | 69–69 | export function ReaderBookSearch({bookId, currentPageId, onOpen}: {bookId: numbe | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderBookSearch.tsx` | 75–75 | 75–75 | export function ReaderBookSearch({bookId, currentPageId, onOpen}: {bookId: numbe | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderBookSearch.tsx` | 85–86 | 85–86 | export function ReaderBookSearch({bookId, currentPageId, onOpen}: {bookId: numbe | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderBookSearch.tsx` | 90–90 | 90–90 | export function ReaderBookSearch({bookId, currentPageId, onOpen}: {bookId: numbe | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderBookSearch.tsx` | 97–97 | 97–97 | export function ReaderBookSearch({bookId, currentPageId, onOpen}: {bookId: numbe | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderBookSearch.tsx` | 99–99 | 99–99 | export function ReaderBookSearch({bookId, currentPageId, onOpen}: {bookId: numbe | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderLinkedPanel.tsx` | 84–84 | 84–84 | export function ReaderLinkedPanel({groups, fontSize, highlight, onClose, onOpenB | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderLinkedPanel.tsx` | 86–86 | 86–86 | export function ReaderLinkedPanel({groups, fontSize, highlight, onClose, onOpenB | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderLinkedPanel.tsx` | 91–91 | 91–91 | export function ReaderLinkedPanel({groups, fontSize, highlight, onClose, onOpenB | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderLinkedPanel.tsx` | 95–95 | 95–95 | export function ReaderLinkedPanel({groups, fontSize, highlight, onClose, onOpenB | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderLinkedPanel.tsx` | 98–98 | 98–98 | export function ReaderLinkedPanel({groups, fontSize, highlight, onClose, onOpenB | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderLinkedPanel.tsx` | 101–101 | 101–101 | export function ReaderLinkedPanel({groups, fontSize, highlight, onClose, onOpenB | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderLinkedPanel.tsx` | 106–106 | 106–106 | export function ReaderLinkedPanel({groups, fontSize, highlight, onClose, onOpenB | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderLinkedPanel.tsx` | 108–110 | 108–110 | export function ReaderLinkedPanel({groups, fontSize, highlight, onClose, onOpenB | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderLinkedPanel.tsx` | 118–118 | 118–118 | export function ReaderLinkedPanel({groups, fontSize, highlight, onClose, onOpenB | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderModal.tsx` | 281–281 | 281–281 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderModal.tsx` | 283–284 | 283–284 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderModal.tsx` | 286–286 | 286–286 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderModal.tsx` | 295–295 | 295–295 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderModal.tsx` | 297–297 | 297–297 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderModal.tsx` | 299–299 | 299–299 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderModal.tsx` | 302–302 | 302–302 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderModal.tsx` | 306–306 | 306–306 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderModal.tsx` | 312–312 | 312–312 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderModal.tsx` | 316–316 | 316–316 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderModal.tsx` | 324–324 | 324–324 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderModal.tsx` | 327–327 | 327–327 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderModal.tsx` | 330–330 | 330–330 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderModal.tsx` | 333–333 | 333–333 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderModal.tsx` | 337–337 | 337–337 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderModal.tsx` | 343–343 | 343–343 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderModal.tsx` | 351–352 | 351–353 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderModal.tsx` | 354–354 | 355–355 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderModal.tsx` | 368–371 | 369–372 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderModal.tsx` | 376–377 | 377–378 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderModal.tsx` | 382–382 | 383–383 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderModal.tsx` | 407–408 | 408–409 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderModal.tsx` | 413–416 | 414–417 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderModal.tsx` | 422–422 | 423–423 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderModal.tsx` | 435–435 | 436–436 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderModal.tsx` | 437–437 | 438–438 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderModal.tsx` | 459–459 | 460–460 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderModal.tsx` | 461–461 | 462–462 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderModal.tsx` | 463–463 | 464–464 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderModal.tsx` | 466–466 | 467–467 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderModal.tsx` | 474–475 | 475–476 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderModal.tsx` | 483–483 | 484–484 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/ReaderModal.tsx` | 486–486 | 487–487 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/Settings.tsx` | — | 4–6 | import { normalizeReaderFontSize, stepReaderFontSize, READER_FONT_SIZE } from '. | modified |
+| 2026-12-11 13:43:34 +07:00 | `src/components/Settings.tsx` | 5–8 | 8–15 | export const THEMES = [ | modified |
+| 2026-12-11 13:41:02 +07:00 | `src/index.css` | 7–7 | 7–8 | module/file | modified |

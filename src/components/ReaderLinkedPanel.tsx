@@ -81,33 +81,33 @@ export function ReaderLinkedPanel({groups, fontSize, highlight, onClose, onOpenB
   const drifted = shown !== null && shown.bookId === group.bookId && !group.pages.some(p => p.pageId === shown.pageId);
   const stop = (event: SyntheticEvent) => event.stopPropagation();
 
-  return <section aria-label={`${roleLabel(group.role)} terkait`} className="w-full max-w-4xl mx-auto md:rounded-sm shadow-[0_0_25px_rgba(0,0,0,0.05)] border-0 md:border border-gray-300 flex flex-col min-h-full cursor-auto" style={{backgroundColor: 'var(--reader-paper)'}}
+  return <section aria-label={`${roleLabel(group.role)} terkait`} className="w-full max-w-4xl mx-auto md:rounded-sm shadow-[0_0_25px_rgba(0,0,0,0.05)] border-0 md:border border-[var(--reader-line)] flex flex-col min-h-full cursor-auto" style={{backgroundColor: 'var(--reader-paper)'}}
     onClick={stop} onTouchStart={stop} onTouchEnd={stop}>
-    <header className="px-3 md:px-6 py-2.5 border-b border-gray-300 bg-black/5 font-sans text-xs md:text-sm text-gray-700 space-y-2">
+    <header className="px-3 md:px-6 py-2.5 border-b border-[var(--reader-line)] bg-[var(--reader-surface-alt)] font-sans text-xs md:text-sm text-[var(--app-text)] space-y-2">
       <div className="flex items-center gap-2">
         <BookOpen size={18} className="shrink-0"/>
         <span className="font-semibold shrink-0">{roleLabel(group.role)}</span>
         {groups.length > 1
-          ? <select aria-label="Pilih kitab terkait" value={group.bookId} onChange={e => setChosenBook(Number(e.target.value))} dir="auto" className="flex-1 min-w-0 rounded-lg border bg-white px-2 py-1 text-sm" style={{fontFamily: 'var(--arabic-font)'}}>
+          ? <select aria-label="Pilih kitab terkait" value={group.bookId} onChange={e => setChosenBook(Number(e.target.value))} dir="auto" className="flex-1 min-w-0 rounded-lg border border-[var(--reader-line)] bg-[var(--reader-surface)] text-[var(--app-text)] px-2 py-1 text-sm" style={{fontFamily: 'var(--arabic-font)'}}>
               {groups.map(g => <option key={`${g.role}:${g.bookId}`} value={g.bookId}>{roleLabel(g.role)} · {g.title}</option>)}
             </select>
           : <span dir="auto" className="flex-1 min-w-0 truncate font-bold" style={{fontFamily: 'var(--arabic-font)'}}>{group.title}</span>}
-        <button type="button" onClick={onClose} aria-label="Tutup panel kitab terkait" title="Tutup panel (bisa dibuka lagi dari tombol di atas)" className="p-1.5 rounded-lg hover:bg-black/10 shrink-0"><X size={18}/></button>
+        <button type="button" onClick={onClose} aria-label="Tutup panel kitab terkait" title="Tutup panel (bisa dibuka lagi dari tombol di atas)" className="p-1.5 rounded-lg hover:bg-[var(--reader-surface)] shrink-0"><X size={18}/></button>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <span className={`rounded-full px-2 py-0.5 text-[11px] ${group.exact ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}`}>
+        <span className={`rounded-full px-2 py-0.5 text-[11px] ${group.exact ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}`}>
           {group.exact ? 'Terkait langsung dengan halaman ini' : 'Relasi terdekat sebelumnya'}
         </span>
-        {group.pages.length > 1 && <select aria-label="Pilih bagian terkait" value={partIndex} onChange={e => setPart({key: linkKey, index: Number(e.target.value)})} className="rounded-lg border bg-white px-2 py-1 text-xs">
+        {group.pages.length > 1 && <select aria-label="Pilih bagian terkait" value={partIndex} onChange={e => setPart({key: linkKey, index: Number(e.target.value)})} className="rounded-lg border border-[var(--reader-line)] bg-[var(--reader-surface)] text-[var(--app-text)] px-2 py-1 text-xs">
           {group.pages.map((p, i) => <option key={p.pageId} value={i}>Bagian {i + 1} dari {group.pages.length}{group.more ? '+' : ''} · Jilid {p.part ?? '—'} Hal {p.page ?? '—'}</option>)}
         </select>}
       </div>
       <nav aria-label="Navigasi kitab terkait" className="flex items-center gap-2">
-        <button type="button" onClick={() => step('prev')} disabled={loading || !shown} aria-label="Halaman sebelumnya di kitab terkait" className="p-1.5 rounded-lg border bg-white disabled:opacity-40"><ChevronLeft size={16}/></button>
+        <button type="button" onClick={() => step('prev')} disabled={loading || !shown} aria-label="Halaman sebelumnya di kitab terkait" className="p-1.5 rounded-lg border border-[var(--reader-line)] bg-[var(--reader-surface)] hover:bg-[var(--reader-surface-alt)] disabled:opacity-40"><ChevronLeft size={16}/></button>
         <span className="tabular-nums">{shown && shown.bookId === group.bookId ? `Jilid ${shown.part ?? '—'} · Hal ${shown.page ?? '—'}` : '…'}</span>
-        <button type="button" onClick={() => step('next')} disabled={loading || !shown} aria-label="Halaman berikutnya di kitab terkait" className="p-1.5 rounded-lg border bg-white disabled:opacity-40"><ChevronRight size={16}/></button>
-        {drifted && <button type="button" onClick={() => setBrowse(null)} className="inline-flex items-center gap-1 rounded-lg border bg-white px-2 py-1"><Undo2 size={14}/>Ke bagian terkait</button>}
-        <button type="button" disabled={!shown} onClick={() => shown && onOpenBook(shown.bookId, shown.pageId)} className="ms-auto inline-flex items-center gap-1 rounded-lg border bg-white px-2 py-1 disabled:opacity-40" title="Buka kitab ini sebagai bacaan utama"><ExternalLink size={14}/>Buka</button>
+        <button type="button" onClick={() => step('next')} disabled={loading || !shown} aria-label="Halaman berikutnya di kitab terkait" className="p-1.5 rounded-lg border border-[var(--reader-line)] bg-[var(--reader-surface)] hover:bg-[var(--reader-surface-alt)] disabled:opacity-40"><ChevronRight size={16}/></button>
+        {drifted && <button type="button" onClick={() => setBrowse(null)} className="inline-flex items-center gap-1 rounded-lg border border-[var(--reader-line)] bg-[var(--reader-surface)] hover:bg-[var(--reader-surface-alt)] px-2 py-1"><Undo2 size={14}/>Ke bagian terkait</button>}
+        <button type="button" disabled={!shown} onClick={() => shown && onOpenBook(shown.bookId, shown.pageId)} className="ms-auto inline-flex items-center gap-1 rounded-lg border border-[var(--reader-line)] bg-[var(--reader-surface)] hover:bg-[var(--reader-surface-alt)] px-2 py-1 disabled:opacity-40" title="Buka kitab ini sebagai bacaan utama"><ExternalLink size={14}/>Buka</button>
       </nav>
     </header>
     <div className="p-4 md:p-8 flex-1" aria-busy={loading}>
@@ -115,7 +115,7 @@ export function ReaderLinkedPanel({groups, fontSize, highlight, onClose, onOpenB
         <p>{error}</p>
         {!/terakhir|pertama/.test(error) && <button type="button" onClick={() => setRetry(n => n + 1)} className="mt-2 font-semibold underline">Coba lagi</button>}
       </div>}
-      {!html && loading ? <div className="flex h-full items-center justify-center"><div className="w-8 h-8 border-4 border-gray-500 border-t-transparent rounded-full animate-spin"/></div>
+      {!html && loading ? <div className="flex h-full items-center justify-center"><div className="w-8 h-8 border-4 border-[var(--reader-muted)] border-t-transparent rounded-full animate-spin"/></div>
         : html && <RowaLinkedText className={`flex flex-col ${loading ? 'opacity-50' : ''}`} style={{fontSize: `${fontSize}px`, lineHeight: '2.2', fontFamily: 'var(--arabic-font)', color: 'var(--app-text)'}} html={html} highlight={highlight}/>}
     </div>
   </section>;

@@ -310,6 +310,15 @@ function App() {
     root.style.setProperty('--app-primary', theme.primary || '#0f172a');
     // @ts-ignore
     root.style.setProperty('--app-primary-hover', theme.primaryHover || '#1e293b');
+    root.style.setProperty('--reader-surface', theme.surface);
+    root.style.setProperty('--reader-surface-alt', theme.surfaceAlt);
+    root.style.setProperty('--reader-line', theme.line);
+    root.style.setProperty('--reader-muted', theme.muted);
+    root.style.setProperty('--reader-accent', theme.accent);
+    root.style.setProperty('--reader-question', theme.question);
+    root.style.setProperty('--reader-answer', theme.answer);
+    root.dataset.theme = theme.id;
+    root.style.setProperty('--reader-scheme', theme.id === 'dark' ? 'dark' : 'light'); // native controls inside the reader only
     root.style.setProperty('--arabic-font', `"${settings.arabicFont}", serif`);
     root.style.setProperty('--latin-font', `"${settings.latinFont}", sans-serif`);
     root.style.setProperty('--app-font-size', `${settings.fontSize}px`);

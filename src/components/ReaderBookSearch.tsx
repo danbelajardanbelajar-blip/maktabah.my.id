@@ -54,25 +54,25 @@ export function ReaderBookSearch({bookId, currentPageId, onOpen}: {bookId: numbe
     <form onSubmit={submit} className="space-y-2 mb-3" role="search" aria-label="Cari dalam kitab ini">
       <div className="flex">
         <input type="search" value={input} onChange={e => setInput(e.target.value)} maxLength={300} aria-label="Kata yang dicari dalam kitab ini"
-          placeholder="Cari dalam kitab ini…" dir="auto" className="flex-1 min-w-0 border border-gray-300 rounded-l-lg px-3 py-2 text-sm outline-none focus:border-[var(--app-primary)]"/>
-        <button type="submit" disabled={loading} aria-label="Cari" className="bg-[var(--app-primary)] text-white px-3 rounded-r-lg disabled:opacity-50"><Search size={18}/></button>
+          placeholder="Cari dalam kitab ini…" dir="auto" className="flex-1 min-w-0 border border-[var(--reader-line)] bg-[var(--reader-surface)] text-[var(--app-text)] rounded-l-lg px-3 py-2 text-sm outline-none focus:border-[var(--app-primary)]"/>
+        <button type="submit" disabled={loading} aria-label="Cari" className="bg-[var(--app-primary-hover)] text-white px-3 rounded-r-lg disabled:opacity-50"><Search size={18}/></button>
       </div>
-      <label className="flex items-center justify-between gap-2 text-xs text-gray-600">Pencocokan
-        <select value={matching} onChange={e => setMatching(e.target.value as Matching)} className="border rounded-lg px-2 py-1 bg-white text-xs">
+      <label className="flex items-center justify-between gap-2 text-xs text-[var(--reader-muted)]">Pencocokan
+        <select value={matching} onChange={e => setMatching(e.target.value as Matching)} className="border border-[var(--reader-line)] rounded-lg px-2 py-1 bg-[var(--reader-surface)] text-[var(--app-text)] text-xs">
           <option value="all">Semua kata (urutan bebas)</option>
           <option value="phrase">Frasa berurutan</option>
         </select>
       </label>
-      <p className="text-[11px] text-gray-500 leading-relaxed">Harakat dan variasi huruf (<bdi>أ/إ/ا</bdi>, <bdi>ة/ه</bdi>, <bdi>ى/ي</bdi>) diabaikan. Kata juga ditemukan di dalam kata yang lebih panjang, misalnya <bdi>الصلاة</bdi> dalam <bdi>والصلاة</bdi>.</p>
+      <p className="text-[11px] text-[var(--reader-muted)] leading-relaxed">Harakat dan variasi huruf (<bdi>أ/إ/ا</bdi>, <bdi>ة/ه</bdi>, <bdi>ى/ي</bdi>) diabaikan. Kata juga ditemukan di dalam kata yang lebih panjang, misalnya <bdi>الصلاة</bdi> dalam <bdi>والصلاة</bdi>.</p>
     </form>
 
-    <p ref={listTop} role="status" aria-live="polite" className="text-xs text-gray-600 mb-2 min-h-4">
+    <p ref={listTop} role="status" aria-live="polite" className="text-xs text-[var(--reader-muted)] mb-2 min-h-4">
       {loading ? 'Mencari di seluruh halaman kitab…'
         : data && shown ? (data.total ? `${data.total.toLocaleString('id-ID')} halaman memuat “${shown.q}” · hasil ${((data.page - 1) * data.pageSize + 1).toLocaleString('id-ID')}–${((data.page - 1) * data.pageSize + data.results.length).toLocaleString('id-ID')}` : `Tidak ada halaman yang memuat “${shown.q}”.`)
         : ''}
     </p>
 
-    {error && <div role="alert" className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+    {error && <div role="alert" className="mb-3 rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-900">
       <p>{error.message}</p>
       {request && error.retry && <button type="button" onClick={() => setRetry(n => n + 1)} className="mt-2 font-semibold underline">Coba lagi</button>}
     </div>}
@@ -82,21 +82,21 @@ export function ReaderBookSearch({bookId, currentPageId, onOpen}: {bookId: numbe
         const current = result.pageId === currentPageId;
         return <li key={result.pageId}>
           <button type="button" onClick={() => onOpen(result.pageId, shown.q)} aria-current={current ? 'page' : undefined}
-            className={`w-full text-start p-3 rounded-lg border transition-colors ${current ? 'border-[var(--app-primary)] bg-[var(--app-primary)]/5' : 'border-gray-100 bg-gray-50 hover:bg-gray-100'}`}>
-            <span className="text-xs text-gray-500 mb-1 flex justify-between gap-2">
+            className={`w-full text-start p-3 rounded-lg border transition-colors ${current ? 'border-[var(--app-primary)] bg-[var(--reader-surface-alt)]' : 'border-[var(--reader-line)] bg-[var(--reader-paper)] hover:bg-[var(--reader-surface-alt)]'}`}>
+            <span className="text-xs text-[var(--reader-muted)] mb-1 flex justify-between gap-2">
               <span>Jilid {result.part ?? '—'} · Hal {result.page ?? '—'}</span>
               <span>{current ? 'Sedang dibaca' : result.hits > 1 ? `${result.hits} kali` : ''}</span>
             </span>
-            <span className="block text-right text-sm text-gray-800 leading-relaxed break-words" dir="rtl" style={{fontFamily: 'var(--arabic-font)'}}>{snippetNodes(result.snippet)}</span>
+            <span className="block text-right text-sm text-[var(--app-text)] leading-relaxed break-words" dir="rtl" style={{fontFamily: 'var(--arabic-font)'}}>{snippetNodes(result.snippet)}</span>
           </button>
         </li>;
       })}
     </ol>
 
     {data && shown && data.pages > 1 && <nav aria-label="Halaman hasil pencarian dalam kitab" className="flex items-center justify-between gap-2 pt-3 text-xs">
-      <button type="button" disabled={loading || data.page <= 1} onClick={() => setRequest({...shown, page: data.page - 1})} className="inline-flex items-center gap-1 border rounded-lg px-2.5 py-1.5 disabled:opacity-40"><ArrowLeft size={14}/>Sebelumnya</button>
+      <button type="button" disabled={loading || data.page <= 1} onClick={() => setRequest({...shown, page: data.page - 1})} className="inline-flex items-center gap-1 border border-[var(--reader-line)] rounded-lg px-2.5 py-1.5 hover:bg-[var(--reader-surface-alt)] disabled:opacity-40"><ArrowLeft size={14}/>Sebelumnya</button>
       <span>Halaman {data.page} dari {data.pages}</span>
-      <button type="button" disabled={loading || data.page >= data.pages} onClick={() => setRequest({...shown, page: data.page + 1})} className="inline-flex items-center gap-1 border rounded-lg px-2.5 py-1.5 disabled:opacity-40">Berikutnya<ArrowRight size={14}/></button>
+      <button type="button" disabled={loading || data.page >= data.pages} onClick={() => setRequest({...shown, page: data.page + 1})} className="inline-flex items-center gap-1 border border-[var(--reader-line)] rounded-lg px-2.5 py-1.5 hover:bg-[var(--reader-surface-alt)] disabled:opacity-40">Berikutnya<ArrowRight size={14}/></button>
     </nav>}
   </div>;
 }
