@@ -6,7 +6,7 @@ import JSZip from 'jszip';
 import {
   parseNuKhutbahListHtml, khutbahKind, khutbahLanguage, khutbahReferenceText, syncNuKhutbah,
   searchNuKhutbah, loadNuKhutbahReference, themeTokens, registerNuKhutbah, migrateNuKhutbah, ensureNuKhutbahSchema,
-  listNuKhutbah, importNuKhutbahUrls, nuKhutbahUrl, startNuKhutbahSync, nuKhutbahStatus, nuKhutbahSections, readNuKhutbah,
+  listNuKhutbah, importNuKhutbahUrls, nuKhutbahUrl, startNuKhutbahSync, nuKhutbahStatus, nuKhutbahSections, readNuKhutbah, nuKhutbahPageText, isNuBookId, NU_BOOK_BASE,
 } from './nu-khutbah.js';
 
 const listPage=slugs=>`<html><body>${slugs.map(([slug,title])=>`<a href="/khutbah/${slug}"><h2>${title}</h2></a>`).join('')}<a href="/khutbah/2">2</a></body></html>`;
@@ -253,26 +253,45 @@ test('a stored khutbah opens in full; an older one is fetched once, and only a s
   db.close();
 });
 
-test('the reader and the Word file carry the link to the khutbah on NU Online',async t=>{
+test('khutbah open in the library reader as books of one page, with the NU Online link in the page, Word and PDF',async t=>{
   const db=new Database(':memory:');
   const {fetchImpl}=fakeNu();
   await syncNuKhutbah({stateDb:db,fetchImpl,listPages:5,delayMs:0});
   const app=express();
   registerNuKhutbah(app,{getNuDb:()=>db,requireAdmin:(_req,res)=>res.sendStatus(401),fetchImpl,env:{NU_KHUTBAH_SYNC:'0'}});
+  // The library's own routes come after; ordinary book ids must reach them.
+  app.get('/api/book/:id',(_req,res)=>res.json({data:'kitab'}));
   const server=app.listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));
   t.after(async()=>{server.closeAllConnections();await new Promise(r=>server.close(r));db.close();});
   const base=`http://127.0.0.1:${server.address().port}`;
+  const get=path=>fetch(`${base}${path}`);
   const url='https://islam.nu.or.id/khutbah/khutbah-jumat-menjaga-lisan-di-media-sosial-DDD44';
-  const read=await (await fetch(`${base}/api/khutbah/nu-online/read?url=${encodeURIComponent(url)}`)).json();
-  assert.deepEqual([read.status,read.url,read.title],['success',url,'Khutbah Jumat: Menjaga Lisan di Media Sosial']);
-  assert.equal((await fetch(`${base}/api/khutbah/nu-online/read?url=${encodeURIComponent('https://islam.nu.or.id/khutbah/belum-ada')}`)).status,404);
-  assert.equal((await fetch(`${base}/api/khutbah/nu-online/read?url=x`)).status,400);
-  const docx=await fetch(`${base}/api/khutbah/nu-online/docx?url=${encodeURIComponent(url)}`);
-  assert.equal(docx.status,200);
+  const item=listNuKhutbah(db,{q:'media sosial'}).items[0];
+  assert.ok(isNuBookId(item.bookId)&&item.bookId>NU_BOOK_BASE);
+  assert.deepEqual((await (await get('/api/book/12')).json()),{data:'kitab'});
+  const info=(await (await get(`/api/book/${item.bookId}`)).json()).data;
+  assert.deepEqual([info.bkid,info.bk,info.total_pages,info.source_url,info.category],[item.bookId,'Khutbah Jumat: Menjaga Lisan di Media Sosial',1,url,'Khutbah NU Online']);
+  const page=(await (await get(`/api/book/${item.bookId}/page/1`)).json()).data;
+  assert.equal(page.id,1);
+  const lines=page.text.split('\n');
+  assert.ok(lines[0].includes(`<a href="${url}"`)&&lines.at(-1).includes(`<a href="${url}"`),'the link opens and closes the page');
+  assert.ok(lines.includes('<strong>Khutbah I</strong>')&&lines.includes('<strong>Khutbah II</strong>'));
+  assert.deepEqual((await (await get(`/api/book/${item.bookId}/page`)).json()).data,page);
+  assert.equal((await (await get(`/api/book/${item.bookId}/next/1`)).json()).data,null);
+  assert.deepEqual((await (await get(`/api/toc/${item.bookId}`)).json()).data.map(entry=>entry.tit),['Pengantar','Khutbah I','Khutbah II']);
+  assert.equal((await (await get(`/api/book/${item.bookId}/search?q=lisan`)).json()).total,1);
+  assert.equal((await get(`/api/book/${NU_BOOK_BASE+999}`)).status,404);
+  const docx=await get(`/api/download/${item.bookId}`);
   assert.match(docx.headers.get('content-disposition'),/khutbah-jumat-menjaga-lisan-di-media-sosial-DDD44\.docx/);
   const zip=await JSZip.loadAsync(Buffer.from(await docx.arrayBuffer()));
-  const xml=await zip.file('word/document.xml').async('string');
-  const rels=await zip.file('word/_rels/document.xml.rels').async('string');
-  assert.ok(xml.includes('Menjaga Lisan di Media Sosial')&&xml.includes('Sumber: NU Online'));
-  assert.ok(rels.includes(url),'the source is a clickable link');
+  assert.ok((await zip.file('word/document.xml').async('string')).includes('Sumber: NU Online'));
+  assert.ok((await zip.file('word/_rels/document.xml.rels').async('string')).includes(url),'the source is a clickable link');
+  const pdf=await (await get(`/api/download/${item.bookId}/pdf`)).text();
+  assert.equal(pdf.split(`<a href="${url}">`).length-1,2);
+  assert.ok(pdf.includes('window.print()'));
+});
+
+test('the reader page escapes the article text',()=>{
+  const text=nuKhutbahPageText({url:'https://islam.nu.or.id/khutbah/a-1',author:null,publishedAt:null,sections:[{title:'Khutbah I',blocks:[{kind:'latin',text:'<script>x</script>'}]}]});
+  assert.ok(text.includes('&lt;script&gt;x&lt;/script&gt;')&&!text.includes('<script>'));
 });

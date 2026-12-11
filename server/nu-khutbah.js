@@ -96,8 +96,16 @@ export function ensureNuKhutbahSchema(stateDb) {
     CREATE TABLE IF NOT EXISTS nu_khutbah_meta (key TEXT PRIMARY KEY, value TEXT);
   `);
   // The whole article (both khutbah, Arabic included) for the reader; older rows get it when first read.
-  if(!stateDb.prepare('PRAGMA table_info(nu_khutbah)').all().some(column=>column.name==='paragraphs'))
-    stateDb.exec('ALTER TABLE nu_khutbah ADD COLUMN paragraphs TEXT');
+  const columns=stateDb.prepare('PRAGMA table_info(nu_khutbah)').all().map(column=>column.name);
+  if(!columns.includes('paragraphs'))stateDb.exec('ALTER TABLE nu_khutbah ADD COLUMN paragraphs TEXT');
+  // A number that never changes (rowids may after VACUUM): the khutbah's book id in the library reader.
+  if(!columns.includes('book_no')) {
+    stateDb.exec(`ALTER TABLE nu_khutbah ADD COLUMN book_no INTEGER;
+      UPDATE nu_khutbah SET book_no=rowid;
+      CREATE UNIQUE INDEX IF NOT EXISTS nu_khutbah_book_no ON nu_khutbah(book_no);
+      CREATE TRIGGER IF NOT EXISTS nu_khutbah_book_no_new AFTER INSERT ON nu_khutbah WHEN new.book_no IS NULL
+      BEGIN UPDATE nu_khutbah SET book_no=(SELECT COALESCE(MAX(book_no),0)+1 FROM nu_khutbah) WHERE rowid=new.rowid; END;`);
+  }
 }
 
 const MAX_ARTICLE=150000;
@@ -287,11 +295,23 @@ export async function importNuKhutbahUrls({stateDb,fetchImpl=fetch,urls,delayMs=
  * A stored khutbah in full for the reader. Rows listed or fetched before the reader existed have no
  * article yet: it is fetched from NU Online once (when allowed) and kept. Null when the khutbah is not stored.
  */
-export async function readNuKhutbah({stateDb,fetchImpl=fetch,url,allowFetch=true}) {
-  const safe=nuKhutbahUrl(url);
-  if(!safe)throw fail('Tautan khutbah NU Online tidak valid.');
+/** Library reader ids of NU Online khutbah: far above any book id, never stored in the library. */
+export const NU_BOOK_BASE=1800000000;
+export const nuBookId=bookNo=>Number.isSafeInteger(bookNo)?NU_BOOK_BASE+bookNo:null;
+export const isNuBookId=id=>Number.isSafeInteger(id)&&id>NU_BOOK_BASE&&id<NU_BOOK_BASE+100000000;
+
+export async function readNuKhutbah({stateDb,fetchImpl=fetch,url,bookId,allowFetch=true}) {
   ensureNuKhutbahSchema(stateDb);
-  const select=stateDb.prepare('SELECT url,title,kind,language,author,published_at,paragraphs FROM nu_khutbah WHERE url=?');
+  let safe;
+  if(bookId!==undefined) {
+    if(!isNuBookId(bookId))throw fail('Khutbah tidak valid.');
+    safe=stateDb.prepare('SELECT url FROM nu_khutbah WHERE book_no=?').get(bookId-NU_BOOK_BASE)?.url;
+    if(!safe)return null;
+  } else {
+    safe=nuKhutbahUrl(url);
+    if(!safe)throw fail('Tautan khutbah NU Online tidak valid.');
+  }
+  const select=stateDb.prepare('SELECT url,title,kind,language,author,published_at,paragraphs,book_no FROM nu_khutbah WHERE url=?');
   let row=select.get(safe);
   if(!row)return null;
   if(!row.paragraphs) {
@@ -308,7 +328,7 @@ export async function readNuKhutbah({stateDb,fetchImpl=fetch,url,allowFetch=true
   }
   let paragraphs=[];
   try{paragraphs=JSON.parse(row.paragraphs);}catch{paragraphs=[];}
-  return {url:row.url,title:row.title,kind:row.kind,language:row.language,author:row.author||null,publishedAt:row.published_at||null,sections:nuKhutbahSections(paragraphs)};
+  return {url:row.url,bookId:nuBookId(row.book_no),title:row.title,kind:row.kind,language:row.language,author:row.author||null,publishedAt:row.published_at||null,sections:nuKhutbahSections(paragraphs)};
 }
 
 const KINDS=new Set(['jumat','fitri','adha','nikah']);
@@ -331,10 +351,10 @@ export function listNuKhutbah(stateDb,{q='',kind='',language='',status='',page=1
   const total=stateDb.prepare(`SELECT COUNT(*) n FROM nu_khutbah ${clause}`).get(...args).n;
   const size=Math.min(50,Math.max(1,Number(pageSize)||20));
   const current=Math.min(Math.max(1,Math.floor(Number(page))||1),Math.max(1,Math.ceil(total/size)));
-  const rows=stateDb.prepare(`SELECT url,title,kind,language,author,published_at,excerpt,body IS NOT NULL ready,fetch_failures,fetched_at FROM nu_khutbah ${clause}
+  const rows=stateDb.prepare(`SELECT url,title,kind,language,author,published_at,excerpt,body IS NOT NULL ready,fetch_failures,fetched_at,book_no FROM nu_khutbah ${clause}
     ORDER BY ${tokens.length?`(${tokens.map(()=>'(title LIKE ?)').join('+')}) DESC, `:''}published_at IS NULL, published_at DESC, rowid ASC LIMIT ? OFFSET ?`)
     .all(...args,...tokens.map(token=>`%${token}%`),size,(current-1)*size);
-  const items=rows.map(row=>({url:row.url,title:row.title,kind:row.kind,language:row.language,author:row.author||null,publishedAt:row.published_at||null,
+  const items=rows.map(row=>({url:row.url,bookId:nuBookId(row.book_no),title:row.title,kind:row.kind,language:row.language,author:row.author||null,publishedAt:row.published_at||null,
     excerpt:String(row.excerpt||'').replace(/\s+/g,' ').slice(0,240),
     ...(admin?{ready:Boolean(row.ready),failures:row.fetch_failures,fetchedAt:row.fetched_at||null}:{})}));
   return {items,total,page:current,pageSize:size};
@@ -518,7 +538,7 @@ export function registerNuKhutbah(app,{getStateDb:getLegacyDb,requireAdmin,fetch
       res.status(500).json({status:'error',message:'Daftar khutbah NU Online belum dapat dimuat.'});
     }
   });
-  // Opening an older khutbah fetches it from NU Online once; that part is limited per visitor.
+  // Opening an older khutbah in the reader fetches it from NU Online once; that part is limited per visitor.
   const readLimits=new Map();
   const freshAllowed=req=>{
     const ip=req.ip||'unknown',now=Date.now();
@@ -527,27 +547,7 @@ export function registerNuKhutbah(app,{getStateDb:getLegacyDb,requireAdmin,fetch
     if(entry.count>=20)return false;
     entry.count++;readLimits.set(ip,entry);return true;
   };
-  const read=async(req,res)=>{
-    const khutbah=await readNuKhutbah({stateDb:getStateDb(),fetchImpl,url:String(req.query.url||''),allowFetch:()=>freshAllowed(req)});
-    if(!khutbah){res.status(404).json({status:'error',message:'Khutbah ini belum tersimpan di Maktabah.'});return null;}
-    return khutbah;
-  };
-  const failed=(res,error,message)=>res.status(error.status||502).json({status:'error',message:error.status&&error.status<500?error.message:message});
-  app.get('/api/khutbah/nu-online/read',async(req,res)=>{
-    try {
-      const khutbah=await read(req,res);
-      if(khutbah)res.set('Cache-Control','no-store').json({status:'success',...khutbah});
-    } catch(error) {failed(res,error,'Naskah belum dapat dimuat dari NU Online. Coba lagi nanti atau baca di NU Online.');}
-  });
-  app.get('/api/khutbah/nu-online/docx',async(req,res)=>{
-    try {
-      const khutbah=await read(req,res);
-      if(!khutbah)return;
-      const buffer=await generateKhutbahDocx({title:khutbah.title,sections:khutbah.sections,source:{url:khutbah.url,label:'NU Online',author:khutbah.author,publishedAt:khutbah.publishedAt}});
-      const name=khutbah.url.split('/').pop().replace(/[^A-Za-z0-9-]+/g,'-').slice(0,100)||'khutbah';
-      res.set({'Content-Type':'application/vnd.openxmlformats-officedocument.wordprocessingml.document','Content-Disposition':`attachment; filename="${name}.docx"`,'Cache-Control':'no-store'}).send(buffer);
-    } catch(error) {failed(res,error,'File Word belum dapat dibuat. Silakan coba lagi.');}
-  });
+  registerNuKhutbahBook(app,{getStateDb,fetchImpl,allowFetch:freshAllowed});
   app.get('/api/admin/nu-khutbah/status',requireAdmin,(_req,res)=>{
     const stateDb=getStateDb();
     if(!stateDb)return res.status(503).json({error:'Database state belum tersedia.'});
@@ -585,4 +585,79 @@ export function registerNuKhutbah(app,{getStateDb:getLegacyDb,requireAdmin,fetch
     } catch(error) {res.status(error.status||500).json({error:error.message});}
   });
   return sync;
+}
+
+const escapeHtml=value=>String(value).replace(/[&<>"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[char]);
+const sourceText=khutbah=>`Sumber: NU Online${khutbah.author?`, ${khutbah.author}`:''}${khutbah.publishedAt?` (${String(khutbah.publishedAt).slice(0,10)})`:''}`;
+/**
+ * The khutbah as one reader page: one line per paragraph (the reader sets each line's direction),
+ * section titles in bold, and the link to NU Online at the top and at the end.
+ */
+export function nuKhutbahPageText(khutbah) {
+  const link=`${escapeHtml(sourceText(khutbah))} — <a href="${escapeHtml(khutbah.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(khutbah.url)}</a>`;
+  const lines=[link,''];
+  for(const section of khutbah.sections) {
+    lines.push(`<strong>${escapeHtml(section.title)}</strong>`);
+    for(const block of section.blocks)lines.push(escapeHtml(block.text));
+    lines.push('');
+  }
+  lines.push(link);
+  return lines.join('\n');
+}
+
+/**
+ * NU Online khutbah in the library reader, as books with ids above NU_BOOK_BASE and one page each.
+ * Registered before the library's own book routes; any other id goes on to them unchanged.
+ */
+export function registerNuKhutbahBook(app,{getStateDb,fetchImpl=fetch,allowFetch=()=>true}) {
+  const load=async(req,res,id)=>{
+    const khutbah=await readNuKhutbah({stateDb:getStateDb(),fetchImpl,bookId:id,allowFetch:()=>allowFetch(req)});
+    if(!khutbah){res.status(404).json({data:null,error:'Khutbah tidak ditemukan.'});return null;}
+    return khutbah;
+  };
+  const failed=(res,error)=>res.status(error.status||502).json({data:null,error:error.status&&error.status<500?error.message:'Naskah belum dapat dimuat dari NU Online. Coba lagi nanti.'});
+  const page=khutbah=>({id:1,part:1,page:1,text:nuKhutbahPageText(khutbah)});
+  const route=(path,param,work)=>app.get(path,async(req,res,next)=>{
+    const id=Number(req.params[param]);
+    if(!isNuBookId(id))return next();
+    res.set('Cache-Control','no-store');
+    try{const khutbah=await load(req,res,id);if(khutbah)await work(khutbah,req,res);}
+    catch(error){failed(res,error);}
+  });
+  route('/api/book/:id','id',(khutbah,_req,res)=>res.json({error:null,data:{bkid:khutbah.bookId,bk:khutbah.title,cat:null,category:'Khutbah NU Online',
+    book_inf:`${sourceText(khutbah)} — ${khutbah.url}`,betaka:`${sourceText(khutbah)}\n${khutbah.url}`,auth:khutbah.author||'NU Online',author_inf:null,HigriD:null,AD:null,
+    author_profiles:[],total_pages:1,source_url:khutbah.url}}));
+  const only=(khutbah,req,res)=>res.json({error:null,data:page(khutbah)});
+  const none=(_khutbah,_req,res)=>res.json({error:null,data:null});
+  route('/api/book/:id/page','id',only);
+  route('/api/book/:id/first','id',only);
+  route('/api/book/:id/last','id',only);
+  route('/api/book/:id/page/:pageId','id',(khutbah,req,res)=>res.json({error:null,data:Number(req.params.pageId)<=1?page(khutbah):null}));
+  for(const path of ['/api/book/:id/next/:currentPageId','/api/book/:id/prev/:currentPageId','/api/book/:id/next_juz/:currentPageId','/api/book/:id/prev_juz/:currentPageId'])route(path,'id',none);
+  route('/api/toc/:bookId','bookId',(khutbah,_req,res)=>res.json({error:null,data:khutbah.sections.map((section,i)=>({id:1,lvl:1,sub:i,tit:section.title}))}));
+  route('/api/matn_sharh/:bookId/:pageId','bookId',(_khutbah,_req,res)=>res.json({data:[],groups:[],error:null}));
+  route('/api/book/:id/search','id',(khutbah,req,res)=>{
+    const words=String(req.query.q||'').toLowerCase().split(/\s+/).filter(Boolean).slice(0,10);
+    const text=khutbah.sections.flatMap(section=>section.blocks.map(block=>block.text)).join(' ');
+    const lower=text.toLowerCase(),at=words.length?lower.indexOf(words[0]):-1;
+    const hit=words.length&&words.every(word=>lower.includes(word));
+    const snippet=hit?`${at>60?'…':''}${text.slice(Math.max(0,at-60),at)}\uE000${text.slice(at,at+words[0].length)}\uE001${text.slice(at+words[0].length,at+words[0].length+100)}…`:'';
+    res.json({total:hit?1:0,page:1,pages:1,pageSize:20,words,matching:'all',results:hit?[{pageId:1,part:1,page:1,snippet}]:[]});
+  });
+  route('/api/download/:id','id',async(khutbah,_req,res)=>{
+    const buffer=await generateKhutbahDocx({title:khutbah.title,sections:khutbah.sections,source:{url:khutbah.url,label:'NU Online',author:khutbah.author,publishedAt:khutbah.publishedAt}});
+    const name=khutbah.url.split('/').pop().replace(/[^A-Za-z0-9-]+/g,'-').slice(0,100)||'khutbah';
+    res.set({'Content-Type':'application/vnd.openxmlformats-officedocument.wordprocessingml.document','Content-Disposition':`attachment; filename="${name}.docx"`}).send(buffer);
+  });
+  route('/api/download/:id/pdf','id',(khutbah,_req,res)=>{
+    res.set({'Content-Type':'text/html; charset=utf-8','X-Robots-Tag':'noindex, nofollow'}).send(nuKhutbahPrintHtml(khutbah));
+  });
+}
+
+/** Printable page of a khutbah (the reader's PDF button): opens the print dialog, link to the source on top and at the end. */
+export function nuKhutbahPrintHtml(khutbah) {
+  const source=`<p class="source">${escapeHtml(sourceText(khutbah))} — <a href="${escapeHtml(khutbah.url)}">${escapeHtml(khutbah.url)}</a></p>`;
+  const body=khutbah.sections.map(section=>`<h2>${escapeHtml(section.title)}</h2>${section.blocks.map(block=>block.kind==='arabic'
+    ?`<p dir="rtl" lang="ar">${escapeHtml(block.text)}</p>`:`<p dir="auto" class="latin">${escapeHtml(block.text)}</p>`).join('')}`).join('');
+  return `<!doctype html><html lang="id"><head><meta charset="UTF-8"><title>${escapeHtml(khutbah.title)}</title><style>@page{margin:18mm}body{font:12pt/1.6 Calibri,Arial,sans-serif;color:#000;max-width:800px;margin:0 auto}h1{font-size:16pt;text-align:center}h2{font-size:13pt;border-bottom:1px solid #999;break-after:avoid}p[lang=ar]{font:19pt/2 "Traditional Arabic",Amiri,"Noto Naskh Arabic",serif;text-align:justify}.latin{text-align:justify}.source{font-size:10pt}a{color:#0563c1;word-break:break-all}</style></head><body><h1>${escapeHtml(khutbah.title)}</h1>${source}${body}${source}<script>window.addEventListener('load',()=>setTimeout(()=>window.print(),300));</script></body></html>`;
 }

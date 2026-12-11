@@ -13,7 +13,7 @@ import { useModalFocus } from '../lib/use-modal-focus';
 import { BackButton } from './BackButton';
 import type {AiRequest} from '../lib/ai-source';
 import { normalizeReaderFontSize, stepReaderFontSize, READER_FONT_SIZE } from '../lib/app-settings';
-import { ChevronLeft, ChevronRight, BookOpen, Heart, Bookmark, Download, FileText, ChevronsLeft, ChevronsRight, SkipBack, SkipForward, Menu, Search, List} from 'lucide-react';
+import { ChevronLeft, ChevronRight, BookOpen, Heart, Bookmark, Download, FileText, ChevronsLeft, ChevronsRight, SkipBack, SkipForward, Menu, Search, List, Copy, Check} from 'lucide-react';
 
 export interface ReaderModalProps {
   bookId: number;
@@ -87,6 +87,16 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
   const toggleLinked = (hidden: boolean) => { setLinkedHidden(hidden); rememberLinkedPanel(hidden); };
   const showSplit = !linkedHidden && linked.groups.length > 0;
 
+  // Copies the page as shown; a page without its own source line gets the book, volume and page.
+  const [copied, setCopied] = useState<'' | 'ok' | 'fail'>('');
+  const copyPage = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const text = readingTextRef.current?.innerText.trim() || '';
+    if (!text || !currentPage) return;
+    const source = bookInfo?.source_url ? '' : `\n\n— ${bookInfo?.bk || ''}, Jilid ${currentPage.part} Hal. ${currentPage.page} (${window.location.origin}/#/read/${bookId}/${currentPage.id})`;
+    try { await navigator.clipboard.writeText(text + source); setCopied('ok'); } catch { setCopied('fail'); }
+    setTimeout(() => setCopied(''), 2500);
+  };
   const isFavorite = favorites.some((f: any) => f.bkid === bookId);
   const toggleFavorite = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -326,6 +336,9 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
             </button>
             <button onClick={toggleBookmark} className="p-1 md:p-2 rounded-full hover:bg-[var(--reader-surface-alt)] text-[var(--reader-muted)] transition-colors" title={isBookmarked ? "Hapus Bookmark Halaman" : "Bookmark Halaman Ini"}>
               <Bookmark size={20} className={isBookmarked ? "text-yellow-500" : ""} fill={isBookmarked ? "currentColor" : "none"} />
+            </button>
+            <button type="button" onClick={copyPage} disabled={loading} className="p-1 md:p-2 rounded-full hover:bg-[var(--reader-surface-alt)] text-[var(--reader-muted)] hover:text-[var(--reader-accent)] transition-colors disabled:opacity-40" title={copied === 'ok' ? 'Tersalin' : copied === 'fail' ? 'Browser menolak menyalin; pilih teks lalu salin manual' : 'Salin teks halaman ini'} aria-label="Salin teks halaman ini">
+              {copied === 'ok' ? <Check size={20} className="text-emerald-600" /> : <Copy size={20} className={copied === 'fail' ? 'text-red-500' : ''} />}
             </button>
             <a href={`/api/download/${bookId}`} target="_blank" className="p-1 md:p-2 rounded-full hover:bg-[var(--reader-surface-alt)] text-[var(--reader-muted)] hover:text-[var(--reader-accent)] transition-colors" title="Download Word" onClick={e => e.stopPropagation()}>
               <Download size={20} />

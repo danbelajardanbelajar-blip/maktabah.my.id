@@ -201,18 +201,3 @@ test('a script written before the dalil changed is outdated, and dalil left unex
   assert.equal(scriptOutdated({...base,first:''}),true,'no script yet');
   assert.equal(scriptOutdated(base),false,'a script written by hand before this step existed is kept');
 });
-test('a khutbah from NU Online is copied and printed with the link to its source',async()=>{
-  const {nuKhutbahText,nuKhutbahPrintHtml,nuKhutbahReaderHash,nuKhutbahUrlFromSlug}=await import('../src/lib/nu-khutbah.ts');
-  const url='https://islam.nu.or.id/khutbah/khutbah-jumat-sabar-AAA11';
-  const article={url,title:'Khutbah Jumat: Sabar',kind:'jumat',language:'indonesia',author:'Penulis NU',publishedAt:'2026-10-15T11:30:57+07:00',
-    sections:[{title:'Khutbah I',blocks:[{kind:'arabic',text:'الحمد لله'},{kind:'latin',text:'Jamaah <yang> dirahmati Allah,'}]}]};
-  const text=nuKhutbahText(article);
-  assert.ok(text.startsWith('Khutbah Jumat: Sabar\n\nSumber: NU Online, Penulis NU (2026-10-15) — '+url));
-  assert.ok(text.endsWith(url)&&text.includes('KHUTBAH I\n\nالحمد لله'));
-  const html=nuKhutbahPrintHtml(article);
-  assert.equal(html.split(`<a href="${url}">`).length-1,2,'the link opens and closes the printed khutbah');
-  assert.ok(html.includes('<p dir="rtl" lang="ar">الحمد لله</p>')&&html.includes('Jamaah &lt;yang&gt;'));
-  assert.equal(nuKhutbahReaderHash(url),'#/khutbah-nu-online?baca=khutbah-jumat-sabar-AAA11');
-  assert.equal(nuKhutbahUrlFromSlug('khutbah-jumat-sabar-AAA11'),url);
-  assert.equal(nuKhutbahUrlFromSlug('../x'),null);
-});

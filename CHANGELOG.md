@@ -6494,3 +6494,46 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-03-27-29-ed9f8b.
 |---|---|---|---|---|---|
 | 2026-12-12 03:27:11 +07:00 | `server/nu-khutbah.js` | 124–124 | 124–124 | export function nuKhutbahSections(paragraphs) { | modified |
 | 2026-12-12 03:27:11 +07:00 | `server/nu-khutbah.test.js` | — | 227–227 | test('the reader splits an article into its opening, Khutbah I and Khutbah II, w | modified |
+
+## [2026-12-12 03:33:07 +07:00] — refactor(khutbah): Khutbah NU Online dibuka di reader kitab yang sudah ada
+
+Waktu pencatatan: **2026-12-12 03:33:07 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `026bc26`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: tsc -b lulus; oxlint tanpa temuan baru; node --test khutbah, khutbah-dalil, khutbah-compose, khutbah-library, nu-khutbah, nu-khutbah-dalil, nu-online, admin-navigation 69/69; npm run build berhasil
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-03-33-07-d31e47.json](docs/change-audit/2026-12-12-03-33-07-d31e47.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-12 03:32:59 +07:00 | `dist/assets/index.dev-CMaoGOL_.js` | — | 1–44 | t, n, m, v, which, y, b, C | added |
+| 2026-12-12 03:32:59 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-12 03:32:15 +07:00 | `docs/khutbah.md` | 54–54 | 54–54 | Tema & Jenis → Pembukaan → Ayat & Dalil (+ referensi NU Online) → Panjang | modified |
+| 2026-12-12 03:32:04 +07:00 | `server/khutbah.test.js` | 204–218 | — | test('a script written before the dalil changed is outdated, and dalil left unex | modified |
+| 2026-12-12 03:31:17 +07:00 | `server/nu-khutbah.js` | 99–100 | 99–108 | export function ensureNuKhutbahSchema(stateDb) { | modified |
+| 2026-12-12 03:31:17 +07:00 | `server/nu-khutbah.js` | 290–292 | 298–303 | export async function importNuKhutbahUrls({stateDb,fetchImpl=fetch,urls,delayMs= | modified |
+| 2026-12-12 03:31:17 +07:00 | `server/nu-khutbah.js` | 294–294 | 305–314 | export async function readNuKhutbah({stateDb,fetchImpl=fetch,url,allowFetch=true | modified |
+| 2026-12-12 03:31:17 +07:00 | `server/nu-khutbah.js` | 311–311 | 331–331 | export async function readNuKhutbah({stateDb,fetchImpl=fetch,url,allowFetch=true | modified |
+| 2026-12-12 03:31:17 +07:00 | `server/nu-khutbah.js` | 334–334 | 354–354 | export function listNuKhutbah(stateDb,{q='',kind='',language='',status='',page=1 | modified |
+| 2026-12-12 03:31:17 +07:00 | `server/nu-khutbah.js` | 337–337 | 357–357 | export function listNuKhutbah(stateDb,{q='',kind='',language='',status='',page=1 | modified |
+| 2026-12-12 03:31:17 +07:00 | `server/nu-khutbah.js` | 521–521 | 541–541 | export function registerNuKhutbah(app,{getStateDb:getLegacyDb,requireAdmin,fetch | modified |
+| 2026-12-12 03:31:17 +07:00 | `server/nu-khutbah.js` | 530–550 | 550–550 | export function registerNuKhutbah(app,{getStateDb:getLegacyDb,requireAdmin,fetch | modified |
+| 2026-12-12 03:31:17 +07:00 | `server/nu-khutbah.js` | — | 589–663 | export function registerNuKhutbah(app,{getStateDb:getLegacyDb,requireAdmin,fetch | modified |
+| 2026-12-12 03:32:04 +07:00 | `server/nu-khutbah.test.js` | 9–9 | 9–9 | import { | modified |
+| 2026-12-12 03:32:04 +07:00 | `server/nu-khutbah.test.js` | 256–256 | 256–256 | test('a stored khutbah opens in full; an older one is fetched once, and only a s | modified |
+| 2026-12-12 03:32:04 +07:00 | `server/nu-khutbah.test.js` | — | 262–263 | test('the reader and the Word file carry the link to the khutbah on NU Online',a | modified |
+| 2026-12-12 03:32:04 +07:00 | `server/nu-khutbah.test.js` | — | 267–267 | test('the reader and the Word file carry the link to the khutbah on NU Online',a | modified |
+| 2026-12-12 03:32:04 +07:00 | `server/nu-khutbah.test.js` | 266–271 | 269–284 | test('the reader and the Word file carry the link to the khutbah on NU Online',a | modified |
+| 2026-12-12 03:32:04 +07:00 | `server/nu-khutbah.test.js` | 274–277 | 287–296 | test('the reader and the Word file carry the link to the khutbah on NU Online',a | modified |
+| 2026-12-12 03:31:46 +07:00 | `src/App.tsx` | 627–627 | 627–627 | function App() { | modified |
+| 2026-12-12 03:32:04 +07:00 | `src/components/NuKhutbahList.tsx` | 3–5 | — | import { BookOpen, ChevronLeft, ChevronRight, ExternalLink, Loader2, Search } fr | modified |
+| 2026-12-12 03:32:04 +07:00 | `src/components/NuKhutbahList.tsx` | 7–7 | 4–4 | import { nuKhutbahReaderHash, nuKhutbahUrlFromSlug } from '../lib/nu-khutbah'; | modified |
+| 2026-12-12 03:32:04 +07:00 | `src/components/NuKhutbahList.tsx` | 21–21 | 18–18 | const number = (value: number) => value.toLocaleString('id-ID'); | modified |
+| 2026-12-12 03:32:04 +07:00 | `src/components/NuKhutbahList.tsx` | 24–43 | 21–22 | let last: { filters: Filters; data: Page } \| null = null; | modified |
+| 2026-12-12 03:32:04 +07:00 | `src/components/NuKhutbahList.tsx` | 90–90 | 69–69 | function KhutbahList({ open }: { open: (url: string) => void }) { | modified |
+| 2026-12-12 03:32:04 +07:00 | `src/components/NuKhutbahList.tsx` | 127–127 | 106–106 | function KhutbahList({ open }: { open: (url: string) => void }) { | modified |
+| 2026-12-12 03:32:04 +07:00 | `src/components/NuKhutbahList.tsx` | 137–137 | 116–116 | function KhutbahList({ open }: { open: (url: string) => void }) { | modified |
+| waktu penghapusan tidak direkam | `src/components/NuKhutbahReader.tsx` | 1–115 | — | module/file | deleted |
+| 2026-12-12 03:31:32 +07:00 | `src/components/ReaderModal.tsx` | 16–16 | 16–16 | import { normalizeReaderFontSize, stepReaderFontSize, READER_FONT_SIZE } from '. | modified |
+| 2026-12-12 03:31:32 +07:00 | `src/components/ReaderModal.tsx` | — | 90–99 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-12 03:31:32 +07:00 | `src/components/ReaderModal.tsx` | — | 340–342 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| waktu penghapusan tidak direkam | `src/lib/nu-khutbah.ts` | 1–29 | — | module/file | deleted |

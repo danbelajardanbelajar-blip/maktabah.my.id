@@ -624,7 +624,7 @@ function App() {
         ) : activeTab === 'khutbah' ? (
           <Khutbah loggedIn={Boolean(authUser && getUserToken())} readBook={(bookId,pageId)=>openReader({bookId,pageId})} />
         ) : activeTab === 'nu_khutbah' ? (
-          <NuKhutbahList />
+          <NuKhutbahList readBook={(bookId,pageId)=>openReader({bookId,pageId})} />
         ) : activeTab === 'donation' ? (
           <Donation />
         ) : activeTab === 'feedback' || activeTab === 'book_request' || activeTab === 'book_submit' ? (
