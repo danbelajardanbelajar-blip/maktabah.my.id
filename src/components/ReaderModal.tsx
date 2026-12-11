@@ -1,8 +1,9 @@
-import {RowaLinkedText, safeHighlightedHtml} from './RowaLinkedText';
+import {RowaLinkedText} from './RowaLinkedText';
 import { classifyBahtsulMasailLine, type BahtsulMasailSection } from '../lib/bahtsul-masail-format';
 import {useRowaCards} from './RowaCards';
 import {ReaderAiPanel} from './ReaderAiPanel';
 import {ReaderBookSearch} from './ReaderBookSearch';
+import {ReaderLinkedPanel, useLinkedPages, linkedPanelHidden, rememberLinkedPanel, roleLabel} from './ReaderLinkedPanel';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {recordVisit} from '../lib/visit-tracker.js';
 import { webAPI } from '../api';
@@ -27,9 +28,11 @@ export interface ReaderModalProps {
   setBookmarks?: any;
   onClose: () => void;
   onPageChange?: (bookId:number,pageId:number) => void;
+  /** Opens another book in the reader (used by the linked sharh/matn panel). */
+  onOpenBook?: (bookId:number,pageId:number) => void;
 }
 
-const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highlightQuery, settings, onFontSizeChange, favorites = [], setFavorites, bookmarks = [], setBookmarks, onClose, onPageChange }) => {
+const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highlightQuery, settings, onFontSizeChange, onOpenBook, favorites = [], setFavorites, bookmarks = [], setBookmarks, onClose, onPageChange }) => {
   const readingTextRef=useRef<HTMLDivElement>(null);
   const openRowa=useRowaCards(),[selectedNarrator,setSelectedNarrator]=useState('');
   useEffect(()=>{const change=()=>{const selection=window.getSelection(),text=selection?.toString().trim()||'';setSelectedNarrator(selection&&readingTextRef.current?.contains(selection.anchorNode)&&readingTextRef.current?.contains(selection.focusNode)&&text.length>=2&&text.length<=250?text:'');};document.addEventListener('selectionchange',change);return()=>document.removeEventListener('selectionchange',change);},[]);
@@ -78,11 +81,11 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
     } catch(e) {}
   };
 
-  // Split screen states
-  const [relatedPage, setRelatedPage] = useState<any>(null);
-  const [relatedBookInfo, setRelatedBookInfo] = useState<any>(null);
-  const [showSplit, setShowSplit] = useState(false);
-  const [loadingRelated, setLoadingRelated] = useState(false);
+  // Linked sharh/matn panel (split screen)
+  const linked = useLinkedPages(bookId, currentPage?.id);
+  const [linkedHidden, setLinkedHidden] = useState(linkedPanelHidden);
+  const toggleLinked = (hidden: boolean) => { setLinkedHidden(hidden); rememberLinkedPanel(hidden); };
+  const showSplit = !linkedHidden && linked.groups.length > 0;
 
   const isFavorite = favorites.some((f: any) => f.bkid === bookId);
   const toggleFavorite = (e: React.MouseEvent) => {
@@ -200,39 +203,11 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
         if (currentPageId !== data.page.id) {
           setCurrentPageId(data.page.id);
         }
-        checkRelations(data.page.id);
     } catch (err) {
       if (request === loadRequest.current) setLoadError(err instanceof Error ? err.message : 'Kitab gagal dimuat. Periksa koneksi lalu coba lagi.');
     } finally {
       if (request === loadRequest.current) setLoading(false);
     }
-  };
-
-  const checkRelations = async (pageId: number) => {
-    setLoadingRelated(true);
-    try {
-      // @ts-ignore
-      const rels = await webAPI.getMatnSharh(bookId, pageId);
-      if (rels.data && rels.data.length > 0) {
-        const relation = rels.data[0];
-        
-        // @ts-ignore
-        const rPage = await webAPI.getPage(relation.linked_book_id, relation.linked_page_id);
-        // @ts-ignore
-        const rBook = await webAPI.getBookInfo(relation.linked_book_id);
-        
-        if (rPage.data) setRelatedPage(rPage.data);
-        if (rBook.data) setRelatedBookInfo(rBook.data);
-        setShowSplit(true);
-      } else {
-        setShowSplit(false);
-        setRelatedPage(null);
-        setRelatedBookInfo(null);
-      }
-    } catch (err) {
-      console.error(err);
-    }
-    setLoadingRelated(false);
   };
 
   const nextPage = async () => {
@@ -358,6 +333,11 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
             <a href={`/api/download/${bookId}/pdf`} target="_blank" rel="noopener noreferrer" className="p-1 md:p-2 rounded-full hover:bg-red-50 text-gray-500 hover:text-red-600 transition-colors" title="Download / Cetak PDF" onClick={e => e.stopPropagation()}>
               <FileText size={20} />
             </a>
+            {linked.groups.length > 0 && <button type="button" onClick={(e) => { e.stopPropagation(); toggleLinked(!linkedHidden); }} aria-pressed={!linkedHidden}
+              className={`px-2 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1 border transition-colors ${linkedHidden ? 'text-gray-600 hover:bg-gray-100' : 'bg-[var(--app-primary)] text-white border-transparent'}`}
+              title={linkedHidden ? 'Tampilkan kitab terkait di samping' : 'Sembunyikan kitab terkait'}>
+              <BookOpen size={16}/>{roleLabel(linked.groups[0].role)}{linked.groups.length > 1 ? ` ${linked.groups.length}` : ''}
+            </button>}
             <button 
               onClick={(e) => { e.stopPropagation(); setShowSidebar(!showSidebar); loadToc(); }} 
               className="p-1 md:p-2 rounded-full hover:bg-blue-50 text-gray-500 transition-colors" 
@@ -466,37 +446,11 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
           </div>
         </div>
 
-        {/* Related Book (Split Screen) */}
-        {showSplit && relatedPage && relatedBookInfo && (
+        {/* Linked sharh/matn (split screen) */}
+        {showSplit && (
           <div className={`flex-1 p-0 md:p-4 lg:p-8 overflow-y-auto custom-scrollbar ${showUi ? "pb-24 md:pb-8" : "pb-4"}`} style={{ backgroundColor: 'rgba(0,0,0,0.02)' }}>
-            <div className="w-full max-w-4xl mx-auto md:rounded-sm shadow-[0_0_25px_rgba(0,0,0,0.05)] border-0 md:border border-gray-300 flex flex-col min-h-full" style={{ backgroundColor: 'var(--reader-paper)' }}>
-              <div className="px-4 md:px-8 py-3 md:py-4 border-b border-gray-300 flex justify-between items-center text-gray-600 font-sans text-xs md:text-sm bg-black/5">
-                <span className="font-bold flex items-center gap-1 md:gap-2 truncate max-w-[50%]">
-                  <BookOpen size={18} /> <span dir="auto" style={{ fontFamily: 'var(--arabic-font)' }}>{relatedBookInfo?.bk}</span>
-                </span>
-                <span>Jilid: {relatedPage?.part} • Hal: {relatedPage?.page}</span>
-              </div>
-              
-              <div className="p-4 md:p-8 lg:p-12 flex-1">
-                {loadingRelated ? (
-                  <div className="flex h-full items-center justify-center">
-                    <div className="w-8 h-8 border-4 border-gray-500 border-t-transparent rounded-full animate-spin"></div>
-                  </div>
-                ) : (
-                  <div key={pageKey} className={`flex flex-col ${slideDir ? 'animate-slide-' + slideDir : ''}`} style={{ fontSize: `${Math.max(fontSize - READER_FONT_SIZE.readerStep, READER_FONT_SIZE.min)}px`, lineHeight: '2.2', fontFamily: 'var(--arabic-font)', color: 'var(--app-text)' }}>
-                      {(relatedPage?.text || '').split(/\r\n|\n|\r|<br\s*\/?>|<\/br>|\u2028|\u2029/i).map((line: string, i: number) => (
-                        <div 
-                          key={i} 
-                          dir="auto" 
-                          className="whitespace-pre-wrap text-justify" 
-                          style={{ minHeight: line.trim() === '' ? '1.5em' : 'auto', wordBreak: 'break-word' }}
-                          dangerouslySetInnerHTML={{ __html: safeHighlightedHtml(line, localHighlight) }} 
-                        />
-                      ))}
-                    </div>
-                )}
-              </div>
-            </div>
+            <ReaderLinkedPanel key={bookId} groups={linked.groups} fontSize={Math.max(fontSize - READER_FONT_SIZE.readerStep, READER_FONT_SIZE.min)} highlight={localHighlight}
+              onClose={() => toggleLinked(true)} onOpenBook={(id, pageId) => onOpenBook?.(id, pageId)}/>
           </div>
         )}
 

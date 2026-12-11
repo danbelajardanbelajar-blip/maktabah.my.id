@@ -5,6 +5,7 @@ import {registerRowaBrowser} from './rowa-browse.js';
 import {registerRowaMentions} from './rowa-mentions.js';
 import {registerHadithSearch} from './hadith-search.js';
 import {registerBookSearch} from './book-search.js';
+import {registerMatnSharh} from './matn-sharh.js';
 import {registerHadithBooks} from './hadith-books.js';
 import {registerCompactTransfer} from './compact-transfer.js';
 import express from 'express';
@@ -217,11 +218,12 @@ let hasTafsir = false;
 const askCache = createAiCache({ getStateDb: () => stateDb });
 let invalidateHadithIndex=()=>{};
 let invalidateBookSearch=()=>{};
+let invalidateMatnSharh=()=>{};
 let invalidateBookSeo=()=>{};
 let invalidateDirectorySeo=()=>{};
 let invalidateSitemapSeo=()=>{};
 let invalidateShortBookReview=()=>{};
-const invalidateLibraryCache=()=>{askCache.clear();invalidateAiBookPolicy(db);invalidateHadithIndex();invalidateBookSearch();invalidateBookSeo();invalidateDirectorySeo();invalidateSitemapSeo();invalidateShortBookReview();scheduleSearchPolicyScan();};
+const invalidateLibraryCache=()=>{askCache.clear();invalidateAiBookPolicy(db);invalidateHadithIndex();invalidateBookSearch();invalidateMatnSharh();invalidateBookSeo();invalidateDirectorySeo();invalidateSitemapSeo();invalidateShortBookReview();scheduleSearchPolicyScan();};
 // Search policy (search-policy.js): a background worker decides every book new, changed or decided under an older
 // policy version. Runs shortly after start, a minute after library changes, and every 6 hours as a safety net;
 // it waits while an import, deletion or compact transfer is running.
@@ -1311,29 +1313,8 @@ app.get('/api/book/:id/prev/:currentPageId', (req, res) => {
 });
 
 
-app.get('/api/matn_sharh/:bookId/:pageId', (req, res) => {
-  if (!db) return res.status(500).json({ error: 'Database not loaded. Reason: ' + (dbError || 'Not found at ' + dbPath) });
-  try {
-    const bookId = parseInt(req.params.bookId);
-    const pageId = parseInt(req.params.pageId);
-    const asMatn = db.prepare(`
-      SELECT sharh as linked_book_id, sharh_id as linked_page_id, 'sharh' as type 
-      FROM matn_sharh_pages 
-      WHERE matn = ? AND matn_id = ?
-    `).all(bookId, pageId);
-
-    const asSharh = db.prepare(`
-      SELECT matn as linked_book_id, matn_id as linked_page_id, 'matn' as type 
-      FROM matn_sharh_pages 
-      WHERE sharh = ? AND sharh_id = ?
-    `).all(bookId, pageId);
-
-    const relations = [...asMatn, ...asSharh];
-    res.json({ data: relations, error: null });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
+// Matn ↔ sharh links (reader side panel): in-memory index, all linked books, nearest link between pages.
+invalidateMatnSharh=registerMatnSharh(app,{getDb:()=>db,hasAdditional:()=>hasTambahan,isBusy:()=>Boolean(transferRuntime.importing||transferRuntime.deleting||transferRuntime.compactSession)});
 
 app.get('/api/quran/surahs', (req, res) => {
   if (!db) return res.status(500).json({ error: 'Database not loaded. Reason: ' + (dbError || 'Not found at ' + dbPath) });

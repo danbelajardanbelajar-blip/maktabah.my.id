@@ -61,7 +61,7 @@ export function scanBook(db, {bookId, words, matching, additional = false}) {
 }
 
 /**
- * Snippet of the original page text (tags removed) around the first hit, hits wrapped in ….
+ * Snippet of the original page text (tags removed) around the first hit, hits wrapped in \uE000…\uE001.
  * The client escapes the text and turns the markers into <mark>, so book HTML is never rendered from here.
  */
 export function bookExcerpt(raw, {words, matching}, width = 320) {
@@ -97,7 +97,7 @@ export function bookExcerpt(raw, {words, matching}, width = 320) {
   for (const [a, b] of merged) {
     if (b <= start || a >= end) continue;
     const from = Math.max(a, start), to = Math.min(b, end);
-    snippet += text.slice(cursor, from) + '' + text.slice(from, to) + '';
+    snippet += text.slice(cursor, from) + '\uE000' + text.slice(from, to) + '\uE001';
     cursor = to;
   }
   snippet += text.slice(cursor, end) + (end < text.length ? '…' : '');

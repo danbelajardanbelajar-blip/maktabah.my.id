@@ -1276,6 +1276,7 @@ function App() {
           highlightQuery={readingConfig.highlightQuery}
           settings={settings}
           onFontSizeChange={changeReaderFontSize}
+          onOpenBook={(bookId, pageId) => openReader({ bookId, pageId })}
           favorites={favorites}
           setFavorites={setFavorites}
           bookmarks={bookmarks}

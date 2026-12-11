@@ -63,14 +63,14 @@ test('scan finds vocalised text from an unvocalised query and words inside longe
 test('excerpt keeps original text, strips HTML and marks every hit',()=>{
   const a=bookExcerpt('9 - حَدَّثَنَا أَبُو أُمَيَّةَ، حَدَّثَنَا عُثْمَانُ',parseBookQuery('حدثنا'));
   assert.equal(a.hits,2);
-  assert.equal(a.snippet,'9 - حَدَّثَنَا أَبُو أُمَيَّةَ، حَدَّثَنَا عُثْمَانُ');
+  assert.equal(a.snippet,'9 - \uE000حَدَّثَنَا\uE001 أَبُو أُمَيَّةَ، \uE000حَدَّثَنَا\uE001 عُثْمَانُ');
   const b=bookExcerpt('<span class="x">قال: <b>والصلاة</b></span>',parseBookQuery('الصلاة'));
-  assert.equal(b.snippet,'قال: والصلاة');
+  assert.equal(b.snippet,'قال: و\uE000الصلاة\uE001');
   assert(!/[<>]/.test(b.snippet));
   const long='كلمة '.repeat(200)+'هدف '+'كلمة '.repeat(200),c=bookExcerpt(long,parseBookQuery('هدف'));
-  assert(c.snippet.startsWith('…')&&c.snippet.endsWith('…')&&c.snippet.includes('هدف'));
+  assert(c.snippet.startsWith('…')&&c.snippet.endsWith('…')&&c.snippet.includes('\uE000هدف\uE001'));
   assert(c.snippet.length<360);
-  assert.equal(bookExcerpt('إِنَّمَا الأَعْمَالُ',parseBookQuery('انما الاعمال','phrase')).snippet,'إِنَّمَا الأَعْمَالُ');
+  assert.equal(bookExcerpt('إِنَّمَا الأَعْمَالُ',parseBookQuery('انما الاعمال','phrase')).snippet,'\uE000إِنَّمَا الأَعْمَالُ\uE001');
 });
 
 test('endpoint pages results with an exact total and validates input',async t=>{
@@ -78,7 +78,7 @@ test('endpoint pages results with an exact total and validates input',async t=>{
   const first=await api.get('1/search?q='+encodeURIComponent('الصلاة'));
   assert.equal(first.status,200);
   assert.equal(first.body.total,47);assert.equal(first.body.pages,3);assert.equal(first.body.results.length,BOOK_SEARCH_PAGE_SIZE);
-  assert.deepEqual(first.body.results[0],{pageId:2,part:1,page:2,snippet:'قال: والصلاة عماد الدين & ا<',hits:1});
+  assert.deepEqual(first.body.results[0],{pageId:2,part:1,page:2,snippet:'قال: و\uE000الصلاة\uE001 عماد الدين & ا<',hits:1});
   const last=await api.get('1/search?page=3&q='+encodeURIComponent('الصلاة'));
   assert.equal(last.body.results.length,7);assert.equal(last.body.page,3);
   assert.equal((await api.get('1/search?page=4&q='+encodeURIComponent('الصلاة'))).status,400);

@@ -5980,3 +5980,46 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-11-11-57-50-3cff79.
 | 2026-12-11 11:52:52 +07:00 | `src/components/ReaderModal.tsx` | 427–457 | 411–412 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
 | 2026-12-11 11:52:52 +07:00 | `src/components/ReaderModal.tsx` | 459–459 | — | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
 | 2026-12-11 11:52:52 +07:00 | `src/lib/reader-highlight.ts` | 16–17 | 16–18 | const LETTER_VARIANTS: Record<string, string> = { | modified |
+
+## [2026-12-11 12:52:31 +07:00] — Reader: panel matn-syarah (semua kitab & bagian, navigasi sendiri, tutup, validasi data relasi)
+
+Waktu pencatatan: **2026-12-11 12:52:31 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `0c9ca63`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --test server/*.test.js 419/419 lulus (matn-sharh 7/7); oxlint 0 error; npm run build sukses; node --check index.js staged OK; data asli: 17/17 pasangan matn_sharh ditolak validasi (halaman rujukan yang ada hanya 0-35% di salah satu sisi, ID dari koleksi lain); uji UI lokal dengan validasi dimatikan khusus di salinan uji: 2 syarah dapat dipilih, navigasi sendiri + kembali ke bagian terkait, pilihan kitab bertahan saat halaman utama berganti, tutup tersimpan setelah reload, tombol header membuka lagi, Buka membuka kitab terkait lalu Back kembali, tampilan ponsel; indeks relasi 0,35-0,55 dtk sekali lalu ~5 ms per halaman (sebelumnya pindai 134 ribu baris tiap halaman)
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-11-12-52-31-ad47e5.json](docs/change-audit/2026-12-11-12-52-31-ad47e5.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| waktu penghapusan tidak direkam | `dist/assets/index-BO6YCJw1.css` | 1–2 | — | module/file | deleted |
+| 2026-12-11 12:46:56 +07:00 | `dist/assets/index-DhPCkiAP.css` | — | 1–2 | module/file | added |
+| 2026-12-11 12:46:56 +07:00 | `dist/assets/index.dev-CT5uMgLK.js` | — | 1–42 | t, n, m, v, which, y, b, C | added |
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-DRN_XA1Q.js` | 1–41 | — | module/file | deleted |
+| 2026-12-11 12:46:56 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-11 12:45:50 +07:00 | `server/book-search.js` | 64–64 | 64–64 | export function scanBook(db, {bookId, words, matching, additional = false}) { | modified |
+| 2026-12-11 12:45:50 +07:00 | `server/book-search.js` | 100–100 | 100–100 | export function bookExcerpt(raw, {words, matching}, width = 320) { | modified |
+| 2026-12-11 12:45:50 +07:00 | `server/book-search.test.js` | 66–66 | 66–66 | test('excerpt keeps original text, strips HTML and marks every hit',()=>{ | modified |
+| 2026-12-11 12:45:50 +07:00 | `server/book-search.test.js` | 68–68 | 68–68 | test('excerpt keeps original text, strips HTML and marks every hit',()=>{ | modified |
+| 2026-12-11 12:45:50 +07:00 | `server/book-search.test.js` | 71–71 | 71–71 | test('excerpt keeps original text, strips HTML and marks every hit',()=>{ | modified |
+| 2026-12-11 12:45:50 +07:00 | `server/book-search.test.js` | 73–73 | 73–73 | test('excerpt keeps original text, strips HTML and marks every hit',()=>{ | modified |
+| 2026-12-11 12:45:50 +07:00 | `server/book-search.test.js` | 81–81 | 81–81 | test('endpoint pages results with an exact total and validates input',async t=>{ | modified |
+| 2026-12-11 12:43:24 +07:00 | `server/index.js` | — | 8–8 | import {registerBookSearch} from './book-search.js'; | modified |
+| 2026-12-11 12:43:24 +07:00 | `server/index.js` | — | 221–221 | let invalidateBookSearch=()=>{}; | modified |
+| 2026-12-11 12:43:24 +07:00 | `server/index.js` | 224–224 | 226–226 | let invalidateShortBookReview=()=>{}; | modified |
+| 2026-12-11 12:43:24 +07:00 | `server/index.js` | 1314–1336 | 1316–1317 | app.get('/api/book/:id/prev/:currentPageId', (req, res) => { | modified |
+| 2026-12-11 12:49:22 +07:00 | `server/matn-sharh.js` | — | 1–143 | MAX_PAGES_PER_GROUP, MIN_VALID_RATIO, tableSources, buildLinkIndex, books, add, valid, ascending | added |
+| 2026-12-11 12:49:56 +07:00 | `server/matn-sharh.test.js` | — | 1–115 | library, db, book, serve, app, invalidate, server, s | added |
+| 2026-12-11 12:44:37 +07:00 | `src/App.tsx` | — | 1279–1279 | function App() { | modified |
+| 2026-12-11 12:45:50 +07:00 | `src/components/ReaderBookSearch.tsx` | 10–10 | 10–10 | type Request = {q: string; matching: Matching; page: number}; | modified |
+| 2026-12-11 12:45:50 +07:00 | `src/components/ReaderBookSearch.tsx` | 12–12 | 12–12 | export function snippetNodes(snippet: string): React.ReactNode[] { | modified |
+| 2026-12-11 12:44:54 +07:00 | `src/components/ReaderLinkedPanel.tsx` | — | 1–122 | PANEL_KEY, linkedPanelHidden, rememberLinkedPanel, roleLabel, useLinkedPages, controller, body, pageHtml | added |
+| 2026-12-11 12:45:20 +07:00 | `src/components/ReaderModal.tsx` | 1–1 | 1–1 | readingTextRef, openRowa, change, selection, aiActive, onAiBusy, closeAi, askPage | modified |
+| 2026-12-11 12:45:20 +07:00 | `src/components/ReaderModal.tsx` | — | 6–6 | import {ReaderBookSearch} from './ReaderBookSearch'; | modified |
+| 2026-12-11 12:45:20 +07:00 | `src/components/ReaderModal.tsx` | — | 31–32 | export interface ReaderModalProps { | modified |
+| 2026-12-11 12:45:20 +07:00 | `src/components/ReaderModal.tsx` | 32–32 | 35–35 | export interface ReaderModalProps { | modified |
+| 2026-12-11 12:45:20 +07:00 | `src/components/ReaderModal.tsx` | 81–85 | 84–88 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 12:45:20 +07:00 | `src/components/ReaderModal.tsx` | 203–203 | — | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 12:45:20 +07:00 | `src/components/ReaderModal.tsx` | 211–237 | — | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 12:45:20 +07:00 | `src/components/ReaderModal.tsx` | — | 336–340 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 12:45:20 +07:00 | `src/components/ReaderModal.tsx` | 469–470 | 449–450 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 12:45:20 +07:00 | `src/components/ReaderModal.tsx` | 472–499 | 452–453 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |

@@ -7,9 +7,9 @@ type Result = {pageId: number; part: number | string | null; page: number | stri
 type Reply = {total: number; page: number; pages: number; pageSize: number; results: Result[]};
 type Request = {q: string; matching: Matching; page: number};
 
-/** Snippet text with … hit markers rendered as React nodes: book text is never parsed as HTML. */
+/** Snippet text with \uE000…\uE001 hit markers rendered as React nodes: book text is never parsed as HTML. */
 export function snippetNodes(snippet: string): React.ReactNode[] {
-  return snippet.split(/([^]*)/).filter(Boolean).map((part, i) => part.startsWith('')
+  return snippet.split(/(\uE000[^\uE001]*\uE001)/).filter(Boolean).map((part, i) => part.startsWith('\uE000')
     ? <mark key={i} className={HIGHLIGHT_MARK_CLASS}>{part.slice(1, -1)}</mark>
     : <React.Fragment key={i}>{part}</React.Fragment>);
 }
