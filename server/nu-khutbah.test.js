@@ -4,7 +4,7 @@ import Database from 'better-sqlite3';
 import express from 'express';
 import {
   parseNuKhutbahListHtml, khutbahKind, khutbahLanguage, khutbahReferenceText, syncNuKhutbah,
-  searchNuKhutbah, loadNuKhutbahReference, themeTokens, registerNuKhutbah,
+  searchNuKhutbah, loadNuKhutbahReference, themeTokens, registerNuKhutbah, migrateNuKhutbah, ensureNuKhutbahSchema,
 } from './nu-khutbah.js';
 
 const listPage=slugs=>`<html><body>${slugs.map(([slug,title])=>`<a href="/khutbah/${slug}"><h2>${title}</h2></a>`).join('')}<a href="/khutbah/2">2</a></body></html>`;
@@ -86,10 +86,10 @@ test('sync lists every page once, stores readable bodies, and search ranks by th
   assert.deepEqual(searchNuKhutbah(db,{theme:'zakat fitrah'}),[]);
   assert.deepEqual(searchNuKhutbah(db,{theme:'dan yang di'}),[]);
 
-  const reference=loadNuKhutbahReference(db,'https://islam.nu.or.id/khutbah/khutbah-jumat-menjaga-lisan-di-media-sosial-DDD44');
+  const reference=loadNuKhutbahReference('https://islam.nu.or.id/khutbah/khutbah-jumat-menjaga-lisan-di-media-sosial-DDD44',db);
   assert.ok(reference.text.includes('menjaga lisan'));
-  assert.equal(loadNuKhutbahReference(db,'https://islam.nu.or.id/khutbah/khutbah-jumat-tanpa-isi-EEE55'),null);
-  assert.equal(loadNuKhutbahReference(db,'http://islam.nu.or.id/khutbah/x'),null);
+  assert.equal(loadNuKhutbahReference('https://islam.nu.or.id/khutbah/khutbah-jumat-tanpa-isi-EEE55',db),null);
+  assert.equal(loadNuKhutbahReference('http://islam.nu.or.id/khutbah/x',db),null);
   db.close();
 });
 
@@ -100,7 +100,7 @@ test('theme words drop particles and common affixes',()=>{
 test('the public search route validates the theme and reports an index still being prepared',async t=>{
   const db=new Database(':memory:');
   const app=express();
-  registerNuKhutbah(app,{getStateDb:()=>db,requireAdmin:(_req,res)=>res.sendStatus(401),fetchImpl:fakeNu().fetchImpl,env:{NU_KHUTBAH_SYNC:'0'}});
+  registerNuKhutbah(app,{getNuDb:()=>db,requireAdmin:(_req,res)=>res.sendStatus(401),fetchImpl:fakeNu().fetchImpl,env:{NU_KHUTBAH_SYNC:'0'}});
   const server=app.listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));
   t.after(async()=>{server.closeAllConnections();await new Promise(r=>server.close(r));db.close();});
   const base=`http://127.0.0.1:${server.address().port}`;
@@ -118,4 +118,17 @@ test('a rare theme word outranks a common one',()=>{
   add('amanah','Khutbah Jumat: Amanah dalam Pekerjaan','Amanah adalah titipan. Orang yang memegang amanah akan menjaganya dengan sungguh-sungguh.');
   assert.equal(searchNuKhutbah(db,{theme:'Menjaga amanah'})[0].title,'Khutbah Jumat: Amanah dalam Pekerjaan');
   db.close();
+});
+
+test('rows kept in the library by the first version move to their own database once',()=>{
+  const library=new Database(':memory:'),own=new Database(':memory:');
+  ensureNuKhutbahSchema(library);ensureNuKhutbahSchema(own);
+  library.prepare("INSERT INTO nu_khutbah(url,slug,title,body,fetched_at) VALUES('https://islam.nu.or.id/khutbah/a','a','Khutbah Jumat: A','Isi',CURRENT_TIMESTAMP)").run();
+  library.prepare("INSERT INTO nu_khutbah_meta VALUES('backfill_next','7')").run();
+  assert.equal(migrateNuKhutbah(own,library),1);
+  assert.equal(own.prepare('SELECT title FROM nu_khutbah').get().title,'Khutbah Jumat: A');
+  assert.equal(own.prepare("SELECT value FROM nu_khutbah_meta WHERE key='backfill_next'").get().value,'7');
+  assert.equal(library.prepare("SELECT COUNT(*) n FROM sqlite_master WHERE name LIKE 'nu_khutbah%'").get().n,0);
+  assert.equal(migrateNuKhutbah(own,library),0);
+  library.close();own.close();
 });

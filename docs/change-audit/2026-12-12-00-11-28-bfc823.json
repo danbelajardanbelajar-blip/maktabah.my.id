@@ -1,0 +1,459 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-12 00:11:28 +07:00",
+  "title": "Fix: data khutbah NU Online di file database sendiri (bukan database kitab)",
+  "baseCommit": "e7925041c579bb70f3558ab8d0ed201456fabde1",
+  "checks": "Penyebab: di server database state = database kitab; sinkron NU Online menulis ke sana sehingga cek kebijakan AI gagal 'Isi kitab berubah' (terlihat saat Naskah AI di maktab.my.id). oxlint 0; node --test 8 berkas khutbah/NU/ask-ai: 107/107 lulus; tes tidak membuat dev-data/nu-khutbah.db",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "docs/khutbah.md",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-12 00:11:21 +07:00",
+      "stagedSha256": "9e185e3f1ba57357c820b215dd603abda892dc1ffb53ddd71f0dd9a4fce7305b",
+      "diffSha256": "23ae611e923358d3a1f1ae70d1b716372be491430dbf71df410273ffb11465dd",
+      "symbols": [],
+      "hunks": [
+        {
+          "before": {
+            "line": 44,
+            "count": 1
+          },
+          "after": {
+            "line": 44,
+            "count": 1
+          },
+          "section": "Tema & Jenis → Pembukaan → Ayat & Dalil (+ referensi NU Online) → Panjang"
+        },
+        {
+          "before": {
+            "line": 48,
+            "count": 1
+          },
+          "after": {
+            "line": 48,
+            "count": 1
+          },
+          "section": "Tema & Jenis → Pembukaan → Ayat & Dalil (+ referensi NU Online) → Panjang"
+        }
+      ]
+    },
+    {
+      "file": "server/khutbah-compose.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-12 00:10:50 +07:00",
+      "stagedSha256": "5d4535d6771a4447e0b21a9a186f7ff60b7512f0707774e92eba5eadadce83b7",
+      "diffSha256": "b601ac01fd46b4e23a5a03c2285170b055c571d4388cb191f5001145587faa01",
+      "symbols": [
+        "TYPES",
+        "LANGUAGES",
+        "MINUTES",
+        "LENGTHS",
+        "NIKAH_LENGTHS",
+        "ARABIC",
+        "composeSchema",
+        "composeReviewSchema",
+        "COMPOSE_SYSTEM",
+        "REVIEW_SYSTEM",
+        "fault",
+        "invalid",
+        "composeMaterial",
+        "theme",
+        "type",
+        "language",
+        "length",
+        "verses",
+        "chosen",
+        "dalil",
+        "composePrompt",
+        "nikah",
+        "words",
+        "kind",
+        "readComposition",
+        "fields",
+        "clean",
+        "unrelated",
+        "readReview",
+        "data",
+        "registerKhutbahCompose",
+        "limits",
+        "reject",
+        "busy",
+        "db",
+        "now",
+        "limitKey",
+        "entry",
+        "controller",
+        "heartbeat",
+        "finish",
+        "remaining",
+        "assertReady",
+        "info",
+        "buildMeta",
+        "written",
+        "reviewed",
+        "verdict",
+        "message"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 23,
+            "count": 1
+          },
+          "after": {
+            "line": 23,
+            "count": 1
+          },
+          "section": "const invalid=message=>fault(message,'INVALID_REQUEST',400);"
+        },
+        {
+          "before": {
+            "line": 45,
+            "count": 1
+          },
+          "after": {
+            "line": 45,
+            "count": 1
+          },
+          "section": "export function composeMaterial(db,body,additional,stateDb=null) {"
+        },
+        {
+          "before": {
+            "line": 85,
+            "count": 1
+          },
+          "after": {
+            "line": 85,
+            "count": 1
+          },
+          "section": "export function registerKhutbahCompose(app,{getDb,getStateDb,getProviderInfo,has"
+        }
+      ]
+    },
+    {
+      "file": "server/khutbah-compose.test.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-12 00:11:07 +07:00",
+      "stagedSha256": "be5802732794f998ec05408b26ca25718b508801efa57a21aad1c9bb63354435",
+      "diffSha256": "1cb3fa8a9d8c3847a39b3b8ce121138ee3dde7aa64ba3b9e39e7fde38a097037",
+      "symbols": [
+        "AYAH",
+        "DALIL",
+        "BLOCKED",
+        "good",
+        "reply",
+        "request_",
+        "setup",
+        "dir",
+        "configPath",
+        "db",
+        "prompts",
+        "fetchImpl",
+        "body",
+        "list",
+        "app",
+        "server",
+        "send",
+        "r",
+        "anonymous",
+        "blocked",
+        "retried",
+        "refused",
+        "urls",
+        "payload",
+        "data",
+        "log",
+        "meta",
+        "url",
+        "plain"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 10,
+            "count": 1
+          },
+          "after": {
+            "line": 10,
+            "count": 1
+          },
+          "section": "import {readComposition} from './khutbah-compose.js';"
+        },
+        {
+          "before": {
+            "line": 135,
+            "count": 1
+          },
+          "after": {
+            "line": 135,
+            "count": 5
+          },
+          "section": "test('a stored NU Online khutbah is sent as ideas only and cited back',async t=>"
+        },
+        {
+          "before": {
+            "line": 141,
+            "count": 2
+          },
+          "after": {
+            "line": 145,
+            "count": 1
+          },
+          "section": "test('a stored NU Online khutbah is sent as ideas only and cited back',async t=>"
+        }
+      ]
+    },
+    {
+      "file": "server/nu-khutbah.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-12 00:10:50 +07:00",
+      "stagedSha256": "e00e18890b435b6a25730e878bdffc23a048e8e9941b3ccf7c4bd4763e5e6c33",
+      "diffSha256": "0db9df4b5f90bd09f160d9db63852e7b9e93542a826a1d377f46d41458d2af23",
+      "symbols": [
+        "fail",
+        "LIST_BASE",
+        "USER_AGENT",
+        "MAX_REFERENCE",
+        "ARABIC",
+        "parseNuKhutbahListHtml",
+        "seen",
+        "anchor",
+        "href",
+        "slug",
+        "url",
+        "inner",
+        "heading",
+        "alt",
+        "title",
+        "khutbahKind",
+        "t",
+        "khutbahLanguage",
+        "arabicShare",
+        "letters",
+        "khutbahReferenceText",
+        "list",
+        "start",
+        "end",
+        "body",
+        "kept",
+        "clean",
+        "ensureNuKhutbahSchema",
+        "nuKhutbahFile",
+        "connections",
+        "nuKhutbahDb",
+        "file",
+        "db",
+        "migrateNuKhutbah",
+        "columns",
+        "insert",
+        "rows",
+        "meta",
+        "getMeta",
+        "setMeta",
+        "wait",
+        "fetchText",
+        "res",
+        "syncNuKhutbah",
+        "readList",
+        "posts",
+        "known",
+        "count",
+        "pending",
+        "save",
+        "miss",
+        "article",
+        "kindTitle",
+        "nuKhutbahStatus",
+        "row",
+        "STOPWORDS",
+        "themeTokens",
+        "words",
+        "stem",
+        "searchNuKhutbah",
+        "tokens",
+        "where",
+        "wanted",
+        "total",
+        "inTitle",
+        "weight",
+        "df",
+        "maxWeight",
+        "scored",
+        "w",
+        "loadNuKhutbahReference",
+        "startNuKhutbahSync",
+        "run",
+        "stateDb",
+        "schedule",
+        "tick",
+        "status",
+        "registerNuKhutbah",
+        "getStateDb",
+        "moved",
+        "sync",
+        "limits",
+        "theme",
+        "ip",
+        "entry",
+        "results"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 4,
+            "count": 0
+          },
+          "after": {
+            "line": 5,
+            "count": 4
+          },
+          "section": "module/file"
+        },
+        {
+          "before": {
+            "line": 94,
+            "count": 0
+          },
+          "after": {
+            "line": 99,
+            "count": 36
+          },
+          "section": "export function ensureNuKhutbahSchema(stateDb) {"
+        },
+        {
+          "before": {
+            "line": 214,
+            "count": 1
+          },
+          "after": {
+            "line": 254,
+            "count": 1
+          },
+          "section": "export function searchNuKhutbah(stateDb,{theme,type='jumat',language='indonesia'"
+        },
+        {
+          "before": {
+            "line": 217,
+            "count": 1
+          },
+          "after": {
+            "line": 257,
+            "count": 1
+          },
+          "section": "export function loadNuKhutbahReference(stateDb,url) {"
+        },
+        {
+          "before": {
+            "line": 219,
+            "count": 2
+          },
+          "after": {
+            "line": 259,
+            "count": 1
+          },
+          "section": "export function loadNuKhutbahReference(stateDb,url) {"
+        },
+        {
+          "before": {
+            "line": 255,
+            "count": 1
+          },
+          "after": {
+            "line": 294,
+            "count": 12
+          },
+          "section": "export function startNuKhutbahSync({getStateDb,fetchImpl=fetch,env=process.env})"
+        }
+      ]
+    },
+    {
+      "file": "server/nu-khutbah.test.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-12 00:11:07 +07:00",
+      "stagedSha256": "4e97ea1bd79bf78d18a60163d8e4b8bd9cdc1bf5d9641d8aff6a32b8a8f0526f",
+      "diffSha256": "29a4c993412b5c7d7e143d272d5a0ad80f175d68767a93028ad479c8145035c1",
+      "symbols": [
+        "listPage",
+        "paragraph",
+        "article",
+        "SABAR",
+        "LISAN",
+        "fakeNu",
+        "requests",
+        "pages",
+        "fetchImpl",
+        "posts",
+        "text",
+        "db",
+        "first",
+        "again",
+        "lisan",
+        "reference",
+        "app",
+        "server",
+        "base",
+        "empty",
+        "add",
+        "library"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 7,
+            "count": 1
+          },
+          "after": {
+            "line": 7,
+            "count": 1
+          },
+          "section": "import {"
+        },
+        {
+          "before": {
+            "line": 89,
+            "count": 1
+          },
+          "after": {
+            "line": 89,
+            "count": 1
+          },
+          "section": "test('sync lists every page once, stores readable bodies, and search ranks by th"
+        },
+        {
+          "before": {
+            "line": 91,
+            "count": 2
+          },
+          "after": {
+            "line": 91,
+            "count": 2
+          },
+          "section": "test('sync lists every page once, stores readable bodies, and search ranks by th"
+        },
+        {
+          "before": {
+            "line": 103,
+            "count": 1
+          },
+          "after": {
+            "line": 103,
+            "count": 1
+          },
+          "section": "test('the public search route validates the theme and reports an index still bei"
+        },
+        {
+          "before": {
+            "line": 121,
+            "count": 0
+          },
+          "after": {
+            "line": 122,
+            "count": 13
+          },
+          "section": "test('a rare theme word outranks a common one',()=>{"
+        }
+      ]
+    }
+  ]
+}

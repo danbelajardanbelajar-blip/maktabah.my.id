@@ -7,7 +7,7 @@ import Database from 'better-sqlite3';
 import express from 'express';
 import {registerAskAi} from './ask-ai.js';
 import {readComposition} from './khutbah-compose.js';
-import {ensureNuKhutbahSchema} from './nu-khutbah.js';
+import {nuKhutbahDb} from './nu-khutbah.js';
 
 const AYAH='يا أيها الذين آمنوا اتقوا الله حق تقاته';
 const DALIL='أد الأمانة إلى من ائتمنك ولا تخن من خانك.';
@@ -132,14 +132,17 @@ test('claudeApiKey routes khutbah compose to Anthropic Messages API',async t=>{
   assert.equal(meta.first,good.first);assert.equal(meta.ayah.translation,good.ayahTranslation);
 });
 test('a stored NU Online khutbah is sent as ideas only and cited back',async t=>{
-  const {send,prompts,db}=await setup(t);
+  const {send,prompts}=await setup(t);
+  // NU Online khutbah live in their own database file, never in the library.
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'maktabah-nu-'));
+  process.env.NU_KHUTBAH_DB_PATH=path.join(dir,'nu-khutbah.db');
+  t.after(()=>{delete process.env.NU_KHUTBAH_DB_PATH;});
   const url='https://islam.nu.or.id/khutbah/khutbah-jumat-menjaga-amanah-abc12';
   // Not stored yet, or not an NU Online address: refused before any model call.
   for(const reference of [{url},{url:'https://example.com/khutbah/x'}])
     assert.equal((await send({...request_(),reference})).status,400);
   assert.equal(prompts.length,0);
-  ensureNuKhutbahSchema(db);
-  db.prepare('INSERT INTO nu_khutbah(url,slug,title,body,fetched_at) VALUES(?,?,?,?,CURRENT_TIMESTAMP)').run(url,'x','Khutbah Jumat: Menjaga Amanah','Amanah adalah titipan yang harus dijaga dalam keluarga dan pekerjaan.');
+  nuKhutbahDb().prepare('INSERT INTO nu_khutbah(url,slug,title,body,fetched_at) VALUES(?,?,?,?,CURRENT_TIMESTAMP)').run(url,'x','Khutbah Jumat: Menjaga Amanah','Amanah adalah titipan yang harus dijaga dalam keluarga dan pekerjaan.');
   const {status,data}=await send({...request_(),reference:{url}});
   assert.equal(status,200);assert.equal(data.status,'success',data.message);
   assert.deepEqual(data.reference,{url,title:'Khutbah Jumat: Menjaga Amanah'});

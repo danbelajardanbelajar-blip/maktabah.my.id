@@ -20,7 +20,7 @@ const fault=(message,code,status)=>Object.assign(new Error(message),{code,status
 const invalid=message=>fault(message,'INVALID_REQUEST',400);
 
 /** Everything the model sees is reloaded from the databases; the browser only points at it. */
-export function composeMaterial(db,body,additional,stateDb=null) {
+export function composeMaterial(db,body,additional) {
   const theme=typeof body?.theme==='string'?body.theme.trim():'';
   if(theme.length<3||theme.length>150)throw invalid('Isi tema sepanjang 3–150 karakter.');
   const type=body.type??'jumat';
@@ -42,7 +42,7 @@ export function composeMaterial(db,body,additional,stateDb=null) {
   });
   let reference=null;
   if(body.reference!=null) {
-    reference=loadNuKhutbahReference(stateDb,body.reference?.url);
+    reference=loadNuKhutbahReference(body.reference?.url);
     if(!reference)throw invalid('Referensi khutbah NU Online tidak ditemukan. Pilih kembali dari daftar referensi.');
   }
   return {type,theme,language,length,minutes:body.minutes,ayah:{surah,from,to,text:verses.map(verse=>verse.text).join(' ')},dalil,reference};
@@ -82,7 +82,7 @@ export function registerKhutbahCompose(app,{getDb,getStateDb,getProviderInfo,has
     const db=getDb(),additional=hasAdditional();
     if(!db)return reject(503,'DATABASE_UNAVAILABLE','Database kitab belum tersedia.');
     let material;
-    try{material=composeMaterial(db,req.body,additional,getStateDb?.());}
+    try{material=composeMaterial(db,req.body,additional);}
     catch(error){return reject(error.status||503,error.code||'SOURCE_ERROR',error.status?error.message:'Ayat atau dalil belum dapat dimuat. Silakan coba lagi.');}
     const now=Date.now();
     const limitKey=req.authUserId?`user:${req.authUserId}`:`ip:${req.ip||'anon'}`;

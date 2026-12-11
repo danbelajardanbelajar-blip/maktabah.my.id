@@ -41,11 +41,11 @@ Tema & Jenis → Pembukaan → Ayat & Dalil (+ referensi NU Online) → Panjang 
 
 ## Referensi khutbah NU Online
 
-- Sumber: daftar `https://islam.nu.or.id/khutbah` (`server/nu-khutbah.js`, didaftarkan dari `registerNuOnline`). NU Online tidak punya pencarian sisi server, jadi judul dan isi khutbah pertama disalin bertahap ke tabel `nu_khutbah` di database state.
+- Sumber: daftar `https://islam.nu.or.id/khutbah` (`server/nu-khutbah.js`, didaftarkan dari `registerNuOnline`). NU Online tidak punya pencarian sisi server, jadi judul dan isi khutbah pertama disalin bertahap ke tabel `nu_khutbah` di file database tersendiri `dev-data/nu-khutbah.db` (atau `NU_KHUTBAH_DB_PATH`). **Bukan** di database state: di server database state adalah database kitab, dan setiap tulisan di sana membuat pemeriksaan kebijakan rujukan AI gagal dengan "Isi kitab berubah". Versi awal yang sempat menyimpan di database state dipindahkan otomatis sekali saat start, lalu tabel lamanya dihapus.
 - Sinkron otomatis di proses web: mulai 90 detik setelah start, tiap 5 menit selama masih ada halaman/isi yang belum diambil (3 halaman daftar + 25 artikel per putaran, jeda 1,5 detik), lalu tiap 6 jam untuk khutbah baru. Matikan dengan `NU_KHUTBAH_SYNC=0`. Status admin: `GET /api/admin/nu-khutbah/status`; jalankan satu putaran: `POST /api/admin/nu-khutbah/sync`.
 - Isi yang disimpan hanya prosa khutbah pertama: paragraf berhuruf Arab, catatan cetak redaksi, khutbah kedua, dan kredit penulis dibuang.
 - Pencarian: `GET /api/khutbah/nu-online?theme=&type=&language=` mencocokkan kata tema (imbuhan sederhana dibuang) dengan judul dan isi; kata yang jarang diberi bobot lebih besar (mis. "amanah" di atas "menjaga"), lalu jenis dan bahasa yang sama diutamakan. Halaman hanya menampilkan judul, tanggal, cuplikan pendek, dan tautan ke NU Online. Batas 30 pencarian per menit per IP.
-- Penyusunan AI: pengguna boleh memilih satu khutbah sebagai referensi. Server memuat isinya dari `nu_khutbah` (URL harus resmi nu.or.id dan sudah tersimpan) dan mengirimnya sebagai bahan gagasan. AI diminta tidak menyalin kalimat dan tidak memakai ayat/hadis/kisah/pendapat ulama dari referensi; pemeriksa kedua menolak naskah yang melanggar. Naskah memuat bagian **Rujukan** berisi judul dan tautan NU Online.
+- Penyusunan AI: pengguna boleh memilih satu khutbah sebagai referensi. Server (proses AI) membaca isinya dari `dev-data/nu-khutbah.db` secara read-only (URL harus resmi nu.or.id dan sudah tersimpan) dan mengirimnya sebagai bahan gagasan. AI diminta tidak menyalin kalimat dan tidak memakai ayat/hadis/kisah/pendapat ulama dari referensi; pemeriksa kedua menolak naskah yang melanggar. Naskah memuat bagian **Rujukan** berisi judul dan tautan NU Online.
 
 ### Ayat dan hadis dari referensi NU Online
 

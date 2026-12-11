@@ -6225,3 +6225,33 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-00-08-06-e60376.
 | 2026-12-12 00:01:15 +07:00 | `src/lib/khutbah.ts` | — | 47–48 | export interface KhutbahDraft { | modified |
 | 2026-12-12 00:01:15 +07:00 | `src/lib/khutbah.ts` | — | 449–466 | export function composeRequest(draft: KhutbahDraft) { | modified |
 | 2026-12-12 00:01:15 +07:00 | `src/lib/khutbah.ts` | — | 527–527 | export function sanitizeKhutbahDraft(saved: unknown): KhutbahDraft { | modified |
+
+## [2026-12-12 00:11:28 +07:00] — Fix: data khutbah NU Online di file database sendiri (bukan database kitab)
+
+Waktu pencatatan: **2026-12-12 00:11:28 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `e792504`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: Penyebab: di server database state = database kitab; sinkron NU Online menulis ke sana sehingga cek kebijakan AI gagal 'Isi kitab berubah' (terlihat saat Naskah AI di maktab.my.id). oxlint 0; node --test 8 berkas khutbah/NU/ask-ai: 107/107 lulus; tes tidak membuat dev-data/nu-khutbah.db
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-00-11-28-bfc823.json](docs/change-audit/2026-12-12-00-11-28-bfc823.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-12 00:11:21 +07:00 | `docs/khutbah.md` | 44–44 | 44–44 | Tema & Jenis → Pembukaan → Ayat & Dalil (+ referensi NU Online) → Panjang | modified |
+| 2026-12-12 00:11:21 +07:00 | `docs/khutbah.md` | 48–48 | 48–48 | Tema & Jenis → Pembukaan → Ayat & Dalil (+ referensi NU Online) → Panjang | modified |
+| 2026-12-12 00:10:50 +07:00 | `server/khutbah-compose.js` | 23–23 | 23–23 | const invalid=message=>fault(message,'INVALID_REQUEST',400); | modified |
+| 2026-12-12 00:10:50 +07:00 | `server/khutbah-compose.js` | 45–45 | 45–45 | export function composeMaterial(db,body,additional,stateDb=null) { | modified |
+| 2026-12-12 00:10:50 +07:00 | `server/khutbah-compose.js` | 85–85 | 85–85 | export function registerKhutbahCompose(app,{getDb,getStateDb,getProviderInfo,has | modified |
+| 2026-12-12 00:11:07 +07:00 | `server/khutbah-compose.test.js` | 10–10 | 10–10 | import {readComposition} from './khutbah-compose.js'; | modified |
+| 2026-12-12 00:11:07 +07:00 | `server/khutbah-compose.test.js` | 135–135 | 135–139 | test('a stored NU Online khutbah is sent as ideas only and cited back',async t=> | modified |
+| 2026-12-12 00:11:07 +07:00 | `server/khutbah-compose.test.js` | 141–142 | 145–145 | test('a stored NU Online khutbah is sent as ideas only and cited back',async t=> | modified |
+| 2026-12-12 00:10:50 +07:00 | `server/nu-khutbah.js` | — | 5–8 | fail, LIST_BASE, USER_AGENT, MAX_REFERENCE, ARABIC, parseNuKhutbahListHtml, seen, anchor | modified |
+| 2026-12-12 00:10:50 +07:00 | `server/nu-khutbah.js` | — | 99–134 | export function ensureNuKhutbahSchema(stateDb) { | modified |
+| 2026-12-12 00:10:50 +07:00 | `server/nu-khutbah.js` | 214–214 | 254–254 | export function searchNuKhutbah(stateDb,{theme,type='jumat',language='indonesia' | modified |
+| 2026-12-12 00:10:50 +07:00 | `server/nu-khutbah.js` | 217–217 | 257–257 | export function loadNuKhutbahReference(stateDb,url) { | modified |
+| 2026-12-12 00:10:50 +07:00 | `server/nu-khutbah.js` | 219–220 | 259–259 | export function loadNuKhutbahReference(stateDb,url) { | modified |
+| 2026-12-12 00:10:50 +07:00 | `server/nu-khutbah.js` | 255–255 | 294–305 | export function startNuKhutbahSync({getStateDb,fetchImpl=fetch,env=process.env}) | modified |
+| 2026-12-12 00:11:07 +07:00 | `server/nu-khutbah.test.js` | 7–7 | 7–7 | import { | modified |
+| 2026-12-12 00:11:07 +07:00 | `server/nu-khutbah.test.js` | 89–89 | 89–89 | test('sync lists every page once, stores readable bodies, and search ranks by th | modified |
+| 2026-12-12 00:11:07 +07:00 | `server/nu-khutbah.test.js` | 91–92 | 91–92 | test('sync lists every page once, stores readable bodies, and search ranks by th | modified |
+| 2026-12-12 00:11:07 +07:00 | `server/nu-khutbah.test.js` | 103–103 | 103–103 | test('the public search route validates the theme and reports an index still bei | modified |
+| 2026-12-12 00:11:07 +07:00 | `server/nu-khutbah.test.js` | — | 122–134 | test('a rare theme word outranks a common one',()=>{ | modified |

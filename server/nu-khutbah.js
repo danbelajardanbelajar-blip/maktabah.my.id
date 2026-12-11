@@ -2,6 +2,10 @@
 // NU Online tidak menyediakan pencarian sisi server, jadi daftar dan isi khutbah disalin bertahap
 // ke database state. Isi hanya dipakai sebagai bahan gagasan AI dan cuplikan pendek; pembaca diarahkan
 // ke tautan aslinya. Ayat dan hadis tetap hanya dari database (lihat khutbah-compose.js).
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import Database from 'better-sqlite3';
 import {parseNuOnlineArticleHtml,validateNuOnlineUrl,decodeHtmlEntities} from './nu-online.js';
 
 const fail=(message,status=400)=>Object.assign(new Error(message),{status});
@@ -90,6 +94,42 @@ export function ensureNuKhutbahSchema(stateDb) {
     CREATE INDEX IF NOT EXISTS nu_khutbah_pending ON nu_khutbah(fetched_at, fetch_failures);
     CREATE TABLE IF NOT EXISTS nu_khutbah_meta (key TEXT PRIMARY KEY, value TEXT);
   `);
+}
+
+/**
+ * Its own SQLite file: on the server the state database is the library itself, and every write there
+ * makes the AI source-policy check report "isi kitab berubah" for Tanya AI and Buat Khutbah.
+ */
+export const nuKhutbahFile=(env=process.env)=>env.NU_KHUTBAH_DB_PATH||path.join(path.dirname(fileURLToPath(import.meta.url)),'..','dev-data','nu-khutbah.db');
+const connections=new Map();
+export function nuKhutbahDb({readonly=false,env=process.env}={}) {
+  const file=nuKhutbahFile(env),key=`${readonly}:${file}`;
+  if(connections.has(key))return connections.get(key);
+  if(readonly&&!fs.existsSync(file))return null;
+  fs.mkdirSync(path.dirname(file),{recursive:true});
+  const db=new Database(file,{readonly,fileMustExist:readonly,timeout:2000});
+  if(!readonly){db.pragma('journal_mode = WAL');ensureNuKhutbahSchema(db);}
+  connections.set(key,db);
+  return db;
+}
+
+/** Moves rows an earlier version kept in the state database, then removes its tables there. */
+export function migrateNuKhutbah(nuDb,stateDb) {
+  if(!stateDb||stateDb===nuDb)return 0;
+  if(!stateDb.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='nu_khutbah'").get())return 0;
+  let moved=0;
+  if(nuDb.prepare('SELECT COUNT(*) n FROM nu_khutbah').get().n===0) {
+    const columns='url,slug,title,kind,language,author,published_at,excerpt,body,fetch_failures,listed_at,fetched_at';
+    const insert=nuDb.prepare(`INSERT OR IGNORE INTO nu_khutbah(${columns}) VALUES(${columns.split(',').map(()=>'?').join(',')})`);
+    const rows=stateDb.prepare(`SELECT ${columns} FROM nu_khutbah`).raw().all();
+    const meta=stateDb.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='nu_khutbah_meta'").get()?stateDb.prepare('SELECT key,value FROM nu_khutbah_meta').all():[];
+    nuDb.transaction(()=>{
+      for(const row of rows)moved+=insert.run(...row).changes;
+      for(const {key,value} of meta)setMeta(nuDb,key,value);
+    })();
+  }
+  stateDb.exec('DROP TABLE IF EXISTS nu_khutbah; DROP TABLE IF EXISTS nu_khutbah_meta;');
+  return moved;
 }
 
 const getMeta=(stateDb,key)=>stateDb.prepare('SELECT value FROM nu_khutbah_meta WHERE key=?').get(key)?.value??null;
@@ -211,13 +251,12 @@ export function searchNuKhutbah(stateDb,{theme,type='jumat',language='indonesia'
 }
 
 /** The stored reference for compose; null when it was never fetched. Only official NU Online URLs. */
-export function loadNuKhutbahReference(stateDb,url) {
+export function loadNuKhutbahReference(url,db=nuKhutbahDb({readonly:true})) {
   let safe;
   try{safe=validateNuOnlineUrl(url);}catch{return null;}
-  if(!stateDb)return null;
+  if(!db)return null;
   try {
-    ensureNuKhutbahSchema(stateDb);
-    const row=stateDb.prepare('SELECT url,title,body FROM nu_khutbah WHERE url=? AND body IS NOT NULL').get(safe);
+    const row=db.prepare('SELECT url,title,body FROM nu_khutbah WHERE url=? AND body IS NOT NULL').get(safe);
     return row?{url:row.url,title:row.title,text:row.body}:null;
   } catch {return null;}
 }
@@ -252,7 +291,18 @@ export function startNuKhutbahSync({getStateDb,fetchImpl=fetch,env=process.env})
   return {stop(){stopped=true;clearTimeout(timer);},run};
 }
 
-export function registerNuKhutbah(app,{getStateDb,requireAdmin,fetchImpl=fetch,env=process.env}) {
+export function registerNuKhutbah(app,{getStateDb:getLegacyDb,requireAdmin,fetchImpl=fetch,env=process.env,getNuDb}) {
+  // Opened on first use, so registering the routes (e.g. in tests) creates no file.
+  let migrated=false;
+  const getStateDb=getNuDb??(()=>{
+    const db=nuKhutbahDb({env});
+    if(!migrated){
+      migrated=true;
+      try{const moved=migrateNuKhutbah(db,getLegacyDb?.());if(moved)console.info(`[NU khutbah] ${moved} khutbah dipindah ke ${nuKhutbahFile(env)}`);}
+      catch(error){console.warn('[NU khutbah] migration failed:',error.message);}
+    }
+    return db;
+  });
   const sync=startNuKhutbahSync({getStateDb,fetchImpl,env});
   const limits=new Map();
   app.get('/api/khutbah/nu-online',(req,res)=>{
