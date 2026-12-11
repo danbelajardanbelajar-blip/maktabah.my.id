@@ -179,3 +179,21 @@ test('verse and hadith come from the NU Online reference only when none was chos
   const onlyHadith=fillFromReference({...own,dalil:[]},reference.url,{ayah,dalil:[hadith]});
   assert.deepEqual([onlyHadith.ayah.surah,onlyHadith.translation,onlyHadith.dalil.length],[2,'Terjemah sendiri',1]);
 });
+test('a script written before the dalil changed is outdated, and dalil left unexplained are listed and removable',async()=>{
+  const {scriptOutdated,undiscussedDalil,removeDalil,requestRecompose,composeKey}=await import('../src/lib/khutbah.ts');
+  const dalil=n=>({bkid:n,pageId:n,title:`Kitab ${n}`,juz:1,page:n,text:`نص ${n}`});
+  const base={...emptyKhutbah(),theme:'Muharram',ayah:{surah:2,from:197,surahName:'Al-Baqarah',verses:[{no:197,text:'آية'}]},
+    first:'Pembuka.\n\n[[AYAT]]\n\nPenjelasan ayat.\n\n[[DALIL:1]]\n\nPenjelasan dalil satu.',dalil:[dalil(1)]};
+  const composed={...base,composedKey:composeKey(base)};
+  assert.equal(scriptOutdated(composed),false);
+  assert.deepEqual(undiscussedDalil(composed),[]);
+  const added={...composed,dalil:[dalil(1),dalil(2),dalil(3)]};
+  assert.equal(scriptOutdated(added),true,'dalil chosen after composing');
+  assert.deepEqual(undiscussedDalil(added),[2,3]);
+  const cleaned=removeDalil(added,[2,3]);
+  assert.deepEqual(cleaned.dalil.map(d=>d.bkid),[1]);
+  assert.equal(cleaned.first,base.first);
+  assert.equal(scriptOutdated(requestRecompose(composed)),true);
+  assert.equal(scriptOutdated({...base,first:''}),true,'no script yet');
+  assert.equal(scriptOutdated(base),false,'a script written by hand before this step existed is kept');
+});

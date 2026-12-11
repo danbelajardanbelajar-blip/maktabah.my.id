@@ -23,6 +23,7 @@ Tema & Jenis → Pembukaan → Ayat & Dalil (+ referensi NU Online) → Panjang 
 
 - Tidak ada lagi kotak isi manual. Menekan **Susun dengan AI** membuka langkah Naskah AI yang langsung meminta penyusunan.
 - Draf menyimpan `composedKey` (isi permintaan penyusunan). Bila ayat, dalil, referensi, jenis, bahasa, atau panjang berubah, membuka langkah Naskah AI akan menyusun ulang secara otomatis. Bila gagal, AI tidak dicoba otomatis lagi sampai pengguna menekan **Coba lagi** (menjaga batas 4 penyusunan per 10 menit).
+- Pratinjau tidak pernah menampilkan naskah yang lebih lama dari ayat/dalil terpilih: membuka Pratinjau saat `scriptOutdated` benar diarahkan ke Naskah AI, yang menyusun ulang. Dalil yang tidak dijelaskan uraian (`undiscussedDalil`, mis. dinilai AI tidak berkaitan) diberi peringatan di Pratinjau dengan tombol **Susun ulang dengan AI** dan **Hapus dalil ini**; tanpa tindakan, dalil itu tetap tercantum di akhir khutbah pertama.
 - Naskah dipecah per bagian (`khutbahSegments`): pembuka, ayat & penjelasan, tiap dalil & penjelasannya, dan penutup. Kalimat pengantar yang berakhir titik dua ikut bagian dalil sesudahnya. **Hapus bagian** (`removeDalilSegment`) membuang dalil beserta penjelasannya, menomori ulang penanda `[[DALIL:n]]`, dan tidak memicu penyusunan ulang.
 
 ## Pencarian dalil

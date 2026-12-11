@@ -6325,3 +6325,27 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-00-41-07-3013cf.
 | 2026-12-12 00:40:53 +07:00 | `server/nu-khutbah-dalil.js` | 281–281 | 290–290 | export function registerNuKhutbahDalil(app,{getDb,hasAdditional,fetchImpl=fetch, | modified |
 | 2026-12-12 00:40:53 +07:00 | `server/nu-khutbah-dalil.js` | 285–285 | 294–294 | export function registerNuKhutbahDalil(app,{getDb,hasAdditional,fetchImpl=fetch, | modified |
 | 2026-12-12 00:40:53 +07:00 | `server/nu-khutbah-dalil.js` | 288–289 | 297–298 | export function registerNuKhutbahDalil(app,{getDb,hasAdditional,fetchImpl=fetch, | modified |
+
+## [2026-12-12 00:47:45 +07:00] — Buat Khutbah: Pratinjau tidak memakai naskah usang; peringatan dalil tanpa penjelasan
+
+Waktu pencatatan: **2026-12-12 00:47:45 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `eecedcf`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: Kasus: dua hadis Shahih Muslim dipilih setelah naskah disusun lalu langsung ke Pratinjau, sehingga tampil di akhir uraian tanpa terjemahan/penjelasan. oxlint 0; tsc lolos; node --test khutbah + compose + nu-khutbah-dalil 32/32; build sukses
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-00-47-45-82870d.json](docs/change-audit/2026-12-12-00-47-45-82870d.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| waktu penghapusan tidak direkam | `dist/assets/index-Chv3fvAd.css` | 1–2 | — | module/file | deleted |
+| 2026-12-12 00:47:36 +07:00 | `dist/assets/index-YqEXl0i6.css` | — | 1–2 | module/file | added |
+| 2026-12-12 00:47:36 +07:00 | `dist/assets/index.dev-DM2ksd6X.js` | — | 1–44 | t, n, m, v, which, y, b, C | added |
+| 2026-12-12 00:47:36 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-12 00:47:37 +07:00 | `docs/khutbah.md` | — | 26–26 | Tema & Jenis → Pembukaan → Ayat & Dalil (+ referensi NU Online) → Panjang | modified |
+| 2026-12-12 00:47:11 +07:00 | `server/khutbah.test.js` | — | 182–199 | test('verse and hadith come from the NU Online reference only when none was chos | modified |
+| 2026-12-12 00:46:47 +07:00 | `src/components/Khutbah.tsx` | 11–11 | 11–11 | import { | modified |
+| 2026-12-12 00:46:47 +07:00 | `src/components/Khutbah.tsx` | — | 105–106 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-12 00:46:47 +07:00 | `src/components/Khutbah.tsx` | — | 288–288 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-12 00:46:47 +07:00 | `src/components/Khutbah.tsx` | — | 443–449 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-12 00:46:47 +07:00 | `src/components/KhutbahCompose.tsx` | 4–4 | 4–4 | import { userAuthHeaders } from '../lib/user-auth'; | modified |
+| 2026-12-12 00:46:47 +07:00 | `src/components/KhutbahCompose.tsx` | 114–114 | 114–114 | export default function KhutbahCompose({ draft, onResult, onDraftChange, goBack | modified |
+| 2026-12-12 00:46:47 +07:00 | `src/lib/khutbah.ts` | — | 476–496 | export const composeKey = (draft: KhutbahDraft) => { | modified |

@@ -8,7 +8,7 @@ import KhutbahCompose from './KhutbahCompose';
 import KhutbahNuReference from './KhutbahNuReference';
 import KhutbahOutput from './KhutbahOutput';
 import {
-  FIRST_OPENINGS, SECOND_OPENINGS, KHUTBAH_LANGUAGES, KHUTBAH_LENGTHS, KHUTBAH_MINUTES, KHUTBAH_TYPES, NIKAH_VERSES, applyComposition, buildKhutbah, composeKey, deleteLocalKhutbahRecord, emptyKhutbah,
+  FIRST_OPENINGS, SECOND_OPENINGS, KHUTBAH_LANGUAGES, KHUTBAH_LENGTHS, KHUTBAH_MINUTES, KHUTBAH_TYPES, NIKAH_VERSES, applyComposition, buildKhutbah, composeKey, dalilLabel, removeDalil, requestRecompose, scriptOutdated, undiscussedDalil, deleteLocalKhutbahRecord, emptyKhutbah,
   khutbahName, khutbahRecordTitle, khutbahText, loadKhutbah, loadLocalKhutbahRecords, missingParts, pickVerses, saveKhutbah,
   saveLocalKhutbahRecords, sanitizeKhutbahDraft, upsertLocalKhutbahRecord,
   type KhutbahComposition, type KhutbahDraft, type KhutbahLanguage, type KhutbahLength, type KhutbahType, type LocalKhutbahRecord,
@@ -102,6 +102,8 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
       document.getElementById('khutbah-theme')?.focus();
       return;
     }
+    // The preview never shows a script written before the verse or dalil changed: Naskah AI composes it again.
+    if (next === STEPS.length - 1 && scriptOutdated(draft)) next = STEPS.length - 2;
     setStep(Math.max(0, Math.min(STEPS.length - 1, next)));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -283,6 +285,7 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
   }
 
   const missing = missingParts(draft);
+  const undiscussed = undiscussedDalil(draft);
 
   return (
     <section aria-labelledby="khutbah-heading" className="max-w-4xl mx-auto space-y-4 text-[var(--app-text)]">
@@ -437,6 +440,13 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
           <KhutbahOutput draft={draft} />
           {copyStatus === 'failed' && <p role="alert" className="text-sm text-red-600">Browser menolak menyalin. Blok teks pratinjau lalu salin secara manual.</p>}
           {missing.length > 0 && <p className="rounded-lg bg-amber-100 text-amber-900 px-3 py-2 text-sm">Belum lengkap: {missing.join(', ')}.</p>}
+          {undiscussed.length > 0 && <div role="alert" className="space-y-2 rounded-lg bg-amber-100 text-amber-900 px-3 py-2 text-sm">
+            <p>Dalil berikut belum dijelaskan dalam uraian, sehingga hanya tercantum di akhir khutbah pertama: <span dir="ltr">{undiscussed.map(n => dalilLabel(draft.dalil[n - 1])).join('; ')}</span>. Ini terjadi bila dalil dipilih setelah naskah disusun, atau AI menilainya tidak berkaitan dengan tema.</p>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => { setDraft(current => requestRecompose(current)); goStep(STEPS.length - 2); }} className="rounded-lg bg-[var(--app-primary)] text-white px-3 py-1.5 font-semibold">Susun ulang dengan AI</button>
+              <button type="button" onClick={() => { if (window.confirm('Hapus dalil yang belum dijelaskan dari naskah?')) setDraft(current => removeDalil(current, undiscussedDalil(current))); }} className="rounded-lg border border-amber-700/40 px-3 py-1.5 font-semibold">Hapus dalil ini</button>
+            </div>
+          </div>}
           <article className="space-y-6">
             {draft.theme.trim() && <h3 className="text-center text-xl font-bold">{draft.theme.trim()}</h3>}
             {buildKhutbah(draft).map(section => <section key={section.title} className="space-y-3">

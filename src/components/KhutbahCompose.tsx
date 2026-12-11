@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Loader2, RefreshCw, Trash2 } from 'lucide-react';
 import { userAuthHeaders } from '../lib/user-auth';
-import { composeKey, composeRequest, dalilLabel, filledMark, fillFromReference, khutbahSegments, referenceToFill, removeDalilSegment, wordEstimate, type KhutbahComposition, type KhutbahDraft, type KhutbahReference } from '../lib/khutbah';
+import { composeKey, composeRequest, dalilLabel, filledMark, fillFromReference, khutbahSegments, referenceToFill, removeDalilSegment, scriptOutdated, wordEstimate, type KhutbahComposition, type KhutbahDraft, type KhutbahReference } from '../lib/khutbah';
 
 const arabic = { fontFamily: 'var(--arabic-font)' };
 const SEGMENT_TITLES = { intro: 'Pembuka uraian', ayah: 'Ayat Al-Qur’an & penjelasan', closing: 'Penutup uraian' } as const;
@@ -111,7 +111,7 @@ export default function KhutbahCompose({ draft, onResult, onDraftChange, goBack 
   }, [draft, onResult]);
 
   // Text written before this step existed (no composedKey) is kept until the khatib asks for a new one.
-  const stale = Boolean(key) && (draft.composedKey ? draft.composedKey !== key : !draft.first.trim());
+  const stale = scriptOutdated(draft);
   useEffect(() => {
     if (stale && !loading && !filling && !fillTarget && attempted.current !== key) void compose();
   }, [stale, loading, filling, fillTarget, key, compose]);

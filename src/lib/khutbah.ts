@@ -473,6 +473,27 @@ export const composeKey = (draft: KhutbahDraft) => {
   return request ? JSON.stringify(request) : '';
 };
 
+/** True when verse, dalil, reference or length changed after the AI script was written (or none exists yet). */
+export function scriptOutdated(draft: KhutbahDraft) {
+  const key = composeKey(draft);
+  return Boolean(key) && (draft.composedKey ? draft.composedKey !== key : !draft.first.trim());
+}
+
+/** Dalil (1-based) the explanation never places: they would follow the text with no explanation. */
+export function undiscussedDalil(draft: KhutbahDraft): number[] {
+  if (!draft.first.trim()) return [];
+  const placed = new Set([...draft.first.matchAll(/\[\[DALIL:(\d+)\]\]/g)].map(match => Number(match[1])));
+  return draft.dalil.flatMap((_, i) => placed.has(i + 1) ? [] : [i + 1]);
+}
+
+/** Drops the given dalil (1-based) from the draft, renumbering the markers of the rest. */
+export function removeDalil(draft: KhutbahDraft, numbers: number[]): KhutbahDraft {
+  return [...numbers].sort((a, b) => b - a).reduce((current, n) => removeDalilSegment(current, n), draft);
+}
+
+/** Asks the Naskah AI step to write a new script even though nothing changed. */
+export const requestRecompose = (draft: KhutbahDraft): KhutbahDraft => ({ ...draft, composedKey: 'susun-ulang' });
+
 /** Puts the result into the draft as it is now: the user may have changed verse or dalil while waiting. */
 export function applyComposition(current: KhutbahDraft, sent: KhutbahDraft, result: KhutbahComposition): KhutbahDraft {
   const sameAyah = JSON.stringify(current.ayah) === JSON.stringify(sent.ayah);
