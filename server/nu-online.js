@@ -1,5 +1,6 @@
 import { createManualBook, createManualPage } from './manual-book.js';
 import { registerNuKhutbah } from './nu-khutbah.js';
+import { registerNuKhutbahDalil } from './nu-khutbah-dalil.js';
 
 const fail = (message, status = 400) => Object.assign(new Error(message), { status });
 
@@ -479,6 +480,7 @@ export function syncNuOnlineImportedStatus(db, stateDb) {
 export function registerNuOnline(app, { getDb, getStateDb, requireAdmin, hasAdditional, invalidateCache, onBookCreated, fetchImpl = fetch }) {
   // Khutbah NU Online for Buat Khutbah share the same source rules and state database.
   registerNuKhutbah(app, { getStateDb, requireAdmin, fetchImpl });
+  registerNuKhutbahDalil(app, { getDb, hasAdditional, fetchImpl });
   app.get('/api/admin/nu-online/posts', requireAdmin, (req, res) => {
     const stateDb = getStateDb();
     if (!stateDb) return res.status(503).json({ error: 'Database state belum tersedia.' });

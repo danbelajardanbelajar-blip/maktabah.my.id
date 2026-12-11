@@ -411,8 +411,10 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
               </select>
             </label>
           </div>
-          {!draft.ayah && <p className="text-sm text-amber-700">Ayat Al-Qur’an belum dipilih; pilih dulu di langkah Ayat &amp; Dalil agar AI dapat menyusun naskah.</p>}
-          {draft.ayah && !draft.dalil.length && <p className="text-sm opacity-70">Belum ada dalil terpilih; naskah hanya akan bersandar pada ayat.</p>}
+          {(!draft.ayah || !draft.dalil.length) && <p className="text-sm opacity-70">{draft.reference
+            ? `${!draft.ayah ? 'Ayat' : 'Hadis'}${!draft.ayah && !draft.dalil.length ? ' dan hadis' : ''} yang belum dipilih akan diambil dari khutbah NU Online “${draft.reference.title}” (teks Arab dimuat dari database).`
+            : !draft.ayah ? 'Ayat belum dipilih: ayat dan hadis akan diambil dari khutbah NU Online yang paling cocok dengan tema (teks Arab dimuat dari database).'
+            : 'Belum ada dalil terpilih; naskah hanya akan bersandar pada ayat.'}</p>}
           {!saved && <p role="alert" className="text-sm text-red-600">Draf tidak dapat disimpan di browser ini. Salin naskah sebelum menutup halaman.</p>}
         </div>
       )}

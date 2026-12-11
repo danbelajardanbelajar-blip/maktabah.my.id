@@ -44,6 +44,8 @@ export interface KhutbahDraft {
   second: string;
   /** The compose request the current text answers; a different request makes the page compose again. */
   composedKey?: string;
+  /** NU Online khutbah whose verse and hadith already filled the empty choices; never filled twice. */
+  autoFilledFrom?: string;
 }
 export interface KhutbahBlock {
   kind: 'arabic' | 'latin';
@@ -444,6 +446,24 @@ export function composeRequest(draft: KhutbahDraft) {
   return { type: draft.type, theme: draft.theme.trim(), language: draft.language, length: draft.length, minutes: draft.minutes, ayah: { surah, from, to: from + verses.length - 1 }, dalil: draft.dalil.map(({ bkid, pageId, text }) => ({ bkid, pageId, text })), ...(draft.reference ? { reference: { url: draft.reference.url } } : {}) };
 }
 
+/** The NU Online khutbah to take verse and hadith from when the khatib chose none; null when nothing is missing. */
+export function referenceToFill(draft: KhutbahDraft): KhutbahReference | null {
+  if (!draft.reference || draft.autoFilledFrom === draft.reference.url) return null;
+  return !draft.ayah || !draft.dalil.length ? draft.reference : null;
+}
+
+/** Fills only what is empty; the verse and hadith come from the databases, matched to the NU Online quotations. */
+export function fillFromReference(draft: KhutbahDraft, url: string, found: { ayah: KhutbahAyah | null; dalil: KhutbahDalil[] }): KhutbahDraft {
+  const ayah = draft.ayah ?? found.ayah;
+  return {
+    ...draft,
+    ayah,
+    translation: draft.ayah ? draft.translation : '',
+    dalil: draft.dalil.length ? draft.dalil : found.dalil.slice(0, KHUTBAH_MAX_DALIL).map(({ bkid, pageId, title, juz, page, text }) => ({ bkid, pageId, title, juz, page, text })),
+    autoFilledFrom: url,
+  };
+}
+
 /** Identifies what a script was composed from, so a changed verse, dalil, reference or length composes again. */
 export const composeKey = (draft: KhutbahDraft) => {
   const request = composeRequest(draft);
@@ -504,6 +524,7 @@ export function sanitizeKhutbahDraft(saved: unknown): KhutbahDraft {
     dalil: readDalil(s.dalil),
     reference: readReference(s.reference),
     ...(typeof s.composedKey === 'string' && s.composedKey ? { composedKey: s.composedKey.slice(0, 5000) } : {}),
+    ...(typeof s.autoFilledFrom === 'string' && s.autoFilledFrom ? { autoFilledFrom: s.autoFilledFrom.slice(0, 500) } : {}),
     first: text(s.first, TEXT_LIMIT),
     second: text(s.second, TEXT_LIMIT),
   };

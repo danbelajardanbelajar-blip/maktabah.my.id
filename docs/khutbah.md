@@ -47,6 +47,14 @@ Tema & Jenis → Pembukaan → Ayat & Dalil (+ referensi NU Online) → Panjang 
 - Pencarian: `GET /api/khutbah/nu-online?theme=&type=&language=` mencocokkan kata tema (imbuhan sederhana dibuang) dengan judul dan isi; kata yang jarang diberi bobot lebih besar (mis. "amanah" di atas "menjaga"), lalu jenis dan bahasa yang sama diutamakan. Halaman hanya menampilkan judul, tanggal, cuplikan pendek, dan tautan ke NU Online. Batas 30 pencarian per menit per IP.
 - Penyusunan AI: pengguna boleh memilih satu khutbah sebagai referensi. Server memuat isinya dari `nu_khutbah` (URL harus resmi nu.or.id dan sudah tersimpan) dan mengirimnya sebagai bahan gagasan. AI diminta tidak menyalin kalimat dan tidak memakai ayat/hadis/kisah/pendapat ulama dari referensi; pemeriksa kedua menolak naskah yang melanggar. Naskah memuat bagian **Rujukan** berisi judul dan tautan NU Online.
 
+### Ayat dan hadis dari referensi NU Online
+
+- Bila pengguna tidak memilih ayat atau hadis, langkah Naskah AI mengambilnya dari khutbah NU Online yang dipilih (bila tidak ada referensi dan ayat juga kosong: khutbah NU Online teratas untuk tema). Hanya bagian yang kosong yang diisi, satu kali per referensi (`autoFilledFrom`), jadi dalil yang sudah dihapus tidak kembali.
+- `GET /api/khutbah/nu-online/dalil?url=` (`server/nu-khutbah-dalil.js`): membuka artikel, mengambil kutipan Arab khutbah pertama (sesudah pembukaan, sebelum *barakallah*), lalu:
+  - **Ayat**: dicocokkan dengan `quran_ayah` memakai kerangka huruf (harakat dan huruf panjang diabaikan); ayat utuh atau potongan ≥ 5 kata; maksimal 5 ayat berurutan. Teks yang dipakai adalah teks database.
+  - **Hadis**: pencarian frasa di indeks Kutub Hadis (Bukhari/Muslim dulu, lalu semua kitab), hanya kitab yang lolos kebijakan rujukan AI, dan kalimat halaman harus memuat ≥ 80% kata kutipan. Maksimal 4 hadis.
+  - Kutipan yang tidak ditemukan di database (mis. perkataan ulama) tidak dipakai. Hasil disimpan di memori 6 jam per URL; batas 10 permintaan baru per menit per IP.
+
 ## Jenis, ekspor, dan penyimpanan
 
 - Idul Fitri dan Adha: rukun sama dengan Jumat, ditambah takbir 9 kali (khutbah pertama) dan 7 kali (kedua).
@@ -56,4 +64,4 @@ Tema & Jenis → Pembukaan → Ayat & Dalil (+ referensi NU Online) → Panjang 
 
 ## Uji
 
-`node --test server/khutbah.test.js server/khutbah-dalil.test.js server/khutbah-compose.test.js server/khutbah-library.test.js server/nu-khutbah.test.js`
+`node --test server/khutbah.test.js server/khutbah-dalil.test.js server/khutbah-compose.test.js server/khutbah-library.test.js server/nu-khutbah.test.js server/nu-khutbah-dalil.test.js`

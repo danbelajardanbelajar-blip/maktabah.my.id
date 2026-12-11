@@ -6195,3 +6195,33 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-11-23-56-10-e31b2e.
 | 2026-12-11 23:50:55 +07:00 | `src/lib/khutbah.ts` | — | 305–367 | function bodyWithDalil(text: string, placeholder: string, dalil: KhutbahDalil[], | modified |
 | 2026-12-11 23:50:55 +07:00 | `src/lib/khutbah.ts` | — | 447–452 | export function composeRequest(draft: KhutbahDraft) { | modified |
 | 2026-12-11 23:50:55 +07:00 | `src/lib/khutbah.ts` | — | 506–506 | export function sanitizeKhutbahDraft(saved: unknown): KhutbahDraft { | modified |
+
+## [2026-12-12 00:08:06 +07:00] — Buat Khutbah: ayat & hadis otomatis dari referensi NU Online
+
+Waktu pencatatan: **2026-12-12 00:08:06 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `e02a80c`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --check & oxlint lolos; tsc -b lolos; node --test (khutbah, khutbah-dalil, khutbah-compose, khutbah-library, nu-online, nu-khutbah, nu-khutbah-dalil, ask-ai): 106/106 lulus; npm run build sukses; uji pada DB lokal + indeks hadis sementara: artikel 'Bahaya Dengki' -> QS Al-Falaq 1-5 dari quran_ayah, hadis cocok ke Shahih Muslim, Shahih Bukhari, Sunan Abu Dawud
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-00-08-06-e60376.json](docs/change-audit/2026-12-12-00-08-06-e60376.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-12 00:07:46 +07:00 | `dist/assets/index.dev-n72yoK2F.js` | — | 1–44 | t, n, m, v, which, y, b, C | added |
+| 2026-12-12 00:07:46 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-12 00:07:58 +07:00 | `docs/khutbah.md` | — | 50–57 | Tema & Jenis → Pembukaan → Ayat & Dalil (+ referensi NU Online) → Panjang | modified |
+| 2026-12-12 00:07:58 +07:00 | `docs/khutbah.md` | 59–59 | 67–67 | Tema & Jenis → Pembukaan → Ayat & Dalil (+ referensi NU Online) → Panjang | modified |
+| 2026-12-12 00:03:05 +07:00 | `server/khutbah.test.js` | — | 164–180 | test('the AI script splits into parts and a dalil is removed with its explanatio | modified |
+| 2026-12-12 00:07:26 +07:00 | `server/nu-khutbah-dalil.js` | — | 1–191 | SURAHS, HADITH_DIRECTORY, ARABIC, MAX_VERSES, arabicShare, letters, skeleton, nuQuotes | added |
+| 2026-12-12 00:03:05 +07:00 | `server/nu-khutbah-dalil.test.js` | — | 1–43 | FALAQ, AMANAH, quranDb, db, quotes, whole, fragment, html | added |
+| 2026-12-12 00:01:15 +07:00 | `server/nu-online.js` | — | 3–3 | import { registerNuKhutbah } from './nu-khutbah.js'; | modified |
+| 2026-12-12 00:01:15 +07:00 | `server/nu-online.js` | — | 483–483 | export function registerNuOnline(app, { getDb, getStateDb, requireAdmin, hasAddi | modified |
+| 2026-12-12 00:02:21 +07:00 | `src/components/Khutbah.tsx` | 414–415 | 414–417 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-12 00:02:21 +07:00 | `src/components/KhutbahCompose.tsx` | 4–4 | 4–4 | import { userAuthHeaders } from '../lib/user-auth'; | modified |
+| 2026-12-12 00:02:21 +07:00 | `src/components/KhutbahCompose.tsx` | 25–26 | 25–79 | export default function KhutbahCompose({ draft, onResult, onDraftChange, goBack | modified |
+| 2026-12-12 00:02:21 +07:00 | `src/components/KhutbahCompose.tsx` | 63–64 | 116–117 | export default function KhutbahCompose({ draft, onResult, onDraftChange, goBack | modified |
+| 2026-12-12 00:02:21 +07:00 | `src/components/KhutbahCompose.tsx` | — | 124–129 | export default function KhutbahCompose({ draft, onResult, onDraftChange, goBack | modified |
+| 2026-12-12 00:02:21 +07:00 | `src/components/KhutbahCompose.tsx` | 74–75 | 133–139 | export default function KhutbahCompose({ draft, onResult, onDraftChange, goBack | modified |
+| 2026-12-12 00:02:21 +07:00 | `src/components/KhutbahCompose.tsx` | — | 155–157 | export default function KhutbahCompose({ draft, onResult, onDraftChange, goBack | modified |
+| 2026-12-12 00:01:15 +07:00 | `src/lib/khutbah.ts` | — | 47–48 | export interface KhutbahDraft { | modified |
+| 2026-12-12 00:01:15 +07:00 | `src/lib/khutbah.ts` | — | 449–466 | export function composeRequest(draft: KhutbahDraft) { | modified |
+| 2026-12-12 00:01:15 +07:00 | `src/lib/khutbah.ts` | — | 527–527 | export function sanitizeKhutbahDraft(saved: unknown): KhutbahDraft { | modified |

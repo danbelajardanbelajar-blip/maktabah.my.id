@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Loader2, RefreshCw, Trash2 } from 'lucide-react';
 import { userAuthHeaders } from '../lib/user-auth';
-import { composeKey, composeRequest, dalilLabel, khutbahSegments, removeDalilSegment, wordEstimate, type KhutbahComposition, type KhutbahDraft } from '../lib/khutbah';
+import { composeKey, composeRequest, dalilLabel, fillFromReference, khutbahSegments, referenceToFill, removeDalilSegment, wordEstimate, type KhutbahComposition, type KhutbahDraft, type KhutbahReference } from '../lib/khutbah';
 
 const arabic = { fontFamily: 'var(--arabic-font)' };
 const SEGMENT_TITLES = { intro: 'Pembuka uraian', ayah: 'Ayat Al-Qur’an & penjelasan', closing: 'Penutup uraian' } as const;
@@ -22,8 +22,61 @@ export default function KhutbahCompose({ draft, onResult, onDraftChange, goBack 
   const request = useRef<AbortController | null>(null);
   // One automatic attempt per request: an error waits for the khatib instead of spending the rate limit.
   const attempted = useRef('');
-  // Leaving the step cancels the request; coming back composes again.
-  useEffect(() => () => { attempted.current = ''; request.current?.abort(); request.current = null; }, []);
+  const [filling, setFilling] = useState(false);
+  const [fillError, setFillError] = useState('');
+  const [fillNote, setFillNote] = useState('');
+  const fillRequest = useRef<AbortController | null>(null);
+  const fillAttempted = useRef('');
+  // Leaving the step cancels the requests; coming back starts them again.
+  useEffect(() => () => {
+    attempted.current = ''; fillAttempted.current = '';
+    request.current?.abort(); request.current = null;
+    fillRequest.current?.abort(); fillRequest.current = null;
+  }, []);
+
+  // Nothing chosen: verse and hadith come from the chosen NU Online khutbah, or the best match for the theme.
+  const fillTarget = referenceToFill(draft)?.url ?? (!draft.reference && !draft.ayah && !draft.autoFilledFrom && draft.theme.trim().length >= 3 ? `pick:${draft.theme.trim()}` : '');
+  const fill = useCallback(async () => {
+    const start = draft;
+    let reference: KhutbahReference | null = referenceToFill(start);
+    fillAttempted.current = fillTarget;
+    fillRequest.current?.abort();
+    const controller = new AbortController();
+    fillRequest.current = controller;
+    setFilling(true); setFillError(''); setFillNote('');
+    try {
+      let current = start;
+      if (!reference) {
+        const query = new URLSearchParams({ theme: start.theme.trim(), type: start.type, language: start.language });
+        const found = await (await fetch(`/api/khutbah/nu-online?${query}`, { signal: controller.signal })).json();
+        const top = found.status === 'success' ? found.results?.[0] : null;
+        if (!top) { setFillError('Ayat belum dipilih dan belum ada khutbah NU Online yang cocok dengan tema ini. Pilih ayat di langkah Ayat & Dalil.'); return; }
+        reference = { url: top.url, title: top.title };
+        current = { ...start, reference };
+      }
+      const data = await (await fetch(`/api/khutbah/nu-online/dalil?url=${encodeURIComponent(reference.url)}`, { signal: controller.signal })).json();
+      if (fillRequest.current !== controller) return;
+      if (data.status !== 'success') {
+        if (current !== start) onDraftChange(current);
+        setFillError(data.message || 'Ayat dan hadis dari NU Online belum dapat diambil. Coba lagi.');
+        return;
+      }
+      const next = fillFromReference(current, reference.url, data);
+      onDraftChange(next);
+      const took = [!start.ayah && next.ayah ? 'ayat' : '', !start.dalil.length && next.dalil.length ? `${next.dalil.length} hadis` : ''].filter(Boolean);
+      const noHadith = !start.dalil.length && !next.dalil.length ? ' Hadis dalam khutbah itu tidak ditemukan di Kutub Hadis database, jadi naskah bersandar pada ayat.' : '';
+      if (took.length) setFillNote(`${took.join(' dan ')} diambil dari khutbah NU Online “${reference.title}”. Teks Arabnya dimuat dari database Al-Qur’an dan Kutub Hadis, bukan disalin dari situs.${noHadith}`);
+      else if (noHadith && next.ayah) setFillNote(noHadith.trim());
+      if (!next.ayah) setFillError(`Ayat dalam khutbah NU Online “${reference.title}” tidak ditemukan di database Al-Qur’an. Pilih ayat di langkah Ayat & Dalil.`);
+    } catch {
+      if (fillRequest.current === controller && !controller.signal.aborted) setFillError('Ayat dan hadis dari NU Online belum dapat diambil. Periksa koneksi lalu coba lagi.');
+    } finally {
+      if (fillRequest.current === controller) { setFilling(false); fillRequest.current = null; }
+    }
+  }, [draft, fillTarget, onDraftChange]);
+  useEffect(() => {
+    if (fillTarget && !filling && fillAttempted.current !== fillTarget) void fill();
+  }, [fillTarget, filling, fill]);
 
   const body = composeRequest(draft);
   const key = composeKey(draft);
@@ -60,19 +113,30 @@ export default function KhutbahCompose({ draft, onResult, onDraftChange, goBack 
   // Text written before this step existed (no composedKey) is kept until the khatib asks for a new one.
   const stale = Boolean(key) && (draft.composedKey ? draft.composedKey !== key : !draft.first.trim());
   useEffect(() => {
-    if (stale && !loading && attempted.current !== key) void compose();
-  }, [stale, loading, key, compose]);
+    if (stale && !loading && !filling && !fillTarget && attempted.current !== key) void compose();
+  }, [stale, loading, filling, fillTarget, key, compose]);
 
   const recompose = () => {
     if (draft.first.trim() && !window.confirm('Naskah saat ini akan diganti dengan susunan AI yang baru. Lanjutkan?')) return;
     void compose();
   };
 
+  const fillStatus = filling && <div role="status" className="flex items-center gap-2.5 rounded-xl border border-[var(--app-primary)]/20 bg-[var(--app-primary)]/5 px-4 py-3 text-sm font-medium">
+    <Loader2 size={18} className="animate-spin shrink-0 text-[var(--app-primary)]" />
+    <span>Mengambil ayat dan hadis dari khutbah NU Online, lalu mencocokkannya dengan database…</span>
+  </div>;
+  const retryFill = () => { fillAttempted.current = ''; setFillError(''); if (fillTarget) void fill(); };
+
   if (!body) return (
     <div className="space-y-2">
       <h2 className="text-lg font-bold">Naskah AI</h2>
-      <p className="text-sm opacity-70">{draft.theme.trim().length < 3 ? 'Isi tema terlebih dahulu.' : 'Pilih ayat Al-Qur’an terlebih dahulu di langkah Ayat & Dalil.'}</p>
-      <button type="button" onClick={goBack} className="rounded-xl border px-4 py-2 text-sm font-semibold">Kembali ke Ayat &amp; Dalil</button>
+      {fillStatus}
+      {!filling && fillError && <p role="alert" className="text-sm text-red-600">{fillError}</p>}
+      {!filling && !fillError && <p className="text-sm opacity-70">{draft.theme.trim().length < 3 ? 'Isi tema terlebih dahulu.' : 'Pilih ayat Al-Qur’an atau referensi khutbah NU Online di langkah Ayat & Dalil.'}</p>}
+      {!filling && <div className="flex flex-wrap gap-2">
+        {fillError && fillTarget && <button type="button" onClick={retryFill} className="rounded-xl border px-4 py-2 text-sm font-semibold">Coba lagi</button>}
+        <button type="button" onClick={goBack} className="rounded-xl border px-4 py-2 text-sm font-semibold">Kembali ke Ayat &amp; Dalil</button>
+      </div>}
     </div>
   );
 
@@ -88,6 +152,9 @@ export default function KhutbahCompose({ draft, onResult, onDraftChange, goBack 
       </div>
       <p className="text-sm opacity-70">AI menulis terjemahan dan uraian dari ayat serta dalil terpilih{draft.reference ? ', dengan gagasan dari referensi NU Online' : ''}. Tema, ayat, dan dalil dikirim ke layanan AI; rukun dan teks Arab tidak ditulis AI. Hapus bagian dalil yang tidak ingin dibacakan.</p>
 
+      {fillStatus}
+      {fillNote && <p role="status" className="rounded-lg bg-[var(--app-primary)]/5 px-3 py-2 text-sm">{fillNote}</p>}
+      {fillError && !filling && <p role="alert" className="text-sm text-amber-700">{fillError}</p>}
       {loading && <div role="status" className="flex items-center gap-2.5 rounded-xl border border-[var(--app-primary)]/20 bg-[var(--app-primary)]/5 px-4 py-3 text-sm font-medium">
         <Loader2 size={18} className="animate-spin shrink-0 text-[var(--app-primary)]" />
         <span>AI sedang menyusun dan memeriksa naskah… (bisa sampai satu setengah menit)</span>

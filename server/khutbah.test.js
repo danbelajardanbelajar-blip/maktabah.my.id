@@ -161,3 +161,20 @@ test('the AI script splits into parts and a dalil is removed with its explanatio
   assert.equal(without3.first,draft.first);assert.equal(without3.dalil.length,2);
   assert.equal(removeDalilSegment(draft,9),draft);
 });
+test('verse and hadith come from the NU Online reference only when none was chosen, and only once',async()=>{
+  const {referenceToFill,fillFromReference}=await import('../src/lib/khutbah.ts');
+  const reference={url:'https://islam.nu.or.id/khutbah/a',title:'A'};
+  const ayah={surah:113,from:1,surahName:'Al-Falaq',verses:[{no:1,text:'قل'}]};
+  const hadith={bkid:5,pageId:9,title:'صحيح مسلم',juz:4,page:1986,text:'لا تحاسدوا'};
+  const empty={...emptyKhutbah(),theme:'Dengki',reference};
+  assert.equal(referenceToFill({...empty,reference:null}),null);
+  assert.deepEqual(referenceToFill(empty),reference);
+  const filled=fillFromReference(empty,reference.url,{ayah,dalil:[hadith]});
+  assert.deepEqual([filled.ayah,filled.dalil,filled.autoFilledFrom],[ayah,[hadith],reference.url]);
+  assert.equal(referenceToFill(filled),null);
+  assert.equal(referenceToFill({...filled,dalil:[]}),null,'removing every hadith does not bring them back');
+  const own={...empty,ayah:{...ayah,surah:2},translation:'Terjemah sendiri',dalil:[{...hadith,bkid:1}]};
+  assert.equal(referenceToFill(own),null);
+  const onlyHadith=fillFromReference({...own,dalil:[]},reference.url,{ayah,dalil:[hadith]});
+  assert.deepEqual([onlyHadith.ayah.surah,onlyHadith.translation,onlyHadith.dalil.length],[2,'Terjemah sendiri',1]);
+});
