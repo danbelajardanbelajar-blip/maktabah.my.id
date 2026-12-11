@@ -6733,3 +6733,37 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-04-35-27-6a73ef.
 | 2026-12-12 04:33:08 +07:00 | `src/lib/reader-speech.ts` | — | 1–62 | speechSupported, voiceFor, voices, useReaderSpeech, rateRef, setRate, run, stop | added |
 | 2026-12-12 04:21:20 +07:00 | `src/lib/reader-text.ts` | — | 1–84 | squeeze, locateQuote, wanted, space, at, last, quoteRanges, walker | added |
 | 2026-12-12 04:28:30 +07:00 | `src/main.tsx` | — | 12–16 | startVisitTracking(); | modified |
+
+## [2026-12-12 06:14:57 +07:00] — feat(reader): tombol Cari di toolbar, pindah halaman halus, tombol Halaman berikutnya di bawah teks
+
+Waktu pencatatan: **2026-12-12 06:14:57 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `0df3974`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: tsc -b lulus; oxlint tanpa temuan baru; node --test reader-ui/pages/notes/harakat 14/14 lulus; npm run build berhasil; uji browser lokal: ikon Cari setelah PDF membuka panel pencarian dengan fokus di kolom dan hasil tampil, menu berisi Isi/Catatan, panah berikutnya 20 ms tanpa spinner dengan animasi reader-page-next dan gulir ke atas, Halaman berikutnya menambah Hal 11 di bawah Hal 10 tanpa mengubah alamat, di halaman terakhir tertulis Akhir kitab
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-06-14-57-dec278.json](docs/change-audit/2026-12-12-06-14-57-dec278.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| waktu penghapusan tidak direkam | `dist/assets/index-CcdR1-zk.css` | 1–2 | — | module/file | deleted |
+| 2026-12-12 06:14:29 +07:00 | `dist/assets/index-CpuUdZyH.css` | — | 1–2 | module/file | added |
+| 2026-12-12 06:14:29 +07:00 | `dist/assets/index.dev-0cltiaLN.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| 2026-12-12 06:14:29 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-12 06:14:52 +07:00 | `docs/reader.md` | — | 14–16 | module/file | modified |
+| 2026-12-12 06:11:16 +07:00 | `src/components/ReaderBookSearch.tsx` | 20–20 | 20–27 | const failure = (status: number, message?: string) => message \|\| (status >= 500 | modified |
+| 2026-12-12 06:11:16 +07:00 | `src/components/ReaderBookSearch.tsx` | 56–56 | 63–63 | export function ReaderBookSearch({bookId, currentPageId, onOpen}: {bookId: numbe | modified |
+| 2026-12-12 06:13:18 +07:00 | `src/components/ReaderModal.tsx` | 27–27 | 27–27 | import './reader/reader.css'; | modified |
+| 2026-12-12 06:13:18 +07:00 | `src/components/ReaderModal.tsx` | 176–176 | 176–180 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-12 06:13:18 +07:00 | `src/components/ReaderModal.tsx` | — | 310–340 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-12 06:13:18 +07:00 | `src/components/ReaderModal.tsx` | 310–311 | 345–345 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-12 06:13:18 +07:00 | `src/components/ReaderModal.tsx` | 316–317 | 350–364 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-12 06:13:18 +07:00 | `src/components/ReaderModal.tsx` | — | 535–537 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-12 06:13:18 +07:00 | `src/components/ReaderModal.tsx` | 493–493 | 543–543 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-12 06:13:18 +07:00 | `src/components/ReaderModal.tsx` | 515–515 | 565–568 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-12 06:13:18 +07:00 | `src/components/ReaderModal.tsx` | 517–517 | — | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-12 06:13:18 +07:00 | `src/components/ReaderModal.tsx` | 519–519 | 571–571 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-12 06:13:18 +07:00 | `src/components/ReaderModal.tsx` | 532–532 | 584–584 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-12 06:13:18 +07:00 | `src/components/ReaderModal.tsx` | 562–562 | 614–616 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-12 06:13:18 +07:00 | `src/components/ReaderModal.tsx` | 567–567 | 621–621 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-12 06:13:18 +07:00 | `src/components/ReaderModal.tsx` | 570–572 | 624–626 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-12 06:13:18 +07:00 | `src/components/ReaderModal.tsx` | — | 631–638 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-12 06:11:46 +07:00 | `src/components/reader/reader.css` | — | 6–20 | module/file | modified |

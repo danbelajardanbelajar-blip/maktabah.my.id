@@ -24,7 +24,7 @@ import { ReaderNotesList } from './reader/ReaderNotesList';
 import { ReaderShareMenu } from './reader/ReaderShareMenu';
 import { ReaderSpeech } from './reader/ReaderSpeech';
 import './reader/reader.css';
-import { ChevronLeft, ChevronRight, BookOpen, Heart, Bookmark, Download, FileText, ChevronsLeft, ChevronsRight, SkipBack, SkipForward, Menu, Search, List, Copy, Check, Share2, StickyNote, WifiOff} from 'lucide-react';
+import { ChevronLeft, ChevronRight, ChevronDown, BookOpen, Heart, Bookmark, Download, FileText, ChevronsLeft, ChevronsRight, SkipBack, SkipForward, Menu, Search, List, Copy, Check, Share2, StickyNote, WifiOff} from 'lucide-react';
 
 export interface ReaderModalProps {
   bookId: number;
@@ -173,7 +173,11 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
   // Highlights and notes
   const {notes, add: addNote, update: updateNote, remove: removeNote} = useReaderNotes(bookId);
   const [scrollPages, setScrollPages] = useState<any[]>([]);
-  const shownPages = scrollMode ? scrollPages : currentPage ? [currentPage] : [];
+  // "Halaman berikutnya" under the page: the following pages are added below the one being read, so text cut at a
+  // page break can be read on. They belong to the page they were added to and go when another page is opened.
+  const [extra, setExtra] = useState<{baseId?: number; pages: any[]; end: boolean; busy: boolean}>({pages: [], end: false, busy: false});
+  const extraFor = !scrollMode && extra.baseId === currentPage?.id ? extra : {pages: [] as any[], end: false, busy: false};
+  const shownPages = scrollMode ? scrollPages : currentPage ? [currentPage, ...extraFor.pages] : [];
   const pageOf = (pageId: number) => shownPages.find(p => p.id === pageId) ?? currentPage;
   const saveSelection = async (color: NoteColor, note = '') => {
     if (!selected || !bookInfo) return;
@@ -303,18 +307,61 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
     }
   };
 
+  // Neighbouring pages are fetched ahead, so turning a page shows it at once.
+  const neighbours = useRef(new Map<string, Promise<{data?: any; offline?: boolean}>>());
+  useEffect(() => { neighbours.current.clear(); }, [bookId]);
+  const neighbour = (direction: 'next' | 'prev', pageId: number) => {
+    const key = `${direction}:${pageId}`;
+    let request = neighbours.current.get(key);
+    if (!request) {
+      request = direction === 'next' ? api.getNextPage(bookId, pageId) : api.getPrevPage(bookId, pageId);
+      request.catch(() => neighbours.current.delete(key));
+      if (neighbours.current.size > 60) neighbours.current.delete(neighbours.current.keys().next().value!);
+      neighbours.current.set(key, request);
+    }
+    return request;
+  };
+  useEffect(() => {
+    if (!currentPage || offline || scrollMode) return;
+    const timer = setTimeout(() => { void neighbour('next', currentPage.id).catch(() => {}); void neighbour('prev', currentPage.id).catch(() => {}); }, 400);
+    return () => clearTimeout(timer);
+  }, [currentPage?.id, offline, scrollMode]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The new page replaces the old one directly (no second request, no spinner in between).
+  const showPage = (page: any, fromOffline?: boolean) => {
+    loadRequest.current++;
+    setOffline(Boolean(fromOffline));
+    setCurrentPage(page);
+    setScrollPages([page]);
+    setScrollEnd(false);
+    setPageKey(k => k + 1);
+    setCurrentPageId(page.id);
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+  };
   const move = async (request: () => Promise<{data?: any; offline?: boolean}>) => {
     setLoading(true);
     try {
       const res = await request();
-      setOffline(Boolean(res.offline));
-      if (res.data) setCurrentPageId(res.data.id);
+      if (res.data) showPage(res.data, res.offline);
       else if (continueSpeech.current) continueSpeech.current = false;
     } catch (err) { console.error(err); continueSpeech.current = false; }
     setLoading(false);
   };
-  const nextPage = () => currentPageId === undefined ? Promise.resolve() : move(() => api.getNextPage(bookId, currentPageId));
-  const prevPage = () => currentPageId === undefined ? Promise.resolve() : move(() => api.getPrevPage(bookId, currentPageId));
+  const nextPage = () => currentPage ? move(() => neighbour('next', currentPage.id)) : Promise.resolve();
+  const prevPage = () => currentPage ? move(() => neighbour('prev', currentPage.id)) : Promise.resolve();
+  const appendNext = async () => {
+    if (!currentPage || extraFor.busy || extraFor.end) return;
+    const baseId = currentPage.id, after = shownPages.at(-1)!;
+    setExtra({...extraFor, baseId, busy: true});
+    const res = await neighbour('next', after.id).catch(() => null);
+    setExtra(state => {
+      if (state.baseId !== baseId) return state;
+      if (!res?.data) return {...state, busy: false, end: Boolean(res)};
+      if (state.pages.some(p => p.id === res.data.id)) return {...state, busy: false};
+      return {baseId, pages: [...state.pages, res.data].slice(-30), end: false, busy: false};
+    });
+    if (res?.data) setTimeout(() => void neighbour('next', res.data.id).catch(() => {}), 400);
+  };
   const firstPage = () => move(() => api.getFirstPage(bookId));
   const lastPage = () => move(() => api.getLastPage(bookId));
   const nextJuz = () => currentPageId === undefined ? Promise.resolve() : move(() => api.getNextJuz(bookId, currentPageId));
@@ -485,12 +532,15 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
             <a href={`/api/download/${bookId}/pdf`} target="_blank" rel="noopener noreferrer" className={icon} title="Download / Cetak PDF" onClick={e => e.stopPropagation()}>
               <FileText size={20} />
             </a>
+            <button type="button" onClick={e => { e.stopPropagation(); const open = !(showSidebar && sidebarTab === 'search'); setSidebarTab('search'); setShowSidebar(open); }} aria-pressed={showSidebar && sidebarTab === 'search'} className={icon} title="Cari dalam kitab ini" aria-label="Cari dalam kitab ini">
+              <Search size={20} />
+            </button>
             {linked.groups.length > 0 && <button type="button" onClick={(e) => { e.stopPropagation(); toggleLinked(!linkedHidden); }} aria-pressed={!linkedHidden}
               className={`px-2 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1 border transition-colors ${linkedHidden ? 'text-[var(--reader-muted)] border-[var(--reader-line)] hover:bg-[var(--reader-surface-alt)]' : 'bg-[var(--app-primary-hover)] text-white border-transparent'}`}
               title={linkedHidden ? 'Tampilkan kitab terkait di samping' : 'Sembunyikan kitab terkait'}>
               <BookOpen size={16}/>{roleLabel(linked.groups[0].role)}{linked.groups.length > 1 ? ` ${linked.groups.length}` : ''}
             </button>}
-            <button onClick={(e) => { e.stopPropagation(); setShowSidebar(!showSidebar); loadToc(); }} className={`${icon} relative`} title="Daftar isi, pencarian, dan catatan">
+            <button onClick={(e) => { e.stopPropagation(); const open = !(showSidebar && sidebarTab !== 'search'); if (sidebarTab === 'search') setSidebarTab('toc'); setShowSidebar(open); loadToc(); }} className={`${icon} relative`} title="Daftar isi dan catatan">
               <Menu size={20} />
               {notes.length > 0 && <span className="absolute -top-0.5 -right-0.5 min-w-4 rounded-full bg-[var(--app-primary)] px-1 text-[10px] font-bold leading-4 text-white">{notes.length}</span>}
             </button>
@@ -512,11 +562,13 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
 
       {/* Sidebar: contents, search in the book, highlights and notes */}
       <div className={`absolute right-0 top-0 bottom-0 w-80 max-w-[85vw] bg-[var(--reader-surface)] text-[var(--app-text)] border-s border-[var(--reader-line)] shadow-2xl z-[40] transform transition-transform duration-300 flex flex-col ${showSidebar ? 'translate-x-0' : 'translate-x-full'}`}>
-        <div className="flex bg-[var(--reader-surface-alt)] p-2 gap-2 mt-16 md:mt-20">
+        {sidebarTab === 'search' ? <div className="flex items-center gap-2 bg-[var(--reader-surface-alt)] px-4 py-3 mt-16 md:mt-20 font-sans">
+          <Search size={16} className="text-[var(--reader-accent)]"/><span className="flex-1 text-sm font-bold">Cari dalam kitab ini</span>
+          <button type="button" onClick={() => setShowSidebar(false)} className="rounded-lg px-2 py-1 text-xs font-semibold text-[var(--reader-muted)] hover:bg-[var(--reader-surface)]">Tutup</button>
+        </div> : <div className="flex bg-[var(--reader-surface-alt)] p-2 gap-2 mt-16 md:mt-20">
           <button onClick={() => setSidebarTab('toc')} aria-pressed={sidebarTab === 'toc'} className={`flex-1 py-2 text-sm font-bold rounded-lg flex items-center justify-center gap-1.5 ${sidebarTab === 'toc' ? 'bg-[var(--reader-surface)] shadow text-[var(--reader-accent)]' : 'text-[var(--reader-muted)] hover:bg-[var(--reader-surface)]'}`}><List size={16}/> Isi</button>
-          <button onClick={() => setSidebarTab('search')} aria-pressed={sidebarTab === 'search'} className={`flex-1 py-2 text-sm font-bold rounded-lg flex items-center justify-center gap-1.5 ${sidebarTab === 'search' ? 'bg-[var(--reader-surface)] shadow text-[var(--reader-accent)]' : 'text-[var(--reader-muted)] hover:bg-[var(--reader-surface)]'}`}><Search size={16}/> Cari</button>
           <button onClick={() => setSidebarTab('notes')} aria-pressed={sidebarTab === 'notes'} className={`flex-1 py-2 text-sm font-bold rounded-lg flex items-center justify-center gap-1.5 ${sidebarTab === 'notes' ? 'bg-[var(--reader-surface)] shadow text-[var(--reader-accent)]' : 'text-[var(--reader-muted)] hover:bg-[var(--reader-surface)]'}`}><StickyNote size={16}/> Catatan</button>
-        </div>
+        </div>}
         <div className="flex-1 overflow-y-auto p-4 flex flex-col">
           {/* All tabs stay mounted so search results survive switching tabs and back. */}
           <div className={`flex flex-col gap-1 ${sidebarTab === 'toc' ? '' : 'hidden'}`}>
@@ -529,7 +581,7 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
              ))}
           </div>
           <div className={sidebarTab === 'search' ? 'flex flex-col flex-1 min-h-0' : 'hidden'}>
-            <ReaderBookSearch key={bookId} bookId={bookId} currentPageId={currentPage?.id} onOpen={(pageId, query) => { setLocalHighlight(query); setCurrentPageId(pageId); setShowSidebar(false); }}/>
+            <ReaderBookSearch key={bookId} bookId={bookId} active={showSidebar && sidebarTab === 'search'} currentPageId={currentPage?.id} onOpen={(pageId, query) => { setLocalHighlight(query); setCurrentPageId(pageId); setShowSidebar(false); }}/>
           </div>
           <div className={sidebarTab === 'notes' ? 'space-y-2' : 'hidden'}>
             {notes.length === 0 ? <p className="p-4 text-center text-sm text-[var(--reader-muted)]">Belum ada sorotan di kitab ini. Pilih teks di halaman, lalu pilih warna atau Catatan.</p> :
@@ -559,21 +611,31 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
             </div>
             {aiRequest&&!loading&&aiRequest.source?.bookId===bookId&&aiRequest.source?.pageId===currentPage.id&&<ReaderAiPanel request={aiRequest} onBusyChange={onAiBusy} onClose={closeAi} onShowSource={()=>currentText()?.scrollIntoView({block:'start'})}/>}
             <div className="p-4 md:p-8 lg:p-12 flex-1">
-              {loading && !scrollMode ? (
+              {/* While the next page loads the current one stays, slightly faded: no blank flash between pages. */}
+              {loading && !scrollMode && <div className="reader-progress" role="status" aria-label="Memuat halaman" />}
+              {!currentPage ? (
                 <div className="flex h-full items-center justify-center">
                   <div className="w-8 h-8 border-4 border-[var(--reader-muted)] border-t-transparent rounded-full animate-spin"></div>
                 </div>
               ) : (
-                <div ref={textRootRef} className="flex flex-col">
+                <div ref={textRootRef} className={`flex flex-col transition-opacity duration-200 ${loading && !scrollMode ? 'opacity-60' : 'opacity-100'}`}>
                   {scrollMode && <button type="button" onClick={e => { e.stopPropagation(); void loadEarlier(); }} className="mb-6 self-center rounded-xl border border-[var(--reader-line)] px-4 py-2 font-sans text-sm font-semibold text-[var(--reader-muted)] hover:bg-[var(--reader-surface-alt)]">Muat halaman sebelumnya</button>}
                   {shownPages.map((page, index) => (
-                    <section key={scrollMode ? page.id : pageKeyState} data-page-section={page.id} className={scrollMode && index ? 'mt-10 border-t border-dashed border-[var(--reader-line)] pt-6' : ''}>
-                      {scrollMode && index > 0 && <p className="mb-4 text-center font-sans text-xs font-semibold text-[var(--reader-muted)]">Jilid {page.part} • Hal {page.page}</p>}
-                      <div data-page-text={page.id} className={`flex flex-col ${!scrollMode && slideDir ? 'animate-slide-' + slideDir : ''}`} style={textStyle}>
+                    <section key={scrollMode || index ? page.id : `p${pageKeyState}`} data-page-section={page.id} className={`${index ? 'mt-10 border-t border-dashed border-[var(--reader-line)] pt-6' : ''} ${!scrollMode && index ? 'reader-page-in' : ''}`}>
+                      {index > 0 && <p className="mb-4 text-center font-sans text-xs font-semibold text-[var(--reader-muted)]">Jilid {page.part} • Hal {page.page}</p>}
+                      <div data-page-text={page.id} className={`flex flex-col ${!scrollMode && !index && slideDir ? (slideDir === 'left' ? 'reader-page-next' : 'reader-page-prev') : ''}`} style={textStyle}>
                         <RowaLinkedText html={pageHtml(page)} highlight={localHighlight}/>
                       </div>
                     </section>
                   ))}
+                  {!scrollMode && <div className="mt-10 mb-20 flex justify-center font-sans" onClick={e => e.stopPropagation()}>
+                    {extraFor.end ? <p className="text-sm text-[var(--reader-muted)]">Akhir kitab.</p> :
+                      <button type="button" onClick={() => void appendNext()} disabled={extraFor.busy || loading}
+                        className="inline-flex items-center gap-2 rounded-full border border-[var(--app-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--reader-accent)] hover:bg-[var(--reader-surface-alt)] disabled:opacity-50"
+                        title="Tampilkan halaman berikutnya di bawah halaman ini, tanpa meninggalkannya">
+                        {extraFor.busy ? 'Memuat…' : 'Halaman berikutnya'}<ChevronDown size={18} />
+                      </button>}
+                  </div>}
                   {scrollMode && <div ref={sentinelRef} className="py-8 text-center font-sans text-sm text-[var(--reader-muted)]">{scrollEnd ? 'Akhir kitab.' : loadingMore ? 'Memuat halaman berikutnya…' : ''}</div>}
                 </div>
               )}

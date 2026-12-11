@@ -17,7 +17,14 @@ export function snippetNodes(snippet: string): React.ReactNode[] {
 const failure = (status: number, message?: string) => message || (status >= 500 ? 'Server belum dapat menyelesaikan pencarian. Silakan coba lagi.' : 'Pencarian belum dapat diproses.');
 
 /** "Cari dalam kitab" panel: searches every page of this book, paged, with an exact total. */
-export function ReaderBookSearch({bookId, currentPageId, onOpen}: {bookId: number; currentPageId?: number; onOpen: (pageId: number, query: string) => void}) {
+export function ReaderBookSearch({bookId, currentPageId, onOpen, active}: {bookId: number; currentPageId?: number; onOpen: (pageId: number, query: string) => void; active?: boolean}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  // Opening the panel puts the cursor in the box, after the panel has slid in.
+  useEffect(() => {
+    if (!active) return;
+    const timer = setTimeout(() => inputRef.current?.focus({preventScroll: true}), 320);
+    return () => clearTimeout(timer);
+  }, [active]);
   const [input, setInput] = useState(''), [matching, setMatching] = useState<Matching>('all');
   const [request, setRequest] = useState<Request | null>(null), [retry, setRetry] = useState(0);
   const [reply, setReply] = useState<{request: Request; data: Reply} | null>(null);
@@ -53,7 +60,7 @@ export function ReaderBookSearch({bookId, currentPageId, onOpen}: {bookId: numbe
   return <div className="flex flex-col h-full min-h-0 font-sans">
     <form onSubmit={submit} className="space-y-2 mb-3" role="search" aria-label="Cari dalam kitab ini">
       <div className="flex">
-        <input type="search" value={input} onChange={e => setInput(e.target.value)} maxLength={300} aria-label="Kata yang dicari dalam kitab ini"
+        <input ref={inputRef} type="search" value={input} onChange={e => setInput(e.target.value)} maxLength={300} aria-label="Kata yang dicari dalam kitab ini"
           placeholder="Cari dalam kitab ini…" dir="auto" className="flex-1 min-w-0 border border-[var(--reader-line)] bg-[var(--reader-surface)] text-[var(--app-text)] rounded-l-lg px-3 py-2 text-sm outline-none focus:border-[var(--app-primary)]"/>
         <button type="submit" disabled={loading} aria-label="Cari" className="bg-[var(--app-primary-hover)] text-white px-3 rounded-r-lg disabled:opacity-50"><Search size={18}/></button>
       </div>
