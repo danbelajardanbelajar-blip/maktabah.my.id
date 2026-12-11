@@ -8,17 +8,17 @@ import KhutbahCompose from './KhutbahCompose';
 import KhutbahNuReference from './KhutbahNuReference';
 import KhutbahOutput from './KhutbahOutput';
 import {
-  FIRST_OPENINGS, SECOND_OPENINGS, KHUTBAH_LANGUAGES, KHUTBAH_TYPES, NIKAH_VERSES, applyComposition, buildKhutbah, deleteLocalKhutbahRecord, emptyKhutbah,
+  FIRST_OPENINGS, SECOND_OPENINGS, KHUTBAH_LANGUAGES, KHUTBAH_LENGTHS, KHUTBAH_MINUTES, KHUTBAH_TYPES, NIKAH_VERSES, applyComposition, buildKhutbah, composeKey, deleteLocalKhutbahRecord, emptyKhutbah,
   khutbahName, khutbahRecordTitle, khutbahText, loadKhutbah, loadLocalKhutbahRecords, missingParts, pickVerses, saveKhutbah,
-  saveLocalKhutbahRecords, sanitizeKhutbahDraft, upsertLocalKhutbahRecord, wordEstimate,
-  type KhutbahDraft, type KhutbahLanguage, type KhutbahType, type LocalKhutbahRecord,
+  saveLocalKhutbahRecords, sanitizeKhutbahDraft, upsertLocalKhutbahRecord,
+  type KhutbahComposition, type KhutbahDraft, type KhutbahLanguage, type KhutbahLength, type KhutbahType, type LocalKhutbahRecord,
 } from '../lib/khutbah';
 
 const field = 'w-full rounded-xl border border-black/15 bg-white text-gray-900 px-3 py-2.5 text-base focus-visible:outline-2 focus-visible:outline-[var(--app-primary)]';
 const card = 'rounded-2xl border border-black/10 bg-[var(--reader-bg)] p-4 sm:p-5 shadow-sm space-y-3';
 const RESUME_KEY = 'maktabah-khutbah-resume';
 const STEP_KEY = 'maktabah-khutbah-step';
-const STEPS = ['Tema & Jenis', 'Pembukaan', 'Ayat & Dalil', 'Susun & Isi', 'Pratinjau'];
+const STEPS = ['Tema & Jenis', 'Pembukaan', 'Ayat & Dalil', 'Panjang & Waktu', 'Naskah AI', 'Pratinjau'];
 
 // localStorage access itself can throw when site data is blocked.
 const storage = {
@@ -213,6 +213,11 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
     try { await navigator.clipboard.writeText(khutbahText(draft)); setCopyStatus('copied'); }
     catch { setCopyStatus('failed'); }
   };
+  // The script answers the request it was composed from; if the khatib changed verse or dalil meanwhile, the keys differ and it composes again.
+  const applyResult = (sent: KhutbahDraft, result: KhutbahComposition) => {
+    setSaveMessage('');
+    setDraft(current => ({ ...applyComposition(current, sent, result), composedKey: composeKey(sent) }));
+  };
   const reset = () => {
     if (!window.confirm('Kosongkan isi draf khutbah ini dan mulai dari awal?')) return;
     setDraft(current => ({ ...emptyKhutbah(), ...(current.savedId ? { savedId: current.savedId } : {}) }));
@@ -277,7 +282,6 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
     );
   }
 
-  const estimate = wordEstimate(draft);
   const missing = missingParts(draft);
 
   return (
@@ -392,22 +396,34 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
       )}
 
       {step === 3 && (
-        <div className="space-y-4">
-          <div className={card}>
-            <KhutbahCompose draft={draft} onChange={update} onResult={(sent, result) => setDraft(current => applyComposition(current, sent, result))} />
-          </div>
-          <div className={card}>
-            <label className="block text-sm font-semibold">{nikah ? 'Isi khutbah nikah' : 'Isi khutbah pertama'}
-              <textarea className={`${field} mt-1 font-normal`} rows={10} maxLength={30000} value={draft.first} onChange={e => update({ first: e.target.value })} />
+        <div className={card}>
+          <h2 className="text-lg font-bold">Panjang &amp; waktu khutbah</h2>
+          <p className="text-sm opacity-70">Setelah menekan <strong>Susun dengan AI</strong>, AI langsung menyusun naskah dari ayat dan dalil terpilih.</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label className="block text-sm font-semibold">Panjang teks
+              <select className={`${field} mt-1 font-normal`} value={draft.length} onChange={e => update({ length: e.target.value as KhutbahLength })}>
+                {Object.entries(KHUTBAH_LENGTHS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              </select>
             </label>
-            {(draft.ayah || draft.dalil.length > 0) && <p className="text-xs opacity-70">Penanda <code>[[AYAT]]</code> dan <code>[[DALIL:1]]</code>, <code>[[DALIL:2]]</code>, dst. di dalam teks akan diganti otomatis dengan teks Arab &amp; terjemahannya pada posisi tersebut.</p>}
-            <p className="text-sm opacity-70">{estimate.words} kata, sekitar {estimate.minutes} menit. Target {draft.minutes} menit: ±{estimate.target} kata.</p>
-            {!saved && <p role="alert" className="text-sm text-red-600">Draf tidak dapat disimpan di browser ini. Salin naskah sebelum menutup halaman.</p>}
+            <label className="block text-sm font-semibold">Perkiraan lama baca
+              <select className={`${field} mt-1 font-normal`} value={draft.minutes} onChange={e => update({ minutes: Number(e.target.value) })}>
+                {KHUTBAH_MINUTES.map(minutes => <option key={minutes} value={minutes}>{minutes} menit</option>)}
+              </select>
+            </label>
           </div>
+          {!draft.ayah && <p className="text-sm text-amber-700">Ayat Al-Qur’an belum dipilih; pilih dulu di langkah Ayat &amp; Dalil agar AI dapat menyusun naskah.</p>}
+          {draft.ayah && !draft.dalil.length && <p className="text-sm opacity-70">Belum ada dalil terpilih; naskah hanya akan bersandar pada ayat.</p>}
+          {!saved && <p role="alert" className="text-sm text-red-600">Draf tidak dapat disimpan di browser ini. Salin naskah sebelum menutup halaman.</p>}
         </div>
       )}
 
       {step === 4 && (
+        <div className={card}>
+          <KhutbahCompose draft={draft} onResult={applyResult} onDraftChange={next => { setSaveMessage(''); setDraft(next); }} goBack={() => goStep(2)} />
+        </div>
+      )}
+
+      {step === 5 && (
         <div className={card}>
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-lg font-bold flex-1">Pratinjau naskah</h2>
@@ -434,8 +450,8 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
         </div>
       )}
 
-      {step === 4 && saveMessage && <p role="status" className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-800"><Check size={16} />{saveMessage}</p>}
-      {step === 4 && recordError && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-700">{recordError}</p>}
+      {step === 5 && saveMessage && <p role="status" className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-800"><Check size={16} />{saveMessage}</p>}
+      {step === 5 && recordError && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-700">{recordError}</p>}
 
       <div className="flex items-center justify-between gap-3 pt-2">
         <button type="button" onClick={() => goStep(step - 1)} disabled={step === 0} className="flex items-center gap-2 rounded-xl border px-5 py-2.5 font-semibold disabled:opacity-40">
@@ -443,7 +459,7 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
         </button>
         {step < STEPS.length - 1 ? (
           <button type="button" onClick={() => goStep(step + 1)} className="flex items-center gap-2 rounded-xl bg-[var(--app-primary)] text-white px-5 py-2.5 font-semibold">
-            Berikutnya<ArrowRight size={18} />
+            {step === 3 ? 'Susun dengan AI' : 'Berikutnya'}<ArrowRight size={18} />
           </button>
         ) : (
           <button type="button" onClick={() => void saveRecord()} disabled={busy} className="flex items-center gap-2 rounded-xl bg-[var(--app-primary)] text-white px-5 py-2.5 font-semibold disabled:opacity-50">

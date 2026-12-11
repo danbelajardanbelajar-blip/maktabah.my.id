@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {FIRST_OPENINGS,SECOND_OPENINGS,stripHadithSanad,buildKhutbah,khutbahText,emptyKhutbah,pickVerses,loadKhutbah,saveKhutbah,loadLocalKhutbahRecords,saveLocalKhutbahRecords,upsertLocalKhutbahRecord,deleteLocalKhutbahRecord,missingParts,wordEstimate,toggleDalil,composeRequest,applyComposition,KHUTBAH_TYPES,khutbahDocument,khutbahPrintHtml,KHUTBAH_STORAGE_KEY,KHUTBAH_MAX_DALIL} from '../src/lib/khutbah.ts';
+import {FIRST_OPENINGS,SECOND_OPENINGS,stripHadithSanad,buildKhutbah,khutbahText,emptyKhutbah,pickVerses,loadKhutbah,saveKhutbah,loadLocalKhutbahRecords,saveLocalKhutbahRecords,upsertLocalKhutbahRecord,deleteLocalKhutbahRecord,missingParts,wordEstimate,toggleDalil,composeRequest,applyComposition,khutbahSegments,removeDalilSegment,composeKey,KHUTBAH_TYPES,khutbahDocument,khutbahPrintHtml,KHUTBAH_STORAGE_KEY,KHUTBAH_MAX_DALIL} from '../src/lib/khutbah.ts';
 import {parseNavigation,navigationHash} from '../src/lib/navigation.ts';
 import {visitPath} from '../src/lib/visit-tracker.js';
 
@@ -142,4 +142,22 @@ test('an NU Online reference is requested by link, cited after the script, and o
   assert.deepEqual(loadKhutbah(storage).reference,reference);
   saveKhutbah(storage,{...draft,reference:{url:'https://example.com/khutbah',title:'Lain'}});
   assert.equal(loadKhutbah(storage).reference,null);
+});
+test('the AI script splits into parts and a dalil is removed with its explanation, renumbering the rest',()=>{
+  const dalil=n=>({bkid:n,pageId:n,title:`Kitab ${n}`,juz:1,page:n,text:`نص ${n}`,translation:`Terjemah ${n}`});
+  const draft={...emptyKhutbah(),theme:'Amanah',ayah:{surah:3,from:102,surahName:'Ali Imran',verses:[{no:102,text:'آية'}]},translation:'Bertakwalah.',
+    dalil:[dalil(1),dalil(2),dalil(3)],
+    first:'Jamaah rahimakumullah, mari bertakwa.\n\n[[AYAT]]\n\nAyat ini mengajak takwa.\n\nRasulullah bersabda:\n\n[[DALIL:1]]\n\nPenjelasan dalil satu.\n\n[[DALIL:2]]\n\nPenjelasan dalil dua.\n\nSemoga kita amanah.'};
+  draft.composedKey=composeKey(draft);
+  const parts=khutbahSegments(draft);
+  assert.deepEqual(parts.map(p=>[p.kind,p.dalil??null]),[['intro',null],['ayah',null],['dalil',1],['dalil',2],['closing',null],['dalil',3]]);
+  assert.deepEqual(parts[2].blocks.map(b=>b.text),['Rasulullah bersabda:','نص 1','Artinya: “Terjemah 1” (⁨Kitab 1⁩, juz 1, hlm. 1)','Penjelasan dalil satu.']);
+  const without1=removeDalilSegment(draft,1);
+  assert.equal(without1.first,'Jamaah rahimakumullah, mari bertakwa.\n\n[[AYAT]]\n\nAyat ini mengajak takwa.\n\n[[DALIL:1]]\n\nPenjelasan dalil dua.\n\nSemoga kita amanah.');
+  assert.deepEqual(without1.dalil.map(d=>d.bkid),[2,3]);
+  assert.equal(without1.composedKey,composeKey(without1),'a removal is not a reason to compose again');
+  // A dalil the text never placed is dropped from the list only.
+  const without3=removeDalilSegment(draft,3);
+  assert.equal(without3.first,draft.first);assert.equal(without3.dalil.length,2);
+  assert.equal(removeDalilSegment(draft,9),draft);
 });

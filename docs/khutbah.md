@@ -17,6 +17,14 @@ Teks Arab dan dalil tidak boleh dikarang oleh AI.
 3. **Selesai:** penyusunan terjemahan dan uraian dengan AI dari dalil terpilih (`POST /api/khutbah/compose`, tanpa wajib login; draf tersimpan lokal di perangkat bila belum login).
 4. **Selesai:** unduh Word, cetak/PDF, simpan per akun, khutbah Id dan nikah.
 
+## Langkah halaman
+
+Tema & Jenis → Pembukaan → Ayat & Dalil (+ referensi NU Online) → Panjang & Waktu → **Naskah AI** → Pratinjau.
+
+- Tidak ada lagi kotak isi manual. Menekan **Susun dengan AI** membuka langkah Naskah AI yang langsung meminta penyusunan.
+- Draf menyimpan `composedKey` (isi permintaan penyusunan). Bila ayat, dalil, referensi, jenis, bahasa, atau panjang berubah, membuka langkah Naskah AI akan menyusun ulang secara otomatis. Bila gagal, AI tidak dicoba otomatis lagi sampai pengguna menekan **Coba lagi** (menjaga batas 4 penyusunan per 10 menit).
+- Naskah dipecah per bagian (`khutbahSegments`): pembuka, ayat & penjelasan, tiap dalil & penjelasannya, dan penutup. Kalimat pengantar yang berakhir titik dua ikut bagian dalil sesudahnya. **Hapus bagian** (`removeDalilSegment`) membuang dalil beserta penjelasannya, menomori ulang penanda `[[DALIL:n]]`, dan tidak memicu penyusunan ulang.
+
 ## Pencarian dalil
 
 - Tema non-Arab diubah menjadi kata kunci Arab oleh model pembantu Gemini. Tema Arab tidak memanggil AI.
@@ -36,7 +44,7 @@ Teks Arab dan dalil tidak boleh dikarang oleh AI.
 - Sumber: daftar `https://islam.nu.or.id/khutbah` (`server/nu-khutbah.js`, didaftarkan dari `registerNuOnline`). NU Online tidak punya pencarian sisi server, jadi judul dan isi khutbah pertama disalin bertahap ke tabel `nu_khutbah` di database state.
 - Sinkron otomatis di proses web: mulai 90 detik setelah start, tiap 5 menit selama masih ada halaman/isi yang belum diambil (3 halaman daftar + 25 artikel per putaran, jeda 1,5 detik), lalu tiap 6 jam untuk khutbah baru. Matikan dengan `NU_KHUTBAH_SYNC=0`. Status admin: `GET /api/admin/nu-khutbah/status`; jalankan satu putaran: `POST /api/admin/nu-khutbah/sync`.
 - Isi yang disimpan hanya prosa khutbah pertama: paragraf berhuruf Arab, catatan cetak redaksi, khutbah kedua, dan kredit penulis dibuang.
-- Pencarian: `GET /api/khutbah/nu-online?theme=&type=&language=` mencocokkan kata tema (imbuhan sederhana dibuang) dengan judul dan isi, mengutamakan jenis dan bahasa yang sama. Halaman hanya menampilkan judul, tanggal, cuplikan pendek, dan tautan ke NU Online. Batas 30 pencarian per menit per IP.
+- Pencarian: `GET /api/khutbah/nu-online?theme=&type=&language=` mencocokkan kata tema (imbuhan sederhana dibuang) dengan judul dan isi; kata yang jarang diberi bobot lebih besar (mis. "amanah" di atas "menjaga"), lalu jenis dan bahasa yang sama diutamakan. Halaman hanya menampilkan judul, tanggal, cuplikan pendek, dan tautan ke NU Online. Batas 30 pencarian per menit per IP.
 - Penyusunan AI: pengguna boleh memilih satu khutbah sebagai referensi. Server memuat isinya dari `nu_khutbah` (URL harus resmi nu.or.id dan sudah tersimpan) dan mengirimnya sebagai bahan gagasan. AI diminta tidak menyalin kalimat dan tidak memakai ayat/hadis/kisah/pendapat ulama dari referensi; pemeriksa kedua menolak naskah yang melanggar. Naskah memuat bagian **Rujukan** berisi judul dan tautan NU Online.
 
 ## Jenis, ekspor, dan penyimpanan

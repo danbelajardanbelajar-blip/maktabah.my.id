@@ -42,6 +42,8 @@ export interface KhutbahDraft {
   reference: KhutbahReference | null;
   first: string;
   second: string;
+  /** The compose request the current text answers; a different request makes the page compose again. */
+  composedKey?: string;
 }
 export interface KhutbahBlock {
   kind: 'arabic' | 'latin';
@@ -300,6 +302,69 @@ function bodyWithDalil(text: string, placeholder: string, dalil: KhutbahDalil[],
   return blocks;
 }
 
+type ScriptToken = { type: 'text'; text: string } | { type: 'ayah' } | { type: 'dalil'; n: number };
+/** A part of the AI script the khatib may keep or drop: the opening, the verse, one dalil with its explanation, the closing. */
+export interface KhutbahSegment { kind: 'intro' | 'ayah' | 'dalil' | 'closing'; dalil?: number; tokens: ScriptToken[]; blocks: KhutbahBlock[] }
+
+function scriptTokens(text: string): ScriptToken[] {
+  const tokens: ScriptToken[] = [];
+  const pushText = (chunk: string) => chunk.split(/\n{2,}/).map(part => part.trim()).filter(Boolean).forEach(part => tokens.push({ type: 'text', text: part }));
+  let last = 0;
+  for (const match of text.matchAll(/\[\[(AYAT|DALIL:(\d+))\]\]/g)) {
+    pushText(text.slice(last, match.index));
+    tokens.push(match[1] === 'AYAT' ? { type: 'ayah' } : { type: 'dalil', n: Number(match[2]) });
+    last = match.index + match[0].length;
+  }
+  pushText(text.slice(last));
+  return tokens;
+}
+const serializeTokens = (tokens: ScriptToken[]) => tokens.map(token => token.type === 'text' ? token.text : token.type === 'ayah' ? '[[AYAT]]' : `[[DALIL:${token.n}]]`).join('\n\n');
+
+/**
+ * The first khutbah split into parts: a lead-in ending with a colon goes with the dalil it introduces,
+ * explanation after a dalil stays with it, and the last paragraph of a longer part is the closing.
+ * Dalil the text never places are listed last, as in the script.
+ */
+export function khutbahSegments(draft: KhutbahDraft): KhutbahSegment[] {
+  const segments: Omit<KhutbahSegment, 'blocks'>[] = [{ kind: 'intro', tokens: [] }];
+  const placed = new Set<number>();
+  let ayahPlaced = false;
+  for (const token of scriptTokens(draft.first)) {
+    const current = segments[segments.length - 1];
+    if (token.type === 'text') { current.tokens.push(token); continue; }
+    if (token.type === 'ayah' ? !draft.ayah || ayahPlaced : token.n < 1 || token.n > draft.dalil.length || placed.has(token.n)) continue;
+    if (token.type === 'ayah') ayahPlaced = true; else placed.add(token.n);
+    const leadIn = current.tokens.at(-1);
+    const moved = leadIn?.type === 'text' && /:\s*$/.test(leadIn.text) ? [current.tokens.pop()!] : [];
+    segments.push({ kind: token.type === 'ayah' ? 'ayah' : 'dalil', ...(token.type === 'dalil' ? { dalil: token.n } : {}), tokens: [...moved, token] });
+  }
+  const tail = segments[segments.length - 1];
+  if (tail.kind !== 'intro' && tail.tokens.filter(token => token.type === 'text').length > 1 && tail.tokens.at(-1)?.type === 'text')
+    segments.push({ kind: 'closing', tokens: [tail.tokens.pop()!] });
+  draft.dalil.forEach((_, i) => { if (!placed.has(i + 1)) segments.push({ kind: 'dalil', dalil: i + 1, tokens: [{ type: 'dalil', n: i + 1 }] }); });
+  const artPrefix = draft.language === 'jawa' ? 'Tegesipun' : 'Artinya';
+  return segments.filter(segment => segment.tokens.length).map(segment => ({
+    ...segment,
+    blocks: segment.tokens.flatMap((token): KhutbahBlock[] => token.type === 'text' ? [{ kind: 'latin', text: token.text }]
+      : token.type === 'ayah' ? renderAyahBlocks(draft.ayah!, draft.translation, artPrefix)
+      : renderDalilBlocks(draft.dalil[token.n - 1], artPrefix)),
+  }));
+}
+
+/** Drops one dalil with its explanation, renumbering the markers of the dalil after it. */
+export function removeDalilSegment(draft: KhutbahDraft, n: number): KhutbahDraft {
+  const segments = khutbahSegments(draft);
+  const target = segments.find(item => item.kind === 'dalil' && item.dalil === n);
+  if (!target) return draft;
+  const placed = new Set(scriptTokens(draft.first).flatMap(token => token.type === 'dalil' ? [token.n] : []));
+  const kept = segments.filter(item => item !== target).flatMap(item => item.tokens)
+    // Dalil the text never placed are listed but not written into it.
+    .filter(token => token.type !== 'dalil' || placed.has(token.n))
+    .map(token => token.type === 'dalil' && token.n > n ? { ...token, n: token.n - 1 } : token);
+  const next = { ...draft, first: serializeTokens(kept), dalil: draft.dalil.filter((_, i) => i !== n - 1) };
+  return draft.composedKey ? { ...next, composedKey: composeKey(next) } : next;
+}
+
 /** Cited after the script, not read aloud: the NU Online khutbah the ideas came from. */
 const referenceSection = (draft: KhutbahDraft): KhutbahSection[] => draft.reference ? [{
   title: 'Rujukan',
@@ -379,6 +444,12 @@ export function composeRequest(draft: KhutbahDraft) {
   return { type: draft.type, theme: draft.theme.trim(), language: draft.language, length: draft.length, minutes: draft.minutes, ayah: { surah, from, to: from + verses.length - 1 }, dalil: draft.dalil.map(({ bkid, pageId, text }) => ({ bkid, pageId, text })), ...(draft.reference ? { reference: { url: draft.reference.url } } : {}) };
 }
 
+/** Identifies what a script was composed from, so a changed verse, dalil, reference or length composes again. */
+export const composeKey = (draft: KhutbahDraft) => {
+  const request = composeRequest(draft);
+  return request ? JSON.stringify(request) : '';
+};
+
 /** Puts the result into the draft as it is now: the user may have changed verse or dalil while waiting. */
 export function applyComposition(current: KhutbahDraft, sent: KhutbahDraft, result: KhutbahComposition): KhutbahDraft {
   const sameAyah = JSON.stringify(current.ayah) === JSON.stringify(sent.ayah);
@@ -432,6 +503,7 @@ export function sanitizeKhutbahDraft(saved: unknown): KhutbahDraft {
     translation: text(s.translation, TEXT_LIMIT),
     dalil: readDalil(s.dalil),
     reference: readReference(s.reference),
+    ...(typeof s.composedKey === 'string' && s.composedKey ? { composedKey: s.composedKey.slice(0, 5000) } : {}),
     first: text(s.first, TEXT_LIMIT),
     second: text(s.second, TEXT_LIMIT),
   };

@@ -1,71 +1,123 @@
-import { useEffect, useRef, useState } from 'react';
-import { Sparkles } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Loader2, RefreshCw, Trash2 } from 'lucide-react';
 import { userAuthHeaders } from '../lib/user-auth';
-import { KHUTBAH_LENGTHS, KHUTBAH_MINUTES, composeRequest, dalilLabel, type KhutbahComposition, type KhutbahDraft, type KhutbahLength } from '../lib/khutbah';
+import { composeKey, composeRequest, dalilLabel, khutbahSegments, removeDalilSegment, wordEstimate, type KhutbahComposition, type KhutbahDraft } from '../lib/khutbah';
 
-const field = 'w-full rounded-xl border border-black/15 bg-white text-gray-900 px-3 py-2.5 text-base focus-visible:outline-2 focus-visible:outline-[var(--app-primary)]';
+const arabic = { fontFamily: 'var(--arabic-font)' };
+const SEGMENT_TITLES = { intro: 'Pembuka uraian', ayah: 'Ayat Al-Qur’an & penjelasan', closing: 'Penutup uraian' } as const;
 
-export default function KhutbahCompose({ draft, onChange, onResult }: {
+/**
+ * Step "Naskah AI": composes as soon as it opens (and again when verse, dalil, reference or length changed),
+ * then lists the script part by part so a dalil with its explanation can be dropped.
+ */
+export default function KhutbahCompose({ draft, onResult, onDraftChange, goBack }: {
   draft: KhutbahDraft;
-  onChange: (values: Partial<KhutbahDraft>) => void;
   onResult: (sent: KhutbahDraft, result: KhutbahComposition) => void;
+  onDraftChange: (draft: KhutbahDraft) => void;
+  goBack: () => void;
 }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [done, setDone] = useState(false);
   const [unrelated, setUnrelated] = useState<string[]>([]);
   const request = useRef<AbortController | null>(null);
-  useEffect(() => () => request.current?.abort(), []);
+  // One automatic attempt per request: an error waits for the khatib instead of spending the rate limit.
+  const attempted = useRef('');
+  // Leaving the step cancels the request; coming back composes again.
+  useEffect(() => () => { attempted.current = ''; request.current?.abort(); request.current = null; }, []);
 
   const body = composeRequest(draft);
+  const key = composeKey(draft);
 
-  const compose = async () => {
-    if (!body) return;
-    if (draft.first.trim() && !window.confirm('Isi khutbah yang sudah ada akan diganti dengan susunan AI. Lanjutkan?')) return;
+  const compose = useCallback(async () => {
+    const sent = draft;
+    const payload = composeRequest(sent);
+    if (!payload) return;
+    attempted.current = composeKey(sent);
+    request.current?.abort();
     const controller = new AbortController();
     request.current = controller;
-    const timer = setTimeout(() => controller.abort(), 95000);
-    const sent = draft;
-    setLoading(true); setError(''); setDone(false); setUnrelated([]);
+    let timedOut = false;
+    const timer = setTimeout(() => { timedOut = true; controller.abort(); }, 95000);
+    setLoading(true); setError(''); setUnrelated([]);
     try {
-      const response = await fetch('/api/khutbah/compose', { method: 'POST', headers: { 'Content-Type': 'application/json', ...userAuthHeaders() }, body: JSON.stringify(body), signal: controller.signal });
+      const response = await fetch('/api/khutbah/compose', { method: 'POST', headers: { 'Content-Type': 'application/json', ...userAuthHeaders() }, body: JSON.stringify(payload), signal: controller.signal });
       const data = await response.json();
+      if (request.current !== controller) return;
       // A long request may already have sent HTTP 200 before failing, so the body decides.
       if (data.status !== 'success') setError(data.message || 'Naskah belum berhasil disusun. Silakan coba lagi.');
       else {
-        onResult(sent, data); setDone(true);
+        onResult(sent, data);
         setUnrelated((data.unrelatedDalil || []).map((n: number) => dalilLabel(sent.dalil[n - 1])));
       }
-    } catch { setError('Naskah belum berhasil disusun. Periksa koneksi lalu coba lagi.'); }
-    clearTimeout(timer);
-    setLoading(false);
+    } catch {
+      if (request.current === controller && (!controller.signal.aborted || timedOut)) setError(timedOut ? 'Penyusunan terlalu lama. Silakan coba lagi.' : 'Naskah belum berhasil disusun. Periksa koneksi lalu coba lagi.');
+    } finally {
+      clearTimeout(timer);
+      if (request.current === controller) setLoading(false);
+    }
+  }, [draft, onResult]);
+
+  // Text written before this step existed (no composedKey) is kept until the khatib asks for a new one.
+  const stale = Boolean(key) && (draft.composedKey ? draft.composedKey !== key : !draft.first.trim());
+  useEffect(() => {
+    if (stale && !loading && attempted.current !== key) void compose();
+  }, [stale, loading, key, compose]);
+
+  const recompose = () => {
+    if (draft.first.trim() && !window.confirm('Naskah saat ini akan diganti dengan susunan AI yang baru. Lanjutkan?')) return;
+    void compose();
   };
 
+  if (!body) return (
+    <div className="space-y-2">
+      <h2 className="text-lg font-bold">Naskah AI</h2>
+      <p className="text-sm opacity-70">{draft.theme.trim().length < 3 ? 'Isi tema terlebih dahulu.' : 'Pilih ayat Al-Qur’an terlebih dahulu di langkah Ayat & Dalil.'}</p>
+      <button type="button" onClick={goBack} className="rounded-xl border px-4 py-2 text-sm font-semibold">Kembali ke Ayat &amp; Dalil</button>
+    </div>
+  );
+
+  const segments = draft.first.trim() ? khutbahSegments(draft) : [];
+  const estimate = wordEstimate(draft);
   return (
-    <div className="space-y-3">
-      <h2 className="text-lg font-bold">Susun dengan AI (opsional)</h2>
-      <p className="text-sm opacity-70">AI menulis terjemahan dan uraian berdasarkan ayat serta dalil terpilih. Tema, ayat, dan dalil dikirim ke layanan AI. Rukun dan teks Arab tidak ditulis AI.</p>
-      {draft.reference && <p className="text-sm opacity-70">Referensi gagasan: <span className="font-semibold">{draft.reference.title}</span> (NU Online). Isinya ikut dikirim ke layanan AI sebagai bahan gagasan, bukan sumber dalil.</p>}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <label className="block text-sm font-semibold">Panjang teks
-          <select className={`${field} mt-1 font-normal`} value={draft.length} onChange={e => onChange({ length: e.target.value as KhutbahLength })}>
-            {Object.entries(KHUTBAH_LENGTHS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-        </label>
-        <label className="block text-sm font-semibold">Perkiraan lama baca
-          <select className={`${field} mt-1 font-normal`} value={draft.minutes} onChange={e => onChange({ minutes: Number(e.target.value) })}>
-            {KHUTBAH_MINUTES.map(minutes => <option key={minutes} value={minutes}>{minutes} menit</option>)}
-          </select>
-        </label>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <h2 className="text-lg font-bold flex-1">Naskah AI</h2>
+        <button type="button" onClick={recompose} disabled={loading} className="flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-semibold disabled:opacity-50">
+          <RefreshCw size={16} />Susun ulang
+        </button>
       </div>
-      <button type="button" onClick={compose} disabled={loading || !body} className="flex items-center gap-2 rounded-xl bg-[var(--app-primary)] text-white px-5 py-2.5 font-semibold disabled:opacity-50">
-        <Sparkles size={18} />{loading ? 'Menyusun dan memeriksa… (bisa sampai satu setengah menit)' : 'Susun naskah'}
-      </button>
-      {!body && <p className="text-sm opacity-70">Isi tema dan pilih ayat terlebih dahulu.</p>}
-      {body && !draft.dalil.length && <p className="text-sm opacity-70">Belum ada dalil terpilih; naskah hanya akan bersandar pada ayat.</p>}
-      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-      {unrelated.length > 0 && <p role="alert" className="text-sm text-red-600">Menurut AI, dalil berikut tidak berkaitan dengan tema dan tidak dibahas: <span dir="ltr">{unrelated.join('; ')}</span>. Sebaiknya hapus dari daftar dalil terpilih.</p>}
-      {done && <p role="status" className="rounded-lg bg-amber-100 text-amber-900 px-3 py-2 text-sm">Naskah sudah diisi di bawah. Terjemahan dan uraian buatan AI wajib Anda baca dan periksa sebelum dibacakan.</p>}
+      <p className="text-sm opacity-70">AI menulis terjemahan dan uraian dari ayat serta dalil terpilih{draft.reference ? ', dengan gagasan dari referensi NU Online' : ''}. Tema, ayat, dan dalil dikirim ke layanan AI; rukun dan teks Arab tidak ditulis AI. Hapus bagian dalil yang tidak ingin dibacakan.</p>
+
+      {loading && <div role="status" className="flex items-center gap-2.5 rounded-xl border border-[var(--app-primary)]/20 bg-[var(--app-primary)]/5 px-4 py-3 text-sm font-medium">
+        <Loader2 size={18} className="animate-spin shrink-0 text-[var(--app-primary)]" />
+        <span>AI sedang menyusun dan memeriksa naskah… (bisa sampai satu setengah menit)</span>
+      </div>}
+      {error && !loading && <div role="alert" className="space-y-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p>{error}</p>
+        <button type="button" onClick={() => void compose()} className="rounded-lg border border-red-300 px-3 py-1.5 font-semibold">Coba lagi</button>
+      </div>}
+      {unrelated.length > 0 && <p role="alert" className="text-sm text-amber-700">Menurut AI, dalil berikut tidak berkaitan dengan tema dan tidak dibahas: <span dir="ltr">{unrelated.join('; ')}</span>. Sebaiknya hapus bagiannya di bawah.</p>}
+      {stale && !loading && draft.first.trim() && !error && <p className="text-sm text-amber-700">Ayat, dalil, atau pengaturan sudah berubah sejak naskah ini disusun.</p>}
+
+      {!loading && segments.length > 0 && <>
+        <p role="status" className="rounded-lg bg-amber-100 text-amber-900 px-3 py-2 text-sm">Terjemahan dan uraian buatan AI wajib Anda baca dan periksa sebelum dibacakan.</p>
+        <div className="space-y-3">
+          {segments.map((segment, index) => <section key={`${segment.kind}-${segment.dalil ?? index}`} className="rounded-xl border border-black/10 p-3 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-bold opacity-80">{segment.kind === 'dalil' ? `Dalil ${segment.dalil} & penjelasan` : SEGMENT_TITLES[segment.kind]}</h3>
+              {segment.kind === 'dalil' && <button type="button" onClick={() => {
+                if (window.confirm(`Hapus dalil ${segment.dalil} beserta penjelasannya dari naskah?`)) onDraftChange(removeDalilSegment(draft, segment.dalil!));
+              }} className="flex items-center gap-1.5 rounded-lg border border-red-200 px-3 py-1.5 text-sm font-semibold text-red-600 min-h-11">
+                <Trash2 size={15} />Hapus bagian
+              </button>}
+            </div>
+            {segment.blocks.map((block, i) => block.kind === 'arabic'
+              ? <p key={i} dir="rtl" lang="ar" className="text-xl leading-loose" style={arabic}>{block.text}</p>
+              : <p key={i} dir="auto" className="whitespace-pre-wrap leading-relaxed">{block.text}</p>)}
+          </section>)}
+        </div>
+        <p className="text-sm opacity-70">{estimate.words} kata, sekitar {estimate.minutes} menit. Target {draft.minutes} menit: ±{estimate.target} kata.</p>
+      </>}
     </div>
   );
 }

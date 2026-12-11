@@ -179,18 +179,28 @@ export function searchNuKhutbah(stateDb,{theme,type='jumat',language='indonesia'
   const rows=stateDb.prepare(`SELECT url,title,kind,language,published_at,excerpt,body FROM nu_khutbah WHERE body IS NOT NULL AND (${where})`)
     .all(...tokens.flatMap(token=>[`%${token}%`,`%${token}%`]));
   const wanted=['fitri','adha','nikah'].includes(type)?type:'jumat';
+  // Rare words decide the match: in "menjaga amanah", amanah says more than menjaga.
+  const total=Math.max(1,stateDb.prepare('SELECT COUNT(*) n FROM nu_khutbah WHERE body IS NOT NULL').get().n);
+  const seen=rows.map(row=>({row,title:themeTokens(row.title),body:` ${String(row.body).toLowerCase()} `}));
+  const inTitle=(title,token)=>title.some(word=>word===token||word.startsWith(token)||token.startsWith(word)&&word.length>=4);
+  const weight=new Map(tokens.map(token=>{
+    const df=seen.filter(item=>inTitle(item.title,token)||item.body.includes(token)).length;
+    return [token,Math.log(1+total/Math.max(1,df))];
+  }));
+  const maxWeight=tokens.reduce((sum,token)=>sum+weight.get(token),0);
   const scored=[];
-  for(const row of rows) {
-    const title=themeTokens(row.title),body=` ${String(row.body).toLowerCase()} `;
-    let titleHits=0,bodyHits=0;
+  for(const {row,title,body} of seen) {
+    let titleWeight=0,bodyHits=0,covered=0;
     for(const token of tokens) {
-      if(title.some(word=>word===token||word.startsWith(token)||token.startsWith(word)&&word.length>=4))titleHits++;
+      const w=weight.get(token);
+      if(inTitle(title,token))titleWeight+=w;
       const count=body.split(token).length-1;
-      if(count)bodyHits+=Math.min(count,5);
+      if(count){bodyHits+=w*Math.min(count,5);covered+=w;}
     }
-    if(!titleHits&&bodyHits<tokens.length*2)continue;
-    let score=titleHits*20+bodyHits;
-    if(titleHits===tokens.length)score+=15;
+    // Without a title match, the body must hold most of the theme's weight.
+    if(!titleWeight&&covered<maxWeight*0.7)continue;
+    let score=titleWeight*20+bodyHits;
+    if(titleWeight>=maxWeight-1e-9)score+=15;
     score+=row.kind===wanted?12:-12;
     if(row.language===language)score+=6;else if(row.language!=='indonesia')score-=8;
     scored.push({row,score});

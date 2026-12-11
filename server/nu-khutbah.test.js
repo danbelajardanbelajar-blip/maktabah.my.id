@@ -109,3 +109,13 @@ test('the public search route validates the theme and reports an index still bei
   assert.deepEqual(empty,{status:'success',results:[],indexed:0});
   assert.equal((await fetch(`${base}/api/admin/nu-khutbah/sync`,{method:'POST'})).status,401);
 });
+
+test('a rare theme word outranks a common one',()=>{
+  const db=new Database(':memory:');
+  searchNuKhutbah(db,{theme:'sabar'});
+  const add=(slug,title,body)=>db.prepare("INSERT INTO nu_khutbah(url,slug,title,body,excerpt,fetched_at) VALUES(?,?,?,?,?,CURRENT_TIMESTAMP)").run(`https://islam.nu.or.id/khutbah/${slug}`,slug,title,body,body.slice(0,50));
+  for(let i=0;i<6;i++)add(`jaga-${i}`,`Khutbah Jumat: Menjaga Kesehatan ${i}`,'Menjaga kesehatan adalah ikhtiar. Mari menjaga tubuh dan menjaga pola makan.');
+  add('amanah','Khutbah Jumat: Amanah dalam Pekerjaan','Amanah adalah titipan. Orang yang memegang amanah akan menjaganya dengan sungguh-sungguh.');
+  assert.equal(searchNuKhutbah(db,{theme:'Menjaga amanah'})[0].title,'Khutbah Jumat: Amanah dalam Pekerjaan');
+  db.close();
+});
