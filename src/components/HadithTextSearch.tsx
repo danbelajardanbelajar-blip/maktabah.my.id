@@ -1,5 +1,6 @@
 import {RowaLinkedText,escapeRowaHtml} from './RowaLinkedText';
 import {recordLibraryActivity} from '../lib/library-activity';
+import {HIGHLIGHT_MARK_CLASS} from '../lib/reader-highlight';
 import {useEffect,useState} from 'react';
 import {BookOpen,ArrowLeft,ArrowRight} from 'lucide-react';
 interface Result {bookId:number;pageId:number;bookName:string;sourceName:string;part:string|number|null;page:string|number|null;snippet:string;}
@@ -29,7 +30,7 @@ export function HadithTextSearch({q,group,source,edition,matching,page,onPage,re
       {data.results.length===0&&<p className="p-7 rounded-2xl border border-dashed text-center text-sm">Teks tidak ditemukan dalam lingkup ini. Coba kata lain atau perluas pilihan kitab dan edisi.</p>}
       {data.results.map(result=><article key={`${result.bookId}:${result.pageId}`} className="p-5 rounded-2xl border bg-[var(--reader-paper)] min-w-0">
         <div className="flex justify-between items-start gap-3 flex-wrap"><div className="min-w-0"><h3 className="font-bold text-xl break-words text-[var(--app-primary)]" dir="rtl" style={{fontFamily:'var(--arabic-font)'}}>{result.bookName}</h3><p className="text-xs opacity-60 mt-2">{result.sourceName} · Jilid {result.part??'—'} · Halaman {result.page??'—'}</p></div></div>
-        <RowaLinkedText className="text-xl leading-loose my-4 whitespace-pre-wrap break-words" style={{fontFamily:'var(--arabic-font)'}} html={escapeRowaHtml(result.snippet).replace(/\uE000/g,'<mark class="bg-amber-200 text-amber-950 rounded px-0.5">').replace(/\uE001/g,'</mark>')}/>
+        <RowaLinkedText className="text-xl leading-loose my-4 whitespace-pre-wrap break-words" style={{fontFamily:'var(--arabic-font)'}} html={escapeRowaHtml(result.snippet).replace(/\uE000/g,`<mark class="${HIGHLIGHT_MARK_CLASS}">`).replace(/\uE001/g,'</mark>')}/>
 
         <a href={`#/read/${result.bookId}/${result.pageId}`} onClick={e=>{recordLibraryActivity('hadith',{action:'read_book',query:q,target_id:result.bookId,target_name:result.bookName,context:{mode:'content',group,book:source,edition,matching,page,page_id:result.pageId,part:result.part??undefined,source_page:result.page??undefined}});if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();readBook(result.bookId,result.pageId,q);}}} className="inline-flex items-center gap-2 px-4 py-2.5 bg-[var(--app-primary)] text-white rounded-xl font-semibold text-sm"><BookOpen size={16}/>Baca halaman ini</a>
       </article>)}

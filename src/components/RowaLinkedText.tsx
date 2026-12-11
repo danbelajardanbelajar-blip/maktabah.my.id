@@ -1,6 +1,7 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {useRowaCards} from './RowaCards';
 import './rowa-links.css';
+import {highlightNodes} from '../lib/reader-highlight';
 type Mention={start:number;end:number;label:string;count:number};
 const tags=new Set(['DIV','P','SPAN','FONT','B','STRONG','I','EM','U','MARK','BR','SUP','SUB','BLOCKQUOTE','UL','OL','LI','TABLE','THEAD','TBODY','TR','TD','TH','HR']);
 function safeTemplate(html:string){
@@ -19,13 +20,20 @@ function linkNames(html:string,mentions:Mention[]){
     const walker=document.createTreeWalker(template.content,NodeFilter.SHOW_TEXT);let offset=0,start:Text|null=null,end:Text|null=null,startOffset=0,endOffset=0,node;
     while((node=walker.nextNode())){const text=node as Text,next=offset+text.length;if(start===null&&mention.start>=offset&&mention.start<next){start=text;startOffset=mention.start-offset;}if(mention.end>offset&&mention.end<=next){end=text;endOffset=mention.end-offset;break;}offset=next;}
     if(!start||!end||start.parentElement?.closest('button')||(start.parentElement?.closest('p,div,li,td,th')||null)!==(end.parentElement?.closest('p,div,li,td,th')||null))continue;
-    const range=document.createRange();range.setStart(start,startOffset);range.setEnd(end,endOffset);const button=document.createElement('button');button.type='button';button.className='rowa-name-link';button.dataset.rowaName=mention.label;button.title=mention.count>1?'Pilih profil perawi yang cocok':'Buka bithaqah perawi';button.append(range.extractContents());range.insertNode(button);
+    const range=document.createRange();range.setStart(start,startOffset);range.setEnd(end,endOffset);
+    // A name that begins/ends exactly at a search highlight takes the whole <mark> with it instead of leaving an empty one behind.
+    const startMark=start.parentElement;if(startOffset===0&&startMark?.tagName==='MARK'&&startMark.firstChild===start)range.setStartBefore(startMark);
+    const endMark=end.parentElement;if(endOffset===end.length&&endMark?.tagName==='MARK'&&endMark.lastChild===end)range.setEndAfter(endMark);
+    const button=document.createElement('button');button.type='button';button.className='rowa-name-link';button.dataset.rowaName=mention.label;button.title=mention.count>1?'Pilih profil perawi yang cocok':'Buka bithaqah perawi';button.append(range.extractContents());range.insertNode(button);
   }
+  for(const mark of Array.from(template.content.querySelectorAll('mark')))if(!mark.textContent)mark.remove();
   return template.innerHTML;
 }
+/** Sanitized HTML with search hits wrapped in <mark> (text nodes only). */
+export function safeHighlightedHtml(html:string,highlight?:string){const template=safeTemplate(html);highlightNodes(template.content,highlight);return template.innerHTML;}
 export const escapeRowaHtml=(text:string)=>text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-export function RowaLinkedText({html,className='',style}:{html:string;className?:string;style?:React.CSSProperties}) {
-  const open=useRowaCards(),clean=useMemo(()=>safeTemplate(html).innerHTML,[html]);
+export function RowaLinkedText({html,highlight,className='',style}:{html:string;highlight?:string;className?:string;style?:React.CSSProperties}) {
+  const open=useRowaCards(),clean=useMemo(()=>safeHighlightedHtml(html,highlight),[html,highlight]);
   const text=useMemo(()=>safeTemplate(clean).content.textContent?.slice(0,60000)||'',[clean]);
   const [reply,setReply]=useState<{text:string;mentions:Mention[]}|null>(null);
   const root=useRef<HTMLDivElement>(null),pending=useRef<{text:string;mentions:Mention[]}|null>(null);

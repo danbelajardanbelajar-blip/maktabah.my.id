@@ -5915,3 +5915,33 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-11-11-10-50-19261d.
 | 2026-12-11 11:08:21 +07:00 | `src/components/Settings.tsx` | 110–111 | 114–115 | const Settings: React.FC<SettingsProps> = ({ settings, setSettings }) => { | modified |
 | 2026-12-11 11:08:21 +07:00 | `src/components/Settings.tsx` | 114–115 | 118–121 | const Settings: React.FC<SettingsProps> = ({ settings, setSettings }) => { | modified |
 | 2026-12-11 11:07:49 +07:00 | `src/lib/app-settings.ts` | — | 1–36 | SETTINGS_STORAGE_KEY, READER_FONT_SIZE, normalizeReaderFontSize, number, stepReaderFontSize, parseStoredSettings, values, text | added |
+
+## [2026-12-11 11:25:28 +07:00] — Reader: sorotan kata pencarian hanya pada teks (tidak merusak HTML), satu gaya sorotan
+
+Waktu pencatatan: **2026-12-11 11:25:28 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `d7317b7`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --test reader-highlight (7/7) + app-settings (5/5) + hadith-search lulus; oxlint 0 error; npm run build sukses; uji DOM di browser: atribut/tag/entitas &amp; tidak tersentuh, kata terpotong <b> tetap tersorot, tidak melintasi baris/blok, harakat & variasi alif diabaikan; reader lokal 1681/9: 10 sorotan, 0 <mark> kosong, tautan perawi tetap jalan, panel syarah tersorot; panel Cari dalam kitab (kitab 10) lompat ke hal. 11 dan menyorot
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-11-11-25-28-846a51.json](docs/change-audit/2026-12-11-11-25-28-846a51.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| waktu penghapusan tidak direkam | `dist/assets/index-B5tQRRtR.css` | 1–2 | — | module/file | deleted |
+| 2026-12-11 11:22:56 +07:00 | `dist/assets/index-BSt-vwM3.css` | — | 1–2 | module/file | added |
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-BoTg3_CW.js` | 1–41 | — | module/file | deleted |
+| 2026-12-11 11:22:56 +07:00 | `dist/assets/index.dev-DNFyDa2a.js` | — | 1–41 | t, n, m, v, which, y, b, C | added |
+| 2026-12-11 11:22:56 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-11 11:20:42 +07:00 | `server/reader-highlight.test.js` | — | 1–51 | hits, regex | added |
+| 2026-12-11 11:20:16 +07:00 | `src/components/HadithTextSearch.tsx` | — | 3–3 | import {recordLibraryActivity} from '../lib/library-activity'; | modified |
+| 2026-12-11 11:20:16 +07:00 | `src/components/HadithTextSearch.tsx` | 32–32 | 33–33 | export function HadithTextSearch({q,group,source,edition,matching,page,onPage,re | modified |
+| 2026-12-11 11:20:16 +07:00 | `src/components/ReaderModal.tsx` | 1–1 | 1–1 | readingTextRef, openRowa, change, selection, aiActive, onAiBusy, closeAi, askPage | modified |
+| 2026-12-11 11:20:16 +07:00 | `src/components/ReaderModal.tsx` | 31–72 | — | export interface ReaderModalProps { | modified |
+| 2026-12-11 11:20:16 +07:00 | `src/components/ReaderModal.tsx` | 547–547 | 505–505 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 11:20:16 +07:00 | `src/components/ReaderModal.tsx` | 549–549 | 507–507 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 11:20:16 +07:00 | `src/components/ReaderModal.tsx` | 581–581 | 539–539 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+| 2026-12-11 11:22:23 +07:00 | `src/components/RowaLinkedText.tsx` | — | 4–4 | import './rowa-links.css'; | modified |
+| 2026-12-11 11:22:23 +07:00 | `src/components/RowaLinkedText.tsx` | 22–22 | 23–27 | function linkNames(html:string,mentions:Mention[]){ | modified |
+| 2026-12-11 11:22:23 +07:00 | `src/components/RowaLinkedText.tsx` | — | 29–29 | function linkNames(html:string,mentions:Mention[]){ | modified |
+| 2026-12-11 11:22:23 +07:00 | `src/components/RowaLinkedText.tsx` | — | 32–33 | function linkNames(html:string,mentions:Mention[]){ | modified |
+| 2026-12-11 11:22:23 +07:00 | `src/components/RowaLinkedText.tsx` | 27–28 | 35–36 | export const escapeRowaHtml=(text:string)=>text.replace(/&/g,'&amp;').replace(/< | modified |
+| 2026-12-11 11:19:58 +07:00 | `src/lib/reader-highlight.ts` | — | 1–112 | HIGHLIGHT_MARK_CLASS, MAX_TERMS, MAX_TERM_LENGTH, IGNORED_MARKS, STRIP_MARKS, escapeRegex, highlightTerms, words | added |

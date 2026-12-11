@@ -1,4 +1,4 @@
-import {RowaLinkedText} from './RowaLinkedText';
+import {RowaLinkedText, safeHighlightedHtml} from './RowaLinkedText';
 import { classifyBahtsulMasailLine, type BahtsulMasailSection } from '../lib/bahtsul-masail-format';
 import {useRowaCards} from './RowaCards';
 import {ReaderAiPanel} from './ReaderAiPanel';
@@ -27,48 +27,6 @@ export interface ReaderModalProps {
   onClose: () => void;
   onPageChange?: (bookId:number,pageId:number) => void;
 }
-
-const buildArabicRegex = (word: string) => {
-  const harakat = '[\\u064B-\\u065F\\u0670\\u0654\\u0655]*';
-  let regexStr = '';
-  const safeWord = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  for (let i = 0; i < safeWord.length; i++) {
-    let char = safeWord[i];
-    if (/[أإآا]/.test(char)) char = '[أإآا]';
-    else if (/[ةه]/.test(char)) char = '[ةه]';
-    else if (/[يى]/.test(char)) char = '[يى]';
-    else if (char === 'ؤ') char = '[ؤو]';
-    else if (char === 'ئ') char = '[ئي]';
-    regexStr += char + harakat;
-  }
-  return regexStr;
-};
-
-const highlightText = (text: string, query?: string) => {
-  if (!query || !text) return text;
-  
-  // Clean query from its own diacritics and quotes
-  let cleanQuery = query.replace(/[\u064B-\u065F\u0670\u0654\u0655]/g, '').trim();
-  cleanQuery = cleanQuery.replace(/['"]/g, '');
-  if (!cleanQuery) return text;
-
-  const words = cleanQuery.split(/\s+/).filter(w => w.length > 0);
-  
-  let highlighted = text;
-  words.forEach(word => {
-    const regexStr = buildArabicRegex(word);
-    try {
-      // Use word boundaries/lookarounds if needed, but for simple Arabic search, global match is fine.
-      const regex = new RegExp(`(${regexStr})`, 'g');
-      highlighted = highlighted.replace(regex, '<mark class="bg-yellow-300 text-black px-1 rounded">$1</mark>');
-    } catch (e) {
-      // Ignore invalid regex
-    }
-  });
-  
-  return highlighted;
-};
-
 
 const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highlightQuery, settings, onFontSizeChange, favorites = [], setFavorites, bookmarks = [], setBookmarks, onClose, onPageChange }) => {
   const readingTextRef=useRef<HTMLDivElement>(null);
@@ -544,9 +502,9 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
                             : bm.section === 'answer'
                               ? `background-color:rgba(16,185,129,0.09);border-inline-start:4px solid #059669;padding:4px 12px;border-radius:4px;margin-bottom:4px;${bm.isHeading ? 'color:#047857;font-weight:700;' : ''}`
                               : '';
-                        return `<div dir="auto" class="whitespace-pre-wrap text-justify" style="min-height:${line.trim()===''?'1.5em':'auto'};word-break:break-word;${sectionStyle}">${highlightText(line,localHighlight)}</div>`;
+                        return `<div dir="auto" class="whitespace-pre-wrap text-justify" style="min-height:${line.trim()===''?'1.5em':'auto'};word-break:break-word;${sectionStyle}">${line}</div>`;
                       }).join('\n');
-                    })()}/>
+                    })()} highlight={localHighlight}/>
 
                   </div>
               )}
@@ -578,7 +536,7 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
                           dir="auto" 
                           className="whitespace-pre-wrap text-justify" 
                           style={{ minHeight: line.trim() === '' ? '1.5em' : 'auto', wordBreak: 'break-word' }}
-                          dangerouslySetInnerHTML={{ __html: highlightText(line, localHighlight) }} 
+                          dangerouslySetInnerHTML={{ __html: safeHighlightedHtml(line, localHighlight) }} 
                         />
                       ))}
                     </div>
