@@ -63,9 +63,9 @@ export default function KhutbahCompose({ draft, onResult, onDraftChange, goBack 
       }
       const next = fillFromReference(current, reference.url, data);
       onDraftChange(next);
-      const took = [!start.ayah && next.ayah ? 'ayat' : '', !start.dalil.length && next.dalil.length ? `${next.dalil.length} hadis` : ''].filter(Boolean);
-      const noHadith = !start.dalil.length && !next.dalil.length ? ' Hadis dalam khutbah itu tidak ditemukan di Kutub Hadis database, jadi naskah bersandar pada ayat.' : '';
-      if (took.length) setFillNote(`${took.join(' dan ')} diambil dari khutbah NU Online “${reference.title}”. Teks Arabnya dimuat dari database Al-Qur’an dan Kutub Hadis, bukan disalin dari situs.${noHadith}`);
+      const took = [!start.ayah && next.ayah ? 'ayat' : '', !start.dalil.length && next.dalil.length ? `${next.dalil.length} dalil (hadis atau perkataan ulama)` : ''].filter(Boolean);
+      const noHadith = !start.dalil.length && !next.dalil.length ? ' Kutipan hadis atau perkataan ulama dalam khutbah itu tidak ditemukan di database kitab, jadi naskah bersandar pada ayat.' : '';
+      if (took.length) setFillNote(`${took.join(' dan ')} diambil dari khutbah NU Online “${reference.title}”. Teks Arabnya dimuat dari database Al-Qur’an dan kitab, bukan disalin dari situs.${noHadith}`);
       else if (noHadith && next.ayah) setFillNote(noHadith.trim());
       if (!next.ayah) setFillError(`Ayat dalam khutbah NU Online “${reference.title}” tidak ditemukan di database Al-Qur’an. Pilih ayat di langkah Ayat & Dalil.`);
     } catch {

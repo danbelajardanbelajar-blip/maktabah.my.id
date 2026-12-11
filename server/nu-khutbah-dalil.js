@@ -139,19 +139,101 @@ export async function hadithMatch(db,additional,arabic,{paths,indexPath,signal}=
       if(!unit||score<needed)continue;
       candidates.push({bkid:hit.bookId,pageId:hit.pageId,title:page.title,juz:page.juz,page:page.page,excerpt:unit});
     }
-    if(!candidates.length)continue;
-    const allowed=await filterAllowedAiReferences(db,candidates,additional,{signal});
-    for(const reference of allowed) {
-      const [source]=quotableSources(db,[reference],additional,[],{stripSanad:true});
-      if(!source?.units.length)continue;
-      // A chapter heading (باب …) often quotes a verse; it is not a hadith.
-      const unit=source.units.filter(text=>!/^[\d\s\-–.()]*باب\b/u.test(normalizeHadith(text))).reduce((best,text)=>{
-        const n=sharedWords(text,quoteWords);
-        return n>best.n?{text,n}:best;
-      },{text:'',n:0});
-      if(unit.n<needed)continue;
-      return {bkid:source.bkid,pageId:source.pageId,title:source.title,juz:source.juz,page:source.page,text:unit.text};
+    const picked=await pickQuote(db,additional,candidates,quoteWords,needed,signal);
+    if(picked)return picked;
+  }
+  return null;
+}
+
+/** The first candidate page the AI source policy allows, as its literal sentence holding the quotation. */
+async function pickQuote(db,additional,candidates,quoteWords,needed,signal,arabic=null) {
+  if(!candidates.length)return null;
+  const allowed=await filterAllowedAiReferences(db,candidates.slice(0,8),additional,{signal});
+  for(const reference of allowed) {
+    // A scholar's words sit inside long prose: take exactly the quoted stretch of the page.
+    if(arabic) {
+      const span=quoteSpan(loadAiPage(db,reference.bkid,reference.pageId,additional).text,arabic);
+      if(span)return {bkid:reference.bkid,pageId:reference.pageId,title:reference.title,juz:reference.juz,page:reference.page,text:span};
+      continue;
     }
+    const [source]=quotableSources(db,[reference],additional,[],{stripSanad:true});
+    if(!source?.units.length)continue;
+    // A chapter heading (باب …) often quotes a verse; it is not a hadith.
+    const unit=source.units.filter(text=>!/^[\d\s\-–.()]*باب\b/u.test(normalizeHadith(text))).reduce((best,text)=>{
+      const n=sharedWords(text,quoteWords);
+      return n>best.n?{text,n}:best;
+    },{text:'',n:0});
+    if(unit.n<needed)continue;
+    return {bkid:source.bkid,pageId:source.pageId,title:source.title,juz:source.juz,page:source.page,text:unit.text};
+  }
+  return null;
+}
+
+const sameWord=(w,q)=>w===q||Math.min(w.length,q.length)>=3&&(w.startsWith(q)||q.startsWith(w));
+/**
+ * The exact stretch of the page that lines up with the quotation: its words in order, at most three
+ * other words between two of them. Literal page text, so compose accepts it as the dalil.
+ */
+export function quoteSpan(pageText,arabic) {
+  const quote=normalizeHadith(arabic).split(' ').filter(Boolean);
+  const tokens=[...String(pageText).matchAll(/[\p{L}\p{M}]+/gu)].map(m=>({norm:normalizeHadith(m[0]),start:m.index,end:m.index+m[0].length})).filter(t=>t.norm);
+  let best={count:0,from:-1,to:-1};
+  for(let i=0;i<tokens.length;i++) {
+    const k=quote.slice(0,4).findIndex(q=>sameWord(tokens[i].norm,q));
+    if(k<0)continue;
+    let count=1,qi=k+1,last=i,gap=0;
+    for(let j=i+1;j<tokens.length&&qi<quote.length&&gap<=3;j++) {
+      const hit=quote.slice(qi,qi+2).findIndex(q=>sameWord(tokens[j].norm,q));
+      if(hit>=0){count++;qi+=hit+1;last=j;gap=0;}else gap++;
+    }
+    if(count>best.count)best={count,from:i,to:last};
+  }
+  if(best.count<Math.max(4,Math.ceil(quote.length*0.8)))return null;
+  return String(pageText).slice(tokens[best.from].start,tokens[best.to].end);
+}
+
+const HARAKAT=/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/gu;
+/** Words to look up as written: only vowel marks go, since the library index keeps hamza and alef forms. */
+export function plainWords(text) {
+  return String(text).replace(HARAKAT,'').replace(/[^\p{L}]+/gu,' ').trim().split(' ').filter(word=>word.length>1);
+}
+
+/**
+ * A quotation that is neither a verse nor in Kutub Hadis, such as a saying of a scholar or a
+ * companion, looked up in every book through the library's full-text index. Phrases are built from
+ * words whose spelling does not vary (no alef, hamza or alef maqsura), so editions agree on them.
+ */
+export async function libraryMatch(db,additional,arabic,{signal}={}) {
+  const words=normalizeHadith(arabic).split(' ').filter(Boolean);
+  if(words.length<5)return null;
+  const quoteWords=new Set(words);
+  const needed=Math.max(4,Math.ceil(quoteWords.size*0.8));
+  const plain=plainWords(arabic),stable=word=>!/[اأإآٱىءئؤ]/u.test(word);
+  const windows=[];
+  for(let at=0;at+4<=plain.length;at++)if(plain.slice(at,at+4).every(stable))windows.push(plain.slice(at,at+4).join(' '));
+  for(const at of [0,Math.max(0,plain.length-5)])if(plain.length>=5)windows.push(plain.slice(at,at+5).join(' '));
+  const schemas=['main',...(additional?['tambahan']:[])].filter(schema=>{
+    try{return Boolean(db.prepare(`SELECT 1 FROM ${schema}.sqlite_master WHERE name='pages_fts' AND type='table'`).get());}catch{return false;}
+  });
+  const tried=new Set();
+  for(const phrase of [...new Set(windows)].slice(0,4)) {
+    const candidates=[];
+    for(const schema of schemas) {
+      let hits=[];
+      const fts=schema==='main'?'pages_fts':`${schema}.pages_fts`;
+      try{hits=db.prepare(`SELECT p.id AS pageId,p.book_id AS bkid FROM ${fts} JOIN ${schema}.pages p ON p.rowid=pages_fts.rowid WHERE pages_fts MATCH ? AND p.page>0 LIMIT 15`).all(`"${phrase.replace(/"/g,'')}"`);}catch{continue;}
+      for(const hit of hits) {
+        const id=`${hit.bkid}:${hit.pageId}`;
+        if(tried.has(id))continue;
+        tried.add(id);
+        let page;
+        try{page=loadAiPage(db,hit.bkid,hit.pageId,additional);}catch{continue;}
+        const {unit,score}=bestUnit(page.text,quoteWords);
+        if(unit&&score>=needed)candidates.push({bkid:hit.bkid,pageId:hit.pageId,title:page.title,juz:page.juz,page:page.page,excerpt:unit});
+      }
+    }
+    const picked=await pickQuote(db,additional,candidates,quoteWords,needed,signal,arabic);
+    if(picked)return picked;
   }
   return null;
 }
@@ -163,15 +245,17 @@ export async function nuKhutbahDalil({db,additional,html,url,hadithDirectory=HAD
   const files=db.pragma('database_list');
   const paths=['main',...(additional?['tambahan']:[])].map(name=>files.find(file=>file.name===name)?.file).filter(Boolean);
   const indexPath=activeHadithIndex(hadithDirectory);
-  let ayah=null;const dalil=[];
+  let ayah=null,verses=0;const dalil=[];
   for(const quote of quotes) {
     const verse=quranMatch(db,quote.arabic);
-    if(verse){if(!ayah)ayah=verse;continue;}
+    if(verse){verses++;if(!ayah)ayah=verse;continue;}
     if(dalil.length>=MAX_HADITH)continue;
-    const hadith=await hadithMatch(db,additional,quote.arabic,{paths,indexPath});
-    if(hadith&&!dalil.some(item=>item.bkid===hadith.bkid&&item.pageId===hadith.pageId))dalil.push(hadith);
+    // Hadith books first; a scholar's or companion's saying is then looked up in every book.
+    const found=await hadithMatch(db,additional,quote.arabic,{paths,indexPath})
+      ??await libraryMatch(db,additional,quote.arabic);
+    if(found&&!dalil.some(item=>item.bkid===found.bkid&&item.pageId===found.pageId))dalil.push(found);
   }
-  return {title:article.title,ayah,dalil,quotes:quotes.length,unmatched:quotes.length-(ayah?1:0)-dalil.length};
+  return {title:article.title,ayah,dalil,quotes:quotes.length,unmatched:quotes.length-verses-dalil.length};
 }
 
 export function registerNuKhutbahDalil(app,{getDb,hasAdditional,fetchImpl=fetch,isBusy=()=>false}) {

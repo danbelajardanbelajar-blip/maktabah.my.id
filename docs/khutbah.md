@@ -53,7 +53,8 @@ Tema & Jenis → Pembukaan → Ayat & Dalil (+ referensi NU Online) → Panjang 
 - `GET /api/khutbah/nu-online/dalil?url=` (`server/nu-khutbah-dalil.js`): membuka artikel, mengambil kutipan Arab khutbah pertama (sesudah pembukaan, sebelum *barakallah*), lalu:
   - **Ayat**: dicocokkan dengan `quran_ayah` memakai kerangka huruf (harakat dan huruf panjang diabaikan); ayat utuh, atau potongan yang 5 kata awalnya sama dan ≥ 85% katanya ada berurutan di satu ayat (kutipan NU Online sering melompati kata, mis. QS 9:36 tanpa ذلك الدين القيم); maksimal 5 ayat berurutan. Potongan pendek yang ada di beberapa ayat (mis. ووصينا الإنسان بوالديه) tidak ditebak. Uji 12 khutbah terbaru: 16/17 kutipan ayat cocok. Teks yang dipakai adalah teks database.
   - **Hadis**: pencarian frasa di indeks Kutub Hadis (Bukhari/Muslim, lalu Kutub Tis'ah, lalu semua kitab); judul bab (باب …) tidak pernah dipakai sebagai hadis, hanya kitab yang lolos kebijakan rujukan AI, dan kalimat halaman harus memuat ≥ 80% kata kutipan. Maksimal 4 hadis.
-  - Kutipan yang tidak ditemukan di database (mis. perkataan ulama) tidak dipakai. Hasil disimpan di memori 6 jam per URL; batas 10 permintaan baru per menit per IP.
+  - **Perkataan ulama/sahabat** (bukan ayat, tidak ada di Kutub Hadis): dicari di seluruh kitab lewat indeks teks penuh `pages_fts` (frasa 4 kata yang ejaannya stabil, tanpa alif/hamzah/alif maqshurah). Yang dipakai adalah rentang literal halaman yang sejajar dengan kutipan (`quoteSpan`), mis. atsar Hasan al-Bashri dari *Lathaif al-Ma'arif* juz 1 hlm. 36. Kitab harus lolos kebijakan rujukan AI dan ≥ 80% kata kutipan cocok.
+  - Kutipan yang tidak ditemukan di database (mis. kitab yang tidak ada di perpustakaan) tidak dipakai. Hasil disimpan di memori 6 jam per URL; batas 10 permintaan baru per menit per IP.
 
 ## Jenis, ekspor, dan penyimpanan
 

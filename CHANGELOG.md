@@ -6285,3 +6285,26 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-00-20-32-8bca19.
 | 2026-12-12 00:18:23 +07:00 | `src/lib/khutbah.ts` | — | 449–451 | export function composeRequest(draft: KhutbahDraft) { | modified |
 | 2026-12-12 00:18:23 +07:00 | `src/lib/khutbah.ts` | 451–451 | 454–454 | export function referenceToFill(draft: KhutbahDraft): KhutbahReference \| null { | modified |
 | 2026-12-12 00:18:23 +07:00 | `src/lib/khutbah.ts` | 463–463 | 466–466 | export function fillFromReference(draft: KhutbahDraft, url: string, found: { aya | modified |
+
+## [2026-12-12 00:39:26 +07:00] — Buat Khutbah: perkataan ulama dari referensi NU Online dicari di seluruh kitab
+
+Waktu pencatatan: **2026-12-12 00:39:26 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `0e24da8`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: Kasus: khutbah 'Mengais Keutamaan Ibadah di Sisa Bulan Muharram' tidak memuat teks hadis Arab; dua kutipannya perkataan an-Nabulusi dan atsar Hasan al-Bashri, sehingga pencarian Kutub Hadis tidak menemukan apa pun. Kini atsar Hasan ditemukan di Lathaif al-Ma'arif 1/36 (persis rentang kutipan). oxlint 0; node --test 110/110; build sukses
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-00-39-26-bdc975.json](docs/change-audit/2026-12-12-00-39-26-bdc975.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-12 00:39:12 +07:00 | `dist/assets/index.dev-CMVLNl-O.js` | — | 1–44 | t, n, m, v, which, y, b, C | added |
+| 2026-12-12 00:39:12 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-12 00:39:26 +07:00 | `docs/khutbah.md` | 56–56 | 56–57 | Tema & Jenis → Pembukaan → Ayat & Dalil (+ referensi NU Online) → Panjang | modified |
+| 2026-12-12 00:37:58 +07:00 | `server/nu-khutbah-dalil.js` | 142–153 | 142–233 | export async function hadithMatch(db,additional,arabic,{paths,indexPath,signal}= | modified |
+| 2026-12-12 00:37:58 +07:00 | `server/nu-khutbah-dalil.js` | — | 235–236 | export async function hadithMatch(db,additional,arabic,{paths,indexPath,signal}= | modified |
+| 2026-12-12 00:37:58 +07:00 | `server/nu-khutbah-dalil.js` | 166–166 | 248–248 | export async function nuKhutbahDalil({db,additional,html,url,hadithDirectory=HAD | modified |
+| 2026-12-12 00:37:58 +07:00 | `server/nu-khutbah-dalil.js` | 169–169 | 251–251 | export async function nuKhutbahDalil({db,additional,html,url,hadithDirectory=HAD | modified |
+| 2026-12-12 00:37:58 +07:00 | `server/nu-khutbah-dalil.js` | 171–172 | 253–256 | export async function nuKhutbahDalil({db,additional,html,url,hadithDirectory=HAD | modified |
+| 2026-12-12 00:37:58 +07:00 | `server/nu-khutbah-dalil.js` | 174–174 | 258–258 | export async function nuKhutbahDalil({db,additional,html,url,hadithDirectory=HAD | modified |
+| 2026-12-12 00:38:40 +07:00 | `server/nu-khutbah-dalil.test.js` | 4–4 | 4–4 | import Database from 'better-sqlite3'; | modified |
+| 2026-12-12 00:38:40 +07:00 | `server/nu-khutbah-dalil.test.js` | — | 54–75 | test('a verse quoted with words left out in the middle is still found; a short c | modified |
+| 2026-12-12 00:38:40 +07:00 | `src/components/KhutbahCompose.tsx` | 66–68 | 66–68 | export default function KhutbahCompose({ draft, onResult, onDraftChange, goBack | modified |
