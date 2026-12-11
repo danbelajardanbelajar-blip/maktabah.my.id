@@ -275,6 +275,7 @@ test('khutbah open in the library reader as books of one page, with the NU Onlin
   assert.equal(page.id,1);
   const lines=page.text.split('\n');
   assert.ok(lines[0].includes(`<a href="${url}"`)&&lines.at(-1).includes(`<a href="${url}"`),'the link opens and closes the page');
+  assert.ok(lines[0].startsWith('Naskah dari NU Online, Penulis NU'),'no "Sumber:" heading, which the reader styles as a reference list');
   assert.ok(lines.includes('<strong>Khutbah I</strong>')&&lines.includes('<strong>Khutbah II</strong>'));
   assert.deepEqual((await (await get(`/api/book/${item.bookId}/page`)).json()).data,page);
   assert.equal((await (await get(`/api/book/${item.bookId}/next/1`)).json()).data,null);

@@ -594,7 +594,8 @@ const sourceText=khutbah=>`Sumber: NU Online${khutbah.author?`, ${khutbah.author
  * section titles in bold, and the link to NU Online at the top and at the end.
  */
 export function nuKhutbahPageText(khutbah) {
-  const link=`${escapeHtml(sourceText(khutbah))} — <a href="${escapeHtml(khutbah.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(khutbah.url)}</a>`;
+  // Not "Sumber:": the reader would style everything after it as a bahtsul masail reference list.
+  const link=`${escapeHtml(sourceText(khutbah).replace(/^Sumber: /,'Naskah dari '))} — <a href="${escapeHtml(khutbah.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(khutbah.url)}</a>`;
   const lines=[link,''];
   for(const section of khutbah.sections) {
     lines.push(`<strong>${escapeHtml(section.title)}</strong>`);

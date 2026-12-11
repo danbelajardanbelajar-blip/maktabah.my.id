@@ -6537,3 +6537,16 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-03-33-07-d31e47.
 | 2026-12-12 03:31:32 +07:00 | `src/components/ReaderModal.tsx` | — | 90–99 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
 | 2026-12-12 03:31:32 +07:00 | `src/components/ReaderModal.tsx` | — | 340–342 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
 | waktu penghapusan tidak direkam | `src/lib/nu-khutbah.ts` | 1–29 | — | module/file | deleted |
+
+## [2026-12-12 03:34:16 +07:00] — fix(khutbah): halaman reader khutbah NU tidak lagi tampil sebagai blok referensi
+
+Waktu pencatatan: **2026-12-12 03:34:16 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `5639259`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: oxlint 0 temuan; node --test nu-khutbah 15/15
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-03-34-16-c9455d.json](docs/change-audit/2026-12-12-03-34-16-c9455d.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-12 03:34:06 +07:00 | `server/nu-khutbah.js` | 597–597 | 597–598 | export function nuKhutbahPageText(khutbah) { | modified |
+| 2026-12-12 03:34:06 +07:00 | `server/nu-khutbah.test.js` | — | 278–278 | test('khutbah open in the library reader as books of one page, with the NU Onlin | modified |
