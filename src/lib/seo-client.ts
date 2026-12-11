@@ -12,6 +12,7 @@ const TAB_DESCRIPTIONS: Partial<Record<AppTab, string>> = {
   quran: 'Baca Al-Qur\'an digital lengkap dengan terjemahan dan rujukan kitab tafsir.',
   about: 'Tentang layanan perpustakaan digital al Maktabah as Sunniyyah.',
   privacy: 'Kebijakan Privasi layanan al Maktabah as Sunniyyah dan kontak pengelola.',
+  nu_khutbah: 'Daftar khutbah Jumat, Idul Fitri, Idul Adha, dan nikah dari NU Online, dengan tautan langsung ke naskah aslinya.',
 };
 
 const CANONICAL_PATHS: Partial<Record<AppTab, string>> = {

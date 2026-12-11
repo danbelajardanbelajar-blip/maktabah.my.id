@@ -6373,3 +6373,52 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-02-36-52-6f1090.
 | 2026-12-12 02:35:00 +07:00 | `server/nu-khutbah-dalil.test.js` | 4–4 | 4–5 | import Database from 'better-sqlite3'; | modified |
 | 2026-12-12 02:35:00 +07:00 | `server/nu-khutbah-dalil.test.js` | — | 77–104 | test('a saying outside hadith books is found in any book through the full-text i | modified |
 | 2026-12-12 02:35:46 +07:00 | `src/lib/khutbah.ts` | 450–450 | 450–450 | export function composeRequest(draft: KhutbahDraft) { | modified |
+
+## [2026-12-12 03:17:20 +07:00] — feat(khutbah): halaman Khutbah NU Online dan import manual admin
+
+Waktu pencatatan: **2026-12-12 03:17:20 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `52cb447`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --check; oxlint 0 temuan; tsc -b lulus; node --test khutbah, khutbah-dalil, khutbah-compose, nu-khutbah, nu-khutbah-dalil, nu-online, admin-navigation 62/62; npm run build berhasil
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-03-17-20-6ebbed.json](docs/change-audit/2026-12-12-03-17-20-6ebbed.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-12 03:17:09 +07:00 | `dist/assets/index-DIZLblPm.css` | — | 1–2 | module/file | added |
+| waktu penghapusan tidak direkam | `dist/assets/index-YqEXl0i6.css` | 1–2 | — | module/file | deleted |
+| 2026-12-12 03:17:09 +07:00 | `dist/assets/index.dev-CE4Z5J-u.js` | — | 1–44 | t, n, m, v, which, y, b, C | added |
+| 2026-12-12 03:17:09 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-12 03:14:56 +07:00 | `dist/visit-tracker.js` | 2–2 | 2–2 | routes, parameters, prefix, lifetime, visitPath, url, path, params | modified |
+| 2026-12-12 03:16:54 +07:00 | `docs/khutbah.md` | — | 51–58 | Tema & Jenis → Pembukaan → Ayat & Dalil (+ referensi NU Online) → Panjang | modified |
+| 2026-12-12 03:16:23 +07:00 | `server/khutbah.test.js` | — | 101–103 | test('the khutbah page has its own shareable, tracked route',()=>{ | modified |
+| 2026-12-12 03:14:36 +07:00 | `server/nu-khutbah.js` | — | 145–161 | async function fetchText(fetchImpl,url) { | modified |
+| 2026-12-12 03:14:36 +07:00 | `server/nu-khutbah.js` | 149–149 | 166–166 | async function fetchText(fetchImpl,url) { | modified |
+| 2026-12-12 03:14:36 +07:00 | `server/nu-khutbah.js` | 167–167 | 184–184 | export async function syncNuKhutbah({stateDb,fetchImpl=fetch,listPages=3,article | modified |
+| 2026-12-12 03:14:36 +07:00 | `server/nu-khutbah.js` | — | 197–197 | export async function syncNuKhutbah({stateDb,fetchImpl=fetch,listPages=3,article | modified |
+| 2026-12-12 03:14:36 +07:00 | `server/nu-khutbah.js` | 182–187 | 200–202 | export async function syncNuKhutbah({stateDb,fetchImpl=fetch,listPages=3,article | modified |
+| 2026-12-12 03:14:36 +07:00 | `server/nu-khutbah.js` | 191–191 | 206–208 | export async function syncNuKhutbah({stateDb,fetchImpl=fetch,listPages=3,article | modified |
+| 2026-12-12 03:14:36 +07:00 | `server/nu-khutbah.js` | 196–197 | 213–267 | export function nuKhutbahStatus(stateDb) { | modified |
+| 2026-12-12 03:14:36 +07:00 | `server/nu-khutbah.js` | 277–277 | 347–379 | export function startNuKhutbahSync({getStateDb,fetchImpl=fetch,env=process.env}) | modified |
+| 2026-12-12 03:14:36 +07:00 | `server/nu-khutbah.js` | — | 383–384 | export function startNuKhutbahSync({getStateDb,fetchImpl=fetch,env=process.env}) | modified |
+| 2026-12-12 03:14:36 +07:00 | `server/nu-khutbah.js` | 291–291 | 395–395 | export function startNuKhutbahSync({getStateDb,fetchImpl=fetch,env=process.env}) | modified |
+| 2026-12-12 03:14:36 +07:00 | `server/nu-khutbah.js` | — | 430–447 | export function registerNuKhutbah(app,{getStateDb:getLegacyDb,requireAdmin,fetch | modified |
+| 2026-12-12 03:14:36 +07:00 | `server/nu-khutbah.js` | 329–329 | 451–475 | export function registerNuKhutbah(app,{getStateDb:getLegacyDb,requireAdmin,fetch | modified |
+| 2026-12-12 03:14:27 +07:00 | `server/nu-khutbah.test.js` | — | 8–8 | import { | modified |
+| 2026-12-12 03:14:27 +07:00 | `server/nu-khutbah.test.js` | — | 136–214 | test('rows kept in the library by the first version move to their own database o | modified |
+| 2026-12-12 03:14:56 +07:00 | `src/App.tsx` | — | 16–16 | import Khutbah from './components/Khutbah'; | modified |
+| 2026-12-12 03:14:56 +07:00 | `src/App.tsx` | 52–52 | 53–53 | import { useCallback, useEffect, useRef } from 'react'; | modified |
+| 2026-12-12 03:14:56 +07:00 | `src/App.tsx` | — | 626–627 | function App() { | modified |
+| 2026-12-12 03:15:35 +07:00 | `src/components/Admin.tsx` | — | 6–6 | import { NuOnlineImport } from './NuOnlineImport'; | modified |
+| 2026-12-12 03:15:35 +07:00 | `src/components/Admin.tsx` | — | 2210–2210 | const AdminDashboard = ({ token, onLogout, onClose }: { token: string, onLogout: | modified |
+| 2026-12-12 03:14:56 +07:00 | `src/components/KhutbahNuReference.tsx` | — | 80–80 | export default function KhutbahNuReference({ theme, type, language, chosen, onCh | modified |
+| 2026-12-12 03:14:56 +07:00 | `src/components/MoreMenu.tsx` | 2–2 | 2–2 | import {useEffect,useId,useRef,useState} from 'react'; | modified |
+| 2026-12-12 03:14:56 +07:00 | `src/components/MoreMenu.tsx` | 9–9 | 9–9 | const items: {tab?:AppTab;href?:string;label:string;icon:typeof Menu}[]=[ | modified |
+| 2026-12-12 03:16:17 +07:00 | `src/components/NuKhutbahImport.tsx` | — | 1–154 | number, time, RESULT_TEXT, NuKhutbahImport, api, response, data, loadStatus | added |
+| 2026-12-12 03:15:26 +07:00 | `src/components/NuKhutbahList.tsx` | — | 1–128 | label, date, parsed, number, NuKhutbahList, request, top, load | added |
+| 2026-12-12 03:15:35 +07:00 | `src/lib/admin-navigation.ts` | 1–1 | 1–1 | adminParent, adminTitle, adminGroup, adminLocation, p, raw, id, v | modified |
+| 2026-12-12 03:15:35 +07:00 | `src/lib/admin-navigation.ts` | 6–6 | 6–6 | const parents: Record<AdminView, AdminView> = { | modified |
+| 2026-12-12 03:15:35 +07:00 | `src/lib/admin-navigation.ts` | 14–14 | 14–14 | const titles: Record<AdminView,string> = { | modified |
+| 2026-12-12 03:15:35 +07:00 | `src/lib/admin-navigation.ts` | 20–20 | 20–20 | export const adminGroups: {label:string;views:AdminView[]}[] = [ | modified |
+| 2026-12-12 03:14:56 +07:00 | `src/lib/navigation.ts` | 1–2 | 1–2 | parseNavigation, params, found, navigationHash, routePage, routeCategories | modified |
+| 2026-12-12 03:14:56 +07:00 | `src/lib/seo-client.ts` | — | 15–15 | const TAB_DESCRIPTIONS: Partial<Record<AppTab, string>> = { | modified |
+| 2026-12-12 03:14:56 +07:00 | `src/lib/visit-tracker.js` | 2–2 | 2–2 | routes, parameters, prefix, lifetime, visitPath, url, path, params | modified |

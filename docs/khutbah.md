@@ -48,6 +48,14 @@ Tema & Jenis → Pembukaan → Ayat & Dalil (+ referensi NU Online) → Panjang 
 - Pencarian: `GET /api/khutbah/nu-online?theme=&type=&language=` mencocokkan kata tema (imbuhan sederhana dibuang) dengan judul dan isi; kata yang jarang diberi bobot lebih besar (mis. "amanah" di atas "menjaga"), lalu jenis dan bahasa yang sama diutamakan. Halaman hanya menampilkan judul, tanggal, cuplikan pendek, dan tautan ke NU Online. Batas 30 pencarian per menit per IP.
 - Penyusunan AI: pengguna boleh memilih satu khutbah sebagai referensi. Server (proses AI) membaca isinya dari `dev-data/nu-khutbah.db` secara read-only (URL harus resmi nu.or.id dan sudah tersimpan) dan mengirimnya sebagai bahan gagasan. AI diminta tidak menyalin kalimat dan tidak memakai ayat/hadis/kisah/pendapat ulama dari referensi; pemeriksa kedua menolak naskah yang melanggar. Naskah memuat bagian **Rujukan** berisi judul dan tautan NU Online.
 
+### Halaman Khutbah NU Online dan import manual
+
+- Halaman publik `#/khutbah-nu-online` (menu Lainnya → Khutbah NU Online, `src/components/NuKhutbahList.tsx`): semua khutbah tersimpan, terbaru dulu, 20 per halaman; cari kata di judul/isi (semua kata harus ada), filter jenis dan bahasa. Hanya judul, tanggal, penulis, dan cuplikan pembuka ≤ 240 huruf; judul dan tombol **Baca di NU Online** menuju naskah aslinya. API: `GET /api/khutbah/nu-online/list?q=&kind=&language=&page=` (60 permintaan/menit/IP).
+- Admin → Transfer → **Import Khutbah NU Online** (`src/components/NuKhutbahImport.tsx`):
+  - **Tarik cepat**: `POST /api/admin/nu-khutbah/fast/start` (`{retryFailed}` untuk mencoba lagi yang gagal 3 kali) menjalankan putaran sinkronisasi berturut-turut (10 halaman daftar dan 40 isi per putaran, jeda `NU_KHUTBAH_FAST_DELAY_MS`, bawaan 500 ms) di server sampai semua selesai, tidak ada kemajuan, atau `POST …/fast/stop`. Kemajuan ada di `GET /api/admin/nu-khutbah/status` (`job`). Selama berjalan, sinkronisasi latar 5 menit dilewati.
+  - **Import dari tautan**: `POST /api/admin/nu-khutbah/import` `{urls}` (≤ 30) langsung mengambil dan menimpa khutbah itu; hanya tautan `nu.or.id/khutbah/<slug>` (dinormalkan ke islam.nu.or.id).
+  - Daftar tersimpan dengan status (isi lengkap / belum / gagal) dan tombol ambil ulang: `GET /api/admin/nu-khutbah/list?status=ready|pending|failed`.
+
 ### Ayat dan hadis dari referensi NU Online
 
 - Bila pengguna tidak memilih ayat atau hadis, langkah Naskah AI mengambilnya dari khutbah NU Online yang dipilih (bila tidak ada referensi dan ayat juga kosong: khutbah NU Online teratas untuk tema). Hanya bagian yang kosong yang diisi, satu kali per referensi dan versi pencocokan (`autoFilledFrom` = `url#v3`; draf yang dicoba pencocokan lama dicoba ulang sekali, jadi hadis yang dihapus dari hasil v2 diganti hasil pencocokan baru), jadi dalil yang sudah dihapus tidak kembali.

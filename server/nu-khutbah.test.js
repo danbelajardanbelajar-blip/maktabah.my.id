@@ -5,6 +5,7 @@ import express from 'express';
 import {
   parseNuKhutbahListHtml, khutbahKind, khutbahLanguage, khutbahReferenceText, syncNuKhutbah,
   searchNuKhutbah, loadNuKhutbahReference, themeTokens, registerNuKhutbah, migrateNuKhutbah, ensureNuKhutbahSchema,
+  listNuKhutbah, importNuKhutbahUrls, nuKhutbahUrl, startNuKhutbahSync, nuKhutbahStatus,
 } from './nu-khutbah.js';
 
 const listPage=slugs=>`<html><body>${slugs.map(([slug,title])=>`<a href="/khutbah/${slug}"><h2>${title}</h2></a>`).join('')}<a href="/khutbah/2">2</a></body></html>`;
@@ -131,4 +132,83 @@ test('rows kept in the library by the first version move to their own database o
   assert.equal(library.prepare("SELECT COUNT(*) n FROM sqlite_master WHERE name LIKE 'nu_khutbah%'").get().n,0);
   assert.equal(migrateNuKhutbah(own,library),0);
   library.close();own.close();
+});
+
+test('the public list pages through every stored khutbah, filtered by words, kind and language',async()=>{
+  const db=new Database(':memory:');
+  await syncNuKhutbah({stateDb:db,fetchImpl:fakeNu().fetchImpl,listPages:5,delayMs:0});
+  const all=listNuKhutbah(db,{pageSize:2});
+  assert.deepEqual([all.total,all.items.length,all.page],[5,2,1]);
+  assert.equal(listNuKhutbah(db,{pageSize:2,page:99}).page,3,'a page past the end shows the last one');
+  assert.ok(all.items.every(item=>item.url.startsWith('https://islam.nu.or.id/khutbah/')&&!('ready' in item)&&!('body' in item)));
+  assert.ok(all.items[0].excerpt.length<=240);
+  assert.deepEqual(listNuKhutbah(db,{q:'menjaga lisan'}).items.map(item=>item.language).sort(),['indonesia','jawa']);
+  assert.deepEqual(listNuKhutbah(db,{kind:'fitri'}).items.map(item=>item.kind),['fitri']);
+  assert.deepEqual(listNuKhutbah(db,{language:'jawa'}).items.map(item=>item.title),['Khutbah Jumat Bahasa Jawa: Njagi Lisan']);
+  const pending=listNuKhutbah(db,{status:'pending'},{admin:true});
+  assert.deepEqual(pending.items.map(item=>[item.title,item.ready,item.failures]),[['Khutbah Jumat: Tanpa Isi yang Terbaca',false,1]]);
+  db.close();
+});
+
+test('an administrator imports pasted khutbah links at once, and only khutbah links',async()=>{
+  const db=new Database(':memory:');
+  assert.equal(nuKhutbahUrl('https://www.nu.or.id/khutbah/khutbah-jumat-meraih-keberkahan-dengan-sabar-AAA11/'),'https://islam.nu.or.id/khutbah/khutbah-jumat-meraih-keberkahan-dengan-sabar-AAA11');
+  assert.equal(nuKhutbahUrl('https://islam.nu.or.id/khutbah/2'),null);
+  assert.equal(nuKhutbahUrl('https://islam.nu.or.id/syariah/x'),null);
+  assert.equal(nuKhutbahUrl('https://contoh.com/khutbah/x'),null);
+  const results=await importNuKhutbahUrls({stateDb:db,fetchImpl:fakeNu().fetchImpl,delayMs:0,urls:[
+    'https://islam.nu.or.id/khutbah/khutbah-jumat-meraih-keberkahan-dengan-sabar-AAA11',
+    'https://islam.nu.or.id/khutbah/khutbah-jumat-meraih-keberkahan-dengan-sabar-AAA11#ulang',
+    'https://islam.nu.or.id/khutbah/khutbah-jumat-tanpa-isi-EEE55',
+    'https://islam.nu.or.id/khutbah/tidak-ada',
+    'bukan tautan',
+  ]});
+  assert.deepEqual(results.map(item=>item.status),['added','error','error','error']);
+  assert.equal(results[0].title,'Khutbah Jumat: Meraih Keberkahan dengan Sabar');
+  assert.match(results[1].message,/tidak terbaca/);
+  const again=await importNuKhutbahUrls({stateDb:db,fetchImpl:fakeNu().fetchImpl,delayMs:0,urls:['https://islam.nu.or.id/khutbah/khutbah-jumat-meraih-keberkahan-dengan-sabar-AAA11']});
+  assert.equal(again[0].status,'updated');
+  assert.deepEqual([nuKhutbahStatus(db).total,nuKhutbahStatus(db).ready],[1,1]);
+  db.close();
+});
+
+test('the fast import runs round after round until everything is in, and can be stopped',async()=>{
+  const db=new Database(':memory:');
+  const sync=startNuKhutbahSync({getStateDb:()=>db,fetchImpl:fakeNu().fetchImpl,env:{NU_KHUTBAH_SYNC:'0',NU_KHUTBAH_FAST_DELAY_MS:'0'}});
+  const job=sync.startJob();
+  assert.equal(sync.startJob(),job,'a second start joins the running import');
+  await job.done;
+  const status=sync.jobStatus();
+  assert.equal(status.running,false);assert.equal(status.error,null);
+  assert.deepEqual([status.fetched,status.failed>=1],[4,true]);
+  assert.deepEqual([nuKhutbahStatus(db).ready,nuKhutbahStatus(db).pending,nuKhutbahStatus(db).failed],[4,0,1]);
+  const retry=sync.startJob({retryFailed:true});
+  sync.stopJob();
+  await retry.done;
+  assert.equal(sync.jobStatus().running,false);
+  db.close();
+});
+
+test('admin routes for the list, the link import and the fast import need an administrator',async t=>{
+  const db=new Database(':memory:');
+  const app=express();app.use(express.json());
+  const admin=(req,res,next)=>req.headers.authorization==='Bearer ok'?next():res.sendStatus(401);
+  registerNuKhutbah(app,{getNuDb:()=>db,requireAdmin:admin,fetchImpl:fakeNu().fetchImpl,env:{NU_KHUTBAH_SYNC:'0',NU_KHUTBAH_FAST_DELAY_MS:'0'}});
+  const server=app.listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));
+  t.after(async()=>{server.closeAllConnections();await new Promise(r=>server.close(r));db.close();});
+  const base=`http://127.0.0.1:${server.address().port}`;
+  const post=(path,body,auth='ok')=>fetch(`${base}${path}`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${auth}`},body:JSON.stringify(body)});
+  for(const path of ['/api/admin/nu-khutbah/import','/api/admin/nu-khutbah/fast/start','/api/admin/nu-khutbah/fast/stop'])assert.equal((await post(path,{},'x')).status,401);
+  assert.equal((await fetch(`${base}/api/admin/nu-khutbah/list`)).status,401);
+  assert.equal((await post('/api/admin/nu-khutbah/import',{urls:[]})).status,400);
+  const imported=await (await post('/api/admin/nu-khutbah/import',{urls:['https://islam.nu.or.id/khutbah/khutbah-jumat-menjaga-lisan-di-media-sosial-DDD44']})).json();
+  assert.deepEqual([imported.results[0].status,imported.ready],['added',1]);
+  const list=await (await fetch(`${base}/api/khutbah/nu-online/list?q=lisan`)).json();
+  assert.deepEqual([list.status,list.total,list.stored,list.items[0].title],['success',1,1,'Khutbah Jumat: Menjaga Lisan di Media Sosial']);
+  const adminList=await (await fetch(`${base}/api/admin/nu-khutbah/list?status=ready`,{headers:{Authorization:'Bearer ok'}})).json();
+  assert.equal(adminList.items[0].ready,true);
+  const started=await (await post('/api/admin/nu-khutbah/fast/start',{})).json();
+  assert.equal(started.job.running,true);
+  await post('/api/admin/nu-khutbah/fast/stop',{});
+  for(let i=0;i<50&&(await (await fetch(`${base}/api/admin/nu-khutbah/status`,{headers:{Authorization:'Bearer ok'}})).json()).job.running;i++)await new Promise(r=>setTimeout(r,20));
 });

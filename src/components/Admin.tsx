@@ -3,6 +3,7 @@ import React, { useState, useEffect, useCallback, useRef, useId } from 'react';
 import { webAPI } from '../api';
 import { BookTransfer } from './BookTransfer';
 import { NuOnlineImport } from './NuOnlineImport';
+import { NuKhutbahImport } from './NuKhutbahImport';
 import { RowaDatabase } from './RowaDatabase';
 import { AuthorDatabase } from './AuthorDatabase';
 import { AuthorReview } from './AuthorReview';
@@ -2206,6 +2207,7 @@ const AdminDashboard = ({ token, onLogout, onClose }: { token: string, onLogout:
           {view === 'ai_settings' && <AiSettings token={token} onLogout={onLogout} />}
           {view === 'transfer' && <BookTransfer token={token} onLogout={onLogout} onBack={() => setView('categories')} onChanged={fetchStats} onStorage={() => setView('storage')} />}
           {view === 'nu_online' && <NuOnlineImport token={token} onLogout={onLogout} onBack={() => setView('categories')} onChanged={fetchStats} />}
+          {view === 'nu_khutbah' && <NuKhutbahImport token={token} onLogout={onLogout} />}
           {view === 'rowa_database' && <RowaDatabase token={token} onLogout={onLogout} />}
           {view === 'short_books' && <ShortBooksView token={token} onLogout={onLogout} onChanged={fetchStats} />}
           {view === 'authors_database' && <AuthorDatabase token={token} onLogout={onLogout} onReview={()=>setView('authors_review')} />}

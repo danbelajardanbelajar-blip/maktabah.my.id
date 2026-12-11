@@ -13,6 +13,7 @@ import {Authors} from './components/Authors';
 import About from './components/About';
 import Donation from './components/Donation';
 import Khutbah from './components/Khutbah';
+import NuKhutbahList from './components/NuKhutbahList';
 import Privacy from './components/Privacy';
 import { Admin } from './components/Admin';
 import Feedback from './components/Feedback';
@@ -49,7 +50,7 @@ import Settings, { THEMES } from './components/Settings';
 import { useCallback, useEffect, useRef } from 'react';
 
 
-const pageTitles:Record<AppTab,string> = {hadith:'Kutub Hadis',authors:'Penulis & Karya',home:'Beranda',search:'Pencarian',advanced_search:'Pencarian Lanjut',catalog:'Katalog Kitab',quran:'Al-Qur’an & Tafsir',rowa:'Kamus Perawi',about:'Tentang Kami',privacy:'Kebijakan Privasi',settings:'Pengaturan Tampilan',more:'Lainnya',ask:'Tanya AI',admin:'Administrator',feedback:'Masukan',book_request:'Permintaan Kitab',book_submit:'Kirim Kitab',collection:'Koleksi Saya',donation:'Dukung Maktabah',khutbah:'Buat Khutbah'};
+const pageTitles:Record<AppTab,string> = {hadith:'Kutub Hadis',authors:'Penulis & Karya',home:'Beranda',search:'Pencarian',advanced_search:'Pencarian Lanjut',catalog:'Katalog Kitab',quran:'Al-Qur’an & Tafsir',rowa:'Kamus Perawi',about:'Tentang Kami',privacy:'Kebijakan Privasi',settings:'Pengaturan Tampilan',more:'Lainnya',ask:'Tanya AI',admin:'Administrator',feedback:'Masukan',book_request:'Permintaan Kitab',book_submit:'Kirim Kitab',collection:'Koleksi Saya',donation:'Dukung Maktabah',khutbah:'Buat Khutbah',nu_khutbah:'Khutbah NU Online'};
 
 function App() {
   const [activeTab, setActiveTabState] = useState<AppTab>(() => parseNavigation(window.location.hash, window.location.search).tab);
@@ -622,6 +623,8 @@ function App() {
           <Settings settings={settings} setSettings={setSettings} />
         ) : activeTab === 'khutbah' ? (
           <Khutbah loggedIn={Boolean(authUser && getUserToken())} readBook={(bookId,pageId)=>openReader({bookId,pageId})} />
+        ) : activeTab === 'nu_khutbah' ? (
+          <NuKhutbahList />
         ) : activeTab === 'donation' ? (
           <Donation />
         ) : activeTab === 'feedback' || activeTab === 'book_request' || activeTab === 'book_submit' ? (

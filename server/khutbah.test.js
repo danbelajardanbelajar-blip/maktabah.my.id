@@ -98,6 +98,9 @@ test('the khutbah page has its own shareable, tracked route',()=>{
   assert.equal(navigationHash('khutbah'),'#/buat-khutbah');
   assert.equal(parseNavigation('#/buat-khutbah').tab,'khutbah');
   assert.equal(visitPath('https://maktab.my.id/#/buat-khutbah'),'/buat-khutbah');
+  assert.equal(navigationHash('nu_khutbah'),'#/khutbah-nu-online');
+  assert.equal(parseNavigation('#/khutbah-nu-online').tab,'nu_khutbah');
+  assert.equal(visitPath('https://maktab.my.id/#/khutbah-nu-online'),'/khutbah-nu-online');
 });
 test('dalil and ayah are placed inside sermon text without translation before text, sanad is trimmed, and openingIndex updates both khutbahs',()=>{
   const item={bkid:7,pageId:3,title:'صحيح البخاري',juz:1,page:12,text:'حدثنا مسدد حدثنا يحيى عن سفيان عن أبي هريرة قال رسول الله صلى الله عليه وسلم: أد الأمانة',translation:'Tunaikan amanah'};

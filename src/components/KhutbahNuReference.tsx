@@ -77,6 +77,7 @@ export default function KhutbahNuReference({ theme, type, language, chosen, onCh
         {loading ? 'Mencari…' : result ? 'Cari ulang referensi' : 'Cari referensi NU Online'}
       </button>
       {trimmed.length < 3 && <p className="text-sm opacity-70">Isi tema terlebih dahulu.</p>}
+      <p className="text-sm"><a href="#/khutbah-nu-online" target="_blank" rel="noopener" className="font-semibold text-[var(--app-primary)] underline">Lihat semua khutbah NU Online</a> <span className="opacity-70">(membuka tab baru)</span></p>
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
 
       {result && !result.results.length && <p className="text-sm opacity-70">

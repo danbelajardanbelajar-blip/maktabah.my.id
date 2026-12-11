@@ -1,12 +1,12 @@
 import {useEffect,useId,useRef,useState} from 'react';
-import {Menu,BookOpen,UserCircle,Settings,MessageSquare,BookPlus,Upload,Info,Shield,Mic} from 'lucide-react';
+import {Menu,BookOpen,UserCircle,Settings,MessageSquare,BookPlus,Upload,Info,Shield,Mic,ScrollText} from 'lucide-react';
 import {navigationHash} from '../lib/navigation';
 import type {AppTab} from '../lib/navigation';
 const items: {tab?:AppTab;href?:string;label:string;icon:typeof Menu}[]=[
   {tab:'quran',label:"Al-Qur’an",icon:BookOpen},{tab:'rowa',label:'Kamus Perawi',icon:UserCircle},
   {tab:'hadith',label:'Kutub Hadis',icon:BookOpen},
   {tab:'authors',label:'Penulis & Karya',icon:UserCircle},
-  {tab:'collection',label:'Koleksi Saya',icon:BookOpen},{tab:'khutbah',label:'Buat Khutbah',icon:Mic},
+  {tab:'collection',label:'Koleksi Saya',icon:BookOpen},{tab:'khutbah',label:'Buat Khutbah',icon:Mic},{tab:'nu_khutbah',label:'Khutbah NU Online',icon:ScrollText},
   {tab:'settings',label:'Pengaturan Tampilan',icon:Settings},{tab:'feedback',label:'Masukan',icon:MessageSquare},
   {tab:'book_request',label:'Permintaan Kitab',icon:BookPlus},{tab:'book_submit',label:'Kirim Kitab',icon:Upload},
   {tab:'about',label:'Tentang Kami',icon:Info},{href:'/privacy-policy',label:'Kebijakan Privasi',icon:Shield},

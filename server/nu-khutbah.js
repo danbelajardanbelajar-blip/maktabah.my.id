@@ -142,11 +142,28 @@ async function fetchText(fetchImpl,url) {
   return res.text();
 }
 
+/** The canonical islam.nu.or.id address of a khutbah link from nu.or.id; null for anything else. */
+export function nuKhutbahUrl(raw) {
+  let safe;
+  try{safe=new URL(validateNuOnlineUrl(raw));}catch{return null;}
+  const slug=safe.pathname.match(/^\/khutbah\/([^/]+)\/?$/)?.[1];
+  if(!slug||/^\d+$/.test(slug))return null;
+  return `https://islam.nu.or.id/khutbah/${slug}`;
+}
+
+/** Reads one khutbah article; throws when its first khutbah has no readable prose. */
+async function fetchKhutbahArticle(fetchImpl,url) {
+  const article=parseNuOnlineArticleHtml(await fetchText(fetchImpl,url),url);
+  const body=khutbahReferenceText(article.paragraphs);
+  if(body.length<200)throw fail('Isi khutbah tidak terbaca.',422);
+  return {title:article.title||'',author:article.author||null,publishedAt:article.publishedAt||null,body};
+}
+
 /**
  * One polite step: the newest list pages, the next older list page(s) until the end is reached,
  * then the bodies of khutbah not fetched yet. Safe to repeat; nothing is fetched twice.
  */
-export async function syncNuKhutbah({stateDb,fetchImpl=fetch,listPages=3,articleLimit=25,delayMs=1500}) {
+export async function syncNuKhutbah({stateDb,fetchImpl=fetch,listPages=3,articleLimit=25,delayMs=1500,shouldStop=()=>false}) {
   ensureNuKhutbahSchema(stateDb);
   const insert=stateDb.prepare(`INSERT INTO nu_khutbah(url,slug,title,kind,language) VALUES(?,?,?,?,?)
     ON CONFLICT(url) DO UPDATE SET title=excluded.title,kind=excluded.kind,language=excluded.language`);
@@ -164,7 +181,7 @@ export async function syncNuKhutbah({stateDb,fetchImpl=fetch,listPages=3,article
   await readList(1);
   if(getMeta(stateDb,'backfill_done')!=='1') {
     let next=Math.max(2,Number(getMeta(stateDb,'backfill_next'))||2);
-    for(let i=0;i<listPages;i++) {
+    for(let i=0;i<listPages&&!shouldStop();i++) {
       await wait(delayMs);
       // Each list page also carries a sidebar of popular khutbah, so an empty page has fewer than 3 links.
       const count=await readList(next).catch(()=>-1);
@@ -177,24 +194,77 @@ export async function syncNuKhutbah({stateDb,fetchImpl=fetch,listPages=3,article
   const save=stateDb.prepare('UPDATE nu_khutbah SET title=COALESCE(NULLIF(?,\'\'),title),kind=?,language=?,author=?,published_at=?,excerpt=?,body=?,fetched_at=CURRENT_TIMESTAMP WHERE url=?');
   const miss=stateDb.prepare('UPDATE nu_khutbah SET fetch_failures=fetch_failures+1 WHERE url=?');
   for(const {url} of pending) {
+    if(shouldStop())break;
     await wait(delayMs);
     try {
-      const article=parseNuOnlineArticleHtml(await fetchText(fetchImpl,url),url);
-      const body=khutbahReferenceText(article.paragraphs);
-      if(body.length<200)throw fail('Isi khutbah tidak terbaca.',422);
-      const title=article.title||'';
-      const kindTitle=title||stateDb.prepare('SELECT title FROM nu_khutbah WHERE url=?').get(url)?.title;
-      save.run(title,khutbahKind(kindTitle),khutbahLanguage(kindTitle),article.author||null,article.publishedAt||null,body.slice(0,300),body,url);
+      const article=await fetchKhutbahArticle(fetchImpl,url);
+      const kindTitle=article.title||stateDb.prepare('SELECT title FROM nu_khutbah WHERE url=?').get(url)?.title;
+      save.run(article.title,khutbahKind(kindTitle),khutbahLanguage(kindTitle),article.author,article.publishedAt,article.body.slice(0,300),article.body,url);
       fetched++;
     } catch {miss.run(url);failed++;}
   }
-  return {listed,fresh,fetched,failed,...nuKhutbahStatus(stateDb)};
+  // This run's counts; the status keeps its own total of khutbah given up on as failedTotal.
+  const {failed:failedTotal,...status}=nuKhutbahStatus(stateDb);
+  return {...status,failedTotal,listed,fresh,fetched,failed};
 }
 
 export function nuKhutbahStatus(stateDb) {
   ensureNuKhutbahSchema(stateDb);
-  const row=stateDb.prepare('SELECT COUNT(*) total, COALESCE(SUM(body IS NOT NULL),0) ready, COALESCE(SUM(fetched_at IS NULL AND fetch_failures<3),0) pending FROM nu_khutbah').get();
-  return {total:row.total,ready:row.ready,pending:row.pending,backfillDone:getMeta(stateDb,'backfill_done')==='1',backfillNext:Number(getMeta(stateDb,'backfill_next'))||2};
+  const row=stateDb.prepare('SELECT COUNT(*) total, COALESCE(SUM(body IS NOT NULL),0) ready, COALESCE(SUM(fetched_at IS NULL AND fetch_failures<3),0) pending, COALESCE(SUM(body IS NULL AND fetch_failures>=3),0) failed FROM nu_khutbah').get();
+  return {total:row.total,ready:row.ready,pending:row.pending,failed:row.failed,backfillDone:getMeta(stateDb,'backfill_done')==='1',backfillNext:Number(getMeta(stateDb,'backfill_next'))||2};
+}
+
+/** Imports the given khutbah links now (an administrator's paste), replacing what was stored for them. */
+export async function importNuKhutbahUrls({stateDb,fetchImpl=fetch,urls,delayMs=300}) {
+  ensureNuKhutbahSchema(stateDb);
+  const upsert=stateDb.prepare(`INSERT INTO nu_khutbah(url,slug,title,kind,language,author,published_at,excerpt,body,fetch_failures,fetched_at)
+    VALUES(@url,@slug,@title,@kind,@language,@author,@publishedAt,@excerpt,@body,0,CURRENT_TIMESTAMP)
+    ON CONFLICT(url) DO UPDATE SET title=excluded.title,kind=excluded.kind,language=excluded.language,author=excluded.author,
+      published_at=excluded.published_at,excerpt=excluded.excerpt,body=excluded.body,fetch_failures=0,fetched_at=CURRENT_TIMESTAMP`);
+  const results=[];
+  for(const [i,raw] of urls.entries()) {
+    const url=nuKhutbahUrl(raw);
+    if(!url){results.push({url:String(raw),status:'error',message:'Bukan tautan khutbah islam.nu.or.id/khutbah/….'});continue;}
+    if(results.some(item=>item.url===url))continue;
+    if(i)await wait(delayMs);
+    try {
+      const article=await fetchKhutbahArticle(fetchImpl,url);
+      const known=stateDb.prepare('SELECT title FROM nu_khutbah WHERE url=?').get(url);
+      const title=article.title||known?.title||url.split('/').pop();
+      upsert.run({url,slug:url.split('/').pop(),title,kind:khutbahKind(title),language:khutbahLanguage(title),author:article.author,publishedAt:article.publishedAt,excerpt:article.body.slice(0,300),body:article.body});
+      results.push({url,title,status:known?'updated':'added'});
+    } catch(error) {
+      results.push({url,status:'error',message:error.status===422?error.message:`Gagal membuka halaman (${error.message}).`});
+    }
+  }
+  return results;
+}
+
+const KINDS=new Set(['jumat','fitri','adha','nikah']);
+const LANGS=new Set(['indonesia','jawa','sunda','madura','daerah']);
+/**
+ * One page of stored khutbah, newest first. Every theme word must be in the title or the body.
+ * Public: titles, dates, and a short opening only; the reader goes to NU Online for the khutbah.
+ */
+export function listNuKhutbah(stateDb,{q='',kind='',language='',status='',page=1,pageSize=20}={},{admin=false}={}) {
+  ensureNuKhutbahSchema(stateDb);
+  const where=[],args=[];
+  for(const token of themeTokens(q).slice(0,8)){where.push('(title LIKE ? OR body LIKE ?)');args.push(`%${token}%`,`%${token}%`);}
+  if(KINDS.has(kind)){where.push('kind=?');args.push(kind);}
+  if(LANGS.has(language)){where.push('language=?');args.push(language);}
+  if(admin&&status==='ready')where.push('body IS NOT NULL');
+  if(admin&&status==='pending')where.push('body IS NULL AND fetch_failures<3');
+  if(admin&&status==='failed')where.push('body IS NULL AND fetch_failures>=3');
+  const clause=where.length?`WHERE ${where.join(' AND ')}`:'';
+  const total=stateDb.prepare(`SELECT COUNT(*) n FROM nu_khutbah ${clause}`).get(...args).n;
+  const size=Math.min(50,Math.max(1,Number(pageSize)||20));
+  const current=Math.min(Math.max(1,Math.floor(Number(page))||1),Math.max(1,Math.ceil(total/size)));
+  const rows=stateDb.prepare(`SELECT url,title,kind,language,author,published_at,excerpt,body IS NOT NULL ready,fetch_failures,fetched_at FROM nu_khutbah ${clause}
+    ORDER BY published_at IS NULL, published_at DESC, rowid ASC LIMIT ? OFFSET ?`).all(...args,size,(current-1)*size);
+  const items=rows.map(row=>({url:row.url,title:row.title,kind:row.kind,language:row.language,author:row.author||null,publishedAt:row.published_at||null,
+    excerpt:String(row.excerpt||'').replace(/\s+/g,' ').slice(0,240),
+    ...(admin?{ready:Boolean(row.ready),failures:row.fetch_failures,fetchedAt:row.fetched_at||null}:{})}));
+  return {items,total,page:current,pageSize:size};
 }
 
 const STOPWORDS=new Set('dan atau yang di ke dari dalam untuk pada dengan ini itu adalah sebagai bagi kita kami kamu anda para serta agar supaya tentang terhadap oleh akan juga tidak bukan menjadi jadi cara ada khutbah jumat jum’at jumah idul fitri adha nikah naskah tema islam muslim bahasa jawa sunda'.split(' '));
@@ -274,10 +344,44 @@ export function startNuKhutbahSync({getStateDb,fetchImpl=fetch,env=process.env})
     if(!running)running=syncNuKhutbah({stateDb,fetchImpl}).finally(()=>{running=null;});
     return running;
   };
-  if(env.NU_KHUTBAH_SYNC==='0'||env.NODE_TEST_CONTEXT)return {stop(){},run};
+  // An administrator's fast import: one round after another, with a short pause between requests,
+  // until every list page and body is in, nothing moves any more, or it is stopped.
+  const fastDelay=Number(env.NU_KHUTBAH_FAST_DELAY_MS??500);
+  const job={running:false,stopping:false,startedAt:null,finishedAt:null,rounds:0,fresh:0,fetched:0,failed:0,error:null};
+  const startJob=({retryFailed=false}={})=>{
+    if(job.running)return job;
+    const stateDb=getStateDb();
+    if(!stateDb)throw fail('Database khutbah belum tersedia.',503);
+    if(retryFailed)stateDb.prepare('UPDATE nu_khutbah SET fetch_failures=0 WHERE body IS NULL').run();
+    Object.assign(job,{running:true,stopping:false,startedAt:new Date().toISOString(),finishedAt:null,rounds:0,fresh:0,fetched:0,failed:0,error:null});
+    job.done=(async()=>{
+      try {
+        let before=nuKhutbahStatus(stateDb);
+        while(!job.stopping) {
+          if(running)await running.catch(()=>{});
+          if(job.stopping)break;
+          running=syncNuKhutbah({stateDb,fetchImpl,listPages:10,articleLimit:40,delayMs:fastDelay,shouldStop:()=>job.stopping}).finally(()=>{running=null;});
+          const result=await running;
+          job.rounds++;job.fresh+=result.fresh;job.fetched+=result.fetched;job.failed+=result.failed;
+          if(result.backfillDone&&result.pending===0)break;
+          const moved=result.fetched||result.failed||result.backfillNext!==before.backfillNext||result.backfillDone!==before.backfillDone;
+          if(!moved){job.error='Tidak ada kemajuan: halaman daftar NU Online tidak dapat dibuka.';break;}
+          before=result;
+        }
+      } catch(error) {job.error=error.message;}
+      finally {Object.assign(job,{running:false,stopping:false,finishedAt:new Date().toISOString()});}
+    })();
+    return job;
+  };
+  const stopJob=()=>{if(job.running)job.stopping=true;return job;};
+  const jobStatus=()=>({running:job.running,stopping:job.stopping,startedAt:job.startedAt,finishedAt:job.finishedAt,rounds:job.rounds,fresh:job.fresh,fetched:job.fetched,failed:job.failed,error:job.error});
+  const controls={run,startJob,stopJob,jobStatus,job};
+  if(env.NU_KHUTBAH_SYNC==='0'||env.NODE_TEST_CONTEXT)return {stop(){job.stopping=true;},...controls};
   const schedule=ms=>{if(stopped)return;clearTimeout(timer);timer=setTimeout(tick,ms);timer.unref?.();};
   async function tick() {
     let next=6*3600000;
+    // The administrator's fast import is already doing the work.
+    if(job.running)return schedule(5*60000);
     try {
       const status=await run();
       if(status&&(!status.backfillDone||status.pending>0))next=5*60000;
@@ -288,7 +392,7 @@ export function startNuKhutbahSync({getStateDb,fetchImpl=fetch,env=process.env})
     schedule(next);
   }
   schedule(Number(env.NU_KHUTBAH_SYNC_DELAY_MS)||90000);
-  return {stop(){stopped=true;clearTimeout(timer);},run};
+  return {stop(){stopped=true;job.stopping=true;clearTimeout(timer);},...controls};
 }
 
 export function registerNuKhutbah(app,{getStateDb:getLegacyDb,requireAdmin,fetchImpl=fetch,env=process.env,getNuDb}) {
@@ -323,10 +427,52 @@ export function registerNuKhutbah(app,{getStateDb:getLegacyDb,requireAdmin,fetch
       res.status(500).json({status:'error',message:'Referensi NU Online belum dapat dicari.'});
     }
   });
+  const listLimits=new Map();
+  app.get('/api/khutbah/nu-online/list',(req,res)=>{
+    const ip=req.ip||'unknown',now=Date.now();
+    for(const [id,entry] of listLimits)if(now-entry.start>60000)listLimits.delete(id);
+    const entry=listLimits.get(ip)||{start:now,count:0};
+    if(entry.count>=60)return res.status(429).json({status:'error',message:'Terlalu banyak permintaan. Tunggu sebentar.'});
+    entry.count++;listLimits.set(ip,entry);
+    const q=String(req.query.q||'').trim();
+    if(q.length>150)return res.status(400).json({status:'error',message:'Kata kunci paling panjang 150 karakter.'});
+    try {
+      const stateDb=getStateDb();
+      const result=listNuKhutbah(stateDb,{q,kind:String(req.query.kind||''),language:String(req.query.language||''),page:req.query.page});
+      const {total,ready}=nuKhutbahStatus(stateDb);
+      res.set('Cache-Control','no-store').json({status:'success',...result,stored:total,ready});
+    } catch {
+      res.status(500).json({status:'error',message:'Daftar khutbah NU Online belum dapat dimuat.'});
+    }
+  });
   app.get('/api/admin/nu-khutbah/status',requireAdmin,(_req,res)=>{
     const stateDb=getStateDb();
     if(!stateDb)return res.status(503).json({error:'Database state belum tersedia.'});
-    res.json({success:true,...nuKhutbahStatus(stateDb)});
+    res.json({success:true,...nuKhutbahStatus(stateDb),job:sync.jobStatus()});
+  });
+  app.get('/api/admin/nu-khutbah/list',requireAdmin,(req,res)=>{
+    try {
+      res.json({success:true,...listNuKhutbah(getStateDb(),{q:String(req.query.q||'').slice(0,150),kind:String(req.query.kind||''),status:String(req.query.status||''),page:req.query.page},{admin:true})});
+    } catch {res.status(500).json({error:'Daftar khutbah belum dapat dimuat.'});}
+  });
+  app.post('/api/admin/nu-khutbah/import',requireAdmin,async(req,res)=>{
+    const urls=Array.isArray(req.body?.urls)?req.body.urls.filter(url=>typeof url==='string'&&url.trim()).map(url=>url.trim()):[];
+    if(!urls.length)return res.status(400).json({error:'Tempel minimal satu tautan khutbah NU Online.'});
+    if(urls.length>30)return res.status(400).json({error:'Paling banyak 30 tautan sekali import.'});
+    try {
+      const results=await importNuKhutbahUrls({stateDb:getStateDb(),fetchImpl,urls,delayMs:Number(env.NU_KHUTBAH_FAST_DELAY_MS??300)});
+      res.json({success:true,results,...nuKhutbahStatus(getStateDb())});
+    } catch(error) {res.status(error.status||500).json({error:error.message});}
+  });
+  app.post('/api/admin/nu-khutbah/fast/start',requireAdmin,(req,res)=>{
+    try {
+      sync.startJob({retryFailed:req.body?.retryFailed===true});
+      res.json({success:true,job:sync.jobStatus(),...nuKhutbahStatus(getStateDb())});
+    } catch(error) {res.status(error.status||500).json({error:error.message});}
+  });
+  app.post('/api/admin/nu-khutbah/fast/stop',requireAdmin,(_req,res)=>{
+    sync.stopJob();
+    res.json({success:true,job:sync.jobStatus()});
   });
   app.post('/api/admin/nu-khutbah/sync',requireAdmin,async(_req,res)=>{
     const stateDb=getStateDb();
