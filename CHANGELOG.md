@@ -6437,3 +6437,47 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-03-18-27-2a8e58.
 | 2026-12-12 03:18:18 +07:00 | `server/nu-khutbah.js` | 251–252 | 252–253 | export function listNuKhutbah(stateDb,{q='',kind='',language='',status='',page=1 | modified |
 | 2026-12-12 03:18:18 +07:00 | `server/nu-khutbah.js` | 263–263 | 264–265 | export function listNuKhutbah(stateDb,{q='',kind='',language='',status='',page=1 | modified |
 | 2026-12-12 03:18:15 +07:00 | `server/nu-khutbah.test.js` | — | 147–149 | test('the public list pages through every stored khutbah, filtered by words, kin | modified |
+
+## [2026-12-12 03:26:19 +07:00] — feat(khutbah): reader naskah lengkap Khutbah NU Online dengan salin, DOCX, PDF
+
+Waktu pencatatan: **2026-12-12 03:26:19 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `f69ae2b`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --check; oxlint 0 temuan; tsc -b lulus; node --test khutbah, khutbah-dalil, khutbah-compose, khutbah-library, nu-khutbah, nu-khutbah-dalil, nu-online, admin-navigation 69/69; npm run build berhasil
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-03-26-19-3c429e.json](docs/change-audit/2026-12-12-03-26-19-3c429e.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| waktu penghapusan tidak direkam | `dist/assets/index-DIZLblPm.css` | 1–2 | — | module/file | deleted |
+| 2026-12-12 03:26:09 +07:00 | `dist/assets/index-gHQ26RvA.css` | — | 1–2 | module/file | added |
+| 2026-12-12 03:26:09 +07:00 | `dist/assets/index.dev-BTLgbztY.js` | — | 1–48 | t, n, m, v, which, y, b, C | added |
+| 2026-12-12 03:26:09 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-12 03:25:50 +07:00 | `docs/khutbah.md` | — | 54–54 | Tema & Jenis → Pembukaan → Ayat & Dalil (+ referensi NU Online) → Panjang | modified |
+| 2026-12-12 03:23:12 +07:00 | `server/khutbah-library.js` | 6–6 | 6–6 | import {recordKhutbahLog} from './khutbah-log.js'; | modified |
+| 2026-12-12 03:23:12 +07:00 | `server/khutbah-library.js` | 29–29 | 29–30 | export function readScript(body) { | modified |
+| 2026-12-12 03:23:12 +07:00 | `server/khutbah-library.js` | — | 35–38 | export function generateKhutbahDocx({title,sections}) { | modified |
+| 2026-12-12 03:23:12 +07:00 | `server/khutbah-library.js` | — | 40–40 | export function generateKhutbahDocx({title,sections}) { | modified |
+| 2026-12-12 03:23:12 +07:00 | `server/khutbah-library.js` | — | 46–46 | export function generateKhutbahDocx({title,sections}) { | modified |
+| 2026-12-12 03:25:21 +07:00 | `server/khutbah.test.js` | — | 204–218 | test('a script written before the dalil changed is outdated, and dalil left unex | modified |
+| 2026-12-12 03:23:44 +07:00 | `server/nu-khutbah.js` | — | 10–10 | import {parseNuOnlineArticleHtml,validateNuOnlineUrl,decodeHtmlEntities} from '. | modified |
+| 2026-12-12 03:23:44 +07:00 | `server/nu-khutbah.js` | — | 98–137 | export function ensureNuKhutbahSchema(stateDb) { | modified |
+| 2026-12-12 03:23:44 +07:00 | `server/nu-khutbah.js` | 155–155 | 196–196 | export function nuKhutbahUrl(raw) { | modified |
+| 2026-12-12 03:23:44 +07:00 | `server/nu-khutbah.js` | 158–159 | 199–202 | async function fetchKhutbahArticle(fetchImpl,url) { | modified |
+| 2026-12-12 03:23:44 +07:00 | `server/nu-khutbah.js` | 194–194 | 237–237 | export async function syncNuKhutbah({stateDb,fetchImpl=fetch,listPages=3,article | modified |
+| 2026-12-12 03:23:44 +07:00 | `server/nu-khutbah.js` | 202–202 | 245–245 | export async function syncNuKhutbah({stateDb,fetchImpl=fetch,listPages=3,article | modified |
+| 2026-12-12 03:23:44 +07:00 | `server/nu-khutbah.js` | 220–221 | 263–264 | export async function importNuKhutbahUrls({stateDb,fetchImpl=fetch,urls,delayMs= | modified |
+| 2026-12-12 03:23:44 +07:00 | `server/nu-khutbah.js` | 223–223 | 266–266 | export async function importNuKhutbahUrls({stateDb,fetchImpl=fetch,urls,delayMs= | modified |
+| 2026-12-12 03:23:44 +07:00 | `server/nu-khutbah.js` | 234–234 | 277–277 | export async function importNuKhutbahUrls({stateDb,fetchImpl=fetch,urls,delayMs= | modified |
+| 2026-12-12 03:23:44 +07:00 | `server/nu-khutbah.js` | — | 286–313 | export async function importNuKhutbahUrls({stateDb,fetchImpl=fetch,urls,delayMs= | modified |
+| 2026-12-12 03:23:44 +07:00 | `server/nu-khutbah.js` | — | 521–550 | export function registerNuKhutbah(app,{getStateDb:getLegacyDb,requireAdmin,fetch | modified |
+| 2026-12-12 03:24:08 +07:00 | `server/nu-khutbah.test.js` | — | 5–5 | import express from 'express'; | modified |
+| 2026-12-12 03:24:08 +07:00 | `server/nu-khutbah.test.js` | 8–8 | 9–9 | import { | modified |
+| 2026-12-12 03:24:08 +07:00 | `server/nu-khutbah.test.js` | — | 219–277 | test('admin routes for the list, the link import and the fast import need an adm | modified |
+| 2026-12-12 03:25:08 +07:00 | `src/components/NuKhutbahList.tsx` | 2–2 | 2–5 | import { useCallback, useEffect, useRef, useState } from 'react'; | modified |
+| 2026-12-12 03:25:08 +07:00 | `src/components/NuKhutbahList.tsx` | — | 24–26 | let last: { filters: Filters; data: Page } \| null = null; | modified |
+| 2026-12-12 03:25:08 +07:00 | `src/components/NuKhutbahList.tsx` | — | 28–43 | export default function NuKhutbahList() { | modified |
+| 2026-12-12 03:25:08 +07:00 | `src/components/NuKhutbahList.tsx` | 68–68 | 90–90 | export default function NuKhutbahList() { | modified |
+| 2026-12-12 03:25:08 +07:00 | `src/components/NuKhutbahList.tsx` | 105–105 | 127–127 | export default function NuKhutbahList() { | modified |
+| 2026-12-12 03:25:08 +07:00 | `src/components/NuKhutbahList.tsx` | 114–116 | 136–143 | export default function NuKhutbahList() { | modified |
+| 2026-12-12 03:24:55 +07:00 | `src/components/NuKhutbahReader.tsx` | — | 1–115 | button, date, parsed, NuKhutbahReader, controller, copy, word, response | added |
+| 2026-12-12 03:24:55 +07:00 | `src/lib/nu-khutbah.ts` | — | 1–29 | nuKhutbahReaderHash, nuKhutbahUrlFromSlug, sourceLine, nuKhutbahText, escapeHtml, nuKhutbahPrintHtml, source, body | added |

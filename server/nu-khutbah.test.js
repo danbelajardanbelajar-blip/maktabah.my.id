@@ -2,10 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import Database from 'better-sqlite3';
 import express from 'express';
+import JSZip from 'jszip';
 import {
   parseNuKhutbahListHtml, khutbahKind, khutbahLanguage, khutbahReferenceText, syncNuKhutbah,
   searchNuKhutbah, loadNuKhutbahReference, themeTokens, registerNuKhutbah, migrateNuKhutbah, ensureNuKhutbahSchema,
-  listNuKhutbah, importNuKhutbahUrls, nuKhutbahUrl, startNuKhutbahSync, nuKhutbahStatus,
+  listNuKhutbah, importNuKhutbahUrls, nuKhutbahUrl, startNuKhutbahSync, nuKhutbahStatus, nuKhutbahSections, readNuKhutbah,
 } from './nu-khutbah.js';
 
 const listPage=slugs=>`<html><body>${slugs.map(([slug,title])=>`<a href="/khutbah/${slug}"><h2>${title}</h2></a>`).join('')}<a href="/khutbah/2">2</a></body></html>`;
@@ -214,4 +215,63 @@ test('admin routes for the list, the link import and the fast import need an adm
   assert.equal(started.job.running,true);
   await post('/api/admin/nu-khutbah/fast/stop',{});
   for(let i=0;i<50&&(await (await fetch(`${base}/api/admin/nu-khutbah/status`,{headers:{Authorization:'Bearer ok'}})).json()).job.running;i++)await new Promise(r=>setTimeout(r,20));
+});
+
+test('the reader splits an article into its opening, Khutbah I and Khutbah II, without the printing hint',()=>{
+  const sections=nuKhutbahSections(['Teks khutbah berikut ini berjudul “Sabar”. Untuk mencetak naskah khutbah Jumat ini, silakan klik ikon print.','Khutbah I','اَلْحَمْدُ لِلّٰهِ رَبِّ الْعَالَمِيْنَ','Jamaah yang dirahmati Allah,','Khutbah II','اَللّٰهُمَّ اغْفِرْ لِلْمُؤْمِنِيْنَ','Penulis NU']);
+  assert.deepEqual(sections.map(section=>section.title),['Pengantar','Khutbah I','Khutbah II']);
+  assert.equal(sections[0].blocks[0].text,'Teks khutbah berikut ini berjudul “Sabar”.');
+  assert.deepEqual(sections[1].blocks.map(block=>block.kind),['arabic','latin']);
+  assert.deepEqual(sections[2].blocks.map(block=>block.kind),['arabic','latin']);
+  assert.deepEqual(nuKhutbahSections(['Khutbah nikah tanpa judul bagian, hanya satu naskah.']).map(section=>section.title),['Naskah khutbah']);
+});
+
+test('a stored khutbah opens in full; an older one is fetched once, and only a stored khutbah opens',async()=>{
+  const db=new Database(':memory:');
+  const {fetchImpl,requests}=fakeNu();
+  await syncNuKhutbah({stateDb:db,fetchImpl,listPages:5,delayMs:0});
+  const url='https://islam.nu.or.id/khutbah/khutbah-jumat-meraih-keberkahan-dengan-sabar-AAA11';
+  const count=requests.length;
+  const full=await readNuKhutbah({stateDb:db,fetchImpl,url,allowFetch:false});
+  assert.equal(requests.length,count,'the article kept by the sync needs no fetch');
+  assert.deepEqual(full.sections.map(section=>section.title),['Pengantar','Khutbah I','Khutbah II']);
+  assert.ok(full.sections[1].blocks.some(block=>block.kind==='arabic'));
+  assert.equal(full.author,'Penulis NU');
+  db.prepare('UPDATE nu_khutbah SET paragraphs=NULL').run();
+  await assert.rejects(readNuKhutbah({stateDb:db,fetchImpl,url,allowFetch:()=>false}),{status:429});
+  await readNuKhutbah({stateDb:db,fetchImpl,url,allowFetch:()=>true});
+  assert.equal(requests.at(-1),url);
+  await readNuKhutbah({stateDb:db,fetchImpl,url,allowFetch:false});
+  assert.equal(await readNuKhutbah({stateDb:db,fetchImpl,url:'https://islam.nu.or.id/khutbah/belum-ada'}),null);
+  await assert.rejects(readNuKhutbah({stateDb:db,fetchImpl,url:'https://contoh.com/khutbah/x'}),{status:400});
+  // A khutbah too short to be an AI reference still opens in the reader.
+  const short='https://islam.nu.or.id/khutbah/khutbah-jumat-tanpa-isi-EEE55';
+  const opened=await readNuKhutbah({stateDb:db,fetchImpl,url:short});
+  assert.ok(opened.sections.length);
+  assert.equal(nuKhutbahStatus(db).ready,4,'it is still not counted as a reference');
+  db.close();
+});
+
+test('the reader and the Word file carry the link to the khutbah on NU Online',async t=>{
+  const db=new Database(':memory:');
+  const {fetchImpl}=fakeNu();
+  await syncNuKhutbah({stateDb:db,fetchImpl,listPages:5,delayMs:0});
+  const app=express();
+  registerNuKhutbah(app,{getNuDb:()=>db,requireAdmin:(_req,res)=>res.sendStatus(401),fetchImpl,env:{NU_KHUTBAH_SYNC:'0'}});
+  const server=app.listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));
+  t.after(async()=>{server.closeAllConnections();await new Promise(r=>server.close(r));db.close();});
+  const base=`http://127.0.0.1:${server.address().port}`;
+  const url='https://islam.nu.or.id/khutbah/khutbah-jumat-menjaga-lisan-di-media-sosial-DDD44';
+  const read=await (await fetch(`${base}/api/khutbah/nu-online/read?url=${encodeURIComponent(url)}`)).json();
+  assert.deepEqual([read.status,read.url,read.title],['success',url,'Khutbah Jumat: Menjaga Lisan di Media Sosial']);
+  assert.equal((await fetch(`${base}/api/khutbah/nu-online/read?url=${encodeURIComponent('https://islam.nu.or.id/khutbah/belum-ada')}`)).status,404);
+  assert.equal((await fetch(`${base}/api/khutbah/nu-online/read?url=x`)).status,400);
+  const docx=await fetch(`${base}/api/khutbah/nu-online/docx?url=${encodeURIComponent(url)}`);
+  assert.equal(docx.status,200);
+  assert.match(docx.headers.get('content-disposition'),/khutbah-jumat-menjaga-lisan-di-media-sosial-DDD44\.docx/);
+  const zip=await JSZip.loadAsync(Buffer.from(await docx.arrayBuffer()));
+  const xml=await zip.file('word/document.xml').async('string');
+  const rels=await zip.file('word/_rels/document.xml.rels').async('string');
+  assert.ok(xml.includes('Menjaga Lisan di Media Sosial')&&xml.includes('Sumber: NU Online'));
+  assert.ok(rels.includes(url),'the source is a clickable link');
 });

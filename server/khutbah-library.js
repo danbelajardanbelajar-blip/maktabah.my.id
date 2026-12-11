@@ -3,7 +3,7 @@ import {createRequire} from 'node:module';
 import {ARABIC_FONT,LATIN_FONT} from './word-export.js';
 import {recordKhutbahLog} from './khutbah-log.js';
 
-const {Document,Packer,Paragraph,TextRun,AlignmentType}=createRequire(import.meta.url)('./vendor/docx.cjs');
+const {Document,Packer,Paragraph,TextRun,AlignmentType,ExternalHyperlink}=createRequire(import.meta.url)('./vendor/docx.cjs');
 const MAX_SAVED=50,MAX_DRAFT=200000;
 const invalid=message=>Object.assign(new Error(message),{status:400});
 
@@ -26,17 +26,24 @@ export function readScript(body) {
   })};
 }
 
-export function generateKhutbahDocx({title,sections}) {
+/** Word file of a khutbah; with source, a clickable link to the original sits under the title and at the end. */
+export function generateKhutbahDocx({title,sections,source=null}) {
   const paragraph=(text,{arabic=false,heading=false,center=false}={})=>new Paragraph({
     children:[new TextRun({text,font:arabic?ARABIC_FONT:LATIN_FONT,size:heading?30:arabic?36:24,sizeComplexScript:arabic?36:24,bold:heading,rightToLeft:arabic})],
     alignment:center?AlignmentType.CENTER:AlignmentType.BOTH,bidirectional:arabic,spacing:{after:180,line:arabic?360:300},
   });
+  const sourceLine=()=>new Paragraph({alignment:AlignmentType.LEFT,spacing:{after:240},children:[
+    new TextRun({text:`Sumber: ${source.label}${source.author?`, ${source.author}`:''}${source.publishedAt?` (${String(source.publishedAt).slice(0,10)})`:''} — `,font:LATIN_FONT,size:20}),
+    new ExternalHyperlink({link:source.url,children:[new TextRun({text:source.url,font:LATIN_FONT,size:20,style:'Hyperlink',color:'0563C1',underline:{}})]}),
+  ]});
   const children=[paragraph(title,{heading:true,center:true})];
+  if(source)children.push(sourceLine());
   for(const section of sections) {
     children.push(paragraph(section.title,{heading:true}));
     for(const block of section.blocks)
       for(const line of block.text.split(/\n+/).filter(Boolean))children.push(paragraph(line,{arabic:block.kind==='arabic'}));
   }
+  if(source)children.push(sourceLine());
   return Packer.toBuffer(new Document({title,creator:'al Maktabah as Sunniyyah',sections:[{children}]}));
 }
 
