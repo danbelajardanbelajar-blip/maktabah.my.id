@@ -9,6 +9,7 @@ import Database from 'better-sqlite3';
 import {parseNuOnlineArticleHtml,validateNuOnlineUrl,decodeHtmlEntities} from './nu-online.js';
 import {generateKhutbahDocx} from './khutbah-library.js';
 import {registerKhutbahSuggest} from './khutbah-suggest.js';
+import {PRINT_ACTIONS_CSS,printActionsHtml,printActionsScript} from './print-actions.js';
 
 const fail=(message,status=400)=>Object.assign(new Error(message),{status});
 const LIST_BASE='https://islam.nu.or.id/khutbah';
@@ -665,5 +666,5 @@ export function nuKhutbahPrintHtml(khutbah) {
   const source=`<p class="source">${escapeHtml(sourceText(khutbah))} — <a href="${escapeHtml(khutbah.url)}">${escapeHtml(khutbah.url)}</a></p>`;
   const body=khutbah.sections.map(section=>`<h2>${escapeHtml(section.title)}</h2>${section.blocks.map(block=>block.kind==='arabic'
     ?`<p dir="rtl" lang="ar">${escapeHtml(block.text)}</p>`:`<p dir="auto" class="latin">${escapeHtml(block.text)}</p>`).join('')}`).join('');
-  return `<!doctype html><html lang="id"><head><meta charset="UTF-8"><title>${escapeHtml(khutbah.title)}</title><style>@page{margin:18mm}body{font:12pt/1.6 Calibri,Arial,sans-serif;color:#000;max-width:800px;margin:0 auto}h1{font-size:16pt;text-align:center}h2{font-size:13pt;border-bottom:1px solid #999;break-after:avoid}p[lang=ar]{font:19pt/2 "Traditional Arabic",Amiri,"Noto Naskh Arabic",serif;text-align:justify}.latin{text-align:justify}.source{font-size:10pt}a{color:#0563c1;word-break:break-all}</style></head><body><h1>${escapeHtml(khutbah.title)}</h1>${source}${body}${source}<script>window.addEventListener('load',()=>setTimeout(()=>window.print(),300));</script></body></html>`;
+  return `<!doctype html><html lang="id"><head><meta charset="UTF-8"><title>${escapeHtml(khutbah.title)}</title><style>@page{margin:18mm}body{font:12pt/1.6 Calibri,Arial,sans-serif;color:#000;max-width:800px;margin:0 auto}h1{font-size:16pt;text-align:center}h2{font-size:13pt;border-bottom:1px solid #999;break-after:avoid}p[lang=ar]{font:19pt/2 "Traditional Arabic",Amiri,"Noto Naskh Arabic",serif;text-align:justify}.latin{text-align:justify}.source{font-size:10pt}a{color:#0563c1;word-break:break-all}${PRINT_ACTIONS_CSS}</style></head><body>${printActionsHtml(escapeHtml(khutbah.title))}<h1>${escapeHtml(khutbah.title)}</h1>${source}${body}${source}${printActionsScript({autoPrintMs:300})}</body></html>`;
 }

@@ -1,5 +1,6 @@
 import { EXPORT_SITE_URL, isArabicText } from './word-export.js';
 import { classifyBahtsulMasailLine } from './bahtsul-masail-format.js';
+import { PRINT_ACTIONS_CSS, printActionsHtml, printActionsScript } from './print-actions.js';
 
 export function generateBookHtmlPdf({ title = 'Kitab', author = '', higriYear = null, category = '', pages = [] } = {}) {
   const isTitleAr = isArabicText(title);
@@ -106,66 +107,7 @@ export function generateBookHtmlPdf({ title = 'Kitab', author = '', higriYear = 
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Screen Container mimicking PDF reader */
-    .screen-toolbar {
-      position: sticky;
-      top: 0;
-      left: 0;
-      right: 0;
-      background: #1e293b;
-      color: #ffffff;
-      padding: 10px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
-      z-index: 1000;
-      font-family: 'Inter', sans-serif;
-    }
-
-    .screen-toolbar .title-info {
-      font-size: 14px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 60%;
-    }
-
-    .screen-toolbar .actions {
-      display: flex;
-      gap: 10px;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      border: none;
-      text-decoration: none;
-      transition: background 0.2s;
-    }
-
-    .btn-primary {
-      background: #2563eb;
-      color: #ffffff;
-    }
-    .btn-primary:hover {
-      background: #1d4ed8;
-    }
-
-    .btn-secondary {
-      background: #334155;
-      color: #e2e8f0;
-    }
-    .btn-secondary:hover {
-      background: #475569;
-    }
+    ${PRINT_ACTIONS_CSS}
 
     .document-container {
       max-width: 210mm;
@@ -318,17 +260,7 @@ export function generateBookHtmlPdf({ title = 'Kitab', author = '', higriYear = 
   </style>
 </head>
 <body>
-  <div class="screen-toolbar no-print">
-    <div class="title-info">📄 ${escapeHtml(title)} - Pratinjau Cetak / PDF</div>
-    <div class="actions">
-      <button onclick="window.print()" class="btn btn-primary" title="Cetak atau Simpan sebagai PDF">
-        🖨️ Simpan sebagai PDF
-      </button>
-      <button onclick="window.close()" class="btn btn-secondary" title="Tutup Halaman Ini">
-        Tutup
-      </button>
-    </div>
-  </div>
+  ${printActionsHtml(`${escapeHtml(title)}`)}
 
   <main class="document-container">
     <header class="book-header">
@@ -342,15 +274,7 @@ export function generateBookHtmlPdf({ title = 'Kitab', author = '', higriYear = 
     </div>
   </main>
 
-  <script class="no-print">
-    window.addEventListener('load', () => {
-      // Auto-trigger print dialog after fonts are loaded
-      if (window.location.search.includes('autoprint=0')) return;
-      setTimeout(() => {
-        try { window.print(); } catch(e) {}
-      }, 700);
-    });
-  </script>
+  ${printActionsScript({ autoPrintMs: 700 })}
 </body>
 </html>`;
 }

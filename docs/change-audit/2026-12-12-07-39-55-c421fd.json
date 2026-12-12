@@ -1,0 +1,329 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-12 07:39:55 +07:00",
+  "title": "fix(pdf): tombol Simpan sebagai PDF dan Tutup berfungsi di aplikasi Android (WebView)",
+  "baseCommit": "c9d6c5b46a45deb3a653edce4c8e8390136b1a03",
+  "checks": "node --check lulus; node --test print-actions (4/4, menjalankan skrip toolbar untuk browser, aplikasi baru dengan AndroidPrint, dan aplikasi lama), pdf-export, nu-khutbah, bahtsul-masail-format lulus; uji browser lokal /api/download/1/pdf?autoprint=0: toolbar Simpan sebagai PDF dan Tutup tampil, pesan aplikasi lama tersembunyi di browser. Pasangan APK Maktabah Turats 1.1.5 (17) dibangun terpisah dengan jembatan window.AndroidPrint",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "docs/print-pdf.md",
+      "status": "added",
+      "lastFileModifiedAt": "2026-12-12 07:39:52 +07:00",
+      "stagedSha256": "6383547b4175cc96bcecc3782a9000413eb7bc7597eac49f4136bf43304c700c",
+      "diffSha256": "87458b17b97ab638218f1e353e02882761076d69280c3884ba56b7fa5120dbab",
+      "symbols": [],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 13
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "server/nu-khutbah.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-12 07:35:25 +07:00",
+      "stagedSha256": "324c4577eb2e768bcaaa07d8e474a8dd56ce98268612a9cfeef2f1d73e364a3d",
+      "diffSha256": "6467d301430e144fca0c53e66f02e5c95d1252fe753ebb49132543d7df2aeadd",
+      "symbols": [
+        "fail",
+        "LIST_BASE",
+        "USER_AGENT",
+        "MAX_REFERENCE",
+        "ARABIC",
+        "parseNuKhutbahListHtml",
+        "seen",
+        "anchor",
+        "href",
+        "slug",
+        "url",
+        "inner",
+        "heading",
+        "alt",
+        "title",
+        "khutbahKind",
+        "t",
+        "khutbahLanguage",
+        "arabicShare",
+        "letters",
+        "khutbahReferenceText",
+        "list",
+        "start",
+        "end",
+        "body",
+        "kept",
+        "clean",
+        "ensureNuKhutbahSchema",
+        "columns",
+        "MAX_ARTICLE",
+        "articleParagraphs",
+        "text",
+        "nuKhutbahSections",
+        "sections",
+        "nuKhutbahFile",
+        "connections",
+        "nuKhutbahDb",
+        "file",
+        "db",
+        "migrateNuKhutbah",
+        "insert",
+        "rows",
+        "meta",
+        "getMeta",
+        "setMeta",
+        "wait",
+        "fetchText",
+        "res",
+        "nuKhutbahUrl",
+        "fetchKhutbahArticle",
+        "article",
+        "syncNuKhutbah",
+        "readList",
+        "posts",
+        "known",
+        "count",
+        "pending",
+        "save",
+        "miss",
+        "kindTitle",
+        "nuKhutbahStatus",
+        "row",
+        "importNuKhutbahUrls",
+        "upsert",
+        "results",
+        "NU_BOOK_BASE",
+        "nuBookId",
+        "isNuBookId",
+        "readNuKhutbah",
+        "select",
+        "KINDS",
+        "LANGS",
+        "listNuKhutbah",
+        "where",
+        "clause",
+        "total",
+        "size",
+        "current",
+        "items",
+        "STOPWORDS",
+        "themeTokens",
+        "words",
+        "stem",
+        "searchNuKhutbah",
+        "tokens",
+        "wanted",
+        "inTitle",
+        "weight",
+        "df",
+        "maxWeight",
+        "scored",
+        "w",
+        "loadNuKhutbahReference",
+        "startNuKhutbahSync",
+        "run",
+        "stateDb",
+        "fastDelay",
+        "job",
+        "startJob",
+        "result",
+        "moved",
+        "stopJob",
+        "jobStatus",
+        "controls",
+        "schedule",
+        "tick",
+        "status",
+        "registerNuKhutbah",
+        "getStateDb",
+        "sync",
+        "limits",
+        "theme",
+        "ip",
+        "entry",
+        "listLimits",
+        "q",
+        "readLimits",
+        "freshAllowed",
+        "urls",
+        "escapeHtml",
+        "sourceText",
+        "nuKhutbahPageText",
+        "link",
+        "lines",
+        "registerNuKhutbahBook",
+        "load",
+        "khutbah",
+        "failed",
+        "page",
+        "route",
+        "id",
+        "only",
+        "none",
+        "lower",
+        "hit",
+        "snippet",
+        "buffer",
+        "name",
+        "nuKhutbahPrintHtml",
+        "source"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 11,
+            "count": 0
+          },
+          "after": {
+            "line": 12,
+            "count": 1
+          },
+          "section": "import {registerKhutbahSuggest} from './khutbah-suggest.js';"
+        },
+        {
+          "before": {
+            "line": 668,
+            "count": 1
+          },
+          "after": {
+            "line": 669,
+            "count": 1
+          },
+          "section": "export function nuKhutbahPrintHtml(khutbah) {"
+        }
+      ]
+    },
+    {
+      "file": "server/pdf-export.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-12 07:35:25 +07:00",
+      "stagedSha256": "1b472867c1f3c3531cd4cd9b558b3fbc2ecc86609c7dd536eb80364f9f856270",
+      "diffSha256": "740e59de22894df5134790b720ab63fe3832e03f700d2ad73b1a546d740af577",
+      "symbols": [
+        "generateBookHtmlPdf",
+        "isTitleAr",
+        "escapeHtml",
+        "authorText",
+        "categoryText",
+        "pagesHtml",
+        "isHeaderAr",
+        "headerLabel",
+        "lines",
+        "linesHtml",
+        "isAr",
+        "bm",
+        "bmClass",
+        "cls",
+        "dir"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 2,
+            "count": 0
+          },
+          "after": {
+            "line": 3,
+            "count": 1
+          },
+          "section": "import { classifyBahtsulMasailLine } from './bahtsul-masail-format.js';"
+        },
+        {
+          "before": {
+            "line": 109,
+            "count": 60
+          },
+          "after": {
+            "line": 110,
+            "count": 1
+          },
+          "section": "export function generateBookHtmlPdf({ title = 'Kitab', author = '', higriYear ="
+        },
+        {
+          "before": {
+            "line": 321,
+            "count": 11
+          },
+          "after": {
+            "line": 263,
+            "count": 1
+          },
+          "section": "export function generateBookHtmlPdf({ title = 'Kitab', author = '', higriYear ="
+        },
+        {
+          "before": {
+            "line": 345,
+            "count": 9
+          },
+          "after": {
+            "line": 277,
+            "count": 1
+          },
+          "section": "export function generateBookHtmlPdf({ title = 'Kitab', author = '', higriYear ="
+        }
+      ]
+    },
+    {
+      "file": "server/print-actions.js",
+      "status": "added",
+      "lastFileModifiedAt": "2026-12-12 07:35:10 +07:00",
+      "stagedSha256": "180129746f8af836e6717f7abeaf38b8737da63277c850f4aa32bf19c1daa5dd",
+      "diffSha256": "c1fce35faf39b1e0b29eb52fa1021d22412c3571b38181a877eb1ace2df01308",
+      "symbols": [
+        "PRINT_ACTIONS_CSS",
+        "printActionsHtml",
+        "printActionsScript"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 59
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "server/print-actions.test.js",
+      "status": "added",
+      "lastFileModifiedAt": "2026-12-12 07:35:45 +07:00",
+      "stagedSha256": "473b0bb12f09a58f479b2a186d713084faf1f49866f488973fdbab75262a6402",
+      "diffSha256": "7456c185cc97e52bf003d8b725171f4d1a230a4ecf89f8434c1f6714ef0728e4",
+      "symbols": [
+        "page",
+        "calls",
+        "timers",
+        "window",
+        "context",
+        "APP_OLD",
+        "BROWSER",
+        "p"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 57
+          },
+          "section": "module/file"
+        }
+      ]
+    }
+  ]
+}

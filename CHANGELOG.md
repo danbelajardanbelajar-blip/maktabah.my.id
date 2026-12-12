@@ -6934,3 +6934,23 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-07-15-28-a41779.
 | 2026-12-12 07:13:23 +07:00 | `src/components/MessageWidget.tsx` | — | 306–306 | export function MessageWidget({ reading, adminPanel, home }: { reading: boolean; | modified |
 | 2026-12-12 07:13:23 +07:00 | `src/index.css` | — | 71–76 | b { | modified |
 | 2026-12-12 07:13:13 +07:00 | `src/lib/keyboard-lift.ts` | — | 1–94 | MOBILE, TEXT_TYPES, LIFT_MARGIN, opensKeyboard, liftDistance, scrollParent, useKeyboardLift, mobile | added |
+
+## [2026-12-12 07:39:55 +07:00] — fix(pdf): tombol Simpan sebagai PDF dan Tutup berfungsi di aplikasi Android (WebView)
+
+Waktu pencatatan: **2026-12-12 07:39:55 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `c9d6c5b`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --check lulus; node --test print-actions (4/4, menjalankan skrip toolbar untuk browser, aplikasi baru dengan AndroidPrint, dan aplikasi lama), pdf-export, nu-khutbah, bahtsul-masail-format lulus; uji browser lokal /api/download/1/pdf?autoprint=0: toolbar Simpan sebagai PDF dan Tutup tampil, pesan aplikasi lama tersembunyi di browser. Pasangan APK Maktabah Turats 1.1.5 (17) dibangun terpisah dengan jembatan window.AndroidPrint
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-07-39-55-c421fd.json](docs/change-audit/2026-12-12-07-39-55-c421fd.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-12 07:39:52 +07:00 | `docs/print-pdf.md` | — | 1–13 | module/file | added |
+| 2026-12-12 07:35:25 +07:00 | `server/nu-khutbah.js` | — | 12–12 | import {registerKhutbahSuggest} from './khutbah-suggest.js'; | modified |
+| 2026-12-12 07:35:25 +07:00 | `server/nu-khutbah.js` | 668–668 | 669–669 | export function nuKhutbahPrintHtml(khutbah) { | modified |
+| 2026-12-12 07:35:25 +07:00 | `server/pdf-export.js` | — | 3–3 | import { classifyBahtsulMasailLine } from './bahtsul-masail-format.js'; | modified |
+| 2026-12-12 07:35:25 +07:00 | `server/pdf-export.js` | 109–168 | 110–110 | export function generateBookHtmlPdf({ title = 'Kitab', author = '', higriYear = | modified |
+| 2026-12-12 07:35:25 +07:00 | `server/pdf-export.js` | 321–331 | 263–263 | export function generateBookHtmlPdf({ title = 'Kitab', author = '', higriYear = | modified |
+| 2026-12-12 07:35:25 +07:00 | `server/pdf-export.js` | 345–353 | 277–277 | export function generateBookHtmlPdf({ title = 'Kitab', author = '', higriYear = | modified |
+| 2026-12-12 07:35:10 +07:00 | `server/print-actions.js` | — | 1–59 | PRINT_ACTIONS_CSS, printActionsHtml, printActionsScript | added |
+| 2026-12-12 07:35:45 +07:00 | `server/print-actions.test.js` | — | 1–57 | page, calls, timers, window, context, APP_OLD, BROWSER, p | added |
