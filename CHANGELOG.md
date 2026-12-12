@@ -6971,3 +6971,26 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-07-41-11-0b6084.
 | 2026-12-12 07:41:02 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
 | 2026-12-12 07:40:23 +07:00 | `src/components/ReaderModal.tsx` | 27–27 | 27–27 | import './reader/reader.css'; | modified |
 | 2026-12-12 07:40:23 +07:00 | `src/components/ReaderModal.tsx` | 507–507 | 507–517 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |
+
+## [2026-12-12 10:09:44 +07:00] — Kartu Beri Dukungan berwarna mencolok di beranda dan di bawah riwayat pencarian
+
+Waktu pencatatan: **2026-12-12 10:09:44 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `ac7826f`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: tsc -b lulus, oxlint 0 error, npm run build sukses; pratinjau lokal: kartu beranda bergradasi oranye, kartu Beri Dukungan tampil di bawah 3 kartu pencarian (desktop dan 375px tanpa scroll horizontal), klik membuka #/donasi
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-10-09-44-d7fb64.json](docs/change-audit/2026-12-12-10-09-44-d7fb64.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| waktu penghapusan tidak direkam | `dist/assets/index-B5ljm1Ae.css` | 1–2 | — | module/file | deleted |
+| 2026-12-12 10:08:56 +07:00 | `dist/assets/index-DGxQ5Hbp.css` | — | 1–2 | module/file | added |
+| 2026-12-12 10:08:56 +07:00 | `dist/assets/index.dev-B7yhm_We.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-TxGGAOk0.js` | 1–46 | — | module/file | deleted |
+| 2026-12-12 10:08:56 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-12 10:07:51 +07:00 | `src/App.tsx` | 6–6 | 6–6 | import { useState } from 'react'; | modified |
+| 2026-12-12 10:07:51 +07:00 | `src/App.tsx` | — | 15–15 | import Donation from './components/Donation'; | modified |
+| 2026-12-12 10:07:51 +07:00 | `src/App.tsx` | — | 463–468 | function App() { | modified |
+| 2026-12-12 10:07:51 +07:00 | `src/App.tsx` | 829–829 | 836–836 | function App() { | modified |
+| 2026-12-12 10:07:51 +07:00 | `src/App.tsx` | 942–948 | 949–949 | function App() { | modified |
+| 2026-12-12 10:07:51 +07:00 | `src/App.tsx` | 1100–1100 | 1101–1101 | function App() { | modified |
+| 2026-12-12 10:07:09 +07:00 | `src/components/DonationCard.tsx` | — | 1–49 | SURFACE, DonationCard, open | added |

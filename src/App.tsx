@@ -3,7 +3,7 @@ import {HadithBooks} from './components/HadithBooks';
 import type {AiRequest,AiHistoryItem} from './lib/ai-source';
 import { pushLocation, previousLocation, backFallback } from './lib/back-navigation';
 import { useState } from 'react';
-import { Upload, MessageSquare, Search, FolderSearch, Library, BookOpen, Menu, Info, Download, FileText, Shield, ChevronRight, ChevronLeft, BookMarked, Bot, GitPullRequest, HeartHandshake, User, Users, Feather, SlidersHorizontal, ScrollText } from 'lucide-react';
+import { Upload, MessageSquare, Search, FolderSearch, Library, BookOpen, Menu, Info, Download, FileText, Shield, ChevronRight, ChevronLeft, BookMarked, Bot, GitPullRequest, User, Users, Feather, SlidersHorizontal, ScrollText } from 'lucide-react';
 import './App.css';
 import { webAPI } from './api';
 import ReaderModal from './components/ReaderModal';
@@ -12,6 +12,7 @@ import RowaDictionary from './components/RowaDictionary';
 import {Authors} from './components/Authors';
 import About from './components/About';
 import Donation from './components/Donation';
+import { DonationCard } from './components/DonationCard';
 import Khutbah from './components/Khutbah';
 import NuKhutbahList from './components/NuKhutbahList';
 import Privacy from './components/Privacy';
@@ -459,6 +460,12 @@ function App() {
         emptyMessage="Belum ada riwayat pencarian di peramban ini." onSearch={repeatSearch} />
     </div>
   );
+  const renderSearchHistory = (spacingClass: string) => (
+    <div className={spacingClass}>
+      {renderSearchHistoryCards('')}
+      <DonationCard variant="banner" href={navigationHash('donation')} onOpen={() => setActiveTab('donation')} />
+    </div>
+  );
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -826,7 +833,7 @@ function App() {
             </div>}
 
 
-            {isSearchTab && !showSearchResultsArea && renderSearchHistoryCards('mb-6')}
+            {isSearchTab && !showSearchResultsArea && renderSearchHistory('mb-6')}
 
             <div id="search-results">
               {activeTab !== 'home' && error && <div className="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded-r-xl mb-6 shadow-sm">{error}</div>}
@@ -939,13 +946,7 @@ function App() {
                     </div>
                     <span className="font-bold text-[10px] sm:text-xs md:text-base text-center leading-tight">Kirim Feedback</span>
                   </button>
-                  <a href={navigationHash('donation')} onClick={event => { if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) { event.preventDefault(); setActiveTab('donation'); } }} className="bg-[var(--reader-bg)] p-3 md:p-5 rounded-2xl border border-black/5 shadow-sm hover:shadow-md hover:border-[var(--app-primary)] transition-all flex flex-col items-center justify-center gap-2 md:gap-3 text-gray-700 hover:text-[var(--app-primary)]">
-                    <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-[var(--app-primary)]/10 flex items-center justify-center text-[var(--app-primary)]">
-                        <HeartHandshake size={20} className="md:hidden" />
-                        <HeartHandshake size={24} className="hidden md:block" />
-                    </div>
-                    <span className="font-bold text-[10px] sm:text-xs md:text-base text-center leading-tight">Dukung Maktabah</span>
-                  </a>
+                  <DonationCard variant="tile" href={navigationHash('donation')} onOpen={() => setActiveTab('donation')} />
                 </div>
               </div>
             )}
@@ -1097,7 +1098,7 @@ function App() {
                 </button>
               </div>
             )}
-            {isSearchTab && showSearchResultsArea && renderSearchHistoryCards('mt-8')}
+            {isSearchTab && showSearchResultsArea && renderSearchHistory('mt-8')}
           </div>
         )}
       </main>
