@@ -381,6 +381,7 @@ export default function AskAI({ openBook, initialQuestion = '', questionVersion 
         <div className="relative flex items-center">
           <input 
             ref={inputRef}
+            data-keyboard-lift="off"
             type="text" 
             maxLength={1500}
             value={input}

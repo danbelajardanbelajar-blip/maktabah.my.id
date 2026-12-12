@@ -6912,3 +6912,25 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-07-08-36-71f758.
 | 2026-12-12 07:06:57 +07:00 | `src/App.tsx` | 1282–1282 | 1282–1282 | function App() { | modified |
 | 2026-12-12 07:06:57 +07:00 | `src/components/MessageWidget.tsx` | 17–18 | 17–18 | const AUTO_REPLY_DELAY_MS = 1500; | modified |
 | 2026-12-12 07:06:57 +07:00 | `src/components/MessageWidget.tsx` | 20–21 | 20–21 | const AUTO_REPLY_DELAY_MS = 1500; | modified |
+
+## [2026-12-12 07:15:28 +07:00] — feat(mobile): kolom isian naik ke atas saat keyboard HP terbuka agar dropdown terlihat
+
+Waktu pencatatan: **2026-12-12 07:15:28 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `e4b10f5`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: tsc -b lulus; node --test keyboard-lift lulus; npm run build berhasil; uji browser lokal tampilan HP 375x812: kolom Cari Beranda naik ke 12 px dari atas dengan saran terlihat, navigasi bawah dan tombol Pesan tersembunyi lalu kembali dan ruang tambahan terhapus setelah keluar dari kolom; kolom Tema Buat Khutbah naik ke 12 px dan daftar saran berakhir di 412 px; tampilan desktop 1024 px tidak berubah. Keyboard HP sungguhan tidak dapat disimulasikan di panel browser
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-07-15-28-a41779.json](docs/change-audit/2026-12-12-07-15-28-a41779.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-12 07:14:12 +07:00 | `dist/assets/index-CA68KV6p.css` | — | 1–2 | module/file | added |
+| 2026-12-12 07:14:12 +07:00 | `dist/assets/index.dev-C_cUhMMd.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| 2026-12-12 07:14:12 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-12 07:15:27 +07:00 | `docs/mobile-keyboard.md` | — | 1–9 | module/file | added |
+| 2026-12-12 07:13:49 +07:00 | `server/keyboard-lift.test.js` | — | 1–10 | module/file | added |
+| 2026-12-12 07:13:23 +07:00 | `src/App.tsx` | — | 41–41 | import { useMobileKeyboardViewport } from './lib/use-mobile-keyboard-viewport'; | modified |
+| 2026-12-12 07:13:23 +07:00 | `src/App.tsx` | — | 519–520 | function App() { | modified |
+| 2026-12-12 07:13:23 +07:00 | `src/components/AskAI.tsx` | — | 384–384 | export default function AskAI({ openBook, initialQuestion = '', questionVersion | modified |
+| 2026-12-12 07:13:23 +07:00 | `src/components/MessageWidget.tsx` | — | 306–306 | export function MessageWidget({ reading, adminPanel, home }: { reading: boolean; | modified |
+| 2026-12-12 07:13:23 +07:00 | `src/index.css` | — | 71–76 | b { | modified |
+| 2026-12-12 07:13:13 +07:00 | `src/lib/keyboard-lift.ts` | — | 1–94 | MOBILE, TEXT_TYPES, LIFT_MARGIN, opensKeyboard, liftDistance, scrollParent, useKeyboardLift, mobile | added |

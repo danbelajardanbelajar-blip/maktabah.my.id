@@ -38,6 +38,7 @@ import { readingPositions } from './lib/reading-position';
 import { MoreDropdown, MoreLinks } from './components/MoreMenu';
 import { useModalFocus } from './lib/use-modal-focus';
 import { useMobileKeyboardViewport } from './lib/use-mobile-keyboard-viewport';
+import { useKeyboardLift } from './lib/keyboard-lift';
 import { Collection } from './components/Collection';
 import { MessageWidget } from './components/MessageWidget';
 import { DesktopAccountMenu } from './components/DesktopAccountMenu';
@@ -515,6 +516,8 @@ function App() {
   const totalPages = Math.ceil(totalResults / limit);
   const askInputRef = useRef<HTMLInputElement>(null);
   const keyboardViewport = useMobileKeyboardViewport(activeTab === 'ask' && !readingConfig, askInputRef);
+  // Every other field that opens the phone keyboard is lifted near the top so its dropdown stays visible.
+  useKeyboardLift();
 
   return (
     <div className="flex flex-col min-h-screen font-sans pb-[calc(70px+env(safe-area-inset-bottom))] xl:pb-0 transition-colors duration-300" dir="ltr" style={{ backgroundColor: 'var(--app-bg)', color: 'var(--app-text)', fontFamily: 'var(--latin-font)' }}>

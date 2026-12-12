@@ -68,3 +68,9 @@ b {
 .animate-slide-right {
   animation: slideFromLeft 0.3s cubic-bezier(0.25, 1, 0.5, 1) forwards;
 }
+
+/* While the phone keyboard is open (keyboard-lift.ts) the bottom bar and floating buttons make room for suggestions. */
+.keyboard-open [data-app-bottom-nav],
+.keyboard-open [data-hide-on-keyboard] {
+  display: none !important;
+}

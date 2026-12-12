@@ -303,6 +303,7 @@ export function MessageWidget({ reading, adminPanel, home }: { reading: boolean;
       )}
 
       <button type="button" onClick={() => { unlockMessageSound(); setOpen(v => !v); }}
+        data-hide-on-keyboard
         aria-label={badge > 0 ? `Pesan, ${badge} belum dibaca` : 'Pesan'} aria-expanded={open} aria-hidden={buttonHidden || undefined} tabIndex={buttonHidden ? -1 : 0}
         className={`fixed z-[55] right-4 xl:right-6 bottom-[calc(84px+env(safe-area-inset-bottom))] xl:bottom-6 grid place-items-center w-14 h-14 rounded-full bg-[var(--app-primary)] text-white shadow-[0_8px_24px_rgba(0,0,0,0.25)] ring-4 ring-white/40 transition-[transform,opacity] duration-300 ease-out hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-[var(--app-primary)]/40 ${open ? 'max-xl:hidden' : ''} ${buttonHidden ? 'translate-y-[calc(100%+120px)] opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'}`}>
         {open ? <X size={26} /> : <MessageCircle size={26} />}
