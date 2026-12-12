@@ -6876,3 +6876,21 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-06-58-18-f2ddc0.
 | 2026-12-12 06:58:12 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
 | 2026-12-12 06:57:32 +07:00 | `src/App.tsx` | 695–696 | 695–696 | function App() { | modified |
 | 2026-12-12 06:57:32 +07:00 | `src/App.tsx` | 700–700 | 700–700 | function App() { | modified |
+
+## [2026-12-12 07:01:33 +07:00] — style(home): tombol menu cepat diperkecil sekitar 30 persen
+
+Waktu pencatatan: **2026-12-12 07:01:33 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `b058bed`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: tsc -b lulus; npm run build berhasil; uji browser lokal: tinggi tombol 44→32 px, huruf 14→11 px, ikon 17→12 px; lebar 800 px keenam tombol muat satu baris; HP 375 px tersusun 3 baris berisi 2 tombol
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-07-01-33-64b3b7.json](docs/change-audit/2026-12-12-07-01-33-64b3b7.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| waktu penghapusan tidak direkam | `dist/assets/index-DE0eacKo.css` | 1–2 | — | module/file | deleted |
+| 2026-12-12 07:01:09 +07:00 | `dist/assets/index-DPUV-vZz.css` | — | 1–2 | module/file | added |
+| 2026-12-12 07:01:09 +07:00 | `dist/assets/index.dev-DZbxXG8-.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| 2026-12-12 07:01:09 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-12 07:00:26 +07:00 | `src/App.tsx` | 693–693 | 693–693 | function App() { | modified |
+| 2026-12-12 07:00:26 +07:00 | `src/App.tsx` | 706–706 | 706–706 | function App() { | modified |
+| 2026-12-12 07:00:26 +07:00 | `src/App.tsx` | 708–708 | 708–708 | function App() { | modified |

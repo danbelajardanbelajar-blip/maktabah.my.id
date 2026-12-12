@@ -690,7 +690,7 @@ function App() {
               )}
               
               {activeTab === 'home' && (
-                <nav aria-label="Menu cepat" className="mb-5 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+                <nav aria-label="Menu cepat" className="mb-5 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
                   {([
                     { tab: 'rowa', label: "Jarh Ta'dil Perawi", Icon: Users },
                     { tab: 'authors', label: 'Penulis / Muallif', Icon: Feather },
@@ -703,9 +703,9 @@ function App() {
                       key={tab}
                       type="button"
                       onClick={() => { setActiveTab(tab); window.scrollTo(0, 0); }}
-                      className="flex items-center gap-2 rounded-xl border border-black/10 bg-[var(--reader-bg)] px-4 py-2.5 text-sm font-semibold text-[var(--app-text)] shadow-sm transition-all hover:border-[var(--app-primary)]/40 hover:bg-[var(--app-primary)]/10 hover:text-[var(--app-primary)] min-h-11"
+                      className="flex items-center gap-1.5 rounded-lg border border-black/10 bg-[var(--reader-bg)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--app-text)] shadow-sm transition-all hover:border-[var(--app-primary)]/40 hover:bg-[var(--app-primary)]/10 hover:text-[var(--app-primary)] min-h-8"
                     >
-                      <Icon size={17} className="text-[var(--app-primary)]" />
+                      <Icon size={12} className="text-[var(--app-primary)]" />
                       <span>{label}</span>
                     </button>
                   ))}
