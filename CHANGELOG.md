@@ -6954,3 +6954,20 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-07-39-55-c421fd.
 | 2026-12-12 07:35:25 +07:00 | `server/pdf-export.js` | 345–353 | 277–277 | export function generateBookHtmlPdf({ title = 'Kitab', author = '', higriYear = | modified |
 | 2026-12-12 07:35:10 +07:00 | `server/print-actions.js` | — | 1–59 | PRINT_ACTIONS_CSS, printActionsHtml, printActionsScript | added |
 | 2026-12-12 07:35:45 +07:00 | `server/print-actions.test.js` | — | 1–57 | page, calls, timers, window, context, APP_OLD, BROWSER, p | added |
+
+## [2026-12-12 07:41:11 +07:00] — Ganti kontrol reader mode penuh menjadi ikon SlidersHorizontal
+
+Waktu pencatatan: **2026-12-12 07:41:11 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `72b48d5`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: oxlint (0 error), npm run build (tsc + vite build sukses)
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-07-41-11-0b6084.json](docs/change-audit/2026-12-12-07-41-11-0b6084.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-12 07:41:02 +07:00 | `dist/assets/index-B5ljm1Ae.css` | — | 1–2 | module/file | added |
+| waktu penghapusan tidak direkam | `dist/assets/index-CA68KV6p.css` | 1–2 | — | module/file | deleted |
+| 2026-12-12 07:41:02 +07:00 | `dist/assets/index.dev-TxGGAOk0.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| 2026-12-12 07:41:02 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-12 07:40:23 +07:00 | `src/components/ReaderModal.tsx` | 27–27 | 27–27 | import './reader/reader.css'; | modified |
+| 2026-12-12 07:40:23 +07:00 | `src/components/ReaderModal.tsx` | 507–507 | 507–517 | const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli | modified |

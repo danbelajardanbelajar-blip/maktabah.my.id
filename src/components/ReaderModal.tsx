@@ -24,7 +24,7 @@ import { ReaderNotesList } from './reader/ReaderNotesList';
 import { ReaderShareMenu } from './reader/ReaderShareMenu';
 import { ReaderSpeech } from './reader/ReaderSpeech';
 import './reader/reader.css';
-import { ChevronLeft, ChevronRight, ChevronDown, BookOpen, Sparkles, Languages, PenLine, Loader2, Heart, Bookmark, Download, FileText, ChevronsLeft, ChevronsRight, SkipBack, SkipForward, Menu, Search, List, Copy, Check, Share2, StickyNote, WifiOff} from 'lucide-react';
+import { ChevronLeft, ChevronRight, ChevronDown, BookOpen, Sparkles, Languages, PenLine, Loader2, Heart, Bookmark, Download, FileText, ChevronsLeft, ChevronsRight, SkipBack, SkipForward, Menu, Search, List, Copy, Check, Share2, StickyNote, WifiOff, SlidersHorizontal } from 'lucide-react';
 
 export interface ReaderModalProps {
   bookId: number;
@@ -504,7 +504,17 @@ const ReaderModal: React.FC<ReaderModalProps> = ({ bookId, initialPageId, highli
   return (
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Pembaca kitab" tabIndex={-1} className="fixed inset-0 flex flex-col z-[70] shadow-2xl" dir="auto" style={{ backgroundColor: 'var(--reader-bg)', color: 'var(--app-text)', fontFamily: 'var(--latin-font)', colorScheme: 'var(--reader-scheme)' }}>
 
-      {!showUi && <div className="absolute top-3 right-3 z-50 flex gap-2 rounded-xl bg-[var(--reader-surface)] border border-[var(--reader-line)] shadow p-2"><BackButton onClick={onClose} title="Kembali dari pembaca"/><button onClick={() => setShowUi(true)} className="px-3 py-2 text-sm font-semibold">Tampilkan kontrol</button></div>}
+      {!showUi && (
+        <button
+          type="button"
+          onClick={() => setShowUi(true)}
+          title="Tampilkan kontrol"
+          aria-label="Tampilkan kontrol"
+          className="absolute top-3 right-3 z-50 inline-flex items-center justify-center w-10 h-10 rounded-full bg-[var(--reader-surface)]/90 backdrop-blur-xs text-[var(--app-text)] border border-[var(--reader-line)] shadow-md hover:bg-[var(--reader-surface-alt)] transition-colors"
+        >
+          <SlidersHorizontal size={18} />
+        </button>
+      )}
       {/* Sleek Header */}
       <div className={`bg-[var(--reader-surface)] text-[var(--app-text)] h-auto min-h-16 flex flex-wrap gap-y-2 justify-between items-center px-2 md:px-6 py-2 shadow-sm border-b border-[var(--reader-line)] z-30 transition-all duration-300 w-full shrink-0 ${showUi ? "relative" : "-translate-y-full opacity-0 absolute pointer-events-none"}`}>
         <div className="flex flex-wrap items-center gap-2 md:gap-4 w-full lg:w-auto">
