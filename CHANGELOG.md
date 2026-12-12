@@ -6894,3 +6894,21 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-07-01-33-64b3b7.
 | 2026-12-12 07:00:26 +07:00 | `src/App.tsx` | 693–693 | 693–693 | function App() { | modified |
 | 2026-12-12 07:00:26 +07:00 | `src/App.tsx` | 706–706 | 706–706 | function App() { | modified |
 | 2026-12-12 07:00:26 +07:00 | `src/App.tsx` | 708–708 | 708–708 | function App() { | modified |
+
+## [2026-12-12 07:08:36 +07:00] — feat(messages): tombol Pesan hanya tampil di Beranda
+
+Waktu pencatatan: **2026-12-12 07:08:36 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `8ea4e6c`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: tsc -b lulus; node --test messages, messages-client, message-attachments 19/19 lulus; npm run build berhasil; uji browser lokal: tombol tampil di #/beranda dan tersembunyi di katalog, buat-khutbah, khutbah-nu-online, cari, lainnya, koleksi, tanya-ai, reader #/read/1/12; panel yang dibuka di Beranda tertutup saat pindah ke Katalog, tombol muncul lagi saat kembali ke Beranda
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-07-08-36-71f758.json](docs/change-audit/2026-12-12-07-08-36-71f758.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-12 07:07:54 +07:00 | `dist/assets/index-BzcEJnR7.css` | — | 1–2 | module/file | added |
+| 2026-12-12 07:07:54 +07:00 | `dist/assets/index.dev-TImrHC91.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| 2026-12-12 07:07:54 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-12 07:07:07 +07:00 | `docs/messages.md` | — | 5–6 | Tombol pesan mengambang (`src/components/MessageWidget.tsx`) dan kotak masuk adm | modified |
+| 2026-12-12 07:06:57 +07:00 | `src/App.tsx` | 1282–1282 | 1282–1282 | function App() { | modified |
+| 2026-12-12 07:06:57 +07:00 | `src/components/MessageWidget.tsx` | 17–18 | 17–18 | const AUTO_REPLY_DELAY_MS = 1500; | modified |
+| 2026-12-12 07:06:57 +07:00 | `src/components/MessageWidget.tsx` | 20–21 | 20–21 | const AUTO_REPLY_DELAY_MS = 1500; | modified |

@@ -2,6 +2,8 @@
 
 Tombol pesan mengambang (`src/components/MessageWidget.tsx`) dan kotak masuk admin (`AdminMessages.tsx`, `AdminInboxMini.tsx`) memakai API di `server/messages.js`.
 
+Tombol pesan hanya tampil di **Beranda**. Di halaman lain dan saat membaca kitab tombol serta panelnya disembunyikan (panel yang terbuka ditutup), tetapi koneksi tetap berjalan sehingga badge, suara, dan notifikasi balasan baru tetap muncul. Di Beranda tombol juga turun saat halaman digulir ke bawah dan kembali saat digulir ke atas.
+
 ## Link dapat diklik
 
 Teks pesan tetap disimpan dan ditampilkan sebagai teks biasa, bukan HTML. `src/lib/linkify.ts` hanya mengubah alamat `http://`, `https://`, dan `www.` menjadi elemen `<a>` dengan `target="_blank" rel="noopener noreferrer nofollow ugc"`.

@@ -14,11 +14,11 @@ import { AttachmentButtons, MessageBody, MessageMeta, PendingAttachmentChip, use
 const readAdminToken = () => { try { return localStorage.getItem('adminToken') || ''; } catch { return ''; } };
 const AUTO_REPLY_DELAY_MS = 1500;
 
-// Floating visitor ↔ admin chat. While reading a book (or inside the admin page) it is hidden but keeps
-// the live connection so new messages still raise the badge, sound and notification. A browser logged
+// Floating visitor ↔ admin chat, shown on the home page only. Elsewhere (and while reading a book) it is hidden but
+// keeps the live connection so new messages still raise the badge, sound and notification. A browser logged
 // in as admin gets a compact admin inbox here instead, so replies do not require opening the admin page.
-export function MessageWidget({ reading, adminPanel, askPanel = false }: { reading: boolean; adminPanel: boolean; askPanel?: boolean }) {
-  const suppressed = reading || adminPanel || askPanel;
+export function MessageWidget({ reading, adminPanel, home }: { reading: boolean; adminPanel: boolean; home: boolean }) {
+  const suppressed = reading || !home;
   const [open, setOpen] = useState(false);
   const [scrollHidden, setScrollHidden] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
