@@ -477,11 +477,14 @@ function App() {
     }
   };
 
+  const noScopeSelected = activeTab !== 'home' && searchMode !== 'pdf' && !searchScope.all && !searchScope.categories.length && !searchScope.books.length;
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (document.activeElement instanceof HTMLElement) {
       document.activeElement.blur();
     }
+    if (noScopeSelected) return;
     const targetQuery = activeTab === 'home' ? homeQuery : query;
     if (!targetQuery.trim()) return;
     const detection = detectAiQuery(targetQuery);
@@ -732,6 +735,7 @@ function App() {
                   else { setQuery(val); setHasSearched(false); }
                 }}
                 onSelectQuery={(selectedQ) => {
+                  if (noScopeSelected) return;
                   if (activeTab === 'home') setHomeQuery(selectedQ);
                   else setQuery(selectedQ);
                   void executeSearch(selectedQ, 1, activeTab === 'home' ? 'text' : searchMode, 'push', searchScope, true);
@@ -743,7 +747,7 @@ function App() {
               />
               <button 
                 type="submit" 
-                disabled={loading}
+                disabled={loading || noScopeSelected}
                 className="bg-[var(--app-primary)] text-white px-8 py-4 rounded-xl font-bold text-lg md:text-xl hover:bg-[var(--app-primary-hover)] transition-all disabled:opacity-50 shadow-md flex justify-center items-center gap-2"
               >
                 {loading ? 'Mencari...' : 'Cari'}
@@ -776,10 +780,18 @@ function App() {
               {activeTab !== 'home' && <button type="button" onClick={() => setActiveTab(activeTab === 'advanced_search' ? 'search' : 'advanced_search')} aria-expanded={activeTab === 'advanced_search'} className="mb-4 rounded-lg border px-4 py-2 text-sm font-semibold">{activeTab === 'advanced_search' ? 'Tutup pilihan tempat pencarian' : 'Pilih kategori & kitab / Cari Khusus'}</button>}
               {activeTab === 'advanced_search' && <>
                 {searchMode==='pdf'&&<p className="mb-3 text-sm opacity-70">Pilihan kitab berlaku untuk Teks dan Judul Kitab. Pencarian PDF menggunakan sumber eksternal.</p>}
-                <SearchScopePicker value={searchScope} disabled={loading} onApply={scope=>{
+                <SearchScopePicker value={searchScope} onChange={scope=>{
                   setSearchScope(scope);
-                  if(query.trim())void executeSearch(query,1,searchMode,'push',scope,true);
-                  else{pushLocation(navigationHash('advanced_search',{mode:searchMode,...scopeParams(scope)}));window.dispatchEvent(new Event('maktabah:navigate'));}
+                  setAppliedScope(scope);
+                  const hash = navigationHash('advanced_search', {
+                    ...(query.trim() ? { q: query.trim() } : {}),
+                    mode: searchMode,
+                    ...(query.trim() && hasSearched ? { page: 1 } : {}),
+                    ...scopeParams(scope),
+                  });
+                  if (hash !== window.location.hash) {
+                    window.history.replaceState(window.history.state, '', hash);
+                  }
                 }}/>
               </>}
               {activeTab==='search'&&searchMode!=='pdf'&&!unrestrictedScope(searchScope)&&<div className="mb-4 rounded-xl border border-[var(--app-primary)]/30 bg-[var(--app-primary)]/5 px-4 py-3 flex flex-wrap items-center gap-2 text-sm">

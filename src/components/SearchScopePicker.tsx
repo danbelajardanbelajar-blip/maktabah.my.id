@@ -41,7 +41,7 @@ const SCOPE_CACHE_TTL_MS=5*60*1000;
 let cachedCatalogue:{categories:ScopeCategory[];at:number}|null=null;
 const cachedKnownBooks=new Map<number,ScopeBook>();
 
-export function SearchScopePicker({value,onApply,disabled=false}:{value:SearchScope;onApply:(scope:SearchScope)=>void;disabled?:boolean}){
+export function SearchScopePicker({value,onChange}:{value:SearchScope;onChange:(scope:SearchScope)=>void}){
   const [draft,setDraft]=useState<SearchScope>(value),[expanded,setExpanded]=useState<Set<number>>(new Set());
   const [term,setTerm]=useState(''),[query,setQuery]=useState(''),[categories,setCategories]=useState<ScopeCategory[]>(()=>cachedCatalogue&&Date.now()-cachedCatalogue.at<SCOPE_CACHE_TTL_MS?cachedCatalogue.categories:[]);
   const [loading,setLoading]=useState(()=>!(cachedCatalogue&&Date.now()-cachedCatalogue.at<SCOPE_CACHE_TTL_MS)),[error,setError]=useState(''),[retry,setRetry]=useState(0);
@@ -70,13 +70,14 @@ export function SearchScopePicker({value,onApply,disabled=false}:{value:SearchSc
   },[query,missingIdsKey,missingExcludedKey,retry]);
   const selected=categories.reduce((n,c)=>n+categorySelectedCount(draft,c),0),total=categories.reduce((n,c)=>n+c.total,0);
   const visible=categories.filter(c=>!query||c.matched||c.name.toLowerCase().includes(query.toLowerCase()));
-  const bookChanged=(book:ScopeBook,category:ScopeCategory)=>{knownBooks.current.set(book.bkid,book);try{setDraft(toggleScopeBook(draft,book,category));setError('');}catch(e){setError((e as Error).message);}};
+  const updateScope=(next:SearchScope)=>{setDraft(next);onChange(next);};
+  const bookChanged=(book:ScopeBook,category:ScopeCategory)=>{knownBooks.current.set(book.bkid,book);try{updateScope(toggleScopeBook(draft,book,category));setError('');}catch(e){setError((e as Error).message);}};
   return <section aria-label="Pilih Tempat Pencarian" className="mb-6 rounded-2xl border border-[var(--app-primary)]/25 bg-[var(--reader-bg)] shadow-sm overflow-hidden">
     <header className="p-4 sm:p-5 border-b space-y-3">
       <h2 className="font-bold flex items-center gap-2 text-[var(--app-primary)]"><FolderSearch size={20}/>Pilih Tempat Pencarian</h2>
-      <p className="text-xs opacity-70 leading-relaxed">Buka kategori untuk memilih kitab satu per satu, atau centang kategori untuk memilih seluruh isinya, termasuk judul yang belum dimuat. Berlaku untuk pencarian teks dan judul kitab.</p>
+      <p className="text-xs opacity-70 leading-relaxed">Buka kategori untuk memilih kitab satu per satu, atau centang kategori untuk memilih seluruh isinya, termasuk judul yang belum dimuat. Perubahan langsung tersimpan untuk pencarian Teks dan Judul Kitab.</p>
       <div className="relative"><Search size={17} className="absolute left-3 top-3 opacity-50"/><input value={term} onChange={e=>setTerm(e.target.value)} aria-label="Cari kategori atau judul kitab" placeholder="Cari kategori atau judul kitab…" dir="auto" className="w-full rounded-xl border bg-[var(--reader-paper)] py-2.5 pl-10 pr-3 text-sm"/></div>
-      <label className="flex items-center gap-3 min-h-11 cursor-pointer"><MixedCheckbox label="Semua kitab" checked={total>0&&selected===total} mixed={selected>0&&selected<total} onChange={checked=>setDraft(emptySearchScope(checked))}/><span className="font-semibold text-sm">Semua kitab <span className="font-normal opacity-60">({total.toLocaleString('id-ID')})</span></span></label>
+      <label className="flex items-center gap-3 min-h-11 cursor-pointer"><MixedCheckbox label="Semua kitab" checked={total>0&&selected===total} mixed={selected>0&&selected<total} onChange={checked=>updateScope(emptySearchScope(checked))}/><span className="font-semibold text-sm">Semua kitab <span className="font-normal opacity-60">({total.toLocaleString('id-ID')})</span></span></label>
     </header>
     <div className="max-h-[55vh] overflow-y-auto p-2 sm:p-3 space-y-2">
       {loading&&!categories.length&&<p role="status" className="p-4 text-sm opacity-60">Memuat kategori…</p>}
@@ -84,7 +85,7 @@ export function SearchScopePicker({value,onApply,disabled=false}:{value:SearchSc
         const count=categorySelectedCount(draft,category),open=expanded.has(category.id);
         return <section key={category.id} className="rounded-xl border border-black/10 bg-[var(--reader-paper)] overflow-hidden">
           <div className="flex items-center gap-2 px-3 py-2">
-            <MixedCheckbox label={`Pilih seluruh kitab ${category.name}`} disabled={!category.total} checked={category.total>0&&count===category.total} mixed={count>0&&count<category.total} onChange={checked=>setDraft(selectScopeCategory(draft,category.id,checked))}/>
+            <MixedCheckbox label={`Pilih seluruh kitab ${category.name}`} disabled={!category.total} checked={category.total>0&&count===category.total} mixed={count>0&&count<category.total} onChange={checked=>updateScope(selectScopeCategory(draft,category.id,checked))}/>
             <button type="button" aria-expanded={open} aria-controls={`scope-category-${category.id}`} aria-label={`${open?'Tutup':'Buka'} kategori ${category.name}`} onClick={()=>setExpanded(previous=>{const next=new Set(previous);if(next.has(category.id))next.delete(category.id);else next.add(category.id);return next;})} className="min-w-0 flex-1 flex items-center gap-2 min-h-11 text-left">
               {open?<ChevronDown size={18} className="shrink-0"/>:<ChevronRight size={18} className="shrink-0"/>}
               <span className="flex-1 min-w-0 break-words text-lg" dir="auto" style={{fontFamily:'var(--arabic-font)'}}>{category.name}</span>
@@ -99,9 +100,8 @@ export function SearchScopePicker({value,onApply,disabled=false}:{value:SearchSc
     <footer className="border-t bg-[var(--reader-paper)] p-4 space-y-3">
       {error&&<div role="alert" className="text-sm text-red-600 break-words">{error} <button className="underline" onClick={()=>setRetry(n=>n+1)}>Coba lagi</button></div>}
       <p className="text-sm" aria-live="polite"><strong>Pilihan: </strong>{scopeDescription(draft)} · {selected.toLocaleString('id-ID')} kitab</p>
-      {scopeKey(draft)!==valueKey&&<p className="text-xs opacity-60">Perubahan belum diterapkan.</p>}
-      {!selected&&!loading&&<p className="text-xs text-amber-700">Pilih kitab atau centang Semua kitab sebelum menerapkan.</p>}
-      <div className="flex justify-between gap-3"><button type="button" onClick={()=>{setDraft(emptySearchScope());setError('');}} className="rounded-xl border px-4 py-2.5 text-sm font-semibold">Reset pilihan</button><button type="button" disabled={disabled||loading||!selected} onClick={()=>onApply(draft)} className="rounded-xl bg-[var(--app-primary)] text-white px-5 py-2.5 text-sm font-bold disabled:opacity-40">Terapkan</button></div>
+      {!selected&&!loading&&<p className="text-xs text-amber-700">Pilih minimal 1 kitab atau centang Semua kitab sebelum mencari.</p>}
+      <div className="flex justify-end"><button type="button" onClick={()=>{updateScope(emptySearchScope());setError('');}} className="rounded-xl border px-4 py-2.5 text-sm font-semibold">Reset ke semua kitab</button></div>
     </footer>
   </section>;
 }

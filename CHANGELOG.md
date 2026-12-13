@@ -7257,3 +7257,28 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-13-21-58-03-2d9f57.
 | 2026-12-13 21:56:49 +07:00 | `src/api.ts` | 323–323 | 322–322 | export const webAPI = { | modified |
 | 2026-12-13 21:56:49 +07:00 | `src/api.ts` | 327–327 | — | export const webAPI = { | modified |
 | 2026-12-13 21:56:43 +07:00 | `src/components/SearchScopePicker.tsx` | 50–51 | 50–51 | export function SearchScopePicker({value,onApply,disabled=false}:{value:SearchSc | modified |
+
+## [2026-12-13 22:11:52 +07:00] — Ubah filter Cari Khusus menjadi auto-apply tanpa tombol Terapkan
+
+Waktu pencatatan: **2026-12-13 22:11:52 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `fefe016`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: oxlint 0 error; node --test search-scope, navigation, text-search (18/18 pass); tsc -b && vite build && build_privacy sukses
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-13-22-11-52-39b1fb.json](docs/change-audit/2026-12-13-22-11-52-39b1fb.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-13 22:11:41 +07:00 | `dist/assets/index.dev-D7BLbihz.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| 2026-12-13 22:11:41 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-13 22:11:10 +07:00 | `src/App.tsx` | — | 480–481 | function App() { | modified |
+| 2026-12-13 22:11:10 +07:00 | `src/App.tsx` | — | 487–487 | function App() { | modified |
+| 2026-12-13 22:11:10 +07:00 | `src/App.tsx` | — | 738–738 | function App() { | modified |
+| 2026-12-13 22:11:10 +07:00 | `src/App.tsx` | 746–746 | 750–750 | function App() { | modified |
+| 2026-12-13 22:11:10 +07:00 | `src/App.tsx` | 779–779 | 783–783 | function App() { | modified |
+| 2026-12-13 22:11:10 +07:00 | `src/App.tsx` | 781–782 | 785–794 | function App() { | modified |
+| 2026-12-13 22:11:10 +07:00 | `src/components/SearchScopePicker.tsx` | 44–44 | 44–44 | const cachedKnownBooks=new Map<number,ScopeBook>(); | modified |
+| 2026-12-13 22:11:10 +07:00 | `src/components/SearchScopePicker.tsx` | 73–73 | 73–74 | export function SearchScopePicker({value,onApply,disabled=false}:{value:SearchSc | modified |
+| 2026-12-13 22:11:10 +07:00 | `src/components/SearchScopePicker.tsx` | 77–77 | 78–78 | export function SearchScopePicker({value,onApply,disabled=false}:{value:SearchSc | modified |
+| 2026-12-13 22:11:10 +07:00 | `src/components/SearchScopePicker.tsx` | 79–79 | 80–80 | export function SearchScopePicker({value,onApply,disabled=false}:{value:SearchSc | modified |
+| 2026-12-13 22:11:10 +07:00 | `src/components/SearchScopePicker.tsx` | 87–87 | 88–88 | export function SearchScopePicker({value,onApply,disabled=false}:{value:SearchSc | modified |
+| 2026-12-13 22:11:10 +07:00 | `src/components/SearchScopePicker.tsx` | 102–104 | 103–104 | export function SearchScopePicker({value,onApply,disabled=false}:{value:SearchSc | modified |
