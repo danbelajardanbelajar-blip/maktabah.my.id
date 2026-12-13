@@ -1,4 +1,5 @@
 import {ensureKhutbahLogSchema} from './khutbah-log.js';
+import {ensureVisitTrackingSchema} from './visit-tracking.js';
 const tables={activity:'site_action_logs',search:'search_logs',ask:'ask_logs',khutbah:'khutbah_logs',visit:'visit_logs',download:'download_logs',quran:'quran_logs',rowa:'rowa_logs',hadith:'hadith_logs',authors:'authors_logs'};
 // Start of the current calendar day in WIB (UTC+7), as a UTC SQLite datetime. created_at is stored in UTC.
 // Every "hari ini" figure in admin uses this, so the header chart and the log pages agree and reset at 00:00 WIB.
@@ -42,7 +43,7 @@ function filtersFor(def,raw={}) {
   const filters={q:value('q',200),dimension:value('dimension',20),value:value('value',2000),action:value('action',40),outcome:value('outcome',20),status:value('status',20),from:value('from',10),to:value('to',10)};
   const conditions=[],params=[];
   if(filters.q){
-    const fields=['query','question','response','theme','reason','model','provider','action','path','book_title','rowa_name','target_name','context','ip','user_agent'].filter(c=>def.columns.has(c));
+    const fields=['query','question','response','theme','reason','model','provider','action','path','target','meta_json','book_title','rowa_name','target_name','context','ip','user_agent'].filter(c=>def.columns.has(c));
     conditions.push('('+fields.map(c=>`${c} LIKE ? ESCAPE '\\'`).join(' OR ')+')');
     params.push(...fields.map(()=>'%'+filters.q.replace(/[\\%_]/g,'\\$&')+'%'));
   }
@@ -68,7 +69,104 @@ function filtersFor(def,raw={}) {
 }
 const integer=(value,fallback,max)=>{if(value===undefined)return fallback;if(!/^\d+$/.test(String(value))||!Number.isSafeInteger(Number(value))||Number(value)<1||Number(value)>max)throw fail('Pagination tidak valid.');return Number(value);};
 
+const NON_ADMIN_PATH_SQL="NOT (LOWER(TRIM(COALESCE(path,'')))='/admin' OR LOWER(TRIM(COALESCE(path,''))) LIKE '/admin/%' OR LOWER(TRIM(COALESCE(path,''))) LIKE '/admin?%' OR LOWER(TRIM(COALESCE(path,''))) LIKE '#/admin%')";
+function trackingContext(db) {
+  ensureVisitTrackingSchema(db);
+  const hasUsersRole=Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='users'").get())
+    && db.prepare("PRAGMA table_info(users)").all().some(c=>c.name==='role');
+  const nonAdminUser=hasUsersRole?"(user_id IS NULL OR user_id NOT IN (SELECT id FROM users WHERE LOWER(COALESCE(role,''))='admin'))":'1=1';
+  const cte=`WITH tracking_events AS (
+    SELECT id,'visit' AS source_table,'visit' AS event_type,'visit' AS action,
+      path,'' AS target,NULL AS meta_json,ip,user_agent,user_id,created_at
+    FROM visit_logs
+    WHERE ${NON_ADMIN_PATH_SQL} AND ${nonAdminUser}
+    UNION ALL
+    SELECT id,'action' AS source_table,'click' AS event_type,action,
+      path,
+      COALESCE(NULLIF(TRIM(target),''),CASE WHEN action='qris_view' THEN 'Lihat QRIS' WHEN action='qris_download' THEN 'Unduh QRIS' ELSE '' END) AS target,
+      meta_json,ip,user_agent,user_id,created_at
+    FROM site_action_logs
+    WHERE ${NON_ADMIN_PATH_SQL} AND ${nonAdminUser}
+  )`;
+  const columns=new Set(['action','path','target','meta_json','ip','user_agent']);
+  const dimensions={page:"TRIM(COALESCE(path,''))",target:"TRIM(COALESCE(target,''))",ip:"TRIM(COALESCE(ip,''))"};
+  return {cte,nonAdminUser,def:{table:'tracking_events',columns,dimensions,answeredCond:null,failedCond:null}};
+}
+function trackingFilters(def,raw={}) {
+  const f=filtersFor({...def,columns:new Set([...def.columns])},{...raw,action:''});
+  const action=typeof raw.action==='string'?raw.action.trim():'';
+  if(action.length>40)throw fail('Filter log tidak valid.');
+  if(action){
+    if(action==='all_clicks'){f.conditions.push("event_type='click'");}
+    else {f.conditions.push('action=?');f.params.push(action);}
+  }
+  f.filters.action=action;
+  f.where=f.conditions.length?' WHERE '+f.conditions.join(' AND '):'';
+  return f;
+}
+function readTrackingLogs(db,raw={}) {
+  return db.transaction(()=>{
+    const {cte,def}=trackingContext(db);
+    const f=trackingFilters(def,raw);
+    const limit=integer(raw.limit,20,500),requested=integer(raw.page,1,10000000);
+    const stats=db.prepare(`${cte} SELECT COUNT(*) total,
+      COALESCE(SUM(created_at>=${TODAY_WIB_START}),0) today,
+      COALESCE(SUM(created_at>=datetime('now','-7 days')),0) weekly,
+      COALESCE(SUM(created_at>=datetime('now','-30 days')),0) monthly,
+      COUNT(DISTINCT NULLIF(TRIM(ip),'')) unique_ips,
+      COALESCE(SUM(event_type='visit'),0) visits_total,
+      COALESCE(SUM(event_type='click'),0) clicks_total,
+      COALESCE(SUM(event_type='visit' AND created_at>=${TODAY_WIB_START}),0) visits_today,
+      COALESCE(SUM(event_type='click' AND created_at>=${TODAY_WIB_START}),0) clicks_today
+      FROM tracking_events`).get();
+    const scope=db.prepare(`${cte} SELECT COUNT(*) total,COALESCE(MAX(id),0) snapshot FROM tracking_events${f.where}`).get(...f.params);
+    const page=Math.min(requested,Math.max(1,Math.ceil(scope.total/limit)));
+    const data=db.prepare(`${cte} SELECT * FROM tracking_events${f.where} ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?`).all(...f.params,limit,(page-1)*limit);
+    const top={};
+    for(const [kind,expr] of Object.entries(def.dimensions)){
+      const extra=kind==='target'?"event_type='click' AND ":'';
+      top[kind]=db.prepare(`${cte} SELECT ${expr} value,COUNT(*) count FROM tracking_events${f.where}${f.where?' AND ':' WHERE '}${extra}${expr}<>'' GROUP BY ${expr} ORDER BY count DESC,value ASC LIMIT 5`).all(...f.params);
+    }
+    return {data,stats,top,total:scope.total,snapshotId:scope.snapshot,page,limit,filters:f.filters,capabilities:{action:true,outcome:false,status:false}};
+  }).deferred();
+}
+function deleteTrackingLogs(db,body={}) {
+  if(!body||typeof body!=='object'||Array.isArray(body))throw fail('Data penghapusan tidak valid.');
+  const {cte,nonAdminUser,def}=trackingContext(db);
+  if(Array.isArray(body.items)){
+    if(body.filters||body.items.length<1||body.items.length>500||body.items.some(item=>!item||!['visit','action'].includes(item.source)||!Number.isSafeInteger(item.id)||item.id<1))throw fail('Pilih 1–500 ID log yang valid.');
+    const visitIds=[...new Set(body.items.filter(i=>i.source==='visit').map(i=>i.id))];
+    const actionIds=[...new Set(body.items.filter(i=>i.source==='action').map(i=>i.id))];
+    return db.transaction(()=>{
+      let deleted=0;
+      if(visitIds.length)deleted+=db.prepare(`DELETE FROM visit_logs WHERE id IN (${visitIds.map(()=>'?').join(',')})`).run(...visitIds).changes;
+      if(actionIds.length)deleted+=db.prepare(`DELETE FROM site_action_logs WHERE id IN (${actionIds.map(()=>'?').join(',')})`).run(...actionIds).changes;
+      return {deleted};
+    })();
+  }
+  const f=trackingFilters(def,body.filters);
+  if(!body.filters||!f.conditions.length||body.confirm!=='DELETE_MATCHING_LOGS'||!Number.isSafeInteger(body.expectedCount)||body.expectedCount<1)throw fail('Pratinjau dan konfirmasi filter diperlukan.');
+  return db.transaction(()=>{
+    const count=db.prepare(`${cte} SELECT COUNT(*) n FROM tracking_events${f.where}`).get(...f.params).n;
+    if(count!==body.expectedCount)throw fail('Catatan berubah. Muat ulang pratinjau sebelum menghapus.',409);
+    const matching=db.prepare(`${cte} SELECT id,source_table FROM tracking_events${f.where}`).all(...f.params);
+    const visitIds=matching.filter(r=>r.source_table==='visit').map(r=>r.id);
+    const actionIds=matching.filter(r=>r.source_table==='action').map(r=>r.id);
+    let deleted=0;
+    for(let i=0;i<visitIds.length;i+=500){
+      const chunk=visitIds.slice(i,i+500);
+      deleted+=db.prepare(`DELETE FROM visit_logs WHERE ${NON_ADMIN_PATH_SQL} AND ${nonAdminUser} AND id IN (${chunk.map(()=>'?').join(',')})`).run(...chunk).changes;
+    }
+    for(let i=0;i<actionIds.length;i+=500){
+      const chunk=actionIds.slice(i,i+500);
+      deleted+=db.prepare(`DELETE FROM site_action_logs WHERE ${NON_ADMIN_PATH_SQL} AND ${nonAdminUser} AND id IN (${chunk.map(()=>'?').join(',')})`).run(...chunk).changes;
+    }
+    return {deleted};
+  })();
+}
+
 export function readAdminLogs(db,type,raw={}) {
+  if(type==='tracking')return readTrackingLogs(db,raw);
   return db.transaction(()=>{
   const def=definitions(db,type),f=filtersFor(def,raw);
   const limit=integer(raw.limit,20,500),requested=integer(raw.page,1,10000000);
@@ -114,6 +212,7 @@ export function readAdminLogs(db,type,raw={}) {
 }
 
 export function deleteAdminLogs(db,type,body={}) {
+  if(type==='tracking')return deleteTrackingLogs(db,body);
   const def=definitions(db,type);
   if(!body||typeof body!=='object'||Array.isArray(body))throw fail('Data penghapusan tidak valid.');
   if(Array.isArray(body.ids)){

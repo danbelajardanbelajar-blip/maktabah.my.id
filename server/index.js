@@ -1,4 +1,5 @@
 import {ensureVisitTrackingSchema,registerVisitTracking} from './visit-tracking.js';
+import { registerAndroidCompatApi } from './android-compat-api.js';
 import {readSearchScope,searchScopeSql,registerSearchScope,scopedBooksSql} from './search-scope.js';
 import {addSearchResultCategories} from './search-result-categories.js';
 import {registerRowaBrowser} from './rowa-browse.js';
@@ -663,6 +664,7 @@ app.get('/api/admin/stats', requireAdmin, (req, res) => {
             log_download: stateDb.prepare("SELECT COUNT(*) as c FROM download_logs").get().c,
             log_activity: stateDb.prepare("SELECT COUNT(*) as c FROM site_action_logs").get().c,
             log_visit: stateDb.prepare("SELECT COUNT(*) as c FROM visit_logs").get().c,
+            log_tracking: stateDb.prepare("SELECT (SELECT COUNT(*) FROM visit_logs WHERE NOT (LOWER(TRIM(COALESCE(path,'')))='/admin' OR LOWER(TRIM(COALESCE(path,''))) LIKE '/admin/%' OR LOWER(TRIM(COALESCE(path,''))) LIKE '/admin?%' OR LOWER(TRIM(COALESCE(path,''))) LIKE '#/admin%')) + (SELECT COUNT(*) FROM site_action_logs WHERE NOT (LOWER(TRIM(COALESCE(path,'')))='/admin' OR LOWER(TRIM(COALESCE(path,''))) LIKE '/admin/%' OR LOWER(TRIM(COALESCE(path,''))) LIKE '/admin?%' OR LOWER(TRIM(COALESCE(path,''))) LIKE '#/admin%')) as c").get().c,
             log_quran: stateDb.prepare("SELECT COUNT(*) as c FROM quran_logs").get().c,
             log_rowa: stateDb.prepare("SELECT COUNT(*) as c FROM rowa_logs").get().c,
             log_hadith: stateDb.prepare("SELECT COUNT(*) as c FROM hadith_logs").get().c,
@@ -1450,6 +1452,17 @@ app.get('/api/category/:id/books', (req,res) => {
 // --- NEW SEARCH ENDPOINTS ---
 
 registerSearchScope(app,{getDb:()=>db,hasAdditional:()=>hasTambahan,categoriesSql:categoryCatalogueSql});
+registerAndroidCompatApi(app, {
+  getDb: () => db,
+  hasAdditional: () => hasTambahan,
+  booksMeta,
+  authorsUnion,
+  pagesUnion,
+  categoryCatalogueSql,
+  buildFtsMatch,
+  searchPagesOffThread,
+  addSearchResultCategories,
+});
 
 app.get('/api/search_titles', (req, res) => {
   if (!db) return res.status(500).json({ error: 'Database not loaded. Reason: ' + (dbError || 'Not found at ' + dbPath) });

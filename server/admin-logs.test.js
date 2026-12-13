@@ -169,3 +169,32 @@ test('search logs compute fastest, longest and average intervals between searche
   // Gaps: 10s, 90s, 0s -> count=3, min=0, max=90, avg=33.33 -> 33
   assert.deepEqual(readAdminLogs(db,'search').stats.interval,{count:3,minSeconds:0,maxSeconds:90,avgSeconds:33});
 });
+
+test('unified tracking log combines visits and clicks, excludes admin paths and admin users, and deletes across tables',t=>{
+  const db=fixture(t);
+  db.exec(`CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, role TEXT);
+    INSERT INTO users(id,role) VALUES(1,'admin'),(2,'user');
+    ALTER TABLE visit_logs ADD COLUMN user_id INTEGER;
+    INSERT INTO visit_logs(path,ip,user_id) VALUES('/beranda','1.1.1.1',NULL),('/katalog','2.2.2.2',2),('/admin','9.9.9.9',NULL),('/beranda','9.9.9.9',1);`);
+  db.exec(`CREATE TABLE IF NOT EXISTS site_action_logs(id INTEGER PRIMARY KEY AUTOINCREMENT,event_id TEXT UNIQUE NOT NULL,action TEXT NOT NULL,path TEXT NOT NULL,target TEXT,meta_json TEXT,ip TEXT,user_agent TEXT,user_id INTEGER,created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
+    INSERT INTO site_action_logs(event_id,action,path,target,ip,user_id) VALUES
+      ('ev-1','click','/beranda','Tombol Cari','1.1.1.1',NULL),
+      ('ev-2','qris_view','/donasi/qris',NULL,'2.2.2.2',2),
+      ('ev-3','click','#/admin?view=users','Hapus','9.9.9.9',NULL),
+      ('ev-4','click','/katalog','Tombol Admin','9.9.9.9',1);`);
+  const all=readAdminLogs(db,'tracking',{});
+  assert.equal(all.stats.total,4);
+  assert.equal(all.stats.visits_total,2);
+  assert.equal(all.stats.clicks_total,2);
+  assert.equal(all.stats.unique_ips,2);
+  assert.equal(all.top.target[0].value,'Lihat QRIS');
+  assert.equal(all.top.target[1].value,'Tombol Cari');
+  assert.equal(readAdminLogs(db,'tracking',{action:'visit'}).total,2);
+  assert.equal(readAdminLogs(db,'tracking',{action:'all_clicks'}).total,2);
+  assert.equal(readAdminLogs(db,'tracking',{dimension:'target',value:'Tombol Cari'}).total,1);
+
+  const clickRow=all.data.find(r=>r.source_table==='action'&&r.target==='Tombol Cari');
+  const visitRow=all.data.find(r=>r.source_table==='visit'&&r.path==='/beranda');
+  assert.equal(deleteAdminLogs(db,'tracking',{items:[{source:'action',id:clickRow.id},{source:'visit',id:visitRow.id}]}).deleted,2);
+  assert.equal(readAdminLogs(db,'tracking',{}).stats.total,2);
+});

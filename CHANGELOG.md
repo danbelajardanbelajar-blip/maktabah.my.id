@@ -6994,3 +6994,85 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-12-10-09-44-d7fb64.
 | 2026-12-12 10:07:51 +07:00 | `src/App.tsx` | 942–948 | 949–949 | function App() { | modified |
 | 2026-12-12 10:07:51 +07:00 | `src/App.tsx` | 1100–1100 | 1101–1101 | function App() { | modified |
 | 2026-12-12 10:07:09 +07:00 | `src/components/DonationCard.tsx` | — | 1–49 | SURFACE, DonationCard, open | added |
+
+## [2026-12-13 17:56:44 +07:00] — Laporan track lengkap kunjungan dan klik non-admin
+
+Waktu pencatatan: **2026-12-13 17:56:44 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `d3f574a`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --test server/visit-tracking.test.js server/admin-logs.test.js: 22/22 pass; npm run lint: 0 errors; npm run build: pass
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-13-17-56-44-3146f6.json](docs/change-audit/2026-12-13-17-56-44-3146f6.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| waktu penghapusan tidak direkam | `dist/assets/index-DGxQ5Hbp.css` | 1–2 | — | module/file | deleted |
+| 2026-12-13 17:56:35 +07:00 | `dist/assets/index-IiVAHFp3.css` | — | 1–2 | module/file | added |
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-B7yhm_We.js` | 1–46 | — | module/file | deleted |
+| 2026-12-13 17:56:35 +07:00 | `dist/assets/index.dev-BhLB-Wg5.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| 2026-12-13 17:56:35 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-13 17:56:11 +07:00 | `dist/visit-tracker.js` | 12–12 | 12–12 | export function visitPath(href) { | modified |
+| 2026-12-13 17:56:11 +07:00 | `dist/visit-tracker.js` | — | 22–34 | export function visitPath(href) { | modified |
+| 2026-12-13 17:56:11 +07:00 | `dist/visit-tracker.js` | 55–55 | 68–68 | export function createLogClient({fetch: send, storage, now = Date.now, randomId | modified |
+| 2026-12-13 17:56:11 +07:00 | `dist/visit-tracker.js` | 74–74 | 87–87 | export function createLogClient({fetch: send, storage, now = Date.now, randomId | modified |
+| 2026-12-13 17:56:11 +07:00 | `dist/visit-tracker.js` | 78–78 | 91–91 | export function createLogClient({fetch: send, storage, now = Date.now, randomId | modified |
+| 2026-12-13 17:56:11 +07:00 | `dist/visit-tracker.js` | 89–89 | 102–102 | function browserClient() { | modified |
+| 2026-12-13 17:56:11 +07:00 | `dist/visit-tracker.js` | — | 106–132 | function browserClient() { | modified |
+| 2026-12-13 17:56:11 +07:00 | `dist/visit-tracker.js` | 94–94 | 134–134 | export function recordVisit(path) { | modified |
+| 2026-12-13 17:56:11 +07:00 | `dist/visit-tracker.js` | — | 139–139 | export function recordSiteAction(action) { | modified |
+| 2026-12-13 17:56:11 +07:00 | `dist/visit-tracker.js` | — | 142–145 | export function recordSiteAction(action) { | modified |
+| 2026-12-13 17:56:11 +07:00 | `dist/visit-tracker.js` | — | 147–147 | export function startVisitTracking() { | modified |
+| 2026-12-13 17:56:11 +07:00 | `dist/visit-tracker.js` | — | 152–162 | export function startVisitTracking() { | modified |
+| 2026-12-13 17:56:11 +07:00 | `dist/visit-tracker.js` | — | 166–166 | export function startVisitTracking() { | modified |
+| 2026-12-13 17:56:11 +07:00 | `dist/visit-tracker.js` | — | 172–172 | export function startVisitTracking() { | modified |
+| 2026-12-13 17:55:05 +07:00 | `server/admin-logs.js` | — | 2–2 | import {ensureKhutbahLogSchema} from './khutbah-log.js'; | modified |
+| 2026-12-13 17:55:05 +07:00 | `server/admin-logs.js` | 45–45 | 46–46 | function filtersFor(def,raw={}) { | modified |
+| 2026-12-13 17:55:05 +07:00 | `server/admin-logs.js` | — | 72–167 | const integer=(value,fallback,max)=>{if(value===undefined)return fallback;if(!/^ | modified |
+| 2026-12-13 17:55:05 +07:00 | `server/admin-logs.js` | — | 169–169 | export function readAdminLogs(db,type,raw={}) { | modified |
+| 2026-12-13 17:55:05 +07:00 | `server/admin-logs.js` | — | 215–215 | export function deleteAdminLogs(db,type,body={}) { | modified |
+| 2026-12-13 17:56:11 +07:00 | `server/admin-logs.test.js` | — | 172–200 | test('search logs compute fastest, longest and average intervals between searche | modified |
+| 2026-12-13 17:55:05 +07:00 | `server/index.js` | — | 2–2 | import {ensureVisitTrackingSchema,registerVisitTracking} from './visit-tracking. | modified |
+| 2026-12-13 17:55:05 +07:00 | `server/index.js` | — | 667–667 | app.get('/api/admin/stats', requireAdmin, (req, res) => { | modified |
+| 2026-12-13 17:55:05 +07:00 | `server/index.js` | — | 1455–1465 | registerSearchScope(app,{getDb:()=>db,hasAdditional:()=>hasTambahan,categoriesSq | modified |
+| 2026-12-13 17:54:49 +07:00 | `server/visit-tracking.js` | 8–8 | 8–8 | export function ensureVisitTrackingSchema(db) { | modified |
+| 2026-12-13 17:54:49 +07:00 | `server/visit-tracking.js` | 10–10 | 10–13 | export function ensureVisitTrackingSchema(db) { | modified |
+| 2026-12-13 17:54:49 +07:00 | `server/visit-tracking.js` | 17–17 | 20–20 | export function registerVisitTracking(app,{getStateDb}) { | modified |
+| 2026-12-13 17:54:49 +07:00 | `server/visit-tracking.js` | 20–22 | 23–42 | export function registerVisitTracking(app,{getStateDb}) { | modified |
+| 2026-12-13 17:54:49 +07:00 | `server/visit-tracking.js` | 28–28 | 48–48 | export function registerVisitTracking(app,{getStateDb}) { | modified |
+| 2026-12-13 17:55:52 +07:00 | `server/visit-tracking.test.js` | 8–8 | 8–8 | import {adminActivityIdentity} from './admin-log-identity.js'; | modified |
+| 2026-12-13 17:55:52 +07:00 | `server/visit-tracking.test.js` | — | 150–203 | test('navigation events coalesce, readers log resolved pages, QRIS stays separat | modified |
+| 2026-12-13 17:55:35 +07:00 | `src/components/Admin.tsx` | — | 1752–1752 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-13 17:55:35 +07:00 | `src/components/Admin.tsx` | 1753–1753 | 1754–1754 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-13 17:55:35 +07:00 | `src/components/Admin.tsx` | 1760–1760 | 1761–1766 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-13 17:55:35 +07:00 | `src/components/Admin.tsx` | 1780–1780 | 1786–1786 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-13 17:55:35 +07:00 | `src/components/Admin.tsx` | 1783–1783 | 1789–1789 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-13 17:55:35 +07:00 | `src/components/Admin.tsx` | — | 1792–1824 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-13 17:55:35 +07:00 | `src/components/Admin.tsx` | 1886–1886 | 1925–1925 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-13 17:55:35 +07:00 | `src/components/Admin.tsx` | 1899–1899 | 1938–1938 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-13 17:55:35 +07:00 | `src/components/Admin.tsx` | 1931–1931 | 1970–1970 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-13 17:55:35 +07:00 | `src/components/Admin.tsx` | 1946–1946 | 1985–1985 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-13 17:55:35 +07:00 | `src/components/Admin.tsx` | 1950–1950 | 1989–1989 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-13 17:55:35 +07:00 | `src/components/Admin.tsx` | 1954–1954 | 1993–1998 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-13 17:55:35 +07:00 | `src/components/Admin.tsx` | — | 2275–2275 | const AdminDashboard = ({ token, onLogout, onClose }: { token: string, onLogout: | modified |
+| 2026-12-13 17:55:16 +07:00 | `src/components/AdminLogSummary.tsx` | 4–4 | 4–4 | const pageLabels:Record<string,string>={ | modified |
+| 2026-12-13 17:55:16 +07:00 | `src/components/AdminLogSummary.tsx` | — | 8–8 | const label=(type:string,kind:string)=>kind==='page'?pageLabels[type]\|\|'Halaman | modified |
+| 2026-12-13 17:55:16 +07:00 | `src/components/AdminLogSummary.tsx` | 10–10 | 11–11 | const label=(type:string,kind:string)=>kind==='page'?pageLabels[type]\|\|'Halaman | modified |
+| 2026-12-13 17:55:16 +07:00 | `src/lib/admin-navigation.ts` | 1–1 | 1–1 | adminParent, adminTitle, adminGroup, adminLocation, p, raw, id, v | modified |
+| 2026-12-13 17:55:16 +07:00 | `src/lib/admin-navigation.ts` | 8–8 | 8–8 | const parents: Record<AdminView, AdminView> = { | modified |
+| 2026-12-13 17:55:16 +07:00 | `src/lib/admin-navigation.ts` | 15–15 | 15–15 | const titles: Record<AdminView,string> = { | modified |
+| 2026-12-13 17:55:16 +07:00 | `src/lib/admin-navigation.ts` | 21–21 | 21–21 | export const adminGroups: {label:string;views:AdminView[]}[] = [ | modified |
+| 2026-12-13 17:54:49 +07:00 | `src/lib/visit-tracker.d.ts` | — | 2–2 | export function visitPath(href:string):string\|null; | modified |
+| 2026-12-13 17:54:49 +07:00 | `src/lib/visit-tracker.d.ts` | — | 5–5 | export function recordSiteAction(action:'qris_view'\|'qris_download'):void; | modified |
+| 2026-12-13 17:56:11 +07:00 | `src/lib/visit-tracker.js` | 12–12 | 12–12 | export function visitPath(href) { | modified |
+| 2026-12-13 17:56:11 +07:00 | `src/lib/visit-tracker.js` | — | 22–34 | export function visitPath(href) { | modified |
+| 2026-12-13 17:56:11 +07:00 | `src/lib/visit-tracker.js` | 55–55 | 68–68 | export function createLogClient({fetch: send, storage, now = Date.now, randomId | modified |
+| 2026-12-13 17:56:11 +07:00 | `src/lib/visit-tracker.js` | 74–74 | 87–87 | export function createLogClient({fetch: send, storage, now = Date.now, randomId | modified |
+| 2026-12-13 17:56:11 +07:00 | `src/lib/visit-tracker.js` | 78–78 | 91–91 | export function createLogClient({fetch: send, storage, now = Date.now, randomId | modified |
+| 2026-12-13 17:56:11 +07:00 | `src/lib/visit-tracker.js` | 89–89 | 102–102 | function browserClient() { | modified |
+| 2026-12-13 17:56:11 +07:00 | `src/lib/visit-tracker.js` | — | 106–132 | function browserClient() { | modified |
+| 2026-12-13 17:56:11 +07:00 | `src/lib/visit-tracker.js` | 94–94 | 134–134 | export function recordVisit(path) { | modified |
+| 2026-12-13 17:56:11 +07:00 | `src/lib/visit-tracker.js` | — | 139–139 | export function recordSiteAction(action) { | modified |
+| 2026-12-13 17:56:11 +07:00 | `src/lib/visit-tracker.js` | — | 142–145 | export function recordSiteAction(action) { | modified |
+| 2026-12-13 17:56:11 +07:00 | `src/lib/visit-tracker.js` | — | 147–147 | export function startVisitTracking() { | modified |
+| 2026-12-13 17:56:11 +07:00 | `src/lib/visit-tracker.js` | — | 152–162 | export function startVisitTracking() { | modified |
+| 2026-12-13 17:56:11 +07:00 | `src/lib/visit-tracker.js` | — | 166–166 | export function startVisitTracking() { | modified |
+| 2026-12-13 17:56:11 +07:00 | `src/lib/visit-tracker.js` | — | 172–172 | export function startVisitTracking() { | modified |

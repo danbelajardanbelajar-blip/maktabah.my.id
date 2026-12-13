@@ -1749,15 +1749,21 @@ const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: (
       .finally(()=>{if(!controller.signal.aborted)setLoading(false);});
     return()=>controller.abort();
   },[token,type,filterKey,currentPage,limit,refresh]);
+  const rowKey=(item:any)=>type==='tracking'?`${item.source_table}:${item.id}`:String(item.id);
   const toggleAll=(event:any,list:any[])=>setSelected(event.target.checked?list:[]);
-  const toggleOne=(event:any,item:any)=>setSelected(old=>event.target.checked?[...old,item]:old.filter(row=>row.id!==item.id));
+  const toggleOne=(event:any,item:any)=>setSelected(old=>event.target.checked?[...old,item]:old.filter(row=>rowKey(row)!==rowKey(item)));
   const remove=async(all=false)=>{
     if(!readyPreview||!preview)return;
     const count=all?preview.total:selected.length;
     if(!count||!window.confirm(`Hapus ${count} catatan log ${title}${all?' sesuai filter aktif':' yang dipilih'}?`))return;
     setDeleting(true);setError('');
     try{
-      await webAPI.deleteAdminLogs(token,type,all?{filters:preview.filters,throughId:preview.snapshotId,expectedCount:preview.total,confirm:'DELETE_MATCHING_LOGS'}:{ids:selected.map(row=>row.id)});
+      const payload = all
+        ? {filters:preview.filters,throughId:preview.snapshotId,expectedCount:preview.total,confirm:'DELETE_MATCHING_LOGS'}
+        : type==='tracking'
+          ? {items:selected.map(row=>({source:row.source_table,id:row.id}))}
+          : {ids:selected.map(row=>row.id)};
+      await webAPI.deleteAdminLogs(token,type,payload);
       setSelected([]);setRefresh(n=>n+1);window.dispatchEvent(new Event('maktabah:logs-changed'));
     }catch(err:any){if(err.message==='401')onLogout();else setError(err.message);}
     finally{setDeleting(false);}
@@ -1777,11 +1783,44 @@ const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: (
       </div>
       
       {/* Infografis Statistik Log */}
-      <div className={`grid gap-3 md:gap-4 p-4 border-b bg-white ${type === 'ask' ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6' : type === 'search' ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5' : 'grid-cols-2 md:grid-cols-4'}`}>
+      <div className={`grid gap-3 md:gap-4 p-4 border-b bg-white ${type === 'ask' || type === 'tracking' ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6' : type === 'search' ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5' : 'grid-cols-2 md:grid-cols-4'}`}>
         <div className="flex items-center gap-3 md:gap-4 p-3 md:p-4 rounded-xl border shadow-2xs bg-gray-50/70 border-gray-200">
           <div className="p-2.5 md:p-3 bg-gray-200 text-gray-700 rounded-lg"><Layers size={22} /></div>
-          <div><div className="text-xs md:text-sm text-gray-500 font-medium">{type === 'ask' ? 'Total Pertanyaan' : type === 'visit' ? 'Total Kunjungan' : 'Total Aktivitas'}</div><div className="text-xl md:text-2xl font-bold text-gray-800">{stats.total.toLocaleString('id-ID')}</div></div>
+          <div><div className="text-xs md:text-sm text-gray-500 font-medium">{type === 'ask' ? 'Total Pertanyaan' : type === 'visit' ? 'Total Kunjungan' : type === 'tracking' ? 'Total Track' : 'Total Aktivitas'}</div><div className="text-xl md:text-2xl font-bold text-gray-800">{stats.total.toLocaleString('id-ID')}</div></div>
         </div>
+
+        {type === 'tracking' && (
+          <>
+            <div
+              role="button"
+              tabIndex={0}
+              onClick={() => { setActionFilter(actionFilter === 'visit' ? '' : 'visit'); setCurrentPage(1); }}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { setActionFilter(actionFilter === 'visit' ? '' : 'visit'); setCurrentPage(1); } }}
+              title="Klik untuk memfilter hanya kunjungan halaman"
+              className={`flex items-center gap-3 md:gap-4 p-3 md:p-4 rounded-xl border shadow-2xs cursor-pointer transition-all ${actionFilter === 'visit' ? 'bg-emerald-100/90 border-emerald-500 ring-2 ring-emerald-400' : 'bg-emerald-50/60 border-emerald-200 hover:bg-emerald-100/50'}`}>
+              <div className="p-2.5 md:p-3 bg-emerald-100 text-emerald-700 rounded-lg"><Eye size={22} /></div>
+              <div className="min-w-0">
+                <div className="text-xs md:text-sm text-emerald-800 font-bold">Kunjungan Halaman</div>
+                <div className="text-xl md:text-2xl font-bold text-emerald-900">{(stats.visits_total ?? 0).toLocaleString('id-ID')}</div>
+                {(stats.visits_today ?? 0) > 0 && <div className="text-[11px] text-emerald-700 font-medium mt-0.5">+{stats.visits_today.toLocaleString('id-ID')} hari ini</div>}
+              </div>
+            </div>
+            <div
+              role="button"
+              tabIndex={0}
+              onClick={() => { setActionFilter(actionFilter === 'all_clicks' ? '' : 'all_clicks'); setCurrentPage(1); }}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { setActionFilter(actionFilter === 'all_clicks' ? '' : 'all_clicks'); setCurrentPage(1); } }}
+              title="Klik untuk memfilter hanya klik elemen"
+              className={`flex items-center gap-3 md:gap-4 p-3 md:p-4 rounded-xl border shadow-2xs cursor-pointer transition-all ${actionFilter === 'all_clicks' ? 'bg-amber-100/90 border-amber-500 ring-2 ring-amber-400' : 'bg-amber-50/60 border-amber-200 hover:bg-amber-100/50'}`}>
+              <div className="p-2.5 md:p-3 bg-amber-100 text-amber-700 rounded-lg"><Activity size={22} /></div>
+              <div className="min-w-0">
+                <div className="text-xs md:text-sm text-amber-800 font-bold">Klik Elemen</div>
+                <div className="text-xl md:text-2xl font-bold text-amber-900">{(stats.clicks_total ?? 0).toLocaleString('id-ID')}</div>
+                {(stats.clicks_today ?? 0) > 0 && <div className="text-[11px] text-amber-700 font-medium mt-0.5">+{stats.clicks_today.toLocaleString('id-ID')} hari ini</div>}
+              </div>
+            </div>
+          </>
+        )}
 
         {type === 'search' && (
           <div className="flex items-center gap-3 md:gap-4 p-3 md:p-4 rounded-xl border shadow-2xs bg-amber-50/60 border-amber-200 col-span-2 sm:col-span-1">
@@ -1883,7 +1922,7 @@ const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: (
         <div className="flex flex-wrap gap-2">
           <input aria-label="Cari aktivitas" placeholder="Cari pencarian, pertanyaan, halaman, atau IP…" value={logFilter} onChange={e=>setLogFilter(e.target.value)} className="border rounded-lg px-3 py-2 text-sm w-full sm:w-auto sm:flex-1 min-w-0 bg-white" />
           {capabilities.action&&<select aria-label="Jenis aktivitas" value={actionFilter} onChange={e=>{setActionFilter(e.target.value);setCurrentPage(1);}} className="border rounded-lg px-3 py-2 text-sm bg-white">
-            <option value="">Semua aktivitas</option>{type === 'activity' && <><option value="qris_view">Klik lihat QRIS</option><option value="qris_download">Klik unduh QRIS</option></>}{type !== 'activity' && <><option value="browse">Telusur & filter</option><option value="search">Pencarian</option><option value="profile">Profil penulis</option><option value="timeline">Muat linimasa</option><option value="timeline_year">Pilih tahun</option><option value="read_book">Buka pembaca</option><option value="book_detail">Detail kitab</option><option value="edition">Pilih edisi</option></>}
+            <option value="">Semua aktivitas</option>{type === 'tracking' && <><option value="visit">Kunjungan halaman</option><option value="all_clicks">Semua klik</option><option value="click">Klik elemen umum</option><option value="qris_view">Klik lihat QRIS</option><option value="qris_download">Klik unduh QRIS</option></>}{type === 'activity' && <><option value="click">Klik elemen umum</option><option value="qris_view">Klik lihat QRIS</option><option value="qris_download">Klik unduh QRIS</option></>}{type !== 'activity' && type !== 'tracking' && <><option value="browse">Telusur & filter</option><option value="search">Pencarian</option><option value="profile">Profil penulis</option><option value="timeline">Muat linimasa</option><option value="timeline_year">Pilih tahun</option><option value="read_book">Buka pembaca</option><option value="book_detail">Detail kitab</option><option value="edition">Pilih edisi</option></>}
           </select>}
           {capabilities.outcome&&<select aria-label="Hasil pencarian" value={outcome} onChange={e=>{setOutcome(e.target.value);setCurrentPage(1);}} className="border rounded-lg px-3 py-2 text-sm bg-white">
             <option value="">Semua hasil</option><option value="zero">Hasil nol</option><option value="positive">Ada hasil</option><option value="unknown">Jumlah hasil tidak dicatat</option>
@@ -1896,7 +1935,7 @@ const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: (
           <button disabled={loading||deleting} onClick={()=>setRefresh(n=>n+1)} className="border rounded-lg px-3 py-2 text-sm bg-white disabled:opacity-50">Muat ulang</button>
           <button onClick={reset} className="border rounded-lg px-3 py-2 text-sm bg-white">Reset filter</button>
         </div>
-        {group.dimension&&<p className="text-xs break-words">Filter ringkasan ({({query:'Pencarian',question:'Pertanyaan',ip:'IP',page:'Halaman / sumber'} as Record<string,string>)[group.dimension]}): <strong dir="auto">{group.value}</strong> <button className="underline ml-2" onClick={()=>{setGroup({dimension:'',value:''});setCurrentPage(1);}}>Hapus filter ringkasan</button></p>}
+        {group.dimension&&<p className="text-xs break-words">Filter ringkasan ({({query:'Pencarian',question:'Pertanyaan',ip:'IP',page:'Halaman / sumber',target:'Elemen diklik'} as Record<string,string>)[group.dimension]}): <strong dir="auto">{group.value}</strong> <button className="underline ml-2" onClick={()=>{setGroup({dimension:'',value:''});setCurrentPage(1);}}>Hapus filter ringkasan</button></p>}
         {type === 'ask' && (
           <div className="flex items-center gap-2 text-xs text-gray-600 flex-wrap pt-1 border-t border-gray-200">
             <span className="font-medium text-gray-500">Filter cepat status:</span>
@@ -1928,7 +1967,7 @@ const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: (
       <div className="overflow-x-auto">
         <table className="w-full text-sm text-left">
           <thead className="bg-gray-100">
-            <tr><th className="p-3 w-10 text-center"><input type="checkbox" checked={paginated.length > 0 && paginated.every((item: any) => selected.find((s: any) => s.id === item.id))} onChange={(e) => toggleAll(e, paginated)} /></th>
+            <tr><th className="p-3 w-10 text-center"><input type="checkbox" checked={paginated.length > 0 && paginated.every((item: any) => selected.find((s: any) => rowKey(s) === rowKey(item)))} onChange={(e) => toggleAll(e, paginated)} /></th>
               <th className="p-3 w-16">ID</th>
               <th className="p-3 w-48">Waktu</th>
               <th className="p-3">Data</th>
@@ -1943,15 +1982,20 @@ const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: (
                 const askStatus = type === 'ask' ? getAskLogStatus(d) : null;
                 const clickable = type === 'ask' || type === 'khutbah';
                 return (
-                <tr key={d.id} className={type === 'ask' ? ('hover:bg-blue-50/60 cursor-pointer ' + (askStatus?.rowBorder || '')) : clickable ? 'hover:bg-emerald-50/50 cursor-pointer' : 'hover:bg-gray-50'}
+                <tr key={rowKey(d)} className={type === 'ask' ? ('hover:bg-blue-50/60 cursor-pointer ' + (askStatus?.rowBorder || '')) : clickable ? 'hover:bg-emerald-50/50 cursor-pointer' : 'hover:bg-gray-50'}
                   onClick={clickable ? () => setDetail(d) : undefined}
                   onKeyDown={clickable ? (e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setDetail(d); } } : undefined}
                   tabIndex={clickable ? 0 : undefined} title={type === 'ask' ? 'Klik untuk melihat pertanyaan dan jawaban lengkap' : type === 'khutbah' ? 'Klik untuk melihat detail & isi khutbah' : undefined}>
-                <td className="p-3 text-center"><input type="checkbox" checked={!!selected.find(s => s.id === d.id)} onChange={(e) => toggleOne(e, d)} onClick={(e) => e.stopPropagation()} /></td>
+                <td className="p-3 text-center"><input type="checkbox" checked={!!selected.find(s => rowKey(s) === rowKey(d))} onChange={(e) => toggleOne(e, d)} onClick={(e) => e.stopPropagation()} /></td>
                   <td className="p-3 text-gray-500">{d.id}</td>
                   <td className="p-3 whitespace-nowrap text-gray-600">{new Date((d.created_at || '').replace(' ', 'T') + 'Z').toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})} WIB</td>
                   <td className="p-3 font-medium">
-                    {type === 'activity' && <div><span>{d.action === 'qris_download' ? 'Klik unduh QRIS' : 'Klik lihat QRIS'}</span><p className="text-xs text-gray-500 mt-1">{d.path} · Klik ini bukan bukti pembayaran.</p></div>}
+                    {type === 'tracking' && (d.event_type === 'visit'
+                      ? <div className="flex flex-wrap items-center gap-2"><span className="text-[10px] font-bold px-2 py-0.5 rounded-md uppercase bg-emerald-100 text-emerald-800">Kunjungan</span><span className="break-all">{d.path}</span></div>
+                      : <div className="space-y-1"><div className="flex flex-wrap items-center gap-2"><span className="text-[10px] font-bold px-2 py-0.5 rounded-md uppercase bg-amber-100 text-amber-800">{d.action === 'qris_download' ? 'Unduh QRIS' : d.action === 'qris_view' ? 'Lihat QRIS' : 'Klik'}</span><span dir="auto" className="break-words">{d.target || d.action}</span></div><p className="text-xs text-gray-500 break-all">Halaman: {d.path}{(() => { try { const m = d.meta_json ? JSON.parse(d.meta_json) : null; return m?.href ? ` · Tautan: ${m.href}` : m?.tag ? ` · <${m.tag}>` : ''; } catch { return ''; } })()}</p></div>)}
+                    {type === 'activity' && (d.action === 'click'
+                      ? <div><span dir="auto">{d.target || 'Klik elemen'}</span><p className="text-xs text-gray-500 mt-1 break-all">{d.path}</p></div>
+                      : <div><span>{d.action === 'qris_download' ? 'Klik unduh QRIS' : 'Klik lihat QRIS'}</span><p className="text-xs text-gray-500 mt-1">{d.path} · Klik ini bukan bukti pembayaran.</p></div>)}
                     {type === 'search' && <div><span dir="auto">{d.query}</span><p className="text-xs text-gray-500 mt-1">{d.mode==='title'?'Judul kitab':'Isi kitab'} · {d.result_count==null?'Jumlah hasil belum dicatat':`${d.result_count} hasil`}</p></div>}
                     {type === 'download' && (() => {
                       let t = d.book_title || '';
@@ -2228,6 +2272,7 @@ const AdminDashboard = ({ token, onLogout, onClose }: { token: string, onLogout:
           {view === 'feedback' && <FeedbackView token={token} onLogout={onLogout} />}
           {view === 'requests' && <RequestsView token={token} onLogout={onLogout} />}
                     {view === 'submissions' && <SubmissionsView token={token} onLogout={onLogout} />}
+          {view === 'log_tracking' && <LogsView token={token} onLogout={onLogout} type="tracking" title="Track Lengkap (Kunjungan & Klik)" />}
           {view === 'log_search' && <LogsView token={token} onLogout={onLogout} type="search" title="Log Pencarian" />}
           {view === 'log_download' && <LogsView token={token} onLogout={onLogout} type="download" title="Log Download" />}
           {view === 'log_activity' && <LogsView token={token} onLogout={onLogout} type="activity" title="Log Aktivitas Situs" />}

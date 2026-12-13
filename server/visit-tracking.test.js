@@ -5,7 +5,7 @@ import express from 'express';
 import {ensureVisitTrackingSchema,registerVisitTracking} from './visit-tracking.js';
 import {readAdminLogs} from './admin-logs.js';
 import {adminActivityIdentity} from './admin-log-identity.js';
-import {visitPath,createLogClient,startVisitTracking,recordVisit,recordSiteAction} from '../src/lib/visit-tracker.js';
+import {visitPath,trackPath,createLogClient,startVisitTracking,recordVisit,recordSiteAction} from '../src/lib/visit-tracker.js';
 
 const id = 'test-event-00000001';
 async function fixture(t) {
@@ -145,5 +145,59 @@ test('navigation events coalesce, readers log resolved pages, QRIS stays separat
     stop();
     if(previousWindow===undefined)delete globalThis.window;else globalThis.window=previousWindow;
     if(previousDocument===undefined)delete globalThis.document;else globalThis.document=previousDocument;
+  }
+});
+
+test('global clicks track guest and non-admin pages while excluding admin routes and admin tokens',async t=>{
+  const {db,post}=await fixture(t);
+  // Guest click on any page is recorded with target and meta
+  const clickId='click-event-00000001';
+  const r1=await post('/api/log/site-action',{event_id:clickId,path:'/katalog?cat=2',action:'click',target:'Kitab Fathul Muin',meta:{tag:'button',id:'btn-book'}});
+  assert.equal(r1.status,200);
+  // Admin route click is skipped even without admin token
+  const r2=await post('/api/log/site-action',{event_id:'click-event-00000002',path:'#/admin?view=categories',action:'click',target:'Hapus'});
+  assert.equal(r2.status,200);
+  // Authenticated admin click is skipped on any page
+  const r3=await post('/api/log/site-action',{event_id:'click-event-00000003',path:'/beranda',action:'click',target:'Cari'},{Authorization:'Bearer admin-test-token'});
+  assert.equal(r3.status,200);
+  const rows=db.prepare("SELECT action,path,target,meta_json FROM site_action_logs").all();
+  assert.equal(rows.length,1);
+  assert.equal(rows[0].action,'click');
+  assert.equal(rows[0].path,'/katalog?cat=2');
+  assert.equal(rows[0].target,'Kitab Fathul Muin');
+  assert.equal(JSON.parse(rows[0].meta_json).tag,'button');
+
+  assert.equal(trackPath('https://maktab.my.id/#/read/7/9'),'/read/7/9');
+  assert.equal(trackPath('https://maktab.my.id/#/admin?view=log_tracking'),null);
+  assert.equal(trackPath('https://maktab.my.id/?admin=1'),null);
+
+  // Client DOM click listener captures interactive clicks and skips when adminToken is present
+  const previousWindow=globalThis.window,previousDocument=globalThis.document,previousStorage=globalThis.localStorage;
+  const events=[],win=new EventTarget(),doc=new EventTarget(),ls=memoryStorage();
+  win.location={href:'https://maktab.my.id/#/read/12/34'};
+  win.sessionStorage=memoryStorage();
+  win.fetch=async(url,options)=>{events.push({url,...JSON.parse(options.body)});return {ok:true,json:async()=>({success:true})};};
+  doc.visibilityState='visible';
+  globalThis.window=win;globalThis.document=doc;globalThis.localStorage=ls;
+  const stop=startVisitTracking();
+  try {
+    await tick();
+    const btn={tagName:'BUTTON',id:'next-page',innerText:'Halaman Berikutnya',getAttribute:n=>n==='aria-label'?'Halaman Berikutnya':'',closest:sel=>sel.includes('button')?btn:null};
+    const clickEv=new Event('click');Object.defineProperty(clickEv,'target',{value:btn});
+    doc.dispatchEvent(clickEv);await tick();
+    const clicks=events.filter(e=>e.url==='/api/log/site-action'&&e.action==='click');
+    assert.equal(clicks.length,1);
+    assert.equal(clicks[0].path,'/read/12/34');
+    assert.equal(clicks[0].target,'Halaman Berikutnya');
+    ls.setItem('adminToken','admin-test-token');
+    const btn2={tagName:'BUTTON',id:'other',innerText:'Lainnya',getAttribute:()=>'',closest:()=>btn2};
+    const clickEv2=new Event('click');Object.defineProperty(clickEv2,'target',{value:btn2});
+    doc.dispatchEvent(clickEv2);await tick();
+    assert.equal(events.filter(e=>e.url==='/api/log/site-action'&&e.action==='click').length,1);
+  } finally {
+    stop();
+    if(previousWindow===undefined)delete globalThis.window;else globalThis.window=previousWindow;
+    if(previousDocument===undefined)delete globalThis.document;else globalThis.document=previousDocument;
+    if(previousStorage===undefined)delete globalThis.localStorage;else globalThis.localStorage=previousStorage;
   }
 });

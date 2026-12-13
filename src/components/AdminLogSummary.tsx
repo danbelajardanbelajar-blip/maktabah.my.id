@@ -1,13 +1,14 @@
 export interface LogTopItem {value:string;count:number;}
 // Each log type shows only the groups it records; the page group is named after what that log tracks.
 const pageLabels:Record<string,string>={
-  ask:'Halaman sumber terbanyak (Jelaskan/Terjemahkan)',visit:'Halaman dikunjungi terbanyak',download:'Kitab diunduh terbanyak',
+  ask:'Halaman sumber terbanyak (Jelaskan/Terjemahkan)',visit:'Halaman dikunjungi terbanyak',tracking:'Halaman paling aktif',download:'Kitab diunduh terbanyak',
   quran:'Surah dibuka terbanyak',rowa:'Perawi dilihat terbanyak',hadith:'Kitab / halaman dibuka terbanyak',authors:'Penulis / kitab dibuka terbanyak',
 };
 const label=(type:string,kind:string)=>kind==='page'?pageLabels[type]||'Halaman / sumber terbanyak'
+  :kind==='target'?'Elemen paling sering diklik'
   :kind==='query'?(type==='search'?'Pencarian terbanyak':'Kata kunci pencarian terbanyak')
   :kind==='question'?'Pertanyaan terbanyak':'IP terbanyak';
-const ORDER=['query','question','page','ip'];
+const ORDER=['query','question','page','target','ip'];
 const GRID:Record<number,string>={1:'',2:'sm:grid-cols-2',3:'sm:grid-cols-2 xl:grid-cols-3',4:'sm:grid-cols-2 xl:grid-cols-4'};
 export function AdminLogSummary({type,top,total,onChoose,disabled}:{type:string;top:Record<string,LogTopItem[]>;total:number;onChoose:(kind:string,value:string)=>void;disabled:boolean}) {
   const kinds=ORDER.filter(kind=>Object.hasOwn(top,kind));
