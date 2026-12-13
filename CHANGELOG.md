@@ -7105,3 +7105,20 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-13-18-46-48-f06153.
 | 2026-12-13 18:46:13 +07:00 | `src/components/Khutbah.tsx` | 1–1 | 1–1 | field, card, RESUME_KEY, STEP_KEY, STEPS, storage, savedApi, response | modified |
 | 2026-12-13 18:46:13 +07:00 | `src/components/Khutbah.tsx` | — | 56–57 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
 | 2026-12-13 18:46:13 +07:00 | `src/components/Khutbah.tsx` | 86–91 | 88–91 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+
+## [2026-12-13 21:24:06 +07:00] — Tombol rentang waktu untuk ringkasan dan tabel log admin
+
+Waktu pencatatan: **2026-12-13 21:24:06 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `d372ed8`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: npm run build (tsc -b + vite build): pass; node --test server/admin-logs.test.js: 12/12 pass; oxlint Admin.tsx: 0 errors (hanya warning lama)
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-13-21-24-06-f37eef.json](docs/change-audit/2026-12-13-21-24-06-f37eef.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-13 21:23:42 +07:00 | `dist/assets/index-BMWBqU6N.css` | — | 1–2 | module/file | added |
+| waktu penghapusan tidak direkam | `dist/assets/index-IiVAHFp3.css` | 1–2 | — | module/file | deleted |
+| 2026-12-13 21:23:42 +07:00 | `dist/assets/index.dev-9WGwTNYX.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| 2026-12-13 21:23:42 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-13 21:23:14 +07:00 | `src/components/Admin.tsx` | — | 1773–1778 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-13 21:23:14 +07:00 | `src/components/Admin.tsx` | — | 1925–1929 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |

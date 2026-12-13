@@ -1770,6 +1770,12 @@ const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: (
   };
   const choose=(dimension:string,value:string)=>{setGroup({dimension,value});setCurrentPage(1);};
   const reset=()=>{setLogFilter('');setSearch('');setActionFilter('');setOutcome('');setStatusFilter('');setFrom('');setTo('');setGroup({dimension:'',value:''});setCurrentPage(1);};
+  // Quick ranges fill the same Dari/Sampai filters (WIB dates, inclusive), so the summary cards and table follow them.
+  const wibDate=(daysAgo=0)=>new Date(Date.now()+7*3600e3-daysAgo*86400e3).toISOString().slice(0,10);
+  const ranges:[string,number|null][]=[['Semua waktu',null],['Hari ini',0],['Minggu ini',6],['Bulan ini',29],['3 bulan terakhir',89],['6 bulan terakhir',179],['Setahun ini',364]];
+  const rangeFrom=(days:number|null)=>days===null?'':wibDate(days);
+  const rangeTo=(days:number|null)=>days===null?'':wibDate();
+  const applyRange=(days:number|null)=>{setFrom(rangeFrom(days));setTo(rangeTo(days));setCurrentPage(1);};
   const paginated=data;
   return (
     <div className="bg-white rounded-2xl shadow-sm border overflow-hidden">
@@ -1916,6 +1922,11 @@ const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: (
       </div>
 
       {error && <div className="p-4"><ErrorBanner msg={error} onClose={() => setError('')} /></div>}
+      <div className="px-4 pt-4 flex flex-wrap gap-2" role="group" aria-label="Rentang waktu ringkasan dan tabel">
+        {ranges.map(([label,days])=>{const active=from===rangeFrom(days)&&to===rangeTo(days);return <button key={label} type="button" aria-pressed={active} disabled={loading||deleting} onClick={()=>applyRange(days)}
+          title={days===null?'Tampilkan seluruh riwayat':`${rangeFrom(days)} s.d. ${rangeTo(days)} (WIB)`}
+          className={`px-3 py-1 rounded-full border text-xs font-semibold transition-colors disabled:opacity-50 ${active?'bg-blue-600 border-blue-600 text-white':'bg-white text-gray-700 hover:bg-gray-100'}`}>{label}</button>;})}
+      </div>
       <AdminLogSummary type={type} top={top} total={matchedTotal} disabled={loading||deleting} onChoose={choose} />
       <div className="p-4 border-b bg-gray-50 space-y-3">
         <p className="text-xs text-gray-500">Filter berlaku pada seluruh riwayat. Waktu dan tanggal dalam WIB. Aktivitas admin terautentikasi tidak dicatat sebagai aktivitas pengunjung.</p>
