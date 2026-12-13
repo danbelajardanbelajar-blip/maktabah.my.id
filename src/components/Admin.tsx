@@ -26,6 +26,8 @@ import { navigationHash, parseNavigation, routePage } from '../lib/navigation';
 import type { AdminView } from '../lib/admin-navigation';
 import { LogIn, Edit2, Trash2, Save, X, Search, ChevronLeft, ChevronRight, LogOut, Globe, FolderOpen, BookOpen, FileText, Eye, AlertTriangle, MessageSquare, BookPlus, Upload, Download, FolderSync, Calendar, BarChart2, CheckCircle2, Loader2, GitMerge, Star, ThumbsUp, Clock, XCircle, Hash, Folder } from 'lucide-react';
 import { CategoryMergeModal } from './CategoryMergeModal';
+import { AdminTable, AdminTh, AdminSelectTh, AdminCheckbox, AdminTableStatus } from './AdminTable';
+import { useTableSort } from '../lib/use-table-sort';
 import { AdminDailyChart } from './AdminDailyChart';
 import { GoogleLoginButton } from './GoogleLoginButton';
 import { SubmissionConversationAction } from './SubmissionConversation';
@@ -475,7 +477,8 @@ const CategoriesView = ({ token, onLogout, onSelectCategory, onChanged }: { toke
       () => { setSelected(items => items.filter(item => item.id !== cat.id)); load(); onChanged(); });
   };
 
-  const paginated = filtered.slice((currentPage - 1) * limit, currentPage * limit);
+  const catSort = useTableSort(filtered, { id: c => c.id, name: c => c.name, books: c => c.book_count });
+  const paginated = catSort.sorted.slice((currentPage - 1) * limit, currentPage * limit);
   const handleBulkDelete = async () => {
     if (deletion.pending || !selected.length) return;
     const ids = selected.map(item => item.id);
@@ -579,21 +582,17 @@ const CategoriesView = ({ token, onLogout, onSelectCategory, onChanged }: { toke
           <button onClick={() => setSelected([])} disabled={deletion.pending} className="bg-white/15 text-white px-3 py-1.5 rounded font-bold text-sm disabled:opacity-40">Batalkan pilihan</button>
         </>
       } />
-      <div className="overflow-x-auto">
-        <table className="w-full text-left">
-          <thead className="bg-gray-50 text-gray-500 text-xs uppercase border-b">
-            <tr><th className="p-3 w-10 text-center"><input type="checkbox" disabled={deletion.pending} aria-label="Pilih semua kategori di halaman ini" checked={paginated.length > 0 && paginated.every((item: any) => selected.find((s: any) => s.id === item.id))} onChange={(e) => toggleAll(e, paginated)} /></th><th className="px-4 py-3 w-12">ID</th><th className="px-4 py-3">Nama Kategori</th><th className="px-4 py-3 w-20 text-center">Kitab</th><th className="px-4 py-3 w-28 text-center">Aksi</th></tr>
+      <AdminTable label="Daftar kategori">
+          <thead>
+            <tr><AdminSelectTh disabled={deletion.pending} aria-label="Pilih semua kategori di halaman ini" checked={paginated.length > 0 && paginated.every((item: any) => selected.find((s: any) => s.id === item.id))} onChange={(e) => toggleAll(e, paginated)} /><AdminTh className="w-16" sortKey="id" sort={catSort.sort} onSort={catSort.toggleSort}>ID</AdminTh><AdminTh sortKey="name" sort={catSort.sort} onSort={catSort.toggleSort}>Nama Kategori</AdminTh><AdminTh className="w-24 text-center" sortKey="books" sort={catSort.sort} onSort={catSort.toggleSort}>Kitab</AdminTh><AdminTh className="w-32 text-center">Aksi</AdminTh></tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
-            {loading ? (
-              <tr><td colSpan={5} className="p-8 text-center text-gray-400">Memuat...</td></tr>
-            ) : filtered.length === 0 ? (
-              <tr><td colSpan={5} className="p-8 text-center text-gray-400">Tidak ada kategori</td></tr>
-            ) : paginated.map(cat => (
-              <tr key={cat.id} className="hover:bg-gray-50/50">
-                <td className="p-3 text-center"><input type="checkbox" disabled={deletion.pending} aria-label={`Pilih kategori ${cat.name}`} checked={!!selected.find(s => s.id === cat.id)} onChange={(e) => toggleOne(e, cat)} onClick={(e) => e.stopPropagation()} /></td>
-                <td className="px-4 py-3 text-gray-400 text-sm">{cat.id}</td>
-                <td className="px-4 py-3">
+          <tbody>
+            <AdminTableStatus colSpan={5} loading={loading} empty={filtered.length === 0} emptyText={query ? 'Tidak ada kategori yang cocok' : 'Belum ada kategori'} emptyHint={query ? 'Coba kata kunci lain.' : undefined} />
+            {!loading && paginated.map(cat => (
+              <tr key={cat.id} data-selected={selected.some(s => s.id === cat.id)}>
+                <td className="admin-td-select"><AdminCheckbox disabled={deletion.pending} aria-label={`Pilih kategori ${cat.name}`} checked={!!selected.find(s => s.id === cat.id)} onChange={(e) => toggleOne(e, cat)} onClick={(e) => e.stopPropagation()} /></td>
+                <td data-label="ID" className="text-gray-400 tabular-nums">{cat.id}</td>
+                <td data-label="Nama">
                   {editingId === cat.id ? (
                     <input value={editName} onChange={e => setEditName(e.target.value)} autoFocus dir="rtl"
                       className="border-2 border-[var(--app-primary)] rounded-lg px-3 py-1.5 w-full text-right focus:outline-none text-lg"
@@ -604,21 +603,21 @@ const CategoriesView = ({ token, onLogout, onSelectCategory, onChanged }: { toke
                     </button>
                   )}
                 </td>
-                <td className="px-4 py-3 text-center">
-                  <span className="bg-[var(--app-primary)]/10 text-[var(--app-primary)] text-xs font-bold px-2 py-1 rounded-full">{cat.book_count}</span>
+                <td data-label="Kitab" className="text-center">
+                  <span className="bg-[var(--app-primary)]/10 text-[var(--app-primary)] text-xs font-bold px-2 py-1 rounded-full tabular-nums">{cat.book_count}</span>
                 </td>
-                <td className="px-4 py-3">
-                  <div className="flex justify-center gap-1">
+                <td data-label="Aksi">
+                  <div className="flex justify-end sm:justify-center gap-1">
                     {editingId === cat.id ? (
                       <>
-                        <button onClick={() => handleEdit(cat)} className="bg-green-500 text-white p-1.5 rounded-lg hover:bg-green-600"><Save size={15} /></button>
-                        <button onClick={() => setEditingId(null)} className="bg-gray-200 text-gray-700 p-1.5 rounded-lg hover:bg-gray-300"><X size={15} /></button>
+                        <button onClick={() => handleEdit(cat)} aria-label="Simpan nama kategori" title="Simpan" className="bg-green-500 text-white p-1.5 rounded-lg hover:bg-green-600"><Save size={15} /></button>
+                        <button onClick={() => setEditingId(null)} aria-label="Batal mengedit" title="Batal" className="bg-gray-200 text-gray-700 p-1.5 rounded-lg hover:bg-gray-300"><X size={15} /></button>
                       </>
                     ) : (
                       <>
-                        <button onClick={() => handleEdit(cat)} className="text-blue-500 hover:bg-blue-50 p-1.5 rounded-lg" title="Edit"><Edit2 size={16} /></button>
-                        <button onClick={() => handleDelete(cat)} disabled={deletion.pending} className="disabled:opacity-40 disabled:cursor-wait text-red-400 hover:bg-red-50 p-1.5 rounded-lg" title="Hapus"><Trash2 size={16} /></button>
-                        <button onClick={() => onSelectCategory(cat)} className="text-[var(--app-primary)] hover:bg-[var(--app-primary)]/10 p-1.5 rounded-lg" title="Lihat Kitab"><BookOpen size={16} /></button>
+                        <button onClick={() => handleEdit(cat)} aria-label={`Edit kategori ${cat.name}`} className="text-blue-500 hover:bg-blue-50 p-1.5 rounded-lg" title="Edit"><Edit2 size={16} /></button>
+                        <button onClick={() => handleDelete(cat)} aria-label={`Hapus kategori ${cat.name}`} disabled={deletion.pending} className="disabled:opacity-40 disabled:cursor-wait text-red-400 hover:bg-red-50 p-1.5 rounded-lg" title="Hapus"><Trash2 size={16} /></button>
+                        <button onClick={() => onSelectCategory(cat)} aria-label={`Lihat kitab kategori ${cat.name}`} className="text-[var(--app-primary)] hover:bg-[var(--app-primary)]/10 p-1.5 rounded-lg" title="Lihat Kitab"><BookOpen size={16} /></button>
                       </>
                     )}
                   </div>
@@ -626,8 +625,7 @@ const CategoriesView = ({ token, onLogout, onSelectCategory, onChanged }: { toke
               </tr>
             ))}
           </tbody>
-        </table>
-      </div>
+      </AdminTable>
     
       <Pagination page={currentPage} total={filtered.length} limit={limit} onLimitChange={(l: any) => { setLimit(l); setCurrentPage(1); }} onChange={(p: number) => setCurrentPage(p)} loading={loading} />
       <CategoryMergeModal
@@ -776,6 +774,7 @@ const BooksView = ({ token, onLogout, category, onSelectBook, onChanged }: { tok
     setCreating(false);
   };
 
+  const bookSort = useTableSort(books, { id: b => b.bkid, title: b => b.bk });
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
       {deletion.feedback}
@@ -886,23 +885,19 @@ const BooksView = ({ token, onLogout, category, onSelectBook, onChanged }: { tok
         </div>
       )}
       
-      <div className="overflow-x-auto">
-        <table className="w-full text-left">
-          <thead className="bg-gray-50 text-gray-500 text-xs uppercase border-b">
-            <tr><th className="p-3 w-10 text-center"><input type="checkbox" checked={books.length > 0 && books.every((item: any) => selected.find((s: any) => s.bkid === item.bkid))} onChange={(e) => toggleAll(e, books)} /></th><th className="px-4 py-3 w-12">ID</th><th className="px-4 py-3">Judul Kitab</th><th className="px-4 py-3 w-32 text-center">Aksi</th></tr>
+      <AdminTable label="Daftar kitab">
+          <thead>
+            <tr><AdminSelectTh aria-label="Pilih semua kitab di halaman ini" checked={books.length > 0 && books.every((item: any) => selected.find((s: any) => s.bkid === item.bkid))} onChange={(e) => toggleAll(e, books)} /><AdminTh className="w-20" sortKey="id" sort={bookSort.sort} onSort={bookSort.toggleSort}>ID</AdminTh><AdminTh sortKey="title" sort={bookSort.sort} onSort={bookSort.toggleSort}>Judul Kitab</AdminTh><AdminTh className="w-36 text-center">Aksi</AdminTh></tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
-            {loading ? (
-              <tr><td colSpan={6} className="p-8 text-center text-gray-400">Memuat...</td></tr>
-            ) : books.length === 0 ? (
-              <tr><td colSpan={5} className="p-8 text-center text-gray-400">Tidak ada kitab</td></tr>
-            ) : books.map(book => (
-              <tr key={book.bkid} className="hover:bg-gray-50/50">
-                <td className="p-3 text-center"><input type="checkbox" checked={!!selected.find(s => s.bkid === book.bkid)} onChange={(e) => toggleOne(e, book)} onClick={(e) => e.stopPropagation()} /></td>
-                <td className="px-4 py-3 text-gray-400 text-sm">{book.bkid}</td>
-                <td className="px-4 py-3">
+          <tbody>
+            <AdminTableStatus colSpan={4} loading={loading} empty={books.length === 0} emptyText={query ? 'Tidak ada kitab yang cocok' : 'Belum ada kitab di kategori ini'} emptyHint={query ? 'Coba kata kunci lain.' : undefined} />
+            {!loading && bookSort.sorted.map(book => (
+              <tr key={book.bkid} data-selected={selected.some(s => s.bkid === book.bkid)}>
+                <td className="admin-td-select"><AdminCheckbox aria-label={`Pilih kitab ${book.bk || book.bkid}`} checked={!!selected.find(s => s.bkid === book.bkid)} onChange={(e) => toggleOne(e, book)} onClick={(e) => e.stopPropagation()} /></td>
+                <td data-label="ID" className="text-gray-400 tabular-nums">{book.bkid}</td>
+                <td data-label="Judul">
                   {editingId === book.bkid ? (
-                    <input value={editTitle} onChange={e => setEditTitle(e.target.value)} autoFocus dir="rtl"
+                    <input value={editTitle} onChange={e => setEditTitle(e.target.value)} autoFocus dir="rtl" aria-label="Judul kitab"
                       className="border-2 border-[var(--app-primary)] rounded-lg px-3 py-1.5 w-full text-right focus:outline-none text-lg"
                       style={{ fontFamily: 'var(--arabic-font)' }} />
                   ) : (
@@ -911,18 +906,18 @@ const BooksView = ({ token, onLogout, category, onSelectBook, onChanged }: { tok
                     </button>
                   )}
                 </td>
-                <td className="px-4 py-3">
-                  <div className="flex justify-center gap-1">
+                <td data-label="Aksi">
+                  <div className="flex justify-end sm:justify-center gap-1">
                     {editingId === book.bkid ? (
                       <>
-                        <button onClick={() => handleEdit(book)} className="bg-green-500 text-white p-1.5 rounded-lg hover:bg-green-600"><Save size={15} /></button>
-                        <button onClick={() => setEditingId(null)} className="bg-gray-200 text-gray-700 p-1.5 rounded-lg"><X size={15} /></button>
+                        <button onClick={() => handleEdit(book)} aria-label="Simpan judul kitab" title="Simpan" className="bg-green-500 text-white p-1.5 rounded-lg hover:bg-green-600"><Save size={15} /></button>
+                        <button onClick={() => setEditingId(null)} aria-label="Batal mengedit" title="Batal" className="bg-gray-200 text-gray-700 p-1.5 rounded-lg"><X size={15} /></button>
                       </>
                     ) : (
                       <>
-                        <button onClick={() => handleEdit(book)} className="text-blue-500 hover:bg-blue-50 p-1.5 rounded-lg" title="Edit Judul"><Edit2 size={16} /></button>
-                        <button onClick={() => handleDelete(book)} disabled={deletion.pending} className="disabled:opacity-40 disabled:cursor-wait text-red-400 hover:bg-red-50 p-1.5 rounded-lg" title="Hapus Kitab"><Trash2 size={16} /></button>
-                        <button onClick={() => onSelectBook(book)} className="text-[var(--app-primary)] hover:bg-[var(--app-primary)]/10 p-1.5 rounded-lg" title="Lihat Isi"><Eye size={16} /></button>
+                        <button onClick={() => handleEdit(book)} aria-label={`Edit judul ${book.bk || book.bkid}`} className="text-blue-500 hover:bg-blue-50 p-1.5 rounded-lg" title="Edit Judul"><Edit2 size={16} /></button>
+                        <button onClick={() => handleDelete(book)} aria-label={`Hapus kitab ${book.bk || book.bkid}`} disabled={deletion.pending} className="disabled:opacity-40 disabled:cursor-wait text-red-400 hover:bg-red-50 p-1.5 rounded-lg" title="Hapus Kitab"><Trash2 size={16} /></button>
+                        <button onClick={() => onSelectBook(book)} aria-label={`Lihat isi ${book.bk || book.bkid}`} className="text-[var(--app-primary)] hover:bg-[var(--app-primary)]/10 p-1.5 rounded-lg" title="Lihat Isi"><Eye size={16} /></button>
                       </>
                     )}
                   </div>
@@ -930,8 +925,7 @@ const BooksView = ({ token, onLogout, category, onSelectBook, onChanged }: { tok
               </tr>
             ))}
           </tbody>
-        </table>
-      </div>
+      </AdminTable>
       <Pagination page={page} total={total} limit={limit} onLimitChange={(l: any) => { setLimit(l); setPage(1); load(1, query, l); }} onChange={(p: number) => load(p, query, limit)} loading={loading} />
     </div>
   );
@@ -1013,6 +1007,7 @@ const PagesView = ({ token, onLogout, book, onEditPage }: { token: string, onLog
     setCreating(false);
   };
 
+  const pageSort = useTableSort(pages, { part: p => p.part, page: p => p.page });
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
       {deletion.feedback}
@@ -1064,37 +1059,32 @@ const PagesView = ({ token, onLogout, book, onEditPage }: { token: string, onLog
       {error && <div className="p-4"><ErrorBanner msg={error} onClose={() => setError('')} /></div>}
       
       <SelectionBar count={selected.length} onDownload={() => downloadCSV(selected, 'pagesview_export.csv')} />
-      <div className="overflow-x-auto">
-        <table className="w-full text-left">
-          <thead className="bg-gray-50 text-gray-500 text-xs uppercase border-b">
-            <tr><th className="p-3 w-10 text-center"><input type="checkbox" checked={pages.length > 0 && pages.every((item: any) => selected.find((s: any) => s.id === item.id))} onChange={(e) => toggleAll(e, pages)} /></th><th className="px-4 py-3 w-16">Juz</th><th className="px-4 py-3 w-16">Hal</th><th className="px-4 py-3">Pratinjau Isi</th><th className="px-4 py-3 w-24 text-center">Aksi</th></tr>
+      <AdminTable label="Daftar halaman kitab">
+          <thead>
+            <tr><AdminSelectTh aria-label="Pilih semua halaman di halaman ini" checked={pages.length > 0 && pages.every((item: any) => selected.find((s: any) => s.id === item.id))} onChange={(e) => toggleAll(e, pages)} /><AdminTh className="w-20 text-center" sortKey="part" sort={pageSort.sort} onSort={pageSort.toggleSort}>Juz</AdminTh><AdminTh className="w-20 text-center" sortKey="page" sort={pageSort.sort} onSort={pageSort.toggleSort}>Hal</AdminTh><AdminTh>Pratinjau Isi</AdminTh><AdminTh className="w-28 text-center">Aksi</AdminTh></tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
-            {loading ? (
-              <tr><td colSpan={4} className="p-8 text-center text-gray-400">Memuat...</td></tr>
-            ) : pages.length === 0 ? (
-              <tr><td colSpan={4} className="p-8 text-center text-gray-400">Tidak ada halaman</td></tr>
-            ) : pages.map(pg => (
-              <tr key={pg.id} className="hover:bg-gray-50/50">
-                <td className="p-3 text-center"><input type="checkbox" checked={!!selected.find(s => s.id === pg.id)} onChange={(e) => toggleOne(e, pg)} onClick={(e) => e.stopPropagation()} /></td>
-                <td className="px-4 py-3 text-gray-600 font-semibold text-sm text-center">{pg.part}</td>
-                <td className="px-4 py-3 text-gray-600 text-sm text-center">{pg.page}</td>
-                <td className="px-4 py-3">
+          <tbody>
+            <AdminTableStatus colSpan={5} loading={loading} empty={pages.length === 0} emptyText="Belum ada halaman" emptyHint="Tambahkan halaman baru dari tombol di atas." />
+            {!loading && pageSort.sorted.map(pg => (
+              <tr key={pg.id} data-selected={selected.some(s => s.id === pg.id)}>
+                <td className="admin-td-select"><AdminCheckbox aria-label={`Pilih halaman ${pg.page} juz ${pg.part}`} checked={!!selected.find(s => s.id === pg.id)} onChange={(e) => toggleOne(e, pg)} onClick={(e) => e.stopPropagation()} /></td>
+                <td data-label="Juz" className="text-gray-600 font-semibold text-center tabular-nums">{pg.part}</td>
+                <td data-label="Hal" className="text-gray-600 text-center tabular-nums">{pg.page}</td>
+                <td data-label="Isi">
                   <div className="text-gray-600 text-sm truncate max-w-xs" dir="auto" style={{ fontFamily: 'var(--arabic-font)', textAlign: 'right' }}>
                     {pg.preview?.replace(/\n/g, ' ')?.substring(0, 100) || '—'}
                   </div>
                 </td>
-                <td className="px-4 py-3">
-                  <div className="flex justify-center gap-1">
-                    <button onClick={() => onEditPage(pg)} className="text-blue-500 hover:bg-blue-50 p-1.5 rounded-lg" title="Edit Isi"><Edit2 size={16} /></button>
-                    <button onClick={() => handleDeletePage(pg)} disabled={deletion.pending} className="disabled:opacity-40 disabled:cursor-wait text-red-400 hover:bg-red-50 p-1.5 rounded-lg" title="Hapus Halaman"><Trash2 size={16} /></button>
+                <td data-label="Aksi">
+                  <div className="flex justify-end sm:justify-center gap-1">
+                    <button onClick={() => onEditPage(pg)} aria-label={`Edit halaman ${pg.page}`} className="text-blue-500 hover:bg-blue-50 p-1.5 rounded-lg" title="Edit Isi"><Edit2 size={16} /></button>
+                    <button onClick={() => handleDeletePage(pg)} aria-label={`Hapus halaman ${pg.page}`} disabled={deletion.pending} className="disabled:opacity-40 disabled:cursor-wait text-red-400 hover:bg-red-50 p-1.5 rounded-lg" title="Hapus Halaman"><Trash2 size={16} /></button>
                   </div>
                 </td>
               </tr>
             ))}
           </tbody>
-        </table>
-      </div>
+      </AdminTable>
       <Pagination page={page} total={total} limit={limit} onLimitChange={(l: any) => { setLimit(l); setPage(1); load(1, l); }} onChange={(p: number) => load(p, limit)} loading={loading} />
     </div>
   );
@@ -1331,6 +1321,7 @@ const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void
   };
 
   const paginated = data;
+  const fbSort = useTableSort(paginated, { time: d => d.created_at, email: d => d.email, rating: d => Number(d.rating) });
   return (
     <div className="bg-white rounded-2xl shadow-sm border overflow-hidden">
       <div className="p-4 border-b bg-gray-50 font-bold flex items-center gap-2"><MessageSquare size={18} className="text-gray-500" /> Feedback Pengguna</div>
@@ -1354,28 +1345,23 @@ const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void
         </div>
       </div>
       {error && <div className="p-4"><ErrorBanner msg={error} onClose={() => setError('')} /></div>}
-      {loading ? <div className="p-8 text-center text-gray-500">Memuat...</div> : ( <>
-      <SelectionBar count={selected.length} onDownload={() => downloadCSV(selected, 'feedbackview_export.csv')} />
-      <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-gray-100 text-left"><tr><th className="p-3 w-10 text-center"><input type="checkbox" checked={data.length > 0 && data.every((item: any) => selected.find((s: any) => s.id === item.id))} onChange={(e) => toggleAll(e, data)} /></th><th className="p-3">Waktu</th><th className="p-3">Email</th><th className="p-3">Rating</th><th className="p-3">Pesan</th><th className="p-3 text-center">Aksi</th></tr></thead>
+            <SelectionBar count={selected.length} onDownload={() => downloadCSV(selected, 'feedbackview_export.csv')} />
+      <AdminTable label="Daftar feedback">
+            <thead><tr><AdminSelectTh aria-label="Pilih semua feedback di halaman ini" checked={data.length > 0 && data.every((item: any) => selected.find((s: any) => s.id === item.id))} onChange={(e) => toggleAll(e, data)} /><AdminTh className="w-32" sortKey="time" sort={fbSort.sort} onSort={fbSort.toggleSort}>Waktu</AdminTh><AdminTh sortKey="email" sort={fbSort.sort} onSort={fbSort.toggleSort}>Email</AdminTh><AdminTh className="w-28" sortKey="rating" sort={fbSort.sort} onSort={fbSort.toggleSort}>Rating</AdminTh><AdminTh>Pesan</AdminTh><AdminTh className="w-32 text-center">Aksi</AdminTh></tr></thead>
             <tbody>
-              {paginated.map(d => (
-                <tr key={d.id} className="border-b hover:bg-gray-50">
-                <td className="p-3 text-center"><input type="checkbox" checked={!!selected.find(s => s.id === d.id)} onChange={(e) => toggleOne(e, d)} onClick={(e) => e.stopPropagation()} /></td>
-                  <td className="p-3 whitespace-nowrap">{new Date((d.created_at || '').replace(' ', 'T') + 'Z').toLocaleDateString()}</td>
-                  <td className="p-3">{d.email}</td>
-                  <td className="p-3 font-bold text-amber-500">{d.rating}/5</td>
-                  <td className="p-3 min-w-[300px]">{d.message}</td>
-                  <td className="p-3 text-center whitespace-nowrap"><AdminSubmissionReply item={d} kind="feedback" token={token} reload={load} /><button aria-label="Hapus kiriman" onClick={() => handleDelete(d.id)} className="p-2 text-red-500 hover:bg-red-50 rounded-lg" title="Hapus"><Trash2 size={16}/></button></td>
+              <AdminTableStatus colSpan={6} loading={loading} empty={data.length === 0} emptyText="Belum ada feedback" />
+              {!loading && fbSort.sorted.map(d => (
+              <tr key={d.id} data-selected={selected.some(s => s.id === d.id)}>
+                <td className="admin-td-select"><AdminCheckbox aria-label={`Pilih kiriman ${d.email || d.id}`} checked={!!selected.find(s => s.id === d.id)} onChange={(e) => toggleOne(e, d)} onClick={(e) => e.stopPropagation()} /></td>
+                  <td data-label="Waktu" className="whitespace-nowrap tabular-nums text-gray-600" title={new Date((d.created_at || '').replace(' ', 'T') + 'Z').toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) + ' WIB'}>{new Date((d.created_at || '').replace(' ', 'T') + 'Z').toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta' })}</td>
+                  <td data-label="Email" className="break-all">{d.email}</td>
+                  <td data-label="Rating" className="whitespace-nowrap"><span className="inline-flex items-center gap-1 font-bold text-amber-600 tabular-nums"><Star size={14} className="fill-amber-400 text-amber-400" aria-hidden="true" />{d.rating}/5</span></td>
+                  <td data-label="Pesan" className="sm:min-w-[300px] whitespace-pre-wrap break-words">{d.message}</td>
+                  <td data-label="Aksi" className="text-right sm:text-center whitespace-nowrap"><AdminSubmissionReply item={d} kind="feedback" token={token} reload={load} /><button aria-label="Hapus kiriman" onClick={() => handleDelete(d.id)} className="p-2 text-red-500 hover:bg-red-50 rounded-lg" title="Hapus"><Trash2 size={16}/></button></td>
                 </tr>
               ))}
-              {data.length === 0 && <tr><td colSpan={5} className="p-8 text-center text-gray-500">Belum ada feedback.</td></tr>}
             </tbody>
-          </table>
-        </div>
-      </>
-      )}
+      </AdminTable>
     
       <Pagination page={currentPage} total={stats.total} limit={limit} onLimitChange={(l: any) => { setLimit(l); setCurrentPage(1); }} onChange={(p: number) => setCurrentPage(p)} loading={loading} />
     </div>
@@ -1430,6 +1416,7 @@ const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void
   };
 
   const paginated = data;
+  const reqSort = useTableSort(paginated, { time: d => d.created_at, sender: d => d.email, title: d => d.book_title, status: d => d.status || 'pending' });
   return (
     <div className="bg-white rounded-2xl shadow-sm border overflow-hidden">
       <div className="p-4 border-b bg-gray-50 font-bold flex items-center gap-2"><BookPlus size={18} className="text-gray-500" /> Request Kitab</div>
@@ -1453,35 +1440,30 @@ const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void
         </div>
       </div>
       {error && <div className="p-4"><ErrorBanner msg={error} onClose={() => setError('')} /></div>}
-      {loading ? <div className="p-8 text-center text-gray-500">Memuat...</div> : ( <>
-      <SelectionBar count={selected.length} onDownload={() => downloadCSV(selected, 'requestsview_export.csv')} />
-      <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-gray-100 text-left"><tr><th className="p-3 w-10 text-center"><input type="checkbox" checked={data.length > 0 && data.every((item: any) => selected.find((s: any) => s.id === item.id))} onChange={(e) => toggleAll(e, data)} /></th><th className="p-3">Waktu</th><th className="p-3">Pengusul</th><th className="p-3">Judul Kitab</th><th className="p-3">Keterangan</th><th className="p-3">Status</th><th className="p-3 text-center">Aksi</th></tr></thead>
+            <SelectionBar count={selected.length} onDownload={() => downloadCSV(selected, 'requestsview_export.csv')} />
+      <AdminTable label="Daftar request kitab">
+            <thead><tr><AdminSelectTh aria-label="Pilih semua request di halaman ini" checked={data.length > 0 && data.every((item: any) => selected.find((s: any) => s.id === item.id))} onChange={(e) => toggleAll(e, data)} /><AdminTh className="w-32" sortKey="time" sort={reqSort.sort} onSort={reqSort.toggleSort}>Waktu</AdminTh><AdminTh sortKey="sender" sort={reqSort.sort} onSort={reqSort.toggleSort}>Pengusul</AdminTh><AdminTh sortKey="title" sort={reqSort.sort} onSort={reqSort.toggleSort}>Judul Kitab</AdminTh><AdminTh>Keterangan</AdminTh><AdminTh className="w-36" sortKey="status" sort={reqSort.sort} onSort={reqSort.toggleSort}>Status</AdminTh><AdminTh className="w-32 text-center">Aksi</AdminTh></tr></thead>
             <tbody>
-              {paginated.map(d => (
-                <tr key={d.id} className="border-b hover:bg-gray-50">
-                <td className="p-3 text-center"><input type="checkbox" checked={!!selected.find(s => s.id === d.id)} onChange={(e) => toggleOne(e, d)} onClick={(e) => e.stopPropagation()} /></td>
-                  <td className="p-3 whitespace-nowrap">{new Date((d.created_at || '').replace(' ', 'T') + 'Z').toLocaleDateString()}</td>
-                  <td className="p-3">{d.email}<br/><span className="text-gray-400 text-xs">{d.name}</span></td>
-                  <td className="p-3 font-semibold">{d.book_title}<br/><span className="text-gray-500 font-normal">{d.book_author}</span></td>
-                  <td className="p-3 min-w-[200px]">{d.notes}</td>
-                  <td className="p-3">
-                    <select value={d.status || 'pending'} onChange={(e) => handleStatus(d.id, e.target.value)} className="border rounded p-1 text-xs">
+              <AdminTableStatus colSpan={7} loading={loading} empty={data.length === 0} emptyText="Belum ada request kitab" />
+              {!loading && reqSort.sorted.map(d => (
+              <tr key={d.id} data-selected={selected.some(s => s.id === d.id)}>
+                <td className="admin-td-select"><AdminCheckbox aria-label={`Pilih kiriman ${d.email || d.id}`} checked={!!selected.find(s => s.id === d.id)} onChange={(e) => toggleOne(e, d)} onClick={(e) => e.stopPropagation()} /></td>
+                  <td data-label="Waktu" className="whitespace-nowrap tabular-nums text-gray-600" title={new Date((d.created_at || '').replace(' ', 'T') + 'Z').toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) + ' WIB'}>{new Date((d.created_at || '').replace(' ', 'T') + 'Z').toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta' })}</td>
+                  <td data-label="Pengusul"><div><div className="break-all">{d.email}</div><div className="text-gray-400 text-xs">{d.name}</div></div></td>
+                  <td data-label="Judul"><div><div className="font-semibold">{d.book_title}</div><div className="text-gray-500 text-xs">{d.book_author}</div></div></td>
+                  <td data-label="Keterangan" className="sm:min-w-[200px] whitespace-pre-wrap break-words">{d.notes}</td>
+                  <td data-label="Status">
+                    <select aria-label="Ubah status" value={d.status || 'pending'} onChange={(e) => handleStatus(d.id, e.target.value)} className={`border rounded-full px-2.5 py-1 text-xs font-semibold cursor-pointer ${d.status === 'approved' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : d.status === 'rejected' ? 'bg-red-50 text-red-800 border-red-200' : 'bg-amber-50 text-amber-800 border-amber-200'}`}>
                       <option value="pending">Pending</option>
                       <option value="approved">Disetujui</option>
                       <option value="rejected">Ditolak</option>
                     </select>
                   </td>
-                  <td className="p-3 text-center whitespace-nowrap"><AdminSubmissionReply item={d} kind="book-request" token={token} reload={load} /><button aria-label="Hapus kiriman" onClick={() => handleDelete(d.id)} className="p-2 text-red-500 hover:bg-red-50 rounded-lg"><Trash2 size={16}/></button></td>
+                  <td data-label="Aksi" className="text-right sm:text-center whitespace-nowrap"><AdminSubmissionReply item={d} kind="book-request" token={token} reload={load} /><button aria-label="Hapus kiriman" onClick={() => handleDelete(d.id)} className="p-2 text-red-500 hover:bg-red-50 rounded-lg" title="Hapus"><Trash2 size={16}/></button></td>
                 </tr>
               ))}
-              {data.length === 0 && <tr><td colSpan={6} className="p-8 text-center text-gray-500">Belum ada request.</td></tr>}
             </tbody>
-          </table>
-        </div>
-      </>
-      )}
+      </AdminTable>
     
       <Pagination page={currentPage} total={stats.total} limit={limit} onLimitChange={(l: any) => { setLimit(l); setCurrentPage(1); }} onChange={(p: number) => setCurrentPage(p)} loading={loading} />
     </div>
@@ -1551,6 +1533,7 @@ const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v
   };
 
   const paginated = data;
+  const subSort = useTableSort(paginated, { time: d => d.created_at, sender: d => d.email, title: d => d.book_title, status: d => d.status || 'pending' });
   return (
     <div className="bg-white rounded-2xl shadow-sm border overflow-hidden">
       <div className="p-4 border-b bg-gray-50 font-bold flex items-center gap-2"><Upload size={18} className="text-gray-500" /> Submit Kitab (File)</div>
@@ -1574,42 +1557,37 @@ const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v
         </div>
       </div>
       {error && <div className="p-4"><ErrorBanner msg={error} onClose={() => setError('')} /></div>}
-      {loading ? <div className="p-8 text-center text-gray-500">Memuat...</div> : ( <>
-      <SelectionBar count={selected.length} onDownload={() => downloadCSV(selected, 'submissionsview_export.csv')} />
-      <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-gray-100 text-left"><tr><th className="p-3 w-10 text-center"><input type="checkbox" checked={paginated.length > 0 && paginated.every((item: any) => selected.find((s: any) => s.id === item.id))} onChange={(e) => toggleAll(e, paginated)} /></th><th className="p-3">Waktu</th><th className="p-3">Pengirim</th><th className="p-3">Judul Kitab</th><th className="p-3">File</th><th className="p-3">Status</th><th className="p-3 text-center">Aksi</th></tr></thead>
+            <SelectionBar count={selected.length} onDownload={() => downloadCSV(selected, 'submissionsview_export.csv')} />
+      <AdminTable label="Daftar kiriman file kitab">
+            <thead><tr><AdminSelectTh aria-label="Pilih semua kiriman di halaman ini" checked={paginated.length > 0 && paginated.every((item: any) => selected.find((s: any) => s.id === item.id))} onChange={(e) => toggleAll(e, paginated)} /><AdminTh className="w-32" sortKey="time" sort={subSort.sort} onSort={subSort.toggleSort}>Waktu</AdminTh><AdminTh sortKey="sender" sort={subSort.sort} onSort={subSort.toggleSort}>Pengirim</AdminTh><AdminTh sortKey="title" sort={subSort.sort} onSort={subSort.toggleSort}>Judul Kitab</AdminTh><AdminTh>File</AdminTh><AdminTh className="w-36" sortKey="status" sort={subSort.sort} onSort={subSort.toggleSort}>Status</AdminTh><AdminTh className="w-32 text-center">Aksi</AdminTh></tr></thead>
             <tbody>
-              {paginated.map(d => (
-                <tr key={d.id} className="border-b hover:bg-gray-50">
-                <td className="p-3 text-center"><input type="checkbox" checked={!!selected.find(s => s.id === d.id)} onChange={(e) => toggleOne(e, d)} onClick={(e) => e.stopPropagation()} /></td>
-                  <td className="p-3 whitespace-nowrap">{new Date((d.created_at || '').replace(' ', 'T') + 'Z').toLocaleDateString()}</td>
-                  <td className="p-3">{d.email}<br/><span className="text-gray-400 text-xs">{d.name}</span></td>
-                  <td className="p-3 font-semibold">{d.book_title}<br/><span className="text-gray-500 font-normal">{d.book_author}</span></td>
-                  <td className="p-3">
+              <AdminTableStatus colSpan={7} loading={loading} empty={data.length === 0} emptyText="Belum ada kiriman file" />
+              {!loading && subSort.sorted.map(d => (
+              <tr key={d.id} data-selected={selected.some(s => s.id === d.id)}>
+                <td className="admin-td-select"><AdminCheckbox aria-label={`Pilih kiriman ${d.email || d.id}`} checked={!!selected.find(s => s.id === d.id)} onChange={(e) => toggleOne(e, d)} onClick={(e) => e.stopPropagation()} /></td>
+                  <td data-label="Waktu" className="whitespace-nowrap tabular-nums text-gray-600" title={new Date((d.created_at || '').replace(' ', 'T') + 'Z').toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) + ' WIB'}>{new Date((d.created_at || '').replace(' ', 'T') + 'Z').toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta' })}</td>
+                  <td data-label="Pengirim"><div><div className="break-all">{d.email}</div><div className="text-gray-400 text-xs">{d.name}</div></div></td>
+                  <td data-label="Judul"><div><div className="font-semibold">{d.book_title}</div><div className="text-gray-500 text-xs">{d.book_author}</div></div></td>
+                  <td data-label="File">
                     {d.file_name ? (
-                      <div className="flex flex-col gap-1">
+                      <div className="flex flex-col items-end sm:items-start gap-1">
                         <span className="font-mono text-xs max-w-[150px] truncate" title={d.file_name}>{d.file_name}</span>
-                        <button type="button" disabled={downloadingId === d.id} onClick={() => handleDownload(d)} className="text-[var(--app-primary)] hover:underline flex items-center gap-1 text-xs disabled:opacity-50 w-fit"><Upload size={12}/> {downloadingId === d.id ? 'Mengunduh...' : 'Unduh'}</button>
+                        <button type="button" disabled={downloadingId === d.id} onClick={() => handleDownload(d)} className="text-[var(--app-primary)] hover:underline flex items-center gap-1 text-xs disabled:opacity-50 w-fit"><Download size={12}/> {downloadingId === d.id ? 'Mengunduh...' : 'Unduh'}</button>
                       </div>
                     ) : <span className="text-gray-400 italic">Tanpa File</span>}
                   </td>
-                  <td className="p-3">
-                    <select value={d.status || 'pending'} onChange={(e) => handleStatus(d.id, e.target.value)} className="border rounded p-1 text-xs">
+                  <td data-label="Status">
+                    <select aria-label="Ubah status" value={d.status || 'pending'} onChange={(e) => handleStatus(d.id, e.target.value)} className={`border rounded-full px-2.5 py-1 text-xs font-semibold cursor-pointer ${d.status === 'approved' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : d.status === 'rejected' ? 'bg-red-50 text-red-800 border-red-200' : 'bg-amber-50 text-amber-800 border-amber-200'}`}>
                       <option value="pending">Pending</option>
                       <option value="approved">Disetujui</option>
                       <option value="rejected">Ditolak</option>
                     </select>
                   </td>
-                  <td className="p-3 text-center whitespace-nowrap"><AdminSubmissionReply item={d} kind="book-submit" token={token} reload={load} /><button aria-label="Hapus kiriman" onClick={() => handleDelete(d.id)} className="p-2 text-red-500 hover:bg-red-50 rounded-lg"><Trash2 size={16}/></button></td>
+                  <td data-label="Aksi" className="text-right sm:text-center whitespace-nowrap"><AdminSubmissionReply item={d} kind="book-submit" token={token} reload={load} /><button aria-label="Hapus kiriman" onClick={() => handleDelete(d.id)} className="p-2 text-red-500 hover:bg-red-50 rounded-lg" title="Hapus"><Trash2 size={16}/></button></td>
                 </tr>
               ))}
-              {data.length === 0 && <tr><td colSpan={7} className="p-8 text-center text-gray-500">Belum ada kiriman file.</td></tr>}
             </tbody>
-          </table>
-        </div>
-      </>
-      )}
+      </AdminTable>
     
       <Pagination page={currentPage} total={total} limit={limit} onLimitChange={(l: any) => { setLimit(l); setCurrentPage(1); }} onChange={(p: number) => setCurrentPage(p)} loading={loading} />
     </div>
@@ -1795,6 +1773,7 @@ const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: (
     {key:'ips',label:'IP unik',field:'unique_ips'},
   ];
   const paginated=data;
+  const logSort=useTableSort(paginated,{id:d=>d.id,time:d=>d.created_at,ip:d=>d.ip});
   return (
     <div className="bg-white rounded-2xl shadow-sm border overflow-hidden">
       <div className="p-4 border-b bg-gray-50">
@@ -1866,32 +1845,30 @@ const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: (
         </div>
       </div>
       <SelectionBar count={selected.length} onDownload={() => downloadCSV(selected, `${type}_logs.csv`)} extraActions={<button disabled={!readyPreview} onClick={()=>void remove()} className="bg-red-700 text-white px-3 py-1.5 rounded font-bold text-sm disabled:opacity-40">Hapus terpilih ({selected.length})</button>} />
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm text-left">
-          <thead className="bg-gray-100">
-            <tr><th className="p-3 w-10 text-center"><input type="checkbox" checked={paginated.length > 0 && paginated.every((item: any) => selected.find((s: any) => rowKey(s) === rowKey(item)))} onChange={(e) => toggleAll(e, paginated)} /></th>
-              <th className="p-3 w-16">ID</th>
-              <th className="p-3 w-48">Waktu</th>
-              <th className="p-3">Data</th>
-              <th className="p-3 w-32">IP Address</th>
-              <th className="p-3 w-48 hidden md:table-cell">Perangkat / Browser</th>
+      <AdminTable label={`Log ${title}`}>
+          <thead>
+            <tr><AdminSelectTh aria-label="Pilih semua log di halaman ini" checked={paginated.length > 0 && paginated.every((item: any) => selected.find((s: any) => rowKey(s) === rowKey(item)))} onChange={(e) => toggleAll(e, paginated)} />
+              <AdminTh className="w-20" sortKey="id" sort={logSort.sort} onSort={logSort.toggleSort}>ID</AdminTh>
+              <AdminTh className="w-48" sortKey="time" sort={logSort.sort} onSort={logSort.toggleSort}>Waktu</AdminTh>
+              <AdminTh>Data</AdminTh>
+              <AdminTh className="w-36" sortKey="ip" sort={logSort.sort} onSort={logSort.toggleSort}>IP Address</AdminTh>
+              <AdminTh className="w-48 hidden md:table-cell">Perangkat / Browser</AdminTh>
             </tr>
           </thead>
-          <tbody className="divide-y">
-            {loading ? <tr><td colSpan={6} className="p-8 text-center text-gray-400">Memuat...</td></tr> : 
-              data.length === 0 ? <tr><td colSpan={6} className="p-8 text-center text-gray-400">{hasFilter ? 'Tidak ada aktivitas sesuai filter.' : 'Belum ada log'}</td></tr> :
-              paginated.map(d => {
+          <tbody>
+            <AdminTableStatus colSpan={6} loading={loading} empty={data.length === 0} emptyText={hasFilter ? 'Tidak ada aktivitas sesuai filter' : 'Belum ada log'} emptyHint={hasFilter ? 'Ubah atau reset filter untuk melihat data lain.' : undefined} />
+            {!loading && logSort.sorted.map(d => {
                 const askStatus = type === 'ask' ? getAskLogStatus(d) : null;
                 const clickable = type === 'ask' || type === 'khutbah';
                 return (
-                <tr key={rowKey(d)} className={type === 'ask' ? ('hover:bg-blue-50/60 cursor-pointer ' + (askStatus?.rowBorder || '')) : clickable ? 'hover:bg-emerald-50/50 cursor-pointer' : 'hover:bg-gray-50'}
+                <tr key={rowKey(d)} data-selected={selected.some(s => rowKey(s) === rowKey(d))} className={type === 'ask' ? 'hover:bg-blue-50/60 cursor-pointer' : clickable ? 'hover:bg-emerald-50/50 cursor-pointer' : undefined}
                   onClick={clickable ? () => setDetail(d) : undefined}
                   onKeyDown={clickable ? (e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setDetail(d); } } : undefined}
                   tabIndex={clickable ? 0 : undefined} title={type === 'ask' ? 'Klik untuk melihat pertanyaan dan jawaban lengkap' : type === 'khutbah' ? 'Klik untuk melihat detail & isi khutbah' : undefined}>
-                <td className="p-3 text-center"><input type="checkbox" checked={!!selected.find(s => rowKey(s) === rowKey(d))} onChange={(e) => toggleOne(e, d)} onClick={(e) => e.stopPropagation()} /></td>
-                  <td className="p-3 text-gray-500">{d.id}</td>
-                  <td className="p-3 whitespace-nowrap text-gray-600">{new Date((d.created_at || '').replace(' ', 'T') + 'Z').toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})} WIB</td>
-                  <td className="p-3 font-medium">
+                <td className={'admin-td-select ' + (askStatus?.rowBorder || '')}><AdminCheckbox aria-label={`Pilih log ${d.id}`} checked={!!selected.find(s => rowKey(s) === rowKey(d))} onChange={(e) => toggleOne(e, d)} onClick={(e) => e.stopPropagation()} /></td>
+                  <td data-label="ID" className="text-gray-500 tabular-nums">{d.id}</td>
+                  <td data-label="Waktu" className="whitespace-nowrap text-gray-600 tabular-nums">{new Date((d.created_at || '').replace(' ', 'T') + 'Z').toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})} WIB</td>
+                  <td data-label="Data" className="font-medium">
                     {type === 'tracking' && (d.event_type === 'visit'
                       ? <div className="flex flex-wrap items-center gap-2"><span className="text-[10px] font-bold px-2 py-0.5 rounded-md uppercase bg-emerald-100 text-emerald-800">Kunjungan</span><span className="break-all">{d.path}</span></div>
                       : <div className="space-y-1"><div className="flex flex-wrap items-center gap-2"><span className="text-[10px] font-bold px-2 py-0.5 rounded-md uppercase bg-amber-100 text-amber-800">{d.action === 'qris_download' ? 'Unduh QRIS' : d.action === 'qris_view' ? 'Lihat QRIS' : 'Klik'}</span><span dir="auto" className="break-words">{d.target || d.action}</span></div><p className="text-xs text-gray-500 break-all">Halaman: {d.path}{(() => { try { const m = d.meta_json ? JSON.parse(d.meta_json) : null; return m?.href ? ` · Tautan: ${m.href}` : m?.tag ? ` · <${m.tag}>` : ''; } catch { return ''; } })()}</p></div>)}
@@ -1980,16 +1957,15 @@ const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: (
                       );
                     })()}
                   </td>
-                  <td className="p-3 text-xs text-gray-500">{d.ip || '-'}</td>
-                  <td className="p-3 text-xs text-gray-500 max-w-[200px] truncate hidden md:table-cell" title={d.user_agent || ''}>
+                  <td data-label="IP" className="text-xs text-gray-500 tabular-nums break-all">{d.ip || '-'}</td>
+                  <td data-label="Perangkat" className="text-xs text-gray-500 max-w-[200px] truncate hidden md:table-cell" title={d.user_agent || ''}>
                     {d.user_agent || '-'}
                   </td>
                 </tr>
               );})
             }
           </tbody>
-        </table>
-      </div>
+      </AdminTable>
     
       <Pagination page={currentPage} total={matchedTotal} limit={limit} onLimitChange={(l: any) => { setLimit(l); setCurrentPage(1); }} onChange={(p: number) => setCurrentPage(p)} loading={loading} />
       {detail && type === 'ask' && <AskLogDetail row={detail} onClose={() => setDetail(null)} />}

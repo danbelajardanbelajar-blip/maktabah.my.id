@@ -1,0 +1,1547 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-13 21:56:17 +07:00",
+  "title": "Modernisasi tabel admin: komponen AdminTable bersama",
+  "baseCommit": "56d0aed64665859457cb8df8aec5bcafa21b8ef5",
+  "checks": "tsc -b lolos tanpa error; oxlint 0 error dan tidak ada warning baru (12 warning lama sama dengan HEAD); node --test server/*.test.js 478/478 lulus (termasuk table-sort.test.js 3 test baru); npm run build sukses; cek visual desktop dan ponsel 375px pada halaman uji berbasis CSS build",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "dist/assets/index-CzIX8Y9W.css",
+      "status": "added",
+      "lastFileModifiedAt": "2026-12-13 21:54:57 +07:00",
+      "stagedSha256": "5a16752d6279db4371469dc5a07f43079a34cfaceb57c882f28e2961c183422b",
+      "diffSha256": "a3cbcdef3e30f5bbf67bbbe80d4d3887eb28d0deabb31c11259629fd65d2dc76",
+      "symbols": [],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 2
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "dist/assets/index-DVL8GZF-.css",
+      "status": "deleted",
+      "lastFileModifiedAt": null,
+      "stagedSha256": null,
+      "diffSha256": "c3bb75916675e63ad2b48561fd9fffccad9c9b58a5b3866a287441e275e91c5a",
+      "symbols": [],
+      "hunks": [
+        {
+          "before": {
+            "line": 1,
+            "count": 2
+          },
+          "after": {
+            "line": 0,
+            "count": 0
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "dist/assets/index.dev-BxPiUo_r.js",
+      "status": "deleted",
+      "lastFileModifiedAt": null,
+      "stagedSha256": null,
+      "diffSha256": "62857b58e7a596216f26ddb1bfe229ec3f647678754c591ecac4699b5461b71d",
+      "symbols": [],
+      "hunks": [
+        {
+          "before": {
+            "line": 1,
+            "count": 46
+          },
+          "after": {
+            "line": 0,
+            "count": 0
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "dist/assets/index.dev-DMuAQ0T9.js",
+      "status": "added",
+      "lastFileModifiedAt": "2026-12-13 21:54:57 +07:00",
+      "stagedSha256": "4c950af2b5d836b328aad8d13e2a363adfb4e1f444b7b85c24b8a3e41e6fe63a",
+      "diffSha256": "a6cb2932b157f138289a3500bbc7659f4a1ceab9ee833dba29521b1ed35c9a2c",
+      "symbols": [
+        "t",
+        "n",
+        "m",
+        "v",
+        "which",
+        "y",
+        "b",
+        "C",
+        "E",
+        "D",
+        "O",
+        "k",
+        "j",
+        "M",
+        "N",
+        "P",
+        "F",
+        "r",
+        "o",
+        "c",
+        "kt",
+        "jt",
+        "Mt",
+        "Ut",
+        "Wt",
+        "Gt",
+        "Kt",
+        "Yt",
+        "Xt",
+        "Zt",
+        "Qt",
+        "en",
+        "rn",
+        "i",
+        "x",
+        "a",
+        "s",
+        "l",
+        "d",
+        "p",
+        "B",
+        "V",
+        "H",
+        "W",
+        "G",
+        "K",
+        "q",
+        "J",
+        "oe",
+        "se",
+        "ce",
+        "Te",
+        "Oe",
+        "Me",
+        "Ne",
+        "Pe",
+        "Fe",
+        "Ie",
+        "Le",
+        "Re",
+        "ze",
+        "Be",
+        "Ve",
+        "He",
+        "Ue",
+        "We",
+        "Ge",
+        "Ke",
+        "nt",
+        "rt",
+        "it",
+        "at",
+        "ot",
+        "st",
+        "ut",
+        "dt",
+        "ht",
+        "gt",
+        "_t",
+        "vt",
+        "yt",
+        "bt",
+        "xt",
+        "St",
+        "Ct",
+        "wt",
+        "Et",
+        "Dt",
+        "Ot",
+        "At",
+        "X",
+        "Pt",
+        "Ft",
+        "It",
+        "zt",
+        "Bt",
+        "Ht",
+        "qt",
+        "Jt",
+        "tn",
+        "nn",
+        "an",
+        "sn",
+        "Tn",
+        "En",
+        "Bn",
+        "Vn",
+        "Un",
+        "Wn",
+        "Kn",
+        "qn",
+        "Xn",
+        "Zn",
+        "Qn",
+        "rr",
+        "ir",
+        "ar",
+        "or",
+        "sr",
+        "cr",
+        "lr",
+        "dr",
+        "fr",
+        "pr",
+        "mr",
+        "hr",
+        "gr",
+        "Sr",
+        "Cr",
+        "Z",
+        "Fr",
+        "Br",
+        "Vr",
+        "Hr",
+        "Ur",
+        "Wr",
+        "Gr",
+        "qr",
+        "Jr",
+        "Yr",
+        "Xr",
+        "Zr",
+        "Qr",
+        "ei",
+        "ti",
+        "ni",
+        "ii",
+        "mi",
+        "hi",
+        "gi",
+        "_i",
+        "vi",
+        "Ti",
+        "Ei",
+        "Di",
+        "Oi",
+        "ki",
+        "Ai",
+        "ji",
+        "Fi",
+        "Ii",
+        "Li",
+        "Ri",
+        "zi",
+        "Bi",
+        "Vi",
+        "Hi",
+        "Ui",
+        "Wi",
+        "Yi",
+        "Xi",
+        "ta",
+        "na",
+        "ra",
+        "oa",
+        "sa",
+        "ca",
+        "pa",
+        "ma",
+        "ha",
+        "_a",
+        "va",
+        "xa",
+        "Sa",
+        "Ca",
+        "wa",
+        "u",
+        "f",
+        "h",
+        "Oa",
+        "ka",
+        "Aa",
+        "ja",
+        "Ma",
+        "Na",
+        "Fa",
+        "Ia",
+        "La",
+        "Ra",
+        "Va",
+        "Ha",
+        "Ua",
+        "Ka",
+        "qa",
+        "Ja",
+        "Ya",
+        "Xa",
+        "Qa",
+        "uo",
+        "fo",
+        "po",
+        "mo",
+        "ho",
+        "go",
+        "_o",
+        "vo",
+        "yo",
+        "bo",
+        "xo",
+        "So",
+        "Co",
+        "wo",
+        "To",
+        "Eo",
+        "Do",
+        "Oo",
+        "ko",
+        "Ao",
+        "jo",
+        "Mo",
+        "No",
+        "Po",
+        "Fo",
+        "Io",
+        "Lo",
+        "Ro",
+        "zo",
+        "Bo",
+        "Vo",
+        "Ho",
+        "Uo",
+        "Wo",
+        "Go",
+        "Ko",
+        "qo",
+        "Jo",
+        "Yo",
+        "Xo",
+        "Zo",
+        "Qo",
+        "es",
+        "ts",
+        "ns",
+        "rs",
+        "is",
+        "as",
+        "os",
+        "ss",
+        "cs",
+        "ls",
+        "us",
+        "ds",
+        "fs",
+        "ps",
+        "ms",
+        "hs",
+        "gs",
+        "_s",
+        "vs",
+        "ys",
+        "bs",
+        "xs",
+        "Ss",
+        "Cs",
+        "ws",
+        "Ts",
+        "Es",
+        "Ds",
+        "Ms",
+        "Ps",
+        "Fs",
+        "Is",
+        "Ls",
+        "Rs",
+        "zs",
+        "Bs",
+        "Vs",
+        "Hs",
+        "Us",
+        "Ws",
+        "Gs",
+        "Js",
+        "Ys",
+        "Xs",
+        "Zs",
+        "Qs",
+        "ec",
+        "tc",
+        "nc",
+        "rc",
+        "ic",
+        "ac",
+        "oc",
+        "sc",
+        "cc",
+        "uc",
+        "dc",
+        "fc",
+        "pc",
+        "mc",
+        "hc",
+        "gc",
+        "_c",
+        "vc",
+        "yc",
+        "bc",
+        "xc",
+        "Sc",
+        "Cc",
+        "wc",
+        "Tc",
+        "Ec",
+        "Dc",
+        "Oc",
+        "kc",
+        "Ac",
+        "jc",
+        "Mc",
+        "Nc",
+        "Pc",
+        "Fc",
+        "Ic",
+        "Lc",
+        "Rc",
+        "zc",
+        "Bc",
+        "Vc",
+        "Hc",
+        "Uc",
+        "Wc",
+        "Xc",
+        "Zc",
+        "Qc",
+        "tl",
+        "nl",
+        "rl",
+        "il",
+        "al",
+        "ol",
+        "sl",
+        "ll",
+        "ul",
+        "dl",
+        "fl",
+        "pl",
+        "ml",
+        "hl",
+        "gl",
+        "_l",
+        "vl",
+        "yl",
+        "bl",
+        "Sl",
+        "Cl",
+        "wl",
+        "Tl",
+        "El",
+        "Dl",
+        "Ol",
+        "uu",
+        "du",
+        "fu",
+        "pu",
+        "mu",
+        "hu",
+        "gu",
+        "_u",
+        "vu",
+        "yu",
+        "bu",
+        "xu",
+        "Su",
+        "Cu",
+        "wu",
+        "Tu",
+        "Eu",
+        "Du",
+        "Ou",
+        "ku",
+        "Au",
+        "ju",
+        "Mu",
+        "Nu",
+        "Pu",
+        "Fu",
+        "Iu",
+        "Lu",
+        "Ru",
+        "zu",
+        "Bu",
+        "Vu",
+        "Hu",
+        "Uu",
+        "Wu",
+        "Gu",
+        "Ku",
+        "qu",
+        "Ju",
+        "td",
+        "nd",
+        "rd",
+        "id",
+        "ad",
+        "od",
+        "sd",
+        "cd",
+        "ld",
+        "ud",
+        "dd",
+        "fd",
+        "_d",
+        "vd",
+        "yd",
+        "xd",
+        "Sd",
+        "Cd",
+        "wd",
+        "Td",
+        "Ed",
+        "Dd",
+        "Ad",
+        "jd",
+        "Md",
+        "Nd",
+        "Pd",
+        "Fd",
+        "Id",
+        "Ld",
+        "Bd",
+        "Vd",
+        "Hd",
+        "Ud",
+        "Gd",
+        "Xd",
+        "Zd",
+        "Qd",
+        "ef",
+        "tf",
+        "nf",
+        "rf",
+        "af",
+        "of",
+        "sf",
+        "cf",
+        "uf",
+        "df",
+        "ff",
+        "pf",
+        "gf",
+        "vf",
+        "yf",
+        "xf",
+        "Sf",
+        "Cf",
+        "wf",
+        "Tf",
+        "Ef",
+        "Df",
+        "Of",
+        "kf",
+        "Af",
+        "jf",
+        "Mf",
+        "Nf",
+        "Pf",
+        "Ff",
+        "If",
+        "Lf",
+        "Rf",
+        "zf",
+        "Vf",
+        "Hf",
+        "Uf",
+        "Wf",
+        "Gf",
+        "qf",
+        "Jf",
+        "Xf",
+        "Zf",
+        "ep",
+        "tp",
+        "np",
+        "rp",
+        "ip",
+        "ap",
+        "op",
+        "cp",
+        "lp",
+        "up",
+        "dp",
+        "pp",
+        "mp",
+        "Cp",
+        "wp",
+        "Tp",
+        "Ep",
+        "Dp",
+        "Op",
+        "kp",
+        "Ap",
+        "Mp",
+        "Np",
+        "Pp",
+        "e",
+        "Fp",
+        "Ip",
+        "gn",
+        "_n",
+        "vn",
+        "yn",
+        "Sn",
+        "Cn",
+        "Dn",
+        "kn",
+        "An",
+        "jn",
+        "Mn",
+        "Pn",
+        "Fn",
+        "Ln",
+        "Rn",
+        "zn",
+        "Hn",
+        "Gn",
+        "Jn",
+        "er",
+        "tr",
+        "nr",
+        "_r",
+        "yr",
+        "br",
+        "wr",
+        "Tr",
+        "Er",
+        "Dr",
+        "Or",
+        "jr",
+        "Kr",
+        "ri",
+        "ai",
+        "li",
+        "ui",
+        "di",
+        "fi",
+        "pi",
+        "yi",
+        "xi",
+        "wi",
+        "Mi",
+        "Ni",
+        "ea",
+        "ia",
+        "la",
+        "da",
+        "fa",
+        "ya",
+        "ba",
+        "Ta",
+        "Da",
+        "_",
+        "Ga",
+        "no",
+        "io",
+        "Os",
+        "ks",
+        "qc",
+        "Jc",
+        "el",
+        "extends",
+        "xl",
+        "Al",
+        "Ml",
+        "Rl",
+        "Vl",
+        "Gl",
+        "Xl",
+        "eu",
+        "tu",
+        "nu",
+        "Yu",
+        "Zu",
+        "Qu",
+        "pd",
+        "md",
+        "bd",
+        "Od",
+        "zd",
+        "Jd",
+        "Yd",
+        "lf",
+        "hf",
+        "bf"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 46
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "dist/index.dev.html",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-13 21:54:57 +07:00",
+      "stagedSha256": "d73084cd6c25f43fff46031f1fab2260dde7f5d0b4997ab32470565b4b276739",
+      "diffSha256": "1f4aae800e00613ec8af95be25dba47c4eaa9489d457be581623398f180b84eb",
+      "symbols": [],
+      "hunks": [
+        {
+          "before": {
+            "line": 63,
+            "count": 2
+          },
+          "after": {
+            "line": 63,
+            "count": 2
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "server/table-sort.test.js",
+      "status": "added",
+      "lastFileModifiedAt": "2026-12-13 21:48:09 +07:00",
+      "stagedSha256": "bf2d44924128c42652dbdc63787941850d79a9cd1f973a709c1e87bfb352868d",
+      "diffSha256": "da94b7b9783a5d7fffd0a1199fb6d14bb8f33b91fcbc796bf1ebc85687a8d2f3",
+      "symbols": [
+        "rows",
+        "acc"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 28
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "src/components/Admin.tsx",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-13 21:54:19 +07:00",
+      "stagedSha256": "6267d9a8d7a2cb966d8b1922c6a16feaa8cec6a0e077d17a28a922268aafb6c3",
+      "diffSha256": "73154058164a188f341cbeba84199837f34391f6e8858075ca8373bd49c5a3a3",
+      "symbols": [
+        "downloadCSV",
+        "keys",
+        "csvContent",
+        "blob",
+        "link",
+        "url",
+        "formatIntervalDuration",
+        "totalSec",
+        "m",
+        "s",
+        "h",
+        "d",
+        "SelectionBar",
+        "adminFetch",
+        "Pagination",
+        "totalPages",
+        "ErrorBanner",
+        "LoginForm",
+        "dialogRef",
+        "handleSubmit",
+        "res",
+        "useDeletionFeedback",
+        "locked",
+        "run",
+        "message",
+        "recoveryCallback",
+        "feedback",
+        "ShortBooksView",
+        "params",
+        "saved",
+        "opener",
+        "reload",
+        "openEditor",
+        "closeEditor",
+        "button",
+        "deletion",
+        "pageIds",
+        "selectedOnPage",
+        "blocked",
+        "selectBooks",
+        "next",
+        "controller",
+        "route",
+        "remove",
+        "removeSelected",
+        "ids",
+        "threshold",
+        "description",
+        "CategoriesView",
+        "toggleAll",
+        "newSel",
+        "toggleOne",
+        "n",
+        "current",
+        "load",
+        "filtered",
+        "handleEdit",
+        "handleDelete",
+        "catSort",
+        "paginated",
+        "handleBulkDelete",
+        "bookCount",
+        "handleCreateCategory",
+        "BooksView",
+        "handleBulkMove",
+        "handleSearch",
+        "handleCreateBook",
+        "bookSort",
+        "PagesView",
+        "handleDeletePage",
+        "handleCreatePage",
+        "nextPageNum",
+        "pageSort",
+        "EditPageView",
+        "pageId",
+        "invalid",
+        "handleSave",
+        "fields",
+        "response",
+        "ShortBookEditModal",
+        "titleId",
+        "dialog",
+        "page",
+        "canLeaveEditor",
+        "close",
+        "turn",
+        "AdminSubmissionReply",
+        "context",
+        "FeedbackView",
+        "lastPage",
+        "fbSort",
+        "RequestsView",
+        "handleStatus",
+        "reqSort",
+        "SubmissionsView",
+        "handleDownload",
+        "subSort",
+        "getAskLogStatus",
+        "stage",
+        "stageLabel",
+        "refCount",
+        "resp",
+        "surrenderPhrases",
+        "isSurrender",
+        "LogsView",
+        "filters",
+        "filterKey",
+        "readyPreview",
+        "hasFilter",
+        "timer",
+        "rowKey",
+        "count",
+        "payload",
+        "choose",
+        "reset",
+        "wibDate",
+        "rangeFrom",
+        "rangeTo",
+        "applyRange",
+        "toggleAction",
+        "toggleStatus",
+        "share",
+        "logSort",
+        "active",
+        "askStatus",
+        "clickable",
+        "badge",
+        "AdminDashboard",
+        "drawerRef",
+        "requestId",
+        "restoreRef",
+        "nested",
+        "setView",
+        "previous",
+        "category",
+        "book",
+        "fromShortBooks",
+        "shortEditor",
+        "old",
+        "hash",
+        "restore",
+        "fetchStats",
+        "inbox",
+        "breadcrumb",
+        "parentView",
+        "goBack",
+        "Admin",
+        "sync"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 28,
+            "count": 0
+          },
+          "after": {
+            "line": 29,
+            "count": 2
+          },
+          "section": "import { CategoryMergeModal } from './CategoryMergeModal';"
+        },
+        {
+          "before": {
+            "line": 478,
+            "count": 1
+          },
+          "after": {
+            "line": 480,
+            "count": 2
+          },
+          "section": "const CategoriesView = ({ token, onLogout, onSelectCategory, onChanged }: { toke"
+        },
+        {
+          "before": {
+            "line": 582,
+            "count": 4
+          },
+          "after": {
+            "line": 585,
+            "count": 3
+          },
+          "section": "const CategoriesView = ({ token, onLogout, onSelectCategory, onChanged }: { toke"
+        },
+        {
+          "before": {
+            "line": 587,
+            "count": 10
+          },
+          "after": {
+            "line": 589,
+            "count": 7
+          },
+          "section": "const CategoriesView = ({ token, onLogout, onSelectCategory, onChanged }: { toke"
+        },
+        {
+          "before": {
+            "line": 607,
+            "count": 2
+          },
+          "after": {
+            "line": 606,
+            "count": 2
+          },
+          "section": "const CategoriesView = ({ token, onLogout, onSelectCategory, onChanged }: { toke"
+        },
+        {
+          "before": {
+            "line": 610,
+            "count": 2
+          },
+          "after": {
+            "line": 609,
+            "count": 2
+          },
+          "section": "const CategoriesView = ({ token, onLogout, onSelectCategory, onChanged }: { toke"
+        },
+        {
+          "before": {
+            "line": 614,
+            "count": 2
+          },
+          "after": {
+            "line": 613,
+            "count": 2
+          },
+          "section": "const CategoriesView = ({ token, onLogout, onSelectCategory, onChanged }: { toke"
+        },
+        {
+          "before": {
+            "line": 619,
+            "count": 3
+          },
+          "after": {
+            "line": 618,
+            "count": 3
+          },
+          "section": "const CategoriesView = ({ token, onLogout, onSelectCategory, onChanged }: { toke"
+        },
+        {
+          "before": {
+            "line": 629,
+            "count": 2
+          },
+          "after": {
+            "line": 628,
+            "count": 1
+          },
+          "section": "const CategoriesView = ({ token, onLogout, onSelectCategory, onChanged }: { toke"
+        },
+        {
+          "before": {
+            "line": 778,
+            "count": 0
+          },
+          "after": {
+            "line": 777,
+            "count": 1
+          },
+          "section": "const BooksView = ({ token, onLogout, category, onSelectBook, onChanged }: { tok"
+        },
+        {
+          "before": {
+            "line": 889,
+            "count": 4
+          },
+          "after": {
+            "line": 888,
+            "count": 3
+          },
+          "section": "const BooksView = ({ token, onLogout, category, onSelectBook, onChanged }: { tok"
+        },
+        {
+          "before": {
+            "line": 894,
+            "count": 10
+          },
+          "after": {
+            "line": 892,
+            "count": 7
+          },
+          "section": "const BooksView = ({ token, onLogout, category, onSelectBook, onChanged }: { tok"
+        },
+        {
+          "before": {
+            "line": 905,
+            "count": 1
+          },
+          "after": {
+            "line": 900,
+            "count": 1
+          },
+          "section": "const BooksView = ({ token, onLogout, category, onSelectBook, onChanged }: { tok"
+        },
+        {
+          "before": {
+            "line": 914,
+            "count": 2
+          },
+          "after": {
+            "line": 909,
+            "count": 2
+          },
+          "section": "const BooksView = ({ token, onLogout, category, onSelectBook, onChanged }: { tok"
+        },
+        {
+          "before": {
+            "line": 918,
+            "count": 2
+          },
+          "after": {
+            "line": 913,
+            "count": 2
+          },
+          "section": "const BooksView = ({ token, onLogout, category, onSelectBook, onChanged }: { tok"
+        },
+        {
+          "before": {
+            "line": 923,
+            "count": 3
+          },
+          "after": {
+            "line": 918,
+            "count": 3
+          },
+          "section": "const BooksView = ({ token, onLogout, category, onSelectBook, onChanged }: { tok"
+        },
+        {
+          "before": {
+            "line": 933,
+            "count": 2
+          },
+          "after": {
+            "line": 928,
+            "count": 1
+          },
+          "section": "const BooksView = ({ token, onLogout, category, onSelectBook, onChanged }: { tok"
+        },
+        {
+          "before": {
+            "line": 1015,
+            "count": 0
+          },
+          "after": {
+            "line": 1010,
+            "count": 1
+          },
+          "section": "const PagesView = ({ token, onLogout, book, onEditPage }: { token: string, onLog"
+        },
+        {
+          "before": {
+            "line": 1067,
+            "count": 4
+          },
+          "after": {
+            "line": 1062,
+            "count": 3
+          },
+          "section": "const PagesView = ({ token, onLogout, book, onEditPage }: { token: string, onLog"
+        },
+        {
+          "before": {
+            "line": 1072,
+            "count": 11
+          },
+          "after": {
+            "line": 1066,
+            "count": 8
+          },
+          "section": "const PagesView = ({ token, onLogout, book, onEditPage }: { token: string, onLog"
+        },
+        {
+          "before": {
+            "line": 1087,
+            "count": 4
+          },
+          "after": {
+            "line": 1078,
+            "count": 4
+          },
+          "section": "const PagesView = ({ token, onLogout, book, onEditPage }: { token: string, onLog"
+        },
+        {
+          "before": {
+            "line": 1096,
+            "count": 2
+          },
+          "after": {
+            "line": 1087,
+            "count": 1
+          },
+          "section": "const PagesView = ({ token, onLogout, book, onEditPage }: { token: string, onLog"
+        },
+        {
+          "before": {
+            "line": 1333,
+            "count": 0
+          },
+          "after": {
+            "line": 1324,
+            "count": 1
+          },
+          "section": "const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void"
+        },
+        {
+          "before": {
+            "line": 1357,
+            "count": 5
+          },
+          "after": {
+            "line": 1348,
+            "count": 3
+          },
+          "section": "const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void"
+        },
+        {
+          "before": {
+            "line": 1363,
+            "count": 8
+          },
+          "after": {
+            "line": 1352,
+            "count": 9
+          },
+          "section": "const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void"
+        },
+        {
+          "before": {
+            "line": 1373,
+            "count": 1
+          },
+          "after": {
+            "line": 1362,
+            "count": 0
+          },
+          "section": "const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void"
+        },
+        {
+          "before": {
+            "line": 1375,
+            "count": 4
+          },
+          "after": {
+            "line": 1364,
+            "count": 1
+          },
+          "section": "const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void"
+        },
+        {
+          "before": {
+            "line": 1432,
+            "count": 0
+          },
+          "after": {
+            "line": 1419,
+            "count": 1
+          },
+          "section": "const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void"
+        },
+        {
+          "before": {
+            "line": 1456,
+            "count": 5
+          },
+          "after": {
+            "line": 1443,
+            "count": 3
+          },
+          "section": "const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void"
+        },
+        {
+          "before": {
+            "line": 1462,
+            "count": 9
+          },
+          "after": {
+            "line": 1447,
+            "count": 10
+          },
+          "section": "const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void"
+        },
+        {
+          "before": {
+            "line": 1476,
+            "count": 1
+          },
+          "after": {
+            "line": 1462,
+            "count": 1
+          },
+          "section": "const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void"
+        },
+        {
+          "before": {
+            "line": 1479,
+            "count": 1
+          },
+          "after": {
+            "line": 1464,
+            "count": 0
+          },
+          "section": "const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void"
+        },
+        {
+          "before": {
+            "line": 1481,
+            "count": 4
+          },
+          "after": {
+            "line": 1466,
+            "count": 1
+          },
+          "section": "const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void"
+        },
+        {
+          "before": {
+            "line": 1553,
+            "count": 0
+          },
+          "after": {
+            "line": 1536,
+            "count": 1
+          },
+          "section": "const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v"
+        },
+        {
+          "before": {
+            "line": 1577,
+            "count": 5
+          },
+          "after": {
+            "line": 1560,
+            "count": 3
+          },
+          "section": "const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v"
+        },
+        {
+          "before": {
+            "line": 1583,
+            "count": 7
+          },
+          "after": {
+            "line": 1564,
+            "count": 8
+          },
+          "section": "const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v"
+        },
+        {
+          "before": {
+            "line": 1591,
+            "count": 1
+          },
+          "after": {
+            "line": 1573,
+            "count": 1
+          },
+          "section": "const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v"
+        },
+        {
+          "before": {
+            "line": 1593,
+            "count": 1
+          },
+          "after": {
+            "line": 1575,
+            "count": 1
+          },
+          "section": "const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v"
+        },
+        {
+          "before": {
+            "line": 1597,
+            "count": 2
+          },
+          "after": {
+            "line": 1579,
+            "count": 2
+          },
+          "section": "const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v"
+        },
+        {
+          "before": {
+            "line": 1604,
+            "count": 1
+          },
+          "after": {
+            "line": 1586,
+            "count": 1
+          },
+          "section": "const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v"
+        },
+        {
+          "before": {
+            "line": 1607,
+            "count": 1
+          },
+          "after": {
+            "line": 1588,
+            "count": 0
+          },
+          "section": "const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v"
+        },
+        {
+          "before": {
+            "line": 1609,
+            "count": 4
+          },
+          "after": {
+            "line": 1590,
+            "count": 1
+          },
+          "section": "const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v"
+        },
+        {
+          "before": {
+            "line": 1797,
+            "count": 0
+          },
+          "after": {
+            "line": 1776,
+            "count": 1
+          },
+          "section": "const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ("
+        },
+        {
+          "before": {
+            "line": 1869,
+            "count": 9
+          },
+          "after": {
+            "line": 1848,
+            "count": 8
+          },
+          "section": "const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ("
+        },
+        {
+          "before": {
+            "line": 1880,
+            "count": 4
+          },
+          "after": {
+            "line": 1858,
+            "count": 3
+          },
+          "section": "const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ("
+        },
+        {
+          "before": {
+            "line": 1887,
+            "count": 1
+          },
+          "after": {
+            "line": 1864,
+            "count": 1
+          },
+          "section": "const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ("
+        },
+        {
+          "before": {
+            "line": 1891,
+            "count": 4
+          },
+          "after": {
+            "line": 1868,
+            "count": 4
+          },
+          "section": "const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ("
+        },
+        {
+          "before": {
+            "line": 1983,
+            "count": 2
+          },
+          "after": {
+            "line": 1960,
+            "count": 2
+          },
+          "section": "const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ("
+        },
+        {
+          "before": {
+            "line": 1991,
+            "count": 2
+          },
+          "after": {
+            "line": 1968,
+            "count": 1
+          },
+          "section": "const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ("
+        }
+      ]
+    },
+    {
+      "file": "src/components/AdminTable.tsx",
+      "status": "added",
+      "lastFileModifiedAt": "2026-12-13 21:52:42 +07:00",
+      "stagedSha256": "f7445cc6c8b6fee34a193abaabce809ef077361952db370d21ead771864c18d8",
+      "diffSha256": "8a949aecd0a89a26025f19ff44443aaf37d824c3f4e114e05fe4b5e4347ef458",
+      "symbols": [
+        "AdminTable",
+        "AdminTh",
+        "active",
+        "Icon",
+        "AdminCheckbox",
+        "AdminSelectTh",
+        "AdminTableStatus"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 83
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "src/index.css",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-13 21:54:19 +07:00",
+      "stagedSha256": "832da3ba71fe4a9dbbeb731e622eed41dc802bb3d8022dacaee15cdcf18e05bc",
+      "diffSha256": "457bb7181a2bb8ea3c7f592c6012fc71d968a7ab6ec8edca7a85871a5d00b291",
+      "symbols": [],
+      "hunks": [
+        {
+          "before": {
+            "line": 76,
+            "count": 0
+          },
+          "after": {
+            "line": 77,
+            "count": 49
+          },
+          "section": "b {"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/table-sort.ts",
+      "status": "added",
+      "lastFileModifiedAt": "2026-12-13 21:48:09 +07:00",
+      "stagedSha256": "effb24ba0fa4e56e142219646632eafc758fdc4c22b90edfad32175c38d0a1e6",
+      "diffSha256": "e2769a92a551dd6a1a1e3ee546a1d6ab78de2826b7c436eb6f817c7529965212",
+      "symbols": [
+        "collator",
+        "compareValues",
+        "emptyA",
+        "emptyB",
+        "sortRows",
+        "get",
+        "sign",
+        "emptyX",
+        "emptyY",
+        "nextSort"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 37
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "src/lib/use-table-sort.ts",
+      "status": "added",
+      "lastFileModifiedAt": "2026-12-13 21:52:42 +07:00",
+      "stagedSha256": "8b3d3e6dd34c005d27e1ea83f7b0bdebd88668631546e64e96034044b8854216",
+      "diffSha256": "49c25ce220a248d58faa3c4da66c44cbe8e13070dcbfe9e36b48b765e992128c",
+      "symbols": [
+        "useTableSort",
+        "accessorsRef",
+        "sorted"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 11
+          },
+          "section": "module/file"
+        }
+      ]
+    }
+  ]
+}

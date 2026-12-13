@@ -7156,3 +7156,75 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-13-21-30-25-d9f9af.
 | 2026-12-13 21:29:44 +07:00 | `src/components/Admin.tsx` | — | 1811–1817 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
 | 2026-12-13 21:29:44 +07:00 | `src/components/Admin.tsx` | 1925–1929 | — | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
 | 2026-12-13 21:29:21 +07:00 | `src/components/AdminLogStats.tsx` | — | 1–51 | num, day, span, periodLabel, Delta, title, pct, good | added |
+
+## [2026-12-13 21:56:17 +07:00] — Modernisasi tabel admin: komponen AdminTable bersama
+
+**Ringkasan:** tujuh tabel admin (Kategori, Kitab, Halaman, Feedback, Request, Kiriman File, Log) kini memakai komponen bersama `src/components/AdminTable.tsx` (`AdminTable`, `AdminTh`, `AdminSelectTh`, `AdminCheckbox`, `AdminTableStatus`) dan gaya `.admin-table*` di `src/index.css` (`@layer components`): header lengket saat scroll, gaya seragam, kolom dapat diurutkan (`aria-sort`, logika di `src/lib/table-sort.ts` + hook `src/lib/use-table-sort.ts`; tabel ber-paging server mengurutkan baris halaman aktif), baris terpilih diwarnai, skeleton saat memuat, empty state berikon, tampilan kartu berlabel di layar < 640px, `scope="col"` dan `aria-label` pada checkbox/tombol ikon. Memperbaiki `colSpan` yang salah di tabel Kitab (6/5→4), Halaman (4→5), Feedback (5→6), Request (6→7). Status Request/Kiriman tampil sebagai pil berwarna; tanggal memakai format `id-ID` WIB dengan tooltip waktu lengkap; garis status log Tanya AI dipindah ke sel pertama karena `border-collapse: separate`.
+
+Waktu pencatatan: **2026-12-13 21:56:17 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `56d0aed`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: tsc -b lolos tanpa error; oxlint 0 error dan tidak ada warning baru (12 warning lama sama dengan HEAD); node --test server/*.test.js 478/478 lulus (termasuk table-sort.test.js 3 test baru); npm run build sukses; cek visual desktop dan ponsel 375px pada halaman uji berbasis CSS build
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-13-21-56-17-962aec.json](docs/change-audit/2026-12-13-21-56-17-962aec.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-13 21:54:57 +07:00 | `dist/assets/index-CzIX8Y9W.css` | — | 1–2 | module/file | added |
+| waktu penghapusan tidak direkam | `dist/assets/index-DVL8GZF-.css` | 1–2 | — | module/file | deleted |
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-BxPiUo_r.js` | 1–46 | — | module/file | deleted |
+| 2026-12-13 21:54:57 +07:00 | `dist/assets/index.dev-DMuAQ0T9.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| 2026-12-13 21:54:57 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-13 21:48:09 +07:00 | `server/table-sort.test.js` | — | 1–28 | rows, acc | added |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | — | 29–30 | import { CategoryMergeModal } from './CategoryMergeModal'; | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 478–478 | 480–481 | const CategoriesView = ({ token, onLogout, onSelectCategory, onChanged }: { toke | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 582–585 | 585–587 | const CategoriesView = ({ token, onLogout, onSelectCategory, onChanged }: { toke | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 587–596 | 589–595 | const CategoriesView = ({ token, onLogout, onSelectCategory, onChanged }: { toke | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 607–608 | 606–607 | const CategoriesView = ({ token, onLogout, onSelectCategory, onChanged }: { toke | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 610–611 | 609–610 | const CategoriesView = ({ token, onLogout, onSelectCategory, onChanged }: { toke | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 614–615 | 613–614 | const CategoriesView = ({ token, onLogout, onSelectCategory, onChanged }: { toke | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 619–621 | 618–620 | const CategoriesView = ({ token, onLogout, onSelectCategory, onChanged }: { toke | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 629–630 | 628–628 | const CategoriesView = ({ token, onLogout, onSelectCategory, onChanged }: { toke | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | — | 777–777 | const BooksView = ({ token, onLogout, category, onSelectBook, onChanged }: { tok | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 889–892 | 888–890 | const BooksView = ({ token, onLogout, category, onSelectBook, onChanged }: { tok | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 894–903 | 892–898 | const BooksView = ({ token, onLogout, category, onSelectBook, onChanged }: { tok | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 905–905 | 900–900 | const BooksView = ({ token, onLogout, category, onSelectBook, onChanged }: { tok | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 914–915 | 909–910 | const BooksView = ({ token, onLogout, category, onSelectBook, onChanged }: { tok | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 918–919 | 913–914 | const BooksView = ({ token, onLogout, category, onSelectBook, onChanged }: { tok | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 923–925 | 918–920 | const BooksView = ({ token, onLogout, category, onSelectBook, onChanged }: { tok | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 933–934 | 928–928 | const BooksView = ({ token, onLogout, category, onSelectBook, onChanged }: { tok | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | — | 1010–1010 | const PagesView = ({ token, onLogout, book, onEditPage }: { token: string, onLog | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 1067–1070 | 1062–1064 | const PagesView = ({ token, onLogout, book, onEditPage }: { token: string, onLog | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 1072–1082 | 1066–1073 | const PagesView = ({ token, onLogout, book, onEditPage }: { token: string, onLog | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 1087–1090 | 1078–1081 | const PagesView = ({ token, onLogout, book, onEditPage }: { token: string, onLog | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 1096–1097 | 1087–1087 | const PagesView = ({ token, onLogout, book, onEditPage }: { token: string, onLog | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | — | 1324–1324 | const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 1357–1361 | 1348–1350 | const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 1363–1370 | 1352–1360 | const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 1373–1373 | — | const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 1375–1378 | 1364–1364 | const FeedbackView = ({ token, onLogout }: { token: string, onLogout: () => void | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | — | 1419–1419 | const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 1456–1460 | 1443–1445 | const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 1462–1470 | 1447–1456 | const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 1476–1476 | 1462–1462 | const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 1479–1479 | — | const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 1481–1484 | 1466–1466 | const RequestsView = ({ token, onLogout }: { token: string, onLogout: () => void | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | — | 1536–1536 | const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 1577–1581 | 1560–1562 | const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 1583–1589 | 1564–1571 | const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 1591–1591 | 1573–1573 | const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 1593–1593 | 1575–1575 | const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 1597–1598 | 1579–1580 | const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 1604–1604 | 1586–1586 | const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 1607–1607 | — | const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 1609–1612 | 1590–1590 | const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | — | 1776–1776 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 1869–1877 | 1848–1855 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 1880–1883 | 1858–1860 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 1887–1887 | 1864–1864 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 1891–1894 | 1868–1871 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 1983–1984 | 1960–1961 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-13 21:54:19 +07:00 | `src/components/Admin.tsx` | 1991–1992 | 1968–1968 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-13 21:52:42 +07:00 | `src/components/AdminTable.tsx` | — | 1–83 | AdminTable, AdminTh, active, Icon, AdminCheckbox, AdminSelectTh, AdminTableStatus | added |
+| 2026-12-13 21:54:19 +07:00 | `src/index.css` | — | 77–125 | b { | modified |
+| 2026-12-13 21:48:09 +07:00 | `src/lib/table-sort.ts` | — | 1–37 | collator, compareValues, emptyA, emptyB, sortRows, get, sign, emptyX | added |
+| 2026-12-13 21:52:42 +07:00 | `src/lib/use-table-sort.ts` | — | 1–11 | useTableSort, accessorsRef, sorted | added |
