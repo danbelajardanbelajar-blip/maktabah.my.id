@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-13 22:44:38 +07:00",
+  "title": "Tambah watchdog systemd untuk auto-restart maktabah.service saat hang",
+  "baseCommit": "bef97aa9a4f33e23c3d56a394370e6dd61c770d6",
+  "checks": "File systemd timer/service dan skrip bash siap dipasang di server",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "deployment/maktabah-watchdog.service",
+      "status": "added",
+      "lastFileModifiedAt": "2026-12-13 22:44:28 +07:00",
+      "stagedSha256": "eb6f084ec9dea48f11861a8e07a0589d64077dfae5fc8cd7ea6e13c6382dc962",
+      "diffSha256": "574f9bd77c4e32e7493ca581f1e2d80f7ee7e3472c3b36020be050b7a14a3441",
+      "symbols": [],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 7
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "deployment/maktabah-watchdog.sh",
+      "status": "added",
+      "lastFileModifiedAt": "2026-12-13 22:44:28 +07:00",
+      "stagedSha256": "0f492db719581c528a807c4483e3e2bc7655a62e80a2c13bbff584c0d25aca63",
+      "diffSha256": "24095ba31b4273b6ebf0c7f5c0b12a7cefa9111f44391fe249c9e5fae5627184",
+      "symbols": [],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 50
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "deployment/maktabah-watchdog.timer",
+      "status": "added",
+      "lastFileModifiedAt": "2026-12-13 22:44:28 +07:00",
+      "stagedSha256": "31c3f89246ccf1b3cb9382403b409ba2e231386f44bb48a9ae103c54300b9f87",
+      "diffSha256": "80c1c91521510e39fc5fd8e360794b3de520a4c468321a217a4776e2d17fd27b",
+      "symbols": [],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 11
+          },
+          "section": "module/file"
+        }
+      ]
+    }
+  ]
+}

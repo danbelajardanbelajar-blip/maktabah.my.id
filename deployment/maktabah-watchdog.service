@@ -1,0 +1,7 @@
+[Unit]
+Description=Healthcheck watchdog for maktabah.service
+After=maktabah.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/maktabah-watchdog.sh

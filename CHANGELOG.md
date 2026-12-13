@@ -7311,3 +7311,17 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-13-22-43-59-c51123.
 | 2026-12-13 22:43:26 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
 | 2026-12-13 22:43:08 +07:00 | `src/components/Khutbah.tsx` | — | 377–382 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
 | 2026-12-13 22:43:08 +07:00 | `src/components/Khutbah.tsx` | 397–402 | — | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+
+## [2026-12-13 22:44:38 +07:00] — Tambah watchdog systemd untuk auto-restart maktabah.service saat hang
+
+Waktu pencatatan: **2026-12-13 22:44:38 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `bef97aa`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: File systemd timer/service dan skrip bash siap dipasang di server
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-13-22-44-38-722730.json](docs/change-audit/2026-12-13-22-44-38-722730.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-13 22:44:28 +07:00 | `deployment/maktabah-watchdog.service` | — | 1–7 | module/file | added |
+| 2026-12-13 22:44:28 +07:00 | `deployment/maktabah-watchdog.sh` | — | 1–50 | module/file | added |
+| 2026-12-13 22:44:28 +07:00 | `deployment/maktabah-watchdog.timer` | — | 1–11 | module/file | added |
