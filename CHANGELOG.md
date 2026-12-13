@@ -7228,3 +7228,32 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-13-21-56-17-962aec.
 | 2026-12-13 21:54:19 +07:00 | `src/index.css` | — | 77–125 | b { | modified |
 | 2026-12-13 21:48:09 +07:00 | `src/lib/table-sort.ts` | — | 1–37 | collator, compareValues, emptyA, emptyB, sortRows, get, sign, emptyX | added |
 | 2026-12-13 21:52:42 +07:00 | `src/lib/use-table-sort.ts` | — | 1–11 | useTableSort, accessorsRef, sorted | added |
+
+## [2026-12-13 21:58:03 +07:00] — Perbaiki bug hidrasi URL, sinkronisasi scope, penamaan, dan tata letak Cari Khusus
+
+Waktu pencatatan: **2026-12-13 21:58:03 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `4e6f753`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: oxlint 0 error; node --test search-scope, navigation, text-search (18/18 pass); tsc -b && vite build && build_privacy sukses
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-13-21-58-03-2d9f57.json](docs/change-audit/2026-12-13-21-58-03-2d9f57.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-13 21:57:45 +07:00 | `dist/assets/index-BH086OSK.css` | — | 1–2 | module/file | added |
+| waktu penghapusan tidak direkam | `dist/assets/index-CzIX8Y9W.css` | 1–2 | — | module/file | deleted |
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-DMuAQ0T9.js` | 1–46 | — | module/file | deleted |
+| 2026-12-13 21:57:45 +07:00 | `dist/assets/index.dev-DPDtUM2Q.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| 2026-12-13 21:57:45 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-13 21:57:03 +07:00 | `src/App.tsx` | 55–55 | 55–55 | import { useCallback, useEffect, useRef } from 'react'; | modified |
+| 2026-12-13 21:57:03 +07:00 | `src/App.tsx` | — | 470–479 | function App() { | modified |
+| 2026-12-13 21:57:03 +07:00 | `src/App.tsx` | 484–490 | 494–494 | function App() { | modified |
+| 2026-12-13 21:57:03 +07:00 | `src/App.tsx` | 495–496 | 499–499 | function App() { | modified |
+| 2026-12-13 21:57:03 +07:00 | `src/App.tsx` | 501–502 | 504–504 | function App() { | modified |
+| 2026-12-13 21:57:03 +07:00 | `src/App.tsx` | 725–739 | 727–727 | function App() { | modified |
+| 2026-12-13 21:57:03 +07:00 | `src/App.tsx` | — | 753–796 | function App() { | modified |
+| 2026-12-13 21:57:03 +07:00 | `src/App.tsx` | 812–833 | 844–844 | function App() { | modified |
+| 2026-12-13 21:56:49 +07:00 | `src/api.ts` | 313–313 | 313–313 | export const webAPI = { | modified |
+| 2026-12-13 21:56:49 +07:00 | `src/api.ts` | 319–319 | — | export const webAPI = { | modified |
+| 2026-12-13 21:56:49 +07:00 | `src/api.ts` | 323–323 | 322–322 | export const webAPI = { | modified |
+| 2026-12-13 21:56:49 +07:00 | `src/api.ts` | 327–327 | — | export const webAPI = { | modified |
+| 2026-12-13 21:56:43 +07:00 | `src/components/SearchScopePicker.tsx` | 50–51 | 50–51 | export function SearchScopePicker({value,onApply,disabled=false}:{value:SearchSc | modified |

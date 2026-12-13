@@ -47,8 +47,8 @@ export function SearchScopePicker({value,onApply,disabled=false}:{value:SearchSc
   const [loading,setLoading]=useState(()=>!(cachedCatalogue&&Date.now()-cachedCatalogue.at<SCOPE_CACHE_TTL_MS)),[error,setError]=useState(''),[retry,setRetry]=useState(0);
   const knownBooks=useRef(cachedKnownBooks);
   const valueKey=scopeKey(value);
-  const missingIdsKey=draft.books.filter(b=>!knownBooks.current.has(b.bkid)&&!b.bk).map(b=>b.bkid).join(',');
-  const missingExcludedKey=draft.excluded.filter(b=>!knownBooks.current.has(b.bkid)&&!b.bk).map(b=>b.bkid).join(',');
+  const missingIdsKey=draft.books.filter(b=>!knownBooks.current.has(b.bkid)&&(!b.bk||b.cat===undefined)).map(b=>b.bkid).join(',');
+  const missingExcludedKey=draft.excluded.filter(b=>!knownBooks.current.has(b.bkid)&&(!b.bk||b.cat===undefined)).map(b=>b.bkid).join(',');
   useEffect(()=>setDraft({...value,books:value.books.map(b=>knownBooks.current.get(b.bkid)||b),excluded:value.excluded.map(b=>knownBooks.current.get(b.bkid)||b)}),[valueKey,value]);
   useEffect(()=>{const timer=setTimeout(()=>setQuery(term.trim()),300);return()=>clearTimeout(timer);},[term]);
   useEffect(()=>{

@@ -52,7 +52,7 @@ import Settings, { THEMES } from './components/Settings';
 import { useCallback, useEffect, useRef } from 'react';
 
 
-const pageTitles:Record<AppTab,string> = {hadith:'Kutub Hadis',authors:'Penulis & Karya',home:'Beranda',search:'Pencarian',advanced_search:'Pencarian Lanjut',catalog:'Katalog Kitab',quran:'Al-Qur’an & Tafsir',rowa:'Kamus Perawi',about:'Tentang Kami',privacy:'Kebijakan Privasi',settings:'Pengaturan Tampilan',more:'Lainnya',ask:'Tanya AI',admin:'Administrator',feedback:'Masukan',book_request:'Permintaan Kitab',book_submit:'Kirim Kitab',collection:'Koleksi Saya',donation:'Dukung Maktabah',khutbah:'Buat Khutbah',nu_khutbah:'Khutbah NU Online'};
+const pageTitles:Record<AppTab,string> = {hadith:'Kutub Hadis',authors:'Penulis & Karya',home:'Beranda',search:'Pencarian',advanced_search:'Cari Khusus',catalog:'Katalog Kitab',quran:'Al-Qur’an & Tafsir',rowa:'Kamus Perawi',about:'Tentang Kami',privacy:'Kebijakan Privasi',settings:'Pengaturan Tampilan',more:'Lainnya',ask:'Tanya AI',admin:'Administrator',feedback:'Masukan',book_request:'Permintaan Kitab',book_submit:'Kirim Kitab',collection:'Koleksi Saya',donation:'Dukung Maktabah',khutbah:'Buat Khutbah',nu_khutbah:'Khutbah NU Online'};
 
 function App() {
   const [activeTab, setActiveTabState] = useState<AppTab>(() => parseNavigation(window.location.hash, window.location.search).tab);
@@ -467,6 +467,16 @@ function App() {
     </div>
   );
 
+  const scrollToSearchResults = () => {
+    const resultsEl = document.getElementById('search-results');
+    if (resultsEl) {
+      const y = resultsEl.getBoundingClientRect().top + window.scrollY - 100;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (document.activeElement instanceof HTMLElement) {
@@ -481,25 +491,17 @@ function App() {
     }
     executeSearch(targetQuery, 1, activeTab === 'home' ? 'text' : searchMode).then(() => {
       if (!['search','advanced_search'].includes(parseNavigation(window.location.hash).tab)) return;
-      setTimeout(() => {
-        const resultsEl = document.getElementById('search-results');
-        if (resultsEl) {
-          const y = resultsEl.getBoundingClientRect().top + window.scrollY - 100;
-          window.scrollTo({ top: y, behavior: 'smooth' });
-        }
-      }, 100);
+      setTimeout(scrollToSearchResults, 100);
     });
   };
 
   const handleNextPage = () => {
-    executeSearch(query, currentPage + 1, searchMode, 'push', appliedScope, true);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    executeSearch(query, currentPage + 1, searchMode, 'push', appliedScope, true).then(scrollToSearchResults);
   };
 
   const handlePrevPage = () => {
     if (currentPage > 1) {
-      executeSearch(query, currentPage - 1, searchMode, 'push', appliedScope, true);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      executeSearch(query, currentPage - 1, searchMode, 'push', appliedScope, true).then(scrollToSearchResults);
     }
   };
 
@@ -722,21 +724,7 @@ function App() {
                 </nav>
               )}
 
-              {activeTab !== 'home' && <button type="button" onClick={() => setActiveTab(activeTab === 'advanced_search' ? 'search' : 'advanced_search')} aria-expanded={activeTab === 'advanced_search'} className="mb-4 rounded-lg border px-4 py-2 text-sm font-semibold">{activeTab === 'advanced_search' ? 'Tutup pilihan tempat pencarian' : 'Pilih kategori & kitab / Cari lanjut'}</button>}
-              {activeTab === 'advanced_search' && <>
-                {searchMode==='pdf'&&<p className="mb-3 text-sm opacity-70">Pilihan kitab berlaku untuk Teks dan Judul Kitab. Pencarian PDF menggunakan sumber eksternal.</p>}
-                <SearchScopePicker value={searchScope} disabled={loading} onApply={scope=>{
-                  setSearchScope(scope);
-                  if(query.trim())void executeSearch(query,1,searchMode,'push',scope,true);
-                  else{pushLocation(navigationHash('advanced_search',{mode:searchMode,...scopeParams(scope)}));window.dispatchEvent(new Event('maktabah:navigate'));}
-                }}/>
-              </>}
-              {activeTab!=='home'&&searchMode!=='pdf'&&!unrestrictedScope(searchScope)&&<div className="mb-4 rounded-xl border border-[var(--app-primary)]/30 bg-[var(--app-primary)]/5 px-4 py-3 flex flex-wrap items-center gap-2 text-sm">
-                <BookMarked size={17}/><span className="flex-1">Tempat pencarian: <strong>{scopeDescription(searchScope)}</strong></span>
-                {activeTab!=='advanced_search'&&<button onClick={()=>setActiveTab('advanced_search')} className="font-semibold text-[var(--app-primary)] min-h-11 px-2">Ubah pilihan</button>}
-                <button onClick={()=>{const scope=emptySearchScope();setSearchScope(scope);if(query.trim()&&hasSearched)void executeSearch(query,1,searchMode,'push',scope,true);}} className="font-semibold text-red-600 min-h-11 px-2">Cari di semua kitab</button>
-              </div>}
-            <form onSubmit={handleSearch} className="mb-8 flex flex-col md:flex-row gap-3">
+            <form onSubmit={handleSearch} className="mb-6 flex flex-col md:flex-row gap-3">
               <SearchAutocompleteInput
                 value={activeTab === 'home' ? homeQuery : query}
                 onChange={(val) => {
@@ -761,6 +749,50 @@ function App() {
                 {loading ? 'Mencari...' : 'Cari'}
               </button>
             </form>
+
+              {activeTab !== 'home' && <div className="flex flex-wrap gap-2 mb-4">
+                {[
+                  { id: 'text', label: 'Teks', icon: <Search size={16}/> },
+                  { id: 'title', label: 'Judul Kitab', icon: <BookMarked size={16}/> },
+                  { id: 'pdf', label: 'PDF', icon: <FolderSearch size={16}/> }
+                ].map(tab => (
+                <button
+                  key={tab.id}
+                  onClick={() => {
+                    setSearchMode(tab.id as any);
+                    if (query.trim()) executeSearch(query, 1, tab.id as any, 'push', searchScope, true);
+                  }}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all shadow-sm border ${
+                    searchMode === tab.id 
+                    ? 'bg-[var(--app-primary)] text-white border-[var(--app-primary)]' 
+                    : 'bg-[var(--reader-bg)] text-gray-600 border-black/10 hover:border-[var(--app-primary)]/50 hover:bg-[var(--app-primary)]/5'
+                  }`}
+                >
+                  {tab.icon} {tab.label}
+                </button>
+              ))}
+            </div>}
+
+              {activeTab !== 'home' && <button type="button" onClick={() => setActiveTab(activeTab === 'advanced_search' ? 'search' : 'advanced_search')} aria-expanded={activeTab === 'advanced_search'} className="mb-4 rounded-lg border px-4 py-2 text-sm font-semibold">{activeTab === 'advanced_search' ? 'Tutup pilihan tempat pencarian' : 'Pilih kategori & kitab / Cari Khusus'}</button>}
+              {activeTab === 'advanced_search' && <>
+                {searchMode==='pdf'&&<p className="mb-3 text-sm opacity-70">Pilihan kitab berlaku untuk Teks dan Judul Kitab. Pencarian PDF menggunakan sumber eksternal.</p>}
+                <SearchScopePicker value={searchScope} disabled={loading} onApply={scope=>{
+                  setSearchScope(scope);
+                  if(query.trim())void executeSearch(query,1,searchMode,'push',scope,true);
+                  else{pushLocation(navigationHash('advanced_search',{mode:searchMode,...scopeParams(scope)}));window.dispatchEvent(new Event('maktabah:navigate'));}
+                }}/>
+              </>}
+              {activeTab==='search'&&searchMode!=='pdf'&&!unrestrictedScope(searchScope)&&<div className="mb-4 rounded-xl border border-[var(--app-primary)]/30 bg-[var(--app-primary)]/5 px-4 py-3 flex flex-wrap items-center gap-2 text-sm">
+                <BookMarked size={17}/><span className="flex-1">Tempat pencarian: <strong>{scopeDescription(searchScope)}</strong></span>
+                <button onClick={()=>setActiveTab('advanced_search')} className="font-semibold text-[var(--app-primary)] min-h-11 px-2">Ubah pilihan</button>
+                <button onClick={()=>{
+                  const scope=emptySearchScope();
+                  setSearchScope(scope);
+                  setAppliedScope(scope);
+                  if(query.trim()&&hasSearched)void executeSearch(query,1,searchMode,'push',scope,true);
+                  else pushLocation(navigationHash(activeTab,{...(query.trim()?{q:query.trim()}:{}),mode:searchMode,...scopeParams(scope)}));
+                }} className="font-semibold text-red-600 min-h-11 px-2">Cari di semua kitab</button>
+              </div>}
 
               {activeTab === 'home' && (() => {
                 const authorById = new Map(recentBooks.map((rb: any) => [Number(rb.bkid), rb.author || '']));
@@ -809,28 +841,7 @@ function App() {
                 );
               })()}
 
-              {activeTab !== 'home' && <div className="flex flex-wrap gap-2 mb-6">
-                {[
-                  { id: 'text', label: 'Teks', icon: <Search size={16}/> },
-                  { id: 'title', label: 'Judul Kitab', icon: <BookMarked size={16}/> },
-                  { id: 'pdf', label: 'PDF', icon: <FolderSearch size={16}/> }
-                ].map(tab => (
-                <button
-                  key={tab.id}
-                  onClick={() => {
-                    setSearchMode(tab.id as any);
-                    if (query.trim()) executeSearch(query, 1, tab.id as any, 'push', searchScope, true);
-                  }}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all shadow-sm border ${
-                    searchMode === tab.id 
-                    ? 'bg-[var(--app-primary)] text-white border-[var(--app-primary)]' 
-                    : 'bg-[var(--reader-bg)] text-gray-600 border-black/10 hover:border-[var(--app-primary)]/50 hover:bg-[var(--app-primary)]/5'
-                  }`}
-                >
-                  {tab.icon} {tab.label}
-                </button>
-              ))}
-            </div>}
+
 
 
             {isSearchTab && !showSearchResultsArea && renderSearchHistory('mb-6')}

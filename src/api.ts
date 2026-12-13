@@ -310,21 +310,19 @@ export const webAPI = {
     return res.json();
   },
 
-  search: async (query: string, page = 1, limit = 50, cat_id?: number | string, advanced?: boolean, bookIds: number[] = [],scope?:SearchScope) => {
+  search: async (query: string, page = 1, limit = 50, cat_id?: number | string, _advanced?: boolean, bookIds: number[] = [],scope?:SearchScope) => {
     let url = `/search?q=${encodeURIComponent(query)}&page=${page}&limit=${limit}`;
     // Ticked books replace the category filter (see BookPicker).
     if(scope)url+=`&${new URLSearchParams(scopeParams(scope))}`;
     else if (bookIds.length) url += `&book_ids=${bookIds.join(',')}`;
     else if (cat_id) url += `&cat_id=${cat_id}`;
-    if (advanced) url += `&advanced=1`;
     return fetchAPI(url);
   },
   
-  searchTitles: async (query: string, page = 1, limit = 20, cat_id?: number | string, advanced?: boolean,scope?:SearchScope) => {
+  searchTitles: async (query: string, page = 1, limit = 20, cat_id?: number | string, _advanced?: boolean,scope?:SearchScope) => {
     let url = `/search_titles?q=${encodeURIComponent(query)}&page=${page}&limit=${limit}`;
     if (cat_id) url += `&cat_id=${cat_id}`;
     if(scope)url+=`&${new URLSearchParams(scopeParams(scope))}`;
-    if (advanced) url += `&advanced=1`;
     return fetchAPI(url);
   },
   searchScholarium: async (query: string, page = 1) => {
