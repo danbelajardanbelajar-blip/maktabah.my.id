@@ -7089,3 +7089,19 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-13-18-18-54-03143c.
 |---|---|---|---|---|---|
 | 2026-12-13 18:18:47 +07:00 | `server/index.js` | 2–2 | — | import {ensureVisitTrackingSchema,registerVisitTracking} from './visit-tracking. | modified |
 | 2026-12-13 18:18:47 +07:00 | `server/index.js` | 1455–1465 | — | registerSearchScope(app,{getDb:()=>db,hasAdditional:()=>hasTambahan,categoriesSq | modified |
+
+## [2026-12-13 18:46:48 +07:00] — Pindahkan efek samping auto-save khutbah keluar dari state updater
+
+Waktu pencatatan: **2026-12-13 18:46:48 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `0d60b39`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --test server/khutbah*.test.js: 41/41 pass; oxlint Khutbah.tsx: 0 errors/0 warnings; npm run build: pass
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-13-18-46-48-f06153.json](docs/change-audit/2026-12-13-18-46-48-f06153.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-13 18:46:43 +07:00 | `dist/assets/index.dev-C62ktF2s.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| 2026-12-13 18:46:43 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-13 18:46:13 +07:00 | `src/components/Khutbah.tsx` | 1–1 | 1–1 | field, card, RESUME_KEY, STEP_KEY, STEPS, storage, savedApi, response | modified |
+| 2026-12-13 18:46:13 +07:00 | `src/components/Khutbah.tsx` | — | 56–57 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-13 18:46:13 +07:00 | `src/components/Khutbah.tsx` | 86–91 | 88–91 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |

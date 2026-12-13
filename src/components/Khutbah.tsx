@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Copy, Pencil, Plus, RotateCcw, Save, Shuffle, Trash2 } from 'lucide-react';
 import { webAPI } from '../api';
 import surahMetadata from '../data/quran-surahs.json';
@@ -53,6 +53,8 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
   const [draft, setDraft] = useState<KhutbahDraft>(() => loadKhutbah(storage));
   const [activeLocalId, setActiveLocalId] = useState<string | undefined>(undefined);
   const [localRecords, setLocalRecords] = useState<LocalKhutbahRecord[]>(() => loadLocalKhutbahRecords(storage));
+  const localRecordsRef = useRef(localRecords);
+  localRecordsRef.current = localRecords;
   const [accountRecords, setAccountRecords] = useState<AccountSaved[]>([]);
   const [busy, setBusy] = useState(false);
   const [recordError, setRecordError] = useState('');
@@ -83,12 +85,10 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
   // Auto-save to local records when editing while not logged in and the draft has content.
   useEffect(() => {
     if (view !== 'editor' || loggedIn || !hasContent(draft)) return;
-    setLocalRecords(prev => {
-      const { id, records } = upsertLocalKhutbahRecord(prev, activeLocalId, draft);
-      if (id !== activeLocalId) setActiveLocalId(id);
-      saveLocalKhutbahRecords(storage, records);
-      return records;
-    });
+    const { id, records } = upsertLocalKhutbahRecord(localRecordsRef.current, activeLocalId, draft);
+    if (id !== activeLocalId) setActiveLocalId(id);
+    saveLocalKhutbahRecords(storage, records);
+    setLocalRecords(records);
   }, [view, loggedIn, draft, activeLocalId]);
 
   const update = (values: Partial<KhutbahDraft>) => {
