@@ -7282,3 +7282,17 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-13-22-11-52-39b1fb.
 | 2026-12-13 22:11:10 +07:00 | `src/components/SearchScopePicker.tsx` | 79–79 | 80–80 | export function SearchScopePicker({value,onApply,disabled=false}:{value:SearchSc | modified |
 | 2026-12-13 22:11:10 +07:00 | `src/components/SearchScopePicker.tsx` | 87–87 | 88–88 | export function SearchScopePicker({value,onApply,disabled=false}:{value:SearchSc | modified |
 | 2026-12-13 22:11:10 +07:00 | `src/components/SearchScopePicker.tsx` | 102–104 | 103–104 | export function SearchScopePicker({value,onApply,disabled=false}:{value:SearchSc | modified |
+
+## [2026-12-13 22:27:49 +07:00] — Optimalkan pencarian teks per kategori agar memakai rentang rowid
+
+Waktu pencatatan: **2026-12-13 22:27:49 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `5bb55c5`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: oxlint server/text-search.js 0 error; node --test search-scope, navigation, text-search (18/18 pass)
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-13-22-27-49-c2565a.json](docs/change-audit/2026-12-13-22-27-49-c2565a.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-13 22:27:34 +07:00 | `server/text-search.js` | — | 8–8 | export const MAX_SEARCH_BOOKS = 100; | modified |
+| 2026-12-13 22:27:34 +07:00 | `server/text-search.js` | 19–19 | — | export function searchPages(db, { exactPhrase, andMatch = '', page = 1, limit = | modified |
+| 2026-12-13 22:27:34 +07:00 | `server/text-search.js` | — | 22–28 | export function searchPages(db, { exactPhrase, andMatch = '', page = 1, limit = | modified |

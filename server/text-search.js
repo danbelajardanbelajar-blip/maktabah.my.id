@@ -5,6 +5,7 @@ import {searchScopeSql} from './search-scope.js';
 export const SEARCH_COUNT_CAP = 10000;
 
 export const MAX_SEARCH_BOOKS = 100;
+const MAX_RANGE_BOOKS = 500;
 
 /**
  * @param db        better-sqlite3 connection (tambahan attached when `additional`)
@@ -16,9 +17,15 @@ export function searchPages(db, { exactPhrase, andMatch = '', page = 1, limit = 
   const schemas = (additional ? ['main', 'tambahan'] : ['main'])
     .filter(schema => db.prepare(`SELECT 1 FROM ${schema}.sqlite_master WHERE name='pages_fts' AND type='table'`).get());
   const offset = (page - 1) * limit;
-  const selected = scope ? (!scope.all&&!scope.categories.length?scope.books:[]) : [...new Set([...(bookId ? [bookId] : []), ...bookIds])];
   if(scope)catIds=[];
   const scoped=searchScopeSql(scope);
+  let selected = scope ? (!scope.all&&!scope.categories.length?scope.books:[]) : [...new Set([...(bookId ? [bookId] : []), ...bookIds])];
+  if (scope && !scope.all && scope.categories.length) {
+    const scopeBooks = additional ? '(SELECT bkid,cat FROM main.books_meta UNION ALL SELECT bkid,cat FROM tambahan.books_meta t WHERE NOT EXISTS(SELECT 1 FROM main.books_meta m WHERE m.bkid=t.bkid))' : 'main.books_meta';
+    const resolved = db.prepare(`SELECT bkid FROM ${scopeBooks} b WHERE ${scoped.sql}`).all(...scoped.params).map(r => r.bkid);
+    if (!resolved.length) return { results: [], total: 0, capped: false };
+    if (resolved.length <= MAX_RANGE_BOOKS) selected = resolved;
+  }
   const filters = [], filterParams = [];
   // Book metadata may live in either library; a direct join per source keeps the primary-key lookup.
   const books = schema => additional

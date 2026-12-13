@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-13 22:27:49 +07:00",
+  "title": "Optimalkan pencarian teks per kategori agar memakai rentang rowid",
+  "baseCommit": "5bb55c53820efc7a8a3b0fc119a292da8bbe72f3",
+  "checks": "oxlint server/text-search.js 0 error; node --test search-scope, navigation, text-search (18/18 pass)",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "server/text-search.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-13 22:27:34 +07:00",
+      "stagedSha256": "43f0e413f995eb22f84f9d87b221013d63843dc45bd4bc891af206c8b12e3cee",
+      "diffSha256": "02207c3786e9d781d4db13f8bb49599ad614177a61255cff005d14430269440c",
+      "symbols": [
+        "SEARCH_COUNT_CAP",
+        "MAX_SEARCH_BOOKS",
+        "MAX_RANGE_BOOKS",
+        "searchPages",
+        "schemas",
+        "offset",
+        "scoped",
+        "scopeBooks",
+        "resolved",
+        "filters",
+        "books",
+        "fts",
+        "pagesTable",
+        "ranges",
+        "from",
+        "meta",
+        "params",
+        "count",
+        "fetch",
+        "segments",
+        "total",
+        "results",
+        "available",
+        "SEARCH_TIMEOUT",
+        "MAX_WORKERS",
+        "fault",
+        "searchPagesOffThread",
+        "list",
+        "main",
+        "tambahan",
+        "worker",
+        "finish"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 7,
+            "count": 0
+          },
+          "after": {
+            "line": 8,
+            "count": 1
+          },
+          "section": "export const MAX_SEARCH_BOOKS = 100;"
+        },
+        {
+          "before": {
+            "line": 19,
+            "count": 1
+          },
+          "after": {
+            "line": 19,
+            "count": 0
+          },
+          "section": "export function searchPages(db, { exactPhrase, andMatch = '', page = 1, limit ="
+        },
+        {
+          "before": {
+            "line": 21,
+            "count": 0
+          },
+          "after": {
+            "line": 22,
+            "count": 7
+          },
+          "section": "export function searchPages(db, { exactPhrase, andMatch = '', page = 1, limit ="
+        }
+      ]
+    }
+  ]
+}
