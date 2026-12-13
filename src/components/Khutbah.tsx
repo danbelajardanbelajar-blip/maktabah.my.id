@@ -376,6 +376,12 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
 
       {step === 2 && (
         <div className={card}>
+          <KhutbahNuReference theme={draft.theme} type={draft.type} language={draft.language} chosen={draft.reference} onChange={reference => update({ reference })} readBook={openSource} />
+        </div>
+      )}
+
+      {step === 2 && (
+        <div className={card}>
           {nikah && <p className="text-sm opacity-70">QS 3:102, 4:1, dan 33:70–71 otomatis masuk naskah khutbah nikah. Gunakan pencarian di bawah untuk mencari ayat tambahan serta dalil dari kitab.</p>}
           {fixedError && needsFixed && <p role="alert" className="text-sm text-red-600">Ayat khutbah nikah belum dapat dimuat. <button type="button" className="font-semibold underline" onClick={() => setFixedAttempt(n => n + 1)}>Coba lagi</button></p>}
           <KhutbahDalilPicker
@@ -394,12 +400,6 @@ export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num
           />
         </div>
       )}
-      {step === 2 && (
-        <div className={card}>
-          <KhutbahNuReference theme={draft.theme} type={draft.type} language={draft.language} chosen={draft.reference} onChange={reference => update({ reference })} readBook={openSource} />
-        </div>
-      )}
-
       {step === 3 && (
         <div className={card}>
           <h2 className="text-lg font-bold">Panjang &amp; waktu khutbah</h2>

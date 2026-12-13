@@ -7296,3 +7296,18 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-13-22-27-49-c2565a.
 | 2026-12-13 22:27:34 +07:00 | `server/text-search.js` | — | 8–8 | export const MAX_SEARCH_BOOKS = 100; | modified |
 | 2026-12-13 22:27:34 +07:00 | `server/text-search.js` | 19–19 | — | export function searchPages(db, { exactPhrase, andMatch = '', page = 1, limit = | modified |
 | 2026-12-13 22:27:34 +07:00 | `server/text-search.js` | — | 22–28 | export function searchPages(db, { exactPhrase, andMatch = '', page = 1, limit = | modified |
+
+## [2026-12-13 22:43:59 +07:00] — Tampilkan referensi khutbah NU Online sebelum pencarian ayat dan dalil
+
+Waktu pencatatan: **2026-12-13 22:43:59 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `107d97b`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: Urutan panel langkah Ayat dan Dalil sesuai, oxlint lulus, 65/65 tes khutbah lulus, TypeScript dan build lokal lulus, git diff --cached --check bersih
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-13-22-43-59-c51123.json](docs/change-audit/2026-12-13-22-43-59-c51123.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-13 22:43:26 +07:00 | `dist/assets/index.dev-CfGdN868.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| 2026-12-13 22:43:26 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-13 22:43:08 +07:00 | `src/components/Khutbah.tsx` | — | 377–382 | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
+| 2026-12-13 22:43:08 +07:00 | `src/components/Khutbah.tsx` | 397–402 | — | export default function Khutbah({ readBook, loggedIn }: { readBook: (bookId: num | modified |
