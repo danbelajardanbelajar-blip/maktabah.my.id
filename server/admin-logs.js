@@ -67,6 +67,27 @@ function filtersFor(def,raw={}) {
   if(filters.from&&filters.to&&filters.from>filters.to)throw fail('Rentang tanggal tidak valid.');
   return {filters,conditions,params,where:conditions.length?' WHERE '+conditions.join(' AND '):''};
 }
+const DAY_MS=86400e3,isoDay=time=>new Date(time).toISOString().slice(0,10);
+// Stat cards follow only the date range (WIB, inclusive). With both ends set they are compared with the
+// equally long range that ends the day before it; an open-ended range has nothing to compare with.
+function statRanges(def,f){
+  const {from,to}=f.filters,range=filtersFor(def,{from,to});
+  if(!from||!to)return {range,previous:null};
+  const start=Date.parse(from),days=Math.round((Date.parse(to)-start)/DAY_MS)+1;
+  return {range,previous:filtersFor(def,{from:isoDay(start-days*DAY_MS),to:isoDay(start-DAY_MS)})};
+}
+function countStats(db,def,scope,cte=''){
+  const events=def.table==='tracking_events'?",COALESCE(SUM(event_type='visit'),0) visits_total,COALESCE(SUM(event_type='click'),0) clicks_total":'';
+  const outcome=def.answeredCond?`,COALESCE(SUM(CASE WHEN ${def.answeredCond} THEN 1 ELSE 0 END),0) answered,COALESCE(SUM(CASE WHEN ${def.failedCond} THEN 1 ELSE 0 END),0) failed`:'';
+  return db.prepare(`${cte} SELECT COUNT(*) total,COUNT(DISTINCT NULLIF(TRIM(ip),'')) unique_ips${events}${outcome} FROM ${def.table}${scope.where}`).get(...scope.params);
+}
+function readStats(db,def,f,cte=''){
+  const {range,previous}=statRanges(def,f);
+  const stats=countStats(db,def,range,cte);
+  stats.previous=previous?countStats(db,def,previous,cte):null;
+  stats.range={from:f.filters.from||null,to:f.filters.to||null,previousFrom:previous?.filters.from??null,previousTo:previous?.filters.to??null};
+  return {stats,range};
+}
 const integer=(value,fallback,max)=>{if(value===undefined)return fallback;if(!/^\d+$/.test(String(value))||!Number.isSafeInteger(Number(value))||Number(value)<1||Number(value)>max)throw fail('Pagination tidak valid.');return Number(value);};
 
 const NON_ADMIN_PATH_SQL="NOT (LOWER(TRIM(COALESCE(path,'')))='/admin' OR LOWER(TRIM(COALESCE(path,''))) LIKE '/admin/%' OR LOWER(TRIM(COALESCE(path,''))) LIKE '/admin?%' OR LOWER(TRIM(COALESCE(path,''))) LIKE '#/admin%')";
@@ -109,16 +130,7 @@ function readTrackingLogs(db,raw={}) {
     const {cte,def}=trackingContext(db);
     const f=trackingFilters(def,raw);
     const limit=integer(raw.limit,20,500),requested=integer(raw.page,1,10000000);
-    const stats=db.prepare(`${cte} SELECT COUNT(*) total,
-      COALESCE(SUM(created_at>=${TODAY_WIB_START}),0) today,
-      COALESCE(SUM(created_at>=datetime('now','-7 days')),0) weekly,
-      COALESCE(SUM(created_at>=datetime('now','-30 days')),0) monthly,
-      COUNT(DISTINCT NULLIF(TRIM(ip),'')) unique_ips,
-      COALESCE(SUM(event_type='visit'),0) visits_total,
-      COALESCE(SUM(event_type='click'),0) clicks_total,
-      COALESCE(SUM(event_type='visit' AND created_at>=${TODAY_WIB_START}),0) visits_today,
-      COALESCE(SUM(event_type='click' AND created_at>=${TODAY_WIB_START}),0) clicks_today
-      FROM tracking_events`).get();
+    const {stats}=readStats(db,def,f,cte);
     const scope=db.prepare(`${cte} SELECT COUNT(*) total,COALESCE(MAX(id),0) snapshot FROM tracking_events${f.where}`).get(...f.params);
     const page=Math.min(requested,Math.max(1,Math.ceil(scope.total/limit)));
     const data=db.prepare(`${cte} SELECT * FROM tracking_events${f.where} ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?`).all(...f.params,limit,(page-1)*limit);
@@ -170,32 +182,16 @@ export function readAdminLogs(db,type,raw={}) {
   return db.transaction(()=>{
   const def=definitions(db,type),f=filtersFor(def,raw);
   const limit=integer(raw.limit,20,500),requested=integer(raw.page,1,10000000);
-  const stats=db.prepare(`SELECT COUNT(*) total,
-    COALESCE(SUM(created_at>=${TODAY_WIB_START}),0) today,
-    COALESCE(SUM(created_at>=datetime('now','-7 days')),0) weekly,
-    COALESCE(SUM(created_at>=datetime('now','-30 days')),0) monthly,
-    COUNT(DISTINCT NULLIF(TRIM(ip),'')) unique_ips FROM ${def.table}`).get();
-  if(def.answeredCond){
-    const askStats=db.prepare(`SELECT
-      COALESCE(SUM(CASE WHEN ${def.answeredCond} THEN 1 ELSE 0 END),0) answered,
-      COALESCE(SUM(CASE WHEN ${def.failedCond} THEN 1 ELSE 0 END),0) failed,
-      COALESCE(SUM(CASE WHEN created_at>=${TODAY_WIB_START} AND (${def.answeredCond}) THEN 1 ELSE 0 END),0) answered_today,
-      COALESCE(SUM(CASE WHEN created_at>=${TODAY_WIB_START} AND (${def.failedCond}) THEN 1 ELSE 0 END),0) failed_today
-    FROM ${def.table}`).get();
-    stats.answered=askStats.answered;
-    stats.failed=askStats.failed;
-    stats.answered_today=askStats.answered_today;
-    stats.failed_today=askStats.failed_today;
-  }
+  const {stats,range}=readStats(db,def,f);
   if(type==='search'){
     const iv=db.prepare(`WITH ordered AS (
       SELECT (julianday(created_at) - LAG(julianday(created_at)) OVER (ORDER BY created_at ASC, id ASC)) * 86400.0 AS diff_sec
       FROM ${def.table}
-      WHERE created_at IS NOT NULL AND julianday(created_at) IS NOT NULL
+      WHERE created_at IS NOT NULL AND julianday(created_at) IS NOT NULL${range.conditions.map(c=>' AND '+c).join('')}
     )
     SELECT COUNT(*) AS count, MIN(diff_sec) AS min_sec, MAX(diff_sec) AS max_sec, AVG(diff_sec) AS avg_sec
     FROM ordered
-    WHERE diff_sec IS NOT NULL AND diff_sec >= 0`).get();
+    WHERE diff_sec IS NOT NULL AND diff_sec >= 0`).get(...range.params);
     stats.interval=iv&&iv.count>0
       ? {count:iv.count,minSeconds:Math.round(iv.min_sec),maxSeconds:Math.round(iv.max_sec),avgSeconds:Math.round(iv.avg_sec)}
       : {count:0,minSeconds:null,maxSeconds:null,avgSeconds:null};

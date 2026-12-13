@@ -20,10 +20,11 @@ import { AskLogDetail } from './AskLogDetail';
 import { KhutbahLogDetail } from './KhutbahLogDetail';
 import { LibraryLogData } from './LibraryLogData';
 import {AdminLogSummary} from './AdminLogSummary';
+import {AdminLogStats,periodLabel,type LogStats,type LogStatCard} from './AdminLogStats';
 import { BackButton } from './BackButton';
 import { navigationHash, parseNavigation, routePage } from '../lib/navigation';
 import type { AdminView } from '../lib/admin-navigation';
-import { LogIn, Edit2, Trash2, Save, X, Search, ChevronLeft, ChevronRight, LogOut, Globe, FolderOpen, BookOpen, FileText, Eye, AlertTriangle, MessageSquare, BookPlus, Upload, Download, FolderSync, Activity, Calendar, BarChart2, CheckCircle2, Loader2, GitMerge, Layers, Star, ThumbsUp, Clock, XCircle, Hash, Folder } from 'lucide-react';
+import { LogIn, Edit2, Trash2, Save, X, Search, ChevronLeft, ChevronRight, LogOut, Globe, FolderOpen, BookOpen, FileText, Eye, AlertTriangle, MessageSquare, BookPlus, Upload, Download, FolderSync, Calendar, BarChart2, CheckCircle2, Loader2, GitMerge, Star, ThumbsUp, Clock, XCircle, Hash, Folder } from 'lucide-react';
 import { CategoryMergeModal } from './CategoryMergeModal';
 import { AdminDailyChart } from './AdminDailyChart';
 import { GoogleLoginButton } from './GoogleLoginButton';
@@ -1731,7 +1732,7 @@ const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: (
   const [capabilities,setCapabilities]=useState({action:false,outcome:false,status:false});
   const [matchedTotal,setMatchedTotal]=useState(0);
   const [preview,setPreview]=useState<{key:string;filters:Record<string,string>;snapshotId:number;total:number}|null>(null);
-  const [stats,setStats]=useState<any>({total:0,today:0,weekly:0,monthly:0,unique_ips:0,answered:0,failed:0,interval:null});
+  const [stats,setStats]=useState<LogStats>({total:0,unique_ips:0,previous:null,range:{from:null,to:null,previousFrom:null,previousTo:null},interval:null});
   const filters={q:search,action:actionFilter,outcome,status:statusFilter,from,to,...group};
   const filterKey=JSON.stringify([type,filters]);
   const readyPreview=!loading&&!deleting&&preview?.key===filterKey&&logFilter.trim()===search;
@@ -1776,157 +1777,47 @@ const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: (
   const rangeFrom=(days:number|null)=>days===null?'':wibDate(days);
   const rangeTo=(days:number|null)=>days===null?'':wibDate();
   const applyRange=(days:number|null)=>{setFrom(rangeFrom(days));setTo(rangeTo(days));setCurrentPage(1);};
+  const toggleAction=(value:string)=>{setActionFilter(actionFilter===value?'':value);setCurrentPage(1);};
+  const toggleStatus=(value:string)=>{setStatusFilter(statusFilter===value?'':value);setCurrentPage(1);};
+  const share=(n?:number)=>stats.total>0?`${Math.round((n??0)/stats.total*100)}% dari total`:undefined;
+  const statCards:LogStatCard[]=[
+    {key:'total',label:type==='ask'?'Total pertanyaan':type==='visit'?'Total kunjungan':'Total aktivitas',field:'total'},
+    ...(type==='tracking'?[
+      {key:'visits',label:'Kunjungan halaman',field:'visits_total',active:actionFilter==='visit',onClick:()=>toggleAction('visit'),hint:'Klik untuk memfilter hanya kunjungan halaman'},
+      {key:'clicks',label:'Klik elemen',field:'clicks_total',active:actionFilter==='all_clicks',onClick:()=>toggleAction('all_clicks'),hint:'Klik untuk memfilter hanya klik elemen'},
+    ] satisfies LogStatCard[]:[]),
+    ...(capabilities.status?[
+      {key:'answered',label:'Sukses terjawab',field:'answered',note:share(stats.answered),active:statusFilter==='answered',onClick:()=>toggleStatus('answered'),hint:'Klik untuk memfilter hanya yang sukses terjawab'},
+      {key:'failed',label:'Gagal jawab',field:'failed',note:share(stats.failed),lowerIsBetter:true,active:statusFilter==='failed',onClick:()=>toggleStatus('failed'),hint:'Klik untuk memfilter hanya yang gagal / menyerah'},
+    ] satisfies LogStatCard[]:[]),
+    ...(type==='search'?[{key:'interval',label:'Jeda rata-rata antar pencarian',text:stats.interval?.count?formatIntervalDuration(stats.interval.avgSeconds):'—',
+      note:stats.interval?.count?`Tercepat ${formatIntervalDuration(stats.interval.minSeconds)} · terlama ${formatIntervalDuration(stats.interval.maxSeconds)}`:'Belum cukup data'}]:[]),
+    {key:'ips',label:'IP unik',field:'unique_ips'},
+  ];
   const paginated=data;
   return (
     <div className="bg-white rounded-2xl shadow-sm border overflow-hidden">
-      <div className="p-4 border-b bg-gray-50 flex items-center justify-between flex-wrap gap-2">
+      <div className="p-4 border-b bg-gray-50">
         <span className="font-bold text-gray-800">{title}</span>
-        {stats.unique_ips > 0 && (
-          <span className="text-xs font-semibold text-gray-600 bg-white border border-gray-200 px-3 py-1 rounded-full shadow-2xs">
-            {stats.unique_ips} IP Pengguna Unik
-          </span>
-        )}
       </div>
-      
-      {/* Infografis Statistik Log */}
-      <div className={`grid gap-3 md:gap-4 p-4 border-b bg-white ${type === 'ask' || type === 'tracking' ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6' : type === 'search' ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5' : 'grid-cols-2 md:grid-cols-4'}`}>
-        <div className="flex items-center gap-3 md:gap-4 p-3 md:p-4 rounded-xl border shadow-2xs bg-gray-50/70 border-gray-200">
-          <div className="p-2.5 md:p-3 bg-gray-200 text-gray-700 rounded-lg"><Layers size={22} /></div>
-          <div><div className="text-xs md:text-sm text-gray-500 font-medium">{type === 'ask' ? 'Total Pertanyaan' : type === 'visit' ? 'Total Kunjungan' : type === 'tracking' ? 'Total Track' : 'Total Aktivitas'}</div><div className="text-xl md:text-2xl font-bold text-gray-800">{stats.total.toLocaleString('id-ID')}</div></div>
+
+      {/* One date range drives the stat cards, the top-5 summary and the table. */}
+      <div className="p-4 border-b space-y-3">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Rentang waktu statistik, ringkasan, dan tabel">
+          {ranges.map(([label,days])=>{const active=from===rangeFrom(days)&&to===rangeTo(days);return <button key={label} type="button" aria-pressed={active} disabled={loading||deleting} onClick={()=>applyRange(days)}
+            title={days===null?'Tampilkan seluruh riwayat':`${rangeFrom(days)} s.d. ${rangeTo(days)} (WIB)`}
+            className={`px-3 py-1 rounded-full border text-xs font-semibold transition-colors disabled:opacity-50 ${active?'bg-blue-600 border-blue-600 text-white':'bg-white text-gray-700 hover:bg-gray-100'}`}>{label}</button>;})}
         </div>
-
-        {type === 'tracking' && (
-          <>
-            <div
-              role="button"
-              tabIndex={0}
-              onClick={() => { setActionFilter(actionFilter === 'visit' ? '' : 'visit'); setCurrentPage(1); }}
-              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { setActionFilter(actionFilter === 'visit' ? '' : 'visit'); setCurrentPage(1); } }}
-              title="Klik untuk memfilter hanya kunjungan halaman"
-              className={`flex items-center gap-3 md:gap-4 p-3 md:p-4 rounded-xl border shadow-2xs cursor-pointer transition-all ${actionFilter === 'visit' ? 'bg-emerald-100/90 border-emerald-500 ring-2 ring-emerald-400' : 'bg-emerald-50/60 border-emerald-200 hover:bg-emerald-100/50'}`}>
-              <div className="p-2.5 md:p-3 bg-emerald-100 text-emerald-700 rounded-lg"><Eye size={22} /></div>
-              <div className="min-w-0">
-                <div className="text-xs md:text-sm text-emerald-800 font-bold">Kunjungan Halaman</div>
-                <div className="text-xl md:text-2xl font-bold text-emerald-900">{(stats.visits_total ?? 0).toLocaleString('id-ID')}</div>
-                {(stats.visits_today ?? 0) > 0 && <div className="text-[11px] text-emerald-700 font-medium mt-0.5">+{stats.visits_today.toLocaleString('id-ID')} hari ini</div>}
-              </div>
-            </div>
-            <div
-              role="button"
-              tabIndex={0}
-              onClick={() => { setActionFilter(actionFilter === 'all_clicks' ? '' : 'all_clicks'); setCurrentPage(1); }}
-              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { setActionFilter(actionFilter === 'all_clicks' ? '' : 'all_clicks'); setCurrentPage(1); } }}
-              title="Klik untuk memfilter hanya klik elemen"
-              className={`flex items-center gap-3 md:gap-4 p-3 md:p-4 rounded-xl border shadow-2xs cursor-pointer transition-all ${actionFilter === 'all_clicks' ? 'bg-amber-100/90 border-amber-500 ring-2 ring-amber-400' : 'bg-amber-50/60 border-amber-200 hover:bg-amber-100/50'}`}>
-              <div className="p-2.5 md:p-3 bg-amber-100 text-amber-700 rounded-lg"><Activity size={22} /></div>
-              <div className="min-w-0">
-                <div className="text-xs md:text-sm text-amber-800 font-bold">Klik Elemen</div>
-                <div className="text-xl md:text-2xl font-bold text-amber-900">{(stats.clicks_total ?? 0).toLocaleString('id-ID')}</div>
-                {(stats.clicks_today ?? 0) > 0 && <div className="text-[11px] text-amber-700 font-medium mt-0.5">+{stats.clicks_today.toLocaleString('id-ID')} hari ini</div>}
-              </div>
-            </div>
-          </>
-        )}
-
-        {type === 'search' && (
-          <div className="flex items-center gap-3 md:gap-4 p-3 md:p-4 rounded-xl border shadow-2xs bg-amber-50/60 border-amber-200 col-span-2 sm:col-span-1">
-            <div className="p-2.5 md:p-3 bg-amber-100 text-amber-700 rounded-lg shrink-0"><Clock size={22} /></div>
-            <div className="min-w-0 flex-1">
-              <div className="text-xs md:text-sm text-amber-800 font-bold">Interval Pencarian</div>
-              {stats.interval && stats.interval.count > 0 ? (
-                <div className="mt-1 space-y-0.5 text-xs">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-gray-600">Rata-rata</span>
-                    <span className="font-bold text-amber-950">{formatIntervalDuration(stats.interval.avgSeconds)}</span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-gray-600">Tercepat</span>
-                    <span className="font-semibold text-emerald-700">{formatIntervalDuration(stats.interval.minSeconds)}</span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-gray-600">Terlama</span>
-                    <span className="font-semibold text-rose-700">{formatIntervalDuration(stats.interval.maxSeconds)}</span>
-                  </div>
-                </div>
-              ) : (
-                <div className="text-xs text-amber-700/80 mt-0.5">Belum cukup data</div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {type === 'ask' && (
-          <>
-            <div 
-              role="button" 
-              tabIndex={0} 
-              onClick={() => { setStatusFilter(statusFilter === 'answered' ? '' : 'answered'); setCurrentPage(1); }}
-              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { setStatusFilter(statusFilter === 'answered' ? '' : 'answered'); setCurrentPage(1); } }}
-              title="Klik untuk memfilter log hanya yang sukses terjawab"
-              className={`flex items-center gap-3 md:gap-4 p-3 md:p-4 rounded-xl border shadow-2xs cursor-pointer transition-all ${statusFilter === 'answered' ? 'bg-emerald-100/90 border-emerald-500 ring-2 ring-emerald-400' : 'bg-emerald-50/60 border-emerald-200 hover:bg-emerald-100/50'}`}>
-              <div className="p-2.5 md:p-3 bg-emerald-100 text-emerald-700 rounded-lg"><CheckCircle2 size={22} /></div>
-              <div className="min-w-0">
-                <div className="text-xs md:text-sm text-emerald-800 font-bold flex items-center gap-1.5 flex-wrap">
-                  <span>Sukses Terjawab</span>
-                  {stats.total > 0 && (
-                    <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-200/80 text-emerald-900">
-                      {Math.round(((stats.answered ?? 0) / stats.total) * 100)}%
-                    </span>
-                  )}
-                </div>
-                <div className="text-xl md:text-2xl font-bold text-emerald-900">{(stats.answered ?? 0).toLocaleString('id-ID')}</div>
-                {stats.answered_today != null && stats.answered_today > 0 && (
-                  <div className="text-[11px] text-emerald-700 font-medium mt-0.5">+{stats.answered_today.toLocaleString('id-ID')} hari ini</div>
-                )}
-              </div>
-            </div>
-
-            <div 
-              role="button" 
-              tabIndex={0} 
-              onClick={() => { setStatusFilter(statusFilter === 'failed' ? '' : 'failed'); setCurrentPage(1); }}
-              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { setStatusFilter(statusFilter === 'failed' ? '' : 'failed'); setCurrentPage(1); } }}
-              title="Klik untuk memfilter log hanya yang gagal / menyerah"
-              className={`flex items-center gap-3 md:gap-4 p-3 md:p-4 rounded-xl border shadow-2xs cursor-pointer transition-all ${statusFilter === 'failed' ? 'bg-rose-100/90 border-rose-500 ring-2 ring-rose-400' : 'bg-rose-50/60 border-rose-200 hover:bg-rose-100/50'}`}>
-              <div className="p-2.5 md:p-3 bg-rose-100 text-rose-700 rounded-lg"><XCircle size={22} /></div>
-              <div className="min-w-0">
-                <div className="text-xs md:text-sm text-rose-800 font-bold flex items-center gap-1.5 flex-wrap">
-                  <span>Gagal Jawab</span>
-                  {stats.total > 0 && (
-                    <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-rose-200/80 text-rose-900">
-                      {Math.round(((stats.failed ?? 0) / stats.total) * 100)}%
-                    </span>
-                  )}
-                </div>
-                <div className="text-xl md:text-2xl font-bold text-rose-900">{(stats.failed ?? 0).toLocaleString('id-ID')}</div>
-                {stats.failed_today != null && stats.failed_today > 0 && (
-                  <div className="text-[11px] text-rose-700 font-medium mt-0.5">+{stats.failed_today.toLocaleString('id-ID')} hari ini</div>
-                )}
-              </div>
-            </div>
-          </>
-        )}
-
-        <div className="flex items-center gap-3 md:gap-4 p-3 md:p-4 rounded-xl border shadow-2xs bg-blue-50/50 border-blue-100">
-          <div className="p-2.5 md:p-3 bg-blue-100 text-blue-600 rounded-lg"><Activity size={22} /></div>
-          <div><div className="text-xs md:text-sm text-gray-500 font-medium">Hari Ini (sejak 00:00 WIB)</div><div className="text-xl md:text-2xl font-bold text-blue-800">{stats.today.toLocaleString('id-ID')}</div></div>
-        </div>
-        <div className="flex items-center gap-3 md:gap-4 p-3 md:p-4 rounded-xl border shadow-2xs bg-emerald-50/50 border-emerald-100">
-          <div className="p-2.5 md:p-3 bg-emerald-100 text-emerald-600 rounded-lg"><Calendar size={22} /></div>
-          <div><div className="text-xs md:text-sm text-gray-500 font-medium">Minggu Ini (7 Hari)</div><div className="text-xl md:text-2xl font-bold text-emerald-800">{stats.weekly.toLocaleString('id-ID')}</div></div>
-        </div>
-        <div className="flex items-center gap-3 md:gap-4 p-3 md:p-4 rounded-xl border shadow-2xs bg-purple-50/50 border-purple-100">
-          <div className="p-2.5 md:p-3 bg-purple-100 text-purple-600 rounded-lg"><BarChart2 size={22} /></div>
-          <div><div className="text-xs md:text-sm text-gray-500 font-medium">Bulan Ini (30 Hari)</div><div className="text-xl md:text-2xl font-bold text-purple-800">{stats.monthly.toLocaleString('id-ID')}</div></div>
-        </div>
+        <p className="text-xs text-gray-500">
+          Periode: <strong className="text-gray-700">{periodLabel(stats.range)}</strong> (WIB)
+          {stats.range?.previousFrom&&stats.range.previousTo
+            ?<> · dibandingkan dengan {periodLabel({from:stats.range.previousFrom,to:stats.range.previousTo,previousFrom:null,previousTo:null})}</>
+            :<> · pilih rentang waktu untuk melihat perbandingan dengan periode sebelumnya</>}
+        </p>
+        <AdminLogStats stats={stats} cards={statCards} />
       </div>
 
       {error && <div className="p-4"><ErrorBanner msg={error} onClose={() => setError('')} /></div>}
-      <div className="px-4 pt-4 flex flex-wrap gap-2" role="group" aria-label="Rentang waktu ringkasan dan tabel">
-        {ranges.map(([label,days])=>{const active=from===rangeFrom(days)&&to===rangeTo(days);return <button key={label} type="button" aria-pressed={active} disabled={loading||deleting} onClick={()=>applyRange(days)}
-          title={days===null?'Tampilkan seluruh riwayat':`${rangeFrom(days)} s.d. ${rangeTo(days)} (WIB)`}
-          className={`px-3 py-1 rounded-full border text-xs font-semibold transition-colors disabled:opacity-50 ${active?'bg-blue-600 border-blue-600 text-white':'bg-white text-gray-700 hover:bg-gray-100'}`}>{label}</button>;})}
-      </div>
       <AdminLogSummary type={type} top={top} total={matchedTotal} disabled={loading||deleting} onChoose={choose} />
       <div className="p-4 border-b bg-gray-50 space-y-3">
         <p className="text-xs text-gray-500">Filter berlaku pada seluruh riwayat. Waktu dan tanggal dalam WIB. Aktivitas admin terautentikasi tidak dicatat sebagai aktivitas pengunjung.</p>

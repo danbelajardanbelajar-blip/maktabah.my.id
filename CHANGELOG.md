@@ -7122,3 +7122,37 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-13-21-24-06-f37eef.
 | 2026-12-13 21:23:42 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
 | 2026-12-13 21:23:14 +07:00 | `src/components/Admin.tsx` | — | 1773–1778 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
 | 2026-12-13 21:23:14 +07:00 | `src/components/Admin.tsx` | — | 1925–1929 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+
+## [2026-12-13 21:30:25 +07:00] — Rombak kartu statistik log admin: ikut rentang waktu dan pembanding periode sebelumnya
+
+Waktu pencatatan: **2026-12-13 21:30:25 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `61bb25a`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --test server/admin-logs.test.js: 12/12 pass; tsc -b: 0 error; npm run build: pass; oxlint: tanpa error baru
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-13-21-30-25-d9f9af.json](docs/change-audit/2026-12-13-21-30-25-d9f9af.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| waktu penghapusan tidak direkam | `dist/assets/index-BMWBqU6N.css` | 1–2 | — | module/file | deleted |
+| 2026-12-13 21:30:18 +07:00 | `dist/assets/index-DVL8GZF-.css` | — | 1–2 | module/file | added |
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-9WGwTNYX.js` | 1–46 | — | module/file | deleted |
+| 2026-12-13 21:30:18 +07:00 | `dist/assets/index.dev-BxPiUo_r.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| 2026-12-13 21:30:18 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-13 21:28:15 +07:00 | `server/admin-logs.js` | — | 70–90 | function filtersFor(def,raw={}) { | modified |
+| 2026-12-13 21:28:15 +07:00 | `server/admin-logs.js` | 112–121 | 133–133 | function readTrackingLogs(db,raw={}) { | modified |
+| 2026-12-13 21:28:15 +07:00 | `server/admin-logs.js` | 173–189 | 185–185 | export function readAdminLogs(db,type,raw={}) { | modified |
+| 2026-12-13 21:28:15 +07:00 | `server/admin-logs.js` | 194–194 | 190–190 | export function readAdminLogs(db,type,raw={}) { | modified |
+| 2026-12-13 21:28:15 +07:00 | `server/admin-logs.js` | 198–198 | 194–194 | export function readAdminLogs(db,type,raw={}) { | modified |
+| 2026-12-13 21:28:25 +07:00 | `server/admin-logs.test.js` | 136–143 | 136–142 | test('tanya AI logs compute answered and failed stats and allow filtering by sta | modified |
+| 2026-12-13 21:28:25 +07:00 | `server/admin-logs.test.js` | — | 144–152 | test('"hari ini" on log pages means since 00:00 WIB, not the last 24 hours',t=>{ | modified |
+| 2026-12-13 21:29:44 +07:00 | `src/components/Admin.tsx` | — | 23–23 | import {AdminLogSummary} from './AdminLogSummary'; | modified |
+| 2026-12-13 21:29:44 +07:00 | `src/components/Admin.tsx` | 26–26 | 27–27 | import type { AdminView } from '../lib/admin-navigation'; | modified |
+| 2026-12-13 21:29:44 +07:00 | `src/components/Admin.tsx` | 1734–1734 | 1735–1735 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-13 21:29:44 +07:00 | `src/components/Admin.tsx` | — | 1780–1796 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-13 21:29:44 +07:00 | `src/components/Admin.tsx` | 1782–1782 | 1800–1800 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-13 21:29:44 +07:00 | `src/components/Admin.tsx` | 1784–1788 | — | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-13 21:29:44 +07:00 | `src/components/Admin.tsx` | 1790–1796 | — | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-13 21:29:44 +07:00 | `src/components/Admin.tsx` | 1798–1920 | 1804–1809 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-13 21:29:44 +07:00 | `src/components/Admin.tsx` | — | 1811–1817 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-13 21:29:44 +07:00 | `src/components/Admin.tsx` | 1925–1929 | — | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-13 21:29:21 +07:00 | `src/components/AdminLogStats.tsx` | — | 1–51 | num, day, span, periodLabel, Delta, title, pct, good | added |

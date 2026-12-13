@@ -133,15 +133,23 @@ test('tanya AI logs compute answered and failed stats and allow filtering by sta
   assert.equal(filteredFailed.data[0].question,'Q2');
 });
 
-test('"hari ini" on log pages means since 00:00 WIB, not the last 24 hours',t=>{
- const db=fixture(t),put=db.prepare(`INSERT INTO ask_logs(question,response,created_at) VALUES(?,?,${'datetime(?)'})`);
- const start=db.prepare(`SELECT ${TODAY_WIB_START} s`).get().s;
- put.run('kemarin malam','jawaban',db.prepare("SELECT datetime(?,'-1 second') s").get(start).s); // under 24 hours ago, but yesterday in WIB
- put.run('tengah malam','jawaban',start);
- put.run('dua hari lalu','jawaban',db.prepare("SELECT datetime('now','-2 days') s").get().s);
- const {stats}=readAdminLogs(db,'ask',{});
- assert.equal(stats.total,3);assert.equal(stats.today,1);assert.equal(stats.answered_today,1);assert.equal(stats.failed_today,0);
+test('stat cards follow the WIB date range and compare with the equally long range before it',t=>{
+ const db=fixture(t),put=db.prepare(`INSERT INTO ask_logs(question,response,ip,created_at) VALUES(?,?,?,${'datetime(?)'})`);
+ const start=db.prepare(`SELECT ${TODAY_WIB_START} s`).get().s,today=db.prepare("SELECT date('now','+7 hours') d").get().d;
+ put.run('kemarin malam','jawaban','1.1.1.1',db.prepare("SELECT datetime(?,'-1 second') s").get(start).s); // under 24 hours ago, but yesterday in WIB
+ put.run('tengah malam','jawaban','2.2.2.2',start);
+ put.run('gagal','belum menemukan teks','2.2.2.2',start);
+ put.run('dua hari lalu','jawaban','3.3.3.3',db.prepare("SELECT datetime(?,'-2 days') s").get(start).s);
  assert.match(start,/ 17:00:00$/,'00:00 WIB is 17:00 UTC of the previous day');
+ const all=readAdminLogs(db,'ask',{}).stats;
+ assert.equal(all.total,4);assert.equal(all.previous,null);assert.deepEqual(all.range,{from:null,to:null,previousFrom:null,previousTo:null});
+ const day=readAdminLogs(db,'ask',{from:today,to:today,status:'failed'});
+ assert.equal(day.total,1,'other filters still narrow the table');
+ assert.equal(day.stats.total,2);assert.equal(day.stats.answered,1);assert.equal(day.stats.failed,1);assert.equal(day.stats.unique_ips,1);
+ assert.equal(day.stats.previous.total,1,'yesterday in WIB');assert.equal(day.stats.range.previousTo,day.stats.range.previousFrom);
+ const week=readAdminLogs(db,'ask',{from:'2026-12-07',to:'2026-12-13'}).stats.range;
+ assert.deepEqual(week,{from:'2026-12-07',to:'2026-12-13',previousFrom:'2026-11-30',previousTo:'2026-12-06'});
+ assert.equal(readAdminLogs(db,'ask',{from:today}).stats.previous,null);
 });
 
 test('khutbah logs support action, status filtering and theme grouping',t=>{
