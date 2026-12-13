@@ -7325,3 +7325,19 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-13-22-44-38-722730.
 | 2026-12-13 22:44:28 +07:00 | `deployment/maktabah-watchdog.service` | — | 1–7 | module/file | added |
 | 2026-12-13 22:44:28 +07:00 | `deployment/maktabah-watchdog.sh` | — | 1–50 | module/file | added |
 | 2026-12-13 22:44:28 +07:00 | `deployment/maktabah-watchdog.timer` | — | 1–11 | module/file | added |
+
+## [2026-12-13 22:46:37 +07:00] — Utamakan tombol Buka khutbah ini dengan latar penuh dan ikon lebih besar
+
+Waktu pencatatan: **2026-12-13 22:46:37 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `6f50833`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: Oxlint, TypeScript, build lokal dan 65/65 tes khutbah lulus. Urutan dan gaya tombol diperiksa pada bundle. Diff staged bersih.
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-13-22-46-37-09cb26.json](docs/change-audit/2026-12-13-22-46-37-09cb26.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-13 22:46:10 +07:00 | `dist/assets/index.dev-DZSAf0fI.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| 2026-12-13 22:46:10 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-13 22:45:54 +07:00 | `src/components/KhutbahNuReference.tsx` | 94–94 | 94–96 | export default function KhutbahNuReference({ theme, type, language, chosen, onCh | modified |
+| 2026-12-13 22:45:54 +07:00 | `src/components/KhutbahNuReference.tsx` | 96–96 | 98–98 | export default function KhutbahNuReference({ theme, type, language, chosen, onCh | modified |
+| 2026-12-13 22:45:54 +07:00 | `src/components/KhutbahNuReference.tsx` | 99–100 | — | export default function KhutbahNuReference({ theme, type, language, chosen, onCh | modified |

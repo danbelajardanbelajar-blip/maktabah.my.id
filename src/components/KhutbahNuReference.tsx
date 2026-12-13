@@ -91,13 +91,13 @@ export default function KhutbahNuReference({ theme, type, language, chosen, onCh
           <p className="font-semibold">{item.title}</p>
           {item.publishedAt && <p className="text-xs opacity-70">{date(item.publishedAt)}</p>}
           {item.excerpt && <p className="text-sm opacity-80 line-clamp-3">{item.excerpt}…</p>}
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            {item.bookId && <a href={`#/read/${item.bookId}/1`} onClick={event => { if (!event.ctrlKey && !event.metaKey && !event.shiftKey) { event.preventDefault(); readBook(item.bookId!, 1); } }}
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--app-primary)] px-4 py-2 text-base font-bold text-white shadow-sm hover:brightness-110"><BookOpen size={20} />Buka khutbah ini</a>}
             <button type="button" onClick={() => onChange(active ? null : { url: item.url, title: item.title })}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold ${active ? 'bg-[var(--app-primary)]/15 text-[var(--app-primary)]' : 'bg-[var(--app-primary)] text-white'}`}>
+              className={`flex min-h-11 items-center gap-1.5 rounded-xl border border-[var(--app-primary)]/30 px-3 py-2 text-sm font-semibold text-[var(--app-primary)] ${active ? 'bg-[var(--app-primary)]/15' : 'hover:bg-[var(--app-primary)]/5'}`}>
               {active && <Check size={15} />}{active ? 'Sedang dipakai' : 'Jadikan referensi'}
             </button>
-            {item.bookId && <a href={`#/read/${item.bookId}/1`} onClick={event => { if (!event.ctrlKey && !event.metaKey && !event.shiftKey) { event.preventDefault(); readBook(item.bookId!, 1); } }}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--app-primary)] min-h-11"><BookOpen size={16} />Buka khutbah ini</a>}
             {link(item.url)}
           </div>
         </div>;
