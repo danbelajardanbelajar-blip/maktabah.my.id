@@ -1,5 +1,4 @@
 import {ensureVisitTrackingSchema,registerVisitTracking} from './visit-tracking.js';
-import { registerAndroidCompatApi } from './android-compat-api.js';
 import {readSearchScope,searchScopeSql,registerSearchScope,scopedBooksSql} from './search-scope.js';
 import {addSearchResultCategories} from './search-result-categories.js';
 import {registerRowaBrowser} from './rowa-browse.js';
@@ -1452,17 +1451,6 @@ app.get('/api/category/:id/books', (req,res) => {
 // --- NEW SEARCH ENDPOINTS ---
 
 registerSearchScope(app,{getDb:()=>db,hasAdditional:()=>hasTambahan,categoriesSql:categoryCatalogueSql});
-registerAndroidCompatApi(app, {
-  getDb: () => db,
-  hasAdditional: () => hasTambahan,
-  booksMeta,
-  authorsUnion,
-  pagesUnion,
-  categoryCatalogueSql,
-  buildFtsMatch,
-  searchPagesOffThread,
-  addSearchResultCategories,
-});
 
 app.get('/api/search_titles', (req, res) => {
   if (!db) return res.status(500).json({ error: 'Database not loaded. Reason: ' + (dbError || 'Not found at ' + dbPath) });

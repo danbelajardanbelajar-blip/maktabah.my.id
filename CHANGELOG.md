@@ -7076,3 +7076,16 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-13-17-56-44-3146f6.
 | 2026-12-13 17:56:11 +07:00 | `src/lib/visit-tracker.js` | — | 152–162 | export function startVisitTracking() { | modified |
 | 2026-12-13 17:56:11 +07:00 | `src/lib/visit-tracker.js` | — | 166–166 | export function startVisitTracking() { | modified |
 | 2026-12-13 17:56:11 +07:00 | `src/lib/visit-tracker.js` | — | 172–172 | export function startVisitTracking() { | modified |
+
+## [2026-12-13 18:18:54 +07:00] — Hapus import android-compat-api yang belum siap dari server/index.js
+
+Waktu pencatatan: **2026-12-13 18:18:54 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `5f6a79a`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --check server/index.js: pass
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-13-18-18-54-03143c.json](docs/change-audit/2026-12-13-18-18-54-03143c.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-13 18:18:47 +07:00 | `server/index.js` | 2–2 | — | import {ensureVisitTrackingSchema,registerVisitTracking} from './visit-tracking. | modified |
+| 2026-12-13 18:18:47 +07:00 | `server/index.js` | 1455–1465 | — | registerSearchScope(app,{getDb:()=>db,hasAdditional:()=>hasTambahan,categoriesSq | modified |
