@@ -37,6 +37,7 @@ import {createLibraryActivity,registerLibraryActivity} from './library-activity.
 import {invalidateAiBookPolicy} from './ai-book-policy.js';
 import {adminActivityIdentity,setAdminActivityCookie} from './admin-log-identity.js';
 import {registerAdminLogs,TODAY_WIB_START} from './admin-logs.js';
+import {ensureKhutbahLogSchema} from './khutbah-log.js';
 import {registerMessages} from './messages.js';
 import { categoryBooks } from './catalogue.js';
 import { staticCacheControl } from './static-cache.js';
@@ -669,6 +670,7 @@ app.get('/api/admin/stats', requireAdmin, (req, res) => {
             log_hadith: stateDb.prepare("SELECT COUNT(*) as c FROM hadith_logs").get().c,
             log_authors: stateDb.prepare("SELECT COUNT(*) as c FROM authors_logs").get().c,
             log_ask: stateDb.prepare("SELECT COUNT(*) as c FROM ask_logs").get().c,
+            log_khutbah: (() => { ensureKhutbahLogSchema(stateDb); return stateDb.prepare("SELECT COUNT(*) as c FROM khutbah_logs").get().c; })(),
             users: stateDb.prepare("SELECT COUNT(*) as c FROM users").get().c,
             messages: visitorMessages.adminUnread()
         };

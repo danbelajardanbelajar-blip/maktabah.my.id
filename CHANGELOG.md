@@ -7361,3 +7361,21 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-14-09-41-31-0e946f.
 | 2026-12-14 09:40:35 +07:00 | `src/App.tsx` | 448–448 | 463–465 | function App() { | modified |
 | 2026-12-14 09:40:35 +07:00 | `src/App.tsx` | 495–495 | 512–514 | function App() { | modified |
 | 2026-12-14 09:40:35 +07:00 | `src/App.tsx` | 741–741 | 760–762 | function App() { | modified |
+
+## [2026-12-14 23:20:40 +07:00] — Tambah jumlah Log Khutbah dan penanda warna saat log bertambah
+
+Waktu pencatatan: **2026-12-14 23:20:40 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `5b652a3`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --check server/index.js: pass; admin-logs.test.js: 12/12 pass; oxlint AdminNavigation.tsx: 0 errors/0 warnings; npm run build: pass
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-14-23-20-40-4f7254.json](docs/change-audit/2026-12-14-23-20-40-4f7254.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-14 23:20:26 +07:00 | `dist/assets/index.dev-CgzqGs57.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| 2026-12-14 23:20:26 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-14 23:19:39 +07:00 | `server/index.js` | — | 40–40 | import {registerAdminLogs,TODAY_WIB_START} from './admin-logs.js'; | modified |
+| 2026-12-14 23:19:39 +07:00 | `server/index.js` | — | 673–673 | app.get('/api/admin/stats', requireAdmin, (req, res) => { | modified |
+| 2026-12-14 23:19:40 +07:00 | `src/components/AdminNavigation.tsx` | — | 1–1 | SEEN_LOG_COUNTS_KEY, loadSeenLogCounts, raw, saveSeenLogCounts, AdminNavigation, next, handleSelect, key | modified |
+| 2026-12-14 23:19:40 +07:00 | `src/components/AdminNavigation.tsx` | — | 4–24 | import type {AdminView} from '../lib/admin-navigation'; | modified |
+| 2026-12-14 23:19:40 +07:00 | `src/components/AdminNavigation.tsx` | 5–5 | 27–60 | export function AdminNavigation({view,onNavigate,stats}:{view:AdminView;onNaviga | modified |
