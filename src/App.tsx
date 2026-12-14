@@ -107,8 +107,11 @@ function App() {
     const q = aiRedirectNotice;
     setAiRedirectNotice('');
     setQuery(q);
-    setActiveTab('search');
-    executeSearch(q, 1, 'text', 'push', searchScope, true);
+    const nextScope = activeTab === 'advanced_search' ? searchScope : emptySearchScope();
+    setSearchScope(nextScope);
+    setAppliedScope(nextScope);
+    setActiveTab(activeTab === 'advanced_search' ? 'advanced_search' : 'search');
+    executeSearch(q, 1, 'text', 'push', nextScope, true);
   };
   const [popularSearches, setPopularSearches] = useState<{query:string, count:number}[]>([]);
   const [popularBooks, setPopularBooks] = useState<{bkid:number, bk:string, count:number}[]>([]);
@@ -195,7 +198,13 @@ function App() {
   const [appliedScope,setAppliedScope]=useState<SearchScope>(searchScope);
 
   const setActiveTab = (tab: AppTab) => {
-    const hash = tab === 'catalog' && lastTabLocations.current.catalog ? lastTabLocations.current.catalog : navigationHash(tab, tab === 'search' || tab === 'advanced_search' ? {q:query,mode:searchMode,page:currentPage,...scopeParams(appliedScope)} : {});
+    const resetScope = tab === 'home' || tab === 'search';
+    const nextScope = resetScope ? emptySearchScope() : appliedScope;
+    if (resetScope) {
+      setSearchScope(nextScope);
+      setAppliedScope(nextScope);
+    }
+    const hash = tab === 'catalog' && lastTabLocations.current.catalog ? lastTabLocations.current.catalog : navigationHash(tab, tab === 'search' || tab === 'advanced_search' ? {q:query,mode:searchMode,page:currentPage,...scopeParams(nextScope)} : {});
     if (hash !== window.location.hash) {
       window.history.replaceState({...window.history.state,scrollY:window.scrollY},'');
       pushLocation(hash);
@@ -422,12 +431,18 @@ function App() {
     const route = parseNavigation(window.location.hash,window.location.search);
     lastTabLocations.current[route.tab] = window.location.hash;
     setActiveTabState(route.tab);
-    if (route.tab === 'search' || route.tab === 'advanced_search') {
+    if (route.tab === 'home') {
+      const reset = emptySearchScope();
+      setSearchScope(reset); setAppliedScope(reset);
+    } else if (route.tab === 'search' || route.tab === 'advanced_search') {
       const q = route.params.get('q') || '';
       const mode = ['text','title','pdf'].includes(route.params.get('mode') || '') ? route.params.get('mode') as 'text'|'title'|'pdf' : 'text';
       const page=routePage(route.params.get('page'));
       const previous=loadSearchScope();
-      const scope=(q||route.params.has('scope')||route.params.has('books')||route.params.has('cats'))?scopeFromParams(route.params):previous;
+      const hasExplicitScope = route.params.has('scope') || route.params.has('books') || route.params.has('cats') || route.params.has('notcats') || route.params.has('notbooks');
+      const scope = route.tab === 'advanced_search'
+        ? ((q || hasExplicitScope) ? scopeFromParams(route.params) : previous)
+        : (hasExplicitScope ? scopeFromParams(route.params) : emptySearchScope());
       const known=[...previous.books,...previous.excluded];
       scope.books=scope.books.map(book=>known.find(b=>b.bkid===book.bkid)||book);
       scope.excluded=scope.excluded.map(book=>known.find(b=>b.bkid===book.bkid)||book);
@@ -445,7 +460,9 @@ function App() {
   }, []);
 
   const repeatSearch = (term: string) => {
-    void executeSearch(term, 1, searchMode, 'push', searchScope, true);
+    const scopeToUse = activeTab === 'home' ? emptySearchScope() : searchScope;
+    if (activeTab === 'home') { setSearchScope(scopeToUse); setAppliedScope(scopeToUse); }
+    void executeSearch(term, 1, activeTab === 'home' ? 'text' : searchMode, 'push', scopeToUse, true);
   };
 
   const isSearchTab = activeTab === 'search' || activeTab === 'advanced_search';
@@ -492,7 +509,9 @@ function App() {
       openAiQuestion(targetQuery, {}, targetQuery);
       return;
     }
-    executeSearch(targetQuery, 1, activeTab === 'home' ? 'text' : searchMode).then(() => {
+    const scopeToUse = activeTab === 'home' ? emptySearchScope() : searchScope;
+    if (activeTab === 'home') { setSearchScope(scopeToUse); setAppliedScope(scopeToUse); }
+    executeSearch(targetQuery, 1, activeTab === 'home' ? 'text' : searchMode, 'push', scopeToUse).then(() => {
       if (!['search','advanced_search'].includes(parseNavigation(window.location.hash).tab)) return;
       setTimeout(scrollToSearchResults, 100);
     });
@@ -738,7 +757,9 @@ function App() {
                   if (noScopeSelected) return;
                   if (activeTab === 'home') setHomeQuery(selectedQ);
                   else setQuery(selectedQ);
-                  void executeSearch(selectedQ, 1, activeTab === 'home' ? 'text' : searchMode, 'push', searchScope, true);
+                  const scopeToUse = activeTab === 'home' ? emptySearchScope() : searchScope;
+                  if (activeTab === 'home') { setSearchScope(scopeToUse); setAppliedScope(scopeToUse); }
+                  void executeSearch(selectedQ, 1, activeTab === 'home' ? 'text' : searchMode, 'push', scopeToUse, true);
                 }}
                 onSelectBook={(book) => {
                   openReader({ bookId: book.bkid });

@@ -7341,3 +7341,23 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-13-22-46-37-09cb26.
 | 2026-12-13 22:45:54 +07:00 | `src/components/KhutbahNuReference.tsx` | 94–94 | 94–96 | export default function KhutbahNuReference({ theme, type, language, chosen, onCh | modified |
 | 2026-12-13 22:45:54 +07:00 | `src/components/KhutbahNuReference.tsx` | 96–96 | 98–98 | export default function KhutbahNuReference({ theme, type, language, chosen, onCh | modified |
 | 2026-12-13 22:45:54 +07:00 | `src/components/KhutbahNuReference.tsx` | 99–100 | — | export default function KhutbahNuReference({ theme, type, language, chosen, onCh | modified |
+
+## [2026-12-14 09:41:31 +07:00] — Abaikan pilihan kategori/kitab Cari Khusus saat ke Beranda atau Pencarian biasa
+
+Waktu pencatatan: **2026-12-14 09:41:31 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `7a30c7f`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --test server/search-scope.test.js: 8/8 pass; oxlint App.tsx: 0 errors; npm run build: pass
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-14-09-41-31-0e946f.json](docs/change-audit/2026-12-14-09-41-31-0e946f.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-14 09:41:17 +07:00 | `dist/assets/index.dev-YzBqJobN.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| 2026-12-14 09:41:17 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-14 09:40:35 +07:00 | `src/App.tsx` | 110–111 | 110–114 | function App() { | modified |
+| 2026-12-14 09:40:35 +07:00 | `src/App.tsx` | 198–198 | 201–207 | function App() { | modified |
+| 2026-12-14 09:40:35 +07:00 | `src/App.tsx` | 425–425 | 434–437 | function App() { | modified |
+| 2026-12-14 09:40:35 +07:00 | `src/App.tsx` | 430–430 | 442–445 | function App() { | modified |
+| 2026-12-14 09:40:35 +07:00 | `src/App.tsx` | 448–448 | 463–465 | function App() { | modified |
+| 2026-12-14 09:40:35 +07:00 | `src/App.tsx` | 495–495 | 512–514 | function App() { | modified |
+| 2026-12-14 09:40:35 +07:00 | `src/App.tsx` | 741–741 | 760–762 | function App() { | modified |
