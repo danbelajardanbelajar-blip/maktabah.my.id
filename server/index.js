@@ -25,7 +25,6 @@ import 'dotenv/config';
 import { registerBookTransfer, categoryCatalogueSql } from './book-transfer.js';
 import { registerManualBook } from './manual-book.js';
 import { registerNuOnline } from './nu-online.js';
-import { registerNuOnlineSearch } from './nu-online-search.js';
 import { registerLargeTransfer } from './large-transfer.js';
 import { registerBookDeletion } from './book-deletion.js';
 import { registerAskAi } from './ask-ai.js';
@@ -1578,16 +1577,6 @@ app.get('/api/quran/tafsir-page/:bookId/:pageId', (req, res) => {
 });
 
 
-
-registerNuOnlineSearch(app, {
-  getDb: () => db,
-  getStateDb: () => stateDb,
-  hasAdditional: () => hasTambahan,
-  booksMeta,
-  authorsUnion,
-  pagesUnion,
-  categoryCatalogueSql,
-});
 
 app.get('/api/search_scholarium', async (req, res) => {
   try {

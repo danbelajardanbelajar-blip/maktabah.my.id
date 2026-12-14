@@ -327,9 +327,6 @@ export const webAPI = {
     if (countOnly) url += '&count_only=1';
     return fetchAPI(url, signal);
   },
-  searchNuOnline: async (query: string, page = 1, limit = 50, signal?:AbortSignal) => {
-    return fetchAPI(`/search_nu_online?q=${encodeURIComponent(query)}&page=${page}&limit=${limit}`, signal);
-  },
   searchScholarium: async (query: string, page = 1, signal?:AbortSignal) => {
     return fetchAPI(`/search_scholarium?q=${encodeURIComponent(query)}&page=${page}`, signal);
   },

@@ -3,7 +3,7 @@ import {HadithBooks} from './components/HadithBooks';
 import type {AiRequest,AiHistoryItem} from './lib/ai-source';
 import { pushLocation, previousLocation, backFallback } from './lib/back-navigation';
 import { useState } from 'react';
-import { Upload, MessageSquare, Search, FolderSearch, Library, BookOpen, Menu, Info, Download, FileText, Shield, ChevronRight, ChevronLeft, BookMarked, Bot, GitPullRequest, User, Users, Feather, SlidersHorizontal, ScrollText, Globe } from 'lucide-react';
+import { Upload, MessageSquare, Search, FolderSearch, Library, BookOpen, Menu, Info, Download, FileText, Shield, ChevronRight, ChevronLeft, BookMarked, Bot, GitPullRequest, User, Users, Feather, SlidersHorizontal, ScrollText } from 'lucide-react';
 import './App.css';
 import { webAPI } from './api';
 import ReaderModal from './components/ReaderModal';
@@ -64,7 +64,7 @@ function App() {
   const searchRequest = useRef(0);
 
   // Search States
-  type SearchMode = 'text' | 'title' | 'pdf' | 'nu_online';
+  type SearchMode = 'text' | 'title' | 'pdf';
   type TabCountInfo = { total: number; capped?: boolean } | null;
   const [searchMode, setSearchMode] = useState<SearchMode>('text');
   const [query, setQuery] = useState('');
@@ -72,8 +72,8 @@ function App() {
   const [totalResults, setTotalResults] = useState(0);
   // Text search counts at most 10,000 matches; a capped total is shown as "10.000+".
   const [totalCapped, setTotalCapped] = useState(false);
-  const [tabCounts, setTabCounts] = useState<Record<SearchMode, TabCountInfo>>({ text: null, title: null, pdf: null, nu_online: null });
-  const tabCountsRef = useRef<Record<SearchMode, TabCountInfo>>({ text: null, title: null, pdf: null, nu_online: null });
+  const [tabCounts, setTabCounts] = useState<Record<SearchMode, TabCountInfo>>({ text: null, title: null, pdf: null });
+  const tabCountsRef = useRef<Record<SearchMode, TabCountInfo>>({ text: null, title: null, pdf: null });
   const tabCountsKey = useRef('');
   const tabCountsTimer = useRef<number | null>(null);
   const tabCountsAbort = useRef<AbortController | null>(null);
@@ -401,12 +401,6 @@ function App() {
           updateCount('title', { total: Number(r.total) || 0 });
         } catch { /* Non-fatal */ }
       }
-      if (activeMode !== 'nu_online' && tabCountsRef.current.nu_online === null) {
-        try {
-          const r = await webAPI.searchNuOnline(searchQuery, 1, 1, controller.signal);
-          updateCount('nu_online', { total: Number(r.total) || 0 });
-        } catch { /* Non-fatal */ }
-      }
       if (activeMode !== 'text' && tabCountsRef.current.text === null) {
         try {
           const r = await webAPI.search(searchQuery, 1, 1, undefined, isAdvanced, [], scope, controller.signal, true);
@@ -440,7 +434,7 @@ function App() {
     const countsKey = JSON.stringify([searchQuery.trim(), scopeKey(scope)]);
     if (countsKey !== tabCountsKey.current) {
       tabCountsKey.current = countsKey;
-      const emptyCounts: Record<SearchMode, TabCountInfo> = { text: null, title: null, pdf: null, nu_online: null };
+      const emptyCounts: Record<SearchMode, TabCountInfo> = { text: null, title: null, pdf: null };
       tabCountsRef.current = emptyCounts;
       setTabCounts(emptyCounts);
     }
@@ -464,9 +458,6 @@ function App() {
         fetchedResults = res.results || []; fetchedTotal = res.total || 0; fetchedCapped = res.capped === true;
       } else if (mode === 'title') {
         res = await webAPI.searchTitles(searchQuery, page, limit, undefined,isAdvanced,scope);
-        fetchedResults = res.data || []; fetchedTotal = res.total || 0;
-      } else if (mode === 'nu_online') {
-        res = await webAPI.searchNuOnline(searchQuery, page, limit);
         fetchedResults = res.data || []; fetchedTotal = res.total || 0;
       } else if (mode === 'pdf') {
         const [scholariumRes, archiveRes] = await Promise.all([
@@ -511,7 +502,7 @@ function App() {
       setSearchScope(reset); setAppliedScope(reset);
     } else if (route.tab === 'search' || route.tab === 'advanced_search') {
       const q = route.params.get('q') || '';
-      const mode = ['text','title','pdf','nu_online'].includes(route.params.get('mode') || '') ? route.params.get('mode') as SearchMode : 'text';
+      const mode = ['text','title','pdf'].includes(route.params.get('mode') || '') ? route.params.get('mode') as SearchMode : 'text';
       const page=routePage(route.params.get('page'));
       const previous=loadSearchScope();
       const hasExplicitScope = route.params.has('scope') || route.params.has('books') || route.params.has('cats') || route.params.has('notcats') || route.params.has('notbooks');
@@ -569,7 +560,7 @@ function App() {
     }
   };
 
-  const noScopeSelected = activeTab !== 'home' && searchMode !== 'pdf' && searchMode !== 'nu_online' && !searchScope.all && !searchScope.categories.length && !searchScope.books.length;
+  const noScopeSelected = activeTab !== 'home' && searchMode !== 'pdf' && !searchScope.all && !searchScope.categories.length && !searchScope.books.length;
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -854,8 +845,7 @@ function App() {
                 {[
                   { id: 'text', label: 'Teks', icon: <Search size={16}/> },
                   { id: 'title', label: 'Judul Kitab', icon: <BookMarked size={16}/> },
-                  { id: 'pdf', label: 'PDF', icon: <FolderSearch size={16}/> },
-                  { id: 'nu_online', label: 'NU Online', icon: <Globe size={16}/> }
+                  { id: 'pdf', label: 'PDF', icon: <FolderSearch size={16}/> }
                 ].map(tab => {
                   const countInfo = hasSearched ? tabCounts[tab.id as SearchMode] : null;
                   const active = searchMode === tab.id;
@@ -907,7 +897,7 @@ function App() {
                   }
                 }}/>
               </>}
-              {activeTab==='search'&&searchMode!=='pdf'&&searchMode!=='nu_online'&&!unrestrictedScope(searchScope)&&<div className="mb-4 rounded-xl border border-[var(--app-primary)]/30 bg-[var(--app-primary)]/5 px-4 py-3 flex flex-wrap items-center gap-2 text-sm">
+              {activeTab==='search'&&searchMode!=='pdf'&&!unrestrictedScope(searchScope)&&<div className="mb-4 rounded-xl border border-[var(--app-primary)]/30 bg-[var(--app-primary)]/5 px-4 py-3 flex flex-wrap items-center gap-2 text-sm">
                 <BookMarked size={17}/><span className="flex-1">Tempat pencarian: <strong>{scopeDescription(searchScope)}</strong></span>
                 <button onClick={()=>setActiveTab('advanced_search')} className="font-semibold text-[var(--app-primary)] min-h-11 px-2">Ubah pilihan</button>
                 <button onClick={()=>{
@@ -1165,43 +1155,6 @@ function App() {
                       <a href={`/api/download/${r.bkid}/pdf`} onClick={(e) => e.stopPropagation()} target="_blank" rel="noopener noreferrer" className="bg-[#dc2626] text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-[#b91c1c] transition-colors flex items-center gap-2" title="Download / Cetak PDF">
                         <FileText size={16} /> PDF
                       </a>
-                    </div>
-                  </div>
-                </div>
-              ))}
-
-              {activeTab !== 'home' && searchMode === 'nu_online' && results.map((r, i) => (
-                <div key={`${r.kind}-${r.bkid}-${i}`} onClick={() => openReader({ bookId: r.bkid, ...(r.page_id ? { pageId: r.page_id } : {}), highlightQuery: query })} className="bg-[var(--reader-bg)] p-5 md:p-6 rounded-2xl shadow-sm hover:shadow-md border border-emerald-200/70 transition-all cursor-pointer group">
-                  <div className="flex flex-col gap-3">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${r.kind === 'khutbah' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}`}>
-                        {r.category_name || 'NU Online'}
-                      </span>
-                      {r.language && <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-black/5 text-gray-600 capitalize">{r.language}</span>}
-                      {r.author_name && <span className="text-xs text-gray-500">· {r.author_name}</span>}
-                    </div>
-                    <h3 dir="auto" className="min-w-0 break-words text-lg md:text-xl font-bold text-[var(--app-primary)] group-hover:underline">{r.title}</h3>
-                    {r.snippet && <p dir="auto" className="text-sm text-gray-700 leading-relaxed line-clamp-3">{r.snippet}</p>}
-                    <div className="flex flex-wrap gap-2.5 mt-1">
-                      <button type="button" onClick={(e) => { e.stopPropagation(); openReader({ bookId: r.bkid, ...(r.page_id ? { pageId: r.page_id } : {}), highlightQuery: query }); }} className="bg-[var(--app-primary)] text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-[var(--app-primary-hover)] transition-colors flex items-center gap-2">
-                        <BookOpen size={16} /> Baca
-                      </button>
-                      {r.kind === 'article' && <>
-                        <button type="button" onClick={(e) => { e.stopPropagation(); openBookInfo(r.bkid); }} className="bg-black/5 px-4 py-2 rounded-xl text-sm font-semibold hover:bg-black/10 transition-colors flex items-center gap-2">
-                          <Info size={16} /> Detail
-                        </button>
-                        <a href={`/api/download/${r.bkid}`} onClick={(e) => e.stopPropagation()} target="_blank" className="bg-[#2e7d32] text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-[#1b5e20] transition-colors flex items-center gap-2" title="Download Word">
-                          <Download size={16} /> Word
-                        </a>
-                        <a href={`/api/download/${r.bkid}/pdf`} onClick={(e) => e.stopPropagation()} target="_blank" rel="noopener noreferrer" className="bg-[#dc2626] text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-[#b91c1c] transition-colors flex items-center gap-2" title="Download / Cetak PDF">
-                          <FileText size={16} /> PDF
-                        </a>
-                      </>}
-                      {r.url && (
-                        <a href={r.url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="border border-emerald-300 bg-white text-emerald-800 px-4 py-2 rounded-xl text-sm font-semibold hover:bg-emerald-50 transition-colors flex items-center gap-2">
-                          <Globe size={16} /> Sumber NU Online
-                        </a>
-                      )}
                     </div>
                   </div>
                 </div>

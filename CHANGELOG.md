@@ -7442,3 +7442,33 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-15-00-16-24-7277f9.
 | 2026-12-15 00:16:14 +07:00 | `server/nu-online-search.js` | — | 243–243 | export function registerNuOnlineSearch(app, deps) { | modified |
 | 2026-12-15 00:16:14 +07:00 | `server/nu-online-search.test.js` | 16–16 | 16–16 | function createFixture(t) { | modified |
 | 2026-12-15 00:16:14 +07:00 | `server/nu-online-search.test.js` | 23–23 | 23–23 | function createFixture(t) { | modified |
+
+## [2026-12-15 01:33:37 +07:00] — Hapus tab pencarian NU Online dan pertahankan jumlah hasil tab Teks, Judul Kitab, PDF
+
+Waktu pencatatan: **2026-12-15 01:33:37 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `5446076`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --check server/index.js: pass; search-scope.test.js: 8/8 pass; oxlint: 0 errors; npm run build: pass
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-15-01-33-37-f33b13.json](docs/change-audit/2026-12-15-01-33-37-f33b13.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-15 01:33:29 +07:00 | `dist/assets/index.dev-BfrZNDsH.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-CGenXVpU.js` | 1–46 | — | module/file | deleted |
+| 2026-12-15 01:33:29 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-15 01:32:57 +07:00 | `server/index.js` | 28–28 | — | import { registerNuOnline } from './nu-online.js'; | modified |
+| 2026-12-15 01:32:57 +07:00 | `server/index.js` | 1582–1591 | — | app.get('/api/quran/tafsir-page/:bookId/:pageId', (req, res) => { | modified |
+| waktu penghapusan tidak direkam | `server/nu-online-search.js` | 1–254 | — | module/file | deleted |
+| waktu penghapusan tidak direkam | `server/nu-online-search.test.js` | 1–93 | — | module/file | deleted |
+| 2026-12-15 01:32:56 +07:00 | `src/App.tsx` | 6–6 | 6–6 | import { useState } from 'react'; | modified |
+| 2026-12-15 01:32:56 +07:00 | `src/App.tsx` | 67–67 | 67–67 | function App() { | modified |
+| 2026-12-15 01:32:56 +07:00 | `src/App.tsx` | 75–76 | 75–76 | function App() { | modified |
+| 2026-12-15 01:32:56 +07:00 | `src/App.tsx` | 404–409 | — | function App() { | modified |
+| 2026-12-15 01:32:56 +07:00 | `src/App.tsx` | 443–443 | 437–437 | function App() { | modified |
+| 2026-12-15 01:32:56 +07:00 | `src/App.tsx` | 468–470 | — | function App() { | modified |
+| 2026-12-15 01:32:56 +07:00 | `src/App.tsx` | 514–514 | 505–505 | function App() { | modified |
+| 2026-12-15 01:32:56 +07:00 | `src/App.tsx` | 572–572 | 563–563 | function App() { | modified |
+| 2026-12-15 01:32:56 +07:00 | `src/App.tsx` | 857–858 | 848–848 | function App() { | modified |
+| 2026-12-15 01:32:56 +07:00 | `src/App.tsx` | 910–910 | 900–900 | function App() { | modified |
+| 2026-12-15 01:32:56 +07:00 | `src/App.tsx` | 1173–1209 | — | function App() { | modified |
+| 2026-12-15 01:32:57 +07:00 | `src/api.ts` | 330–332 | — | export const webAPI = { | modified |
