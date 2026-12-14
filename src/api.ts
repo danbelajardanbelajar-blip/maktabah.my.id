@@ -310,26 +310,31 @@ export const webAPI = {
     return res.json();
   },
 
-  search: async (query: string, page = 1, limit = 50, cat_id?: number | string, _advanced?: boolean, bookIds: number[] = [],scope?:SearchScope) => {
+  search: async (query: string, page = 1, limit = 50, cat_id?: number | string, _advanced?: boolean, bookIds: number[] = [],scope?:SearchScope, signal?:AbortSignal, countOnly?:boolean) => {
     let url = `/search?q=${encodeURIComponent(query)}&page=${page}&limit=${limit}`;
     // Ticked books replace the category filter (see BookPicker).
     if(scope)url+=`&${new URLSearchParams(scopeParams(scope))}`;
     else if (bookIds.length) url += `&book_ids=${bookIds.join(',')}`;
     else if (cat_id) url += `&cat_id=${cat_id}`;
-    return fetchAPI(url);
+    if (countOnly) url += '&count_only=1';
+    return fetchAPI(url, signal);
   },
   
-  searchTitles: async (query: string, page = 1, limit = 20, cat_id?: number | string, _advanced?: boolean,scope?:SearchScope) => {
+  searchTitles: async (query: string, page = 1, limit = 20, cat_id?: number | string, _advanced?: boolean,scope?:SearchScope, signal?:AbortSignal, countOnly?:boolean) => {
     let url = `/search_titles?q=${encodeURIComponent(query)}&page=${page}&limit=${limit}`;
     if (cat_id) url += `&cat_id=${cat_id}`;
     if(scope)url+=`&${new URLSearchParams(scopeParams(scope))}`;
-    return fetchAPI(url);
+    if (countOnly) url += '&count_only=1';
+    return fetchAPI(url, signal);
   },
-  searchScholarium: async (query: string, page = 1) => {
-    return fetchAPI(`/search_scholarium?q=${encodeURIComponent(query)}&page=${page}`);
+  searchNuOnline: async (query: string, page = 1, limit = 50, signal?:AbortSignal) => {
+    return fetchAPI(`/search_nu_online?q=${encodeURIComponent(query)}&page=${page}&limit=${limit}`, signal);
   },
-  searchArchive: async (query: string, page = 1) => {
-    return fetchAPI(`/search_archive?q=${encodeURIComponent(query)}&page=${page}`);
+  searchScholarium: async (query: string, page = 1, signal?:AbortSignal) => {
+    return fetchAPI(`/search_scholarium?q=${encodeURIComponent(query)}&page=${page}`, signal);
+  },
+  searchArchive: async (query: string, page = 1, signal?:AbortSignal) => {
+    return fetchAPI(`/search_archive?q=${encodeURIComponent(query)}&page=${page}`, signal);
   },
   getBookInfo: async (bookId: number) => {
     return fetchAPI(`/book/${bookId}`);

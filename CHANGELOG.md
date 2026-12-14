@@ -7379,3 +7379,46 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-14-23-20-40-4f7254.
 | 2026-12-14 23:19:40 +07:00 | `src/components/AdminNavigation.tsx` | — | 1–1 | SEEN_LOG_COUNTS_KEY, loadSeenLogCounts, raw, saveSeenLogCounts, AdminNavigation, next, handleSelect, key | modified |
 | 2026-12-14 23:19:40 +07:00 | `src/components/AdminNavigation.tsx` | — | 4–24 | import type {AdminView} from '../lib/admin-navigation'; | modified |
 | 2026-12-14 23:19:40 +07:00 | `src/components/AdminNavigation.tsx` | 5–5 | 27–60 | export function AdminNavigation({view,onNavigate,stats}:{view:AdminView;onNaviga | modified |
+
+## [2026-12-15 00:15:18 +07:00] — Tambah tab pencarian NU Online dan jumlah hasil per tab
+
+Waktu pencatatan: **2026-12-15 00:15:18 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `012215b`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --test nu-online-search & search-scope: 10/10 pass; oxlint: 0 errors; npm run build: pass
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-15-00-15-18-41c79b.json](docs/change-audit/2026-12-15-00-15-18-41c79b.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| waktu penghapusan tidak direkam | `dist/assets/index-BH086OSK.css` | 1–2 | — | module/file | deleted |
+| 2026-12-15 00:15:04 +07:00 | `dist/assets/index-BvZi3CRR.css` | — | 1–2 | module/file | added |
+| 2026-12-15 00:15:04 +07:00 | `dist/assets/index.dev-CGenXVpU.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-CgzqGs57.js` | 1–46 | — | module/file | deleted |
+| 2026-12-15 00:15:04 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-15 00:13:24 +07:00 | `server/index.js` | — | 28–28 | import { registerNuOnline } from './nu-online.js'; | modified |
+| 2026-12-15 00:13:24 +07:00 | `server/index.js` | 1068–1068 | 1069–1069 | app.get('/api/search', async (req, res) => { | modified |
+| 2026-12-15 00:13:24 +07:00 | `server/index.js` | 1509–1509 | 1510–1510 | app.get('/api/search_titles', (req, res) => { | modified |
+| 2026-12-15 00:13:24 +07:00 | `server/index.js` | — | 1582–1590 | app.get('/api/quran/tafsir-page/:bookId/:pageId', (req, res) => { | modified |
+| 2026-12-15 00:13:06 +07:00 | `server/nu-online-search.js` | — | 1–251 | escapeLike, stripHtml, makeSnippet, clean, lower, idx, start, end | added |
+| 2026-12-15 00:14:21 +07:00 | `server/nu-online-search.test.js` | — | 1–93 | createFixture, db, stateDb, res, article, khutbah, app, server | added |
+| 2026-12-15 00:14:45 +07:00 | `src/App.tsx` | 6–6 | 6–6 | import { useState } from 'react'; | modified |
+| 2026-12-15 00:14:45 +07:00 | `src/App.tsx` | 67–67 | 67–69 | function App() { | modified |
+| 2026-12-15 00:14:45 +07:00 | `src/App.tsx` | — | 75–79 | function App() { | modified |
+| 2026-12-15 00:14:45 +07:00 | `src/App.tsx` | — | 375–428 | function App() { | modified |
+| 2026-12-15 00:14:45 +07:00 | `src/App.tsx` | — | 440–447 | function App() { | modified |
+| 2026-12-15 00:14:45 +07:00 | `src/App.tsx` | — | 468–470 | function App() { | modified |
+| 2026-12-15 00:14:45 +07:00 | `src/App.tsx` | — | 488–489 | function App() { | modified |
+| 2026-12-15 00:14:45 +07:00 | `src/App.tsx` | — | 492–492 | function App() { | modified |
+| 2026-12-15 00:14:45 +07:00 | `src/App.tsx` | 439–439 | 514–514 | function App() { | modified |
+| 2026-12-15 00:14:45 +07:00 | `src/App.tsx` | 497–497 | 572–572 | function App() { | modified |
+| 2026-12-15 00:14:45 +07:00 | `src/App.tsx` | 782–799 | 857–891 | function App() { | modified |
+| 2026-12-15 00:14:45 +07:00 | `src/App.tsx` | 818–818 | 910–910 | function App() { | modified |
+| 2026-12-15 00:14:45 +07:00 | `src/App.tsx` | 1006–1006 | 1098–1098 | function App() { | modified |
+| 2026-12-15 00:14:45 +07:00 | `src/App.tsx` | — | 1173–1209 | function App() { | modified |
+| 2026-12-15 00:14:45 +07:00 | `src/App.tsx` | 1114–1114 | 1243–1243 | function App() { | modified |
+| 2026-12-15 00:13:37 +07:00 | `src/api.ts` | 313–313 | 313–313 | export const webAPI = { | modified |
+| 2026-12-15 00:13:37 +07:00 | `src/api.ts` | 319–319 | 319–320 | export const webAPI = { | modified |
+| 2026-12-15 00:13:37 +07:00 | `src/api.ts` | 322–322 | 323–323 | export const webAPI = { | modified |
+| 2026-12-15 00:13:37 +07:00 | `src/api.ts` | 326–326 | 327–328 | export const webAPI = { | modified |
+| 2026-12-15 00:13:37 +07:00 | `src/api.ts` | 328–329 | 330–331 | export const webAPI = { | modified |
+| 2026-12-15 00:13:37 +07:00 | `src/api.ts` | 331–332 | 333–337 | export const webAPI = { | modified |

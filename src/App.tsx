@@ -3,7 +3,7 @@ import {HadithBooks} from './components/HadithBooks';
 import type {AiRequest,AiHistoryItem} from './lib/ai-source';
 import { pushLocation, previousLocation, backFallback } from './lib/back-navigation';
 import { useState } from 'react';
-import { Upload, MessageSquare, Search, FolderSearch, Library, BookOpen, Menu, Info, Download, FileText, Shield, ChevronRight, ChevronLeft, BookMarked, Bot, GitPullRequest, User, Users, Feather, SlidersHorizontal, ScrollText } from 'lucide-react';
+import { Upload, MessageSquare, Search, FolderSearch, Library, BookOpen, Menu, Info, Download, FileText, Shield, ChevronRight, ChevronLeft, BookMarked, Bot, GitPullRequest, User, Users, Feather, SlidersHorizontal, ScrollText, Globe } from 'lucide-react';
 import './App.css';
 import { webAPI } from './api';
 import ReaderModal from './components/ReaderModal';
@@ -64,12 +64,19 @@ function App() {
   const searchRequest = useRef(0);
 
   // Search States
-  const [searchMode, setSearchMode] = useState<'text' | 'title' | 'pdf'>('text');
+  type SearchMode = 'text' | 'title' | 'pdf' | 'nu_online';
+  type TabCountInfo = { total: number; capped?: boolean } | null;
+  const [searchMode, setSearchMode] = useState<SearchMode>('text');
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<any[]>([]);
   const [totalResults, setTotalResults] = useState(0);
   // Text search counts at most 10,000 matches; a capped total is shown as "10.000+".
   const [totalCapped, setTotalCapped] = useState(false);
+  const [tabCounts, setTabCounts] = useState<Record<SearchMode, TabCountInfo>>({ text: null, title: null, pdf: null, nu_online: null });
+  const tabCountsRef = useRef<Record<SearchMode, TabCountInfo>>({ text: null, title: null, pdf: null, nu_online: null });
+  const tabCountsKey = useRef('');
+  const tabCountsTimer = useRef<number | null>(null);
+  const tabCountsAbort = useRef<AbortController | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
@@ -365,6 +372,60 @@ function App() {
     return () => { current = false; };
   }, [homeHistoryVisible]);
 
+  const cancelBackgroundCounts = () => {
+    if (tabCountsTimer.current !== null) {
+      window.clearTimeout(tabCountsTimer.current);
+      tabCountsTimer.current = null;
+    }
+    tabCountsAbort.current?.abort();
+    tabCountsAbort.current = null;
+  };
+  useEffect(() => () => cancelBackgroundCounts(), []);
+
+  const scheduleBackgroundCounts = (searchQuery: string, activeMode: SearchMode, scope: SearchScope, isAdvanced: boolean, countsKey: string) => {
+    cancelBackgroundCounts();
+    const controller = new AbortController();
+    tabCountsAbort.current = controller;
+    tabCountsTimer.current = window.setTimeout(async () => {
+      if (controller.signal.aborted || tabCountsKey.current !== countsKey) return;
+      const updateCount = (m: SearchMode, info: TabCountInfo) => {
+        if (controller.signal.aborted || tabCountsKey.current !== countsKey) return;
+        tabCountsRef.current = { ...tabCountsRef.current, [m]: info };
+        setTabCounts(prev => ({ ...prev, [m]: info }));
+      };
+
+      // Fetch lightweight metadata/index counts first, then heavier counts gently.
+      if (activeMode !== 'title' && tabCountsRef.current.title === null) {
+        try {
+          const r = await webAPI.searchTitles(searchQuery, 1, 1, undefined, isAdvanced, scope, controller.signal, true);
+          updateCount('title', { total: Number(r.total) || 0 });
+        } catch { /* Non-fatal */ }
+      }
+      if (activeMode !== 'nu_online' && tabCountsRef.current.nu_online === null) {
+        try {
+          const r = await webAPI.searchNuOnline(searchQuery, 1, 1, controller.signal);
+          updateCount('nu_online', { total: Number(r.total) || 0 });
+        } catch { /* Non-fatal */ }
+      }
+      if (activeMode !== 'text' && tabCountsRef.current.text === null) {
+        try {
+          const r = await webAPI.search(searchQuery, 1, 1, undefined, isAdvanced, [], scope, controller.signal, true);
+          updateCount('text', { total: Number(r.total) || 0, capped: r.capped === true });
+        } catch { /* Non-fatal */ }
+      }
+      if (activeMode !== 'pdf' && tabCountsRef.current.pdf === null) {
+        try {
+          const [scholariumRes, archiveRes] = await Promise.all([
+            webAPI.searchScholarium(searchQuery, 1, controller.signal).catch(() => ({ data: [] })),
+            webAPI.searchArchive(searchQuery, 1, controller.signal).catch(() => ({ response: { docs: [], numFound: 0 } })),
+          ]);
+          const pdfTotal = (scholariumRes.total || (scholariumRes.data?.length || 0)) + (archiveRes.response?.numFound || 0);
+          updateCount('pdf', { total: pdfTotal });
+        } catch { /* Non-fatal */ }
+      }
+    }, 2000);
+  };
+
   const executeSearch = async (searchQuery: string, page: number, mode = searchMode, historyMode: 'push'|'none' = 'push', scopeFilter = searchScope, forceLiteral = false) => {
     if (!searchQuery.trim()) return;
     if (!forceLiteral) {
@@ -376,6 +437,14 @@ function App() {
     }
     const requestId = ++searchRequest.current;
     const scope=scopeFilter;
+    const countsKey = JSON.stringify([searchQuery.trim(), scopeKey(scope)]);
+    if (countsKey !== tabCountsKey.current) {
+      tabCountsKey.current = countsKey;
+      const emptyCounts: Record<SearchMode, TabCountInfo> = { text: null, title: null, pdf: null, nu_online: null };
+      tabCountsRef.current = emptyCounts;
+      setTabCounts(emptyCounts);
+    }
+    cancelBackgroundCounts();
     const key = JSON.stringify([searchQuery,page,mode,scopeKey(scope)]);
     pendingSearch.current = key;
     const targetTab = (historyMode === 'none' ? parseNavigation(window.location.hash).tab : activeTab) === 'advanced_search' ? 'advanced_search' : 'search';
@@ -396,6 +465,9 @@ function App() {
       } else if (mode === 'title') {
         res = await webAPI.searchTitles(searchQuery, page, limit, undefined,isAdvanced,scope);
         fetchedResults = res.data || []; fetchedTotal = res.total || 0;
+      } else if (mode === 'nu_online') {
+        res = await webAPI.searchNuOnline(searchQuery, page, limit);
+        fetchedResults = res.data || []; fetchedTotal = res.total || 0;
       } else if (mode === 'pdf') {
         const [scholariumRes, archiveRes] = await Promise.all([
           webAPI.searchScholarium(searchQuery, page).catch(() => ({ data: [] })),
@@ -413,8 +485,11 @@ function App() {
       if (requestId !== searchRequest.current) return;
       if (fetchedTotal > 0) saveLocalSearch(searchQuery);
       setResults(fetchedResults); setTotalResults(fetchedTotal); setTotalCapped(fetchedCapped); loadedSearch.current = key;
+      tabCountsRef.current = { ...tabCountsRef.current, [mode]: { total: fetchedTotal, capped: fetchedCapped } };
+      setTabCounts(prev => ({ ...prev, [mode]: { total: fetchedTotal, capped: fetchedCapped } }));
       setCurrentPage(page);
       setHasSearched(true);
+      scheduleBackgroundCounts(searchQuery, mode, scope, isAdvanced, countsKey);
     } catch (err: any) {
       if (requestId !== searchRequest.current) return;
       setError(err.message);
@@ -436,7 +511,7 @@ function App() {
       setSearchScope(reset); setAppliedScope(reset);
     } else if (route.tab === 'search' || route.tab === 'advanced_search') {
       const q = route.params.get('q') || '';
-      const mode = ['text','title','pdf'].includes(route.params.get('mode') || '') ? route.params.get('mode') as 'text'|'title'|'pdf' : 'text';
+      const mode = ['text','title','pdf','nu_online'].includes(route.params.get('mode') || '') ? route.params.get('mode') as SearchMode : 'text';
       const page=routePage(route.params.get('page'));
       const previous=loadSearchScope();
       const hasExplicitScope = route.params.has('scope') || route.params.has('books') || route.params.has('cats') || route.params.has('notcats') || route.params.has('notbooks');
@@ -494,7 +569,7 @@ function App() {
     }
   };
 
-  const noScopeSelected = activeTab !== 'home' && searchMode !== 'pdf' && !searchScope.all && !searchScope.categories.length && !searchScope.books.length;
+  const noScopeSelected = activeTab !== 'home' && searchMode !== 'pdf' && searchMode !== 'nu_online' && !searchScope.all && !searchScope.categories.length && !searchScope.books.length;
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -779,24 +854,41 @@ function App() {
                 {[
                   { id: 'text', label: 'Teks', icon: <Search size={16}/> },
                   { id: 'title', label: 'Judul Kitab', icon: <BookMarked size={16}/> },
-                  { id: 'pdf', label: 'PDF', icon: <FolderSearch size={16}/> }
-                ].map(tab => (
-                <button
-                  key={tab.id}
-                  onClick={() => {
-                    setSearchMode(tab.id as any);
-                    if (query.trim()) executeSearch(query, 1, tab.id as any, 'push', searchScope, true);
-                  }}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all shadow-sm border ${
-                    searchMode === tab.id 
-                    ? 'bg-[var(--app-primary)] text-white border-[var(--app-primary)]' 
-                    : 'bg-[var(--reader-bg)] text-gray-600 border-black/10 hover:border-[var(--app-primary)]/50 hover:bg-[var(--app-primary)]/5'
-                  }`}
-                >
-                  {tab.icon} {tab.label}
-                </button>
-              ))}
-            </div>}
+                  { id: 'pdf', label: 'PDF', icon: <FolderSearch size={16}/> },
+                  { id: 'nu_online', label: 'NU Online', icon: <Globe size={16}/> }
+                ].map(tab => {
+                  const countInfo = hasSearched ? tabCounts[tab.id as SearchMode] : null;
+                  const active = searchMode === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      onClick={() => {
+                        setSearchMode(tab.id as SearchMode);
+                        if (query.trim()) executeSearch(query, 1, tab.id as SearchMode, 'push', searchScope, true);
+                      }}
+                      className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all shadow-sm border ${
+                        active
+                        ? 'bg-[var(--app-primary)] text-white border-[var(--app-primary)]'
+                        : 'bg-[var(--reader-bg)] text-gray-600 border-black/10 hover:border-[var(--app-primary)]/50 hover:bg-[var(--app-primary)]/5'
+                      }`}
+                    >
+                      {tab.icon}
+                      <span>{tab.label}</span>
+                      {hasSearched && (
+                        countInfo !== null ? (
+                          <span className={`px-1.5 py-0.5 rounded-full text-[11px] font-bold leading-none ${
+                            active ? 'bg-white/20 text-white' : 'bg-black/10 text-gray-700'
+                          }`}>
+                            {countInfo.total.toLocaleString('id-ID')}{countInfo.capped ? '+' : ''}
+                          </span>
+                        ) : query.trim() ? (
+                          <span className={`text-[11px] leading-none ${active ? 'text-white/70' : 'text-gray-400'}`}>…</span>
+                        ) : null
+                      )}
+                    </button>
+                  );
+                })}
+              </div>}
 
               {activeTab !== 'home' && <button type="button" onClick={() => setActiveTab(activeTab === 'advanced_search' ? 'search' : 'advanced_search')} aria-expanded={activeTab === 'advanced_search'} className="mb-4 rounded-lg border px-4 py-2 text-sm font-semibold">{activeTab === 'advanced_search' ? 'Tutup pilihan tempat pencarian' : 'Pilih kategori & kitab / Cari Khusus'}</button>}
               {activeTab === 'advanced_search' && <>
@@ -815,7 +907,7 @@ function App() {
                   }
                 }}/>
               </>}
-              {activeTab==='search'&&searchMode!=='pdf'&&!unrestrictedScope(searchScope)&&<div className="mb-4 rounded-xl border border-[var(--app-primary)]/30 bg-[var(--app-primary)]/5 px-4 py-3 flex flex-wrap items-center gap-2 text-sm">
+              {activeTab==='search'&&searchMode!=='pdf'&&searchMode!=='nu_online'&&!unrestrictedScope(searchScope)&&<div className="mb-4 rounded-xl border border-[var(--app-primary)]/30 bg-[var(--app-primary)]/5 px-4 py-3 flex flex-wrap items-center gap-2 text-sm">
                 <BookMarked size={17}/><span className="flex-1">Tempat pencarian: <strong>{scopeDescription(searchScope)}</strong></span>
                 <button onClick={()=>setActiveTab('advanced_search')} className="font-semibold text-[var(--app-primary)] min-h-11 px-2">Ubah pilihan</button>
                 <button onClick={()=>{
@@ -1003,7 +1095,7 @@ function App() {
             )}
 
             {/* Few results (fewer than 20) may come from a typo: offer verified alternatives above the list. */}
-            {activeTab !== 'home' && hasSearched && !loading && !error && searchMode !== 'pdf' && currentPage === 1 && totalResults > 0 && totalResults < 20 && !totalCapped && loadedSearch.current === JSON.stringify([query,currentPage,searchMode,scopeKey(appliedScope)]) && (
+            {activeTab !== 'home' && hasSearched && !loading && !error && (searchMode === 'text' || searchMode === 'title') && currentPage === 1 && totalResults > 0 && totalResults < 20 && !totalCapped && loadedSearch.current === JSON.stringify([query,currentPage,searchMode,scopeKey(appliedScope)]) && (
               <SearchSuggestions withResults key={'few:'+JSON.stringify([query,searchMode,scopeKey(appliedScope)])} query={query} mode={searchMode} categories={[]} scope={appliedScope}
                 onSearch={suggestion => { void executeSearch(suggestion, 1, searchMode, 'push', searchScope, true); }} />
             )}
@@ -1078,6 +1170,43 @@ function App() {
                 </div>
               ))}
 
+              {activeTab !== 'home' && searchMode === 'nu_online' && results.map((r, i) => (
+                <div key={`${r.kind}-${r.bkid}-${i}`} onClick={() => openReader({ bookId: r.bkid, ...(r.page_id ? { pageId: r.page_id } : {}), highlightQuery: query })} className="bg-[var(--reader-bg)] p-5 md:p-6 rounded-2xl shadow-sm hover:shadow-md border border-emerald-200/70 transition-all cursor-pointer group">
+                  <div className="flex flex-col gap-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${r.kind === 'khutbah' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}`}>
+                        {r.category_name || 'NU Online'}
+                      </span>
+                      {r.language && <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-black/5 text-gray-600 capitalize">{r.language}</span>}
+                      {r.author_name && <span className="text-xs text-gray-500">· {r.author_name}</span>}
+                    </div>
+                    <h3 dir="auto" className="min-w-0 break-words text-lg md:text-xl font-bold text-[var(--app-primary)] group-hover:underline">{r.title}</h3>
+                    {r.snippet && <p dir="auto" className="text-sm text-gray-700 leading-relaxed line-clamp-3">{r.snippet}</p>}
+                    <div className="flex flex-wrap gap-2.5 mt-1">
+                      <button type="button" onClick={(e) => { e.stopPropagation(); openReader({ bookId: r.bkid, ...(r.page_id ? { pageId: r.page_id } : {}), highlightQuery: query }); }} className="bg-[var(--app-primary)] text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-[var(--app-primary-hover)] transition-colors flex items-center gap-2">
+                        <BookOpen size={16} /> Baca
+                      </button>
+                      {r.kind === 'article' && <>
+                        <button type="button" onClick={(e) => { e.stopPropagation(); openBookInfo(r.bkid); }} className="bg-black/5 px-4 py-2 rounded-xl text-sm font-semibold hover:bg-black/10 transition-colors flex items-center gap-2">
+                          <Info size={16} /> Detail
+                        </button>
+                        <a href={`/api/download/${r.bkid}`} onClick={(e) => e.stopPropagation()} target="_blank" className="bg-[#2e7d32] text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-[#1b5e20] transition-colors flex items-center gap-2" title="Download Word">
+                          <Download size={16} /> Word
+                        </a>
+                        <a href={`/api/download/${r.bkid}/pdf`} onClick={(e) => e.stopPropagation()} target="_blank" rel="noopener noreferrer" className="bg-[#dc2626] text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-[#b91c1c] transition-colors flex items-center gap-2" title="Download / Cetak PDF">
+                          <FileText size={16} /> PDF
+                        </a>
+                      </>}
+                      {r.url && (
+                        <a href={r.url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="border border-emerald-300 bg-white text-emerald-800 px-4 py-2 rounded-xl text-sm font-semibold hover:bg-emerald-50 transition-colors flex items-center gap-2">
+                          <Globe size={16} /> Sumber NU Online
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+
               {activeTab !== 'home' && searchMode === 'pdf' && results.map((r, i) => {
                 if (r._source === 'scholarium') {
                   return (
@@ -1111,7 +1240,7 @@ function App() {
                 <div className="text-center py-12 bg-[var(--reader-bg)] rounded-2xl border border-black/5">
                   <Search className="mx-auto text-gray-300 mb-3" size={48} />
                   <p className="text-[var(--app-text)] opacity-60 text-lg">Tidak ada hasil ditemukan.</p>
-                  {totalResults === 0 && searchMode !== 'pdf' && loadedSearch.current === JSON.stringify([query,currentPage,searchMode,scopeKey(appliedScope)]) && <SearchSuggestions key={JSON.stringify([query,searchMode,scopeKey(appliedScope)])} query={query} mode={searchMode} categories={[]} scope={appliedScope}
+                  {totalResults === 0 && (searchMode === 'text' || searchMode === 'title') && loadedSearch.current === JSON.stringify([query,currentPage,searchMode,scopeKey(appliedScope)]) && <SearchSuggestions key={JSON.stringify([query,searchMode,scopeKey(appliedScope)])} query={query} mode={searchMode} categories={[]} scope={appliedScope}
                     onSearch={suggestion => { void executeSearch(suggestion, 1, searchMode, 'push', searchScope, true); }} />}
                   <button type="button" onClick={() => openAiQuestion(query, {}, query)} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-medium shadow-sm transition-all text-sm cursor-pointer mt-4"><Bot size={18} />Tanyakan ke Tanya AI</button>
                 </div>

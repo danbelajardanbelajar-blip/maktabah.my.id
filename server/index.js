@@ -25,6 +25,7 @@ import 'dotenv/config';
 import { registerBookTransfer, categoryCatalogueSql } from './book-transfer.js';
 import { registerManualBook } from './manual-book.js';
 import { registerNuOnline } from './nu-online.js';
+import { registerNuOnlineSearch } from './nu-online-search.js';
 import { registerLargeTransfer } from './large-transfer.js';
 import { registerBookDeletion } from './book-deletion.js';
 import { registerAskAi } from './ask-ai.js';
@@ -1065,7 +1066,7 @@ app.get('/api/search', async (req, res) => {
     const results=addSearchResultCategories(db,found.results,hasTambahan);
 
     // A search inside one book (book_id) is not a library search: keep it out of the search statistics.
-    if (!req.isAdminActivity && page===1 && query.length>=3 && targetBookId===null) {
+    if (!req.isAdminActivity && req.query.count_only !== '1' && page===1 && query.length>=3 && targetBookId===null) {
       try {stateDb.prepare('INSERT INTO search_logs(query,ip,user_agent,result_count,mode,user_id) VALUES(?,?,?,?,?,?)').run(query,req.ip,req.headers['user-agent'],total,'text',req.authUserId||null);}catch{}
     }
     res.json({ results, total, capped, error: null });
@@ -1506,7 +1507,7 @@ app.get('/api/search_titles', (req, res) => {
     params.push(limit, offset);
     const data = stmt.all(...params);
 
-    if (!req.isAdminActivity && page===1 && query.length>=3) {
+    if (!req.isAdminActivity && req.query.count_only !== '1' && page===1 && query.length>=3) {
       try {stateDb.prepare('INSERT INTO search_logs(query,ip,user_agent,result_count,mode,user_id) VALUES(?,?,?,?,?,?)').run(String(req.query.q).trim(),req.ip,req.headers['user-agent'],total,'title',req.authUserId||null);}catch{}
     }
     res.json({ data, total, page, limit });
@@ -1577,6 +1578,15 @@ app.get('/api/quran/tafsir-page/:bookId/:pageId', (req, res) => {
 });
 
 
+
+registerNuOnlineSearch(app, {
+  getDb: () => db,
+  getStateDb: () => stateDb,
+  hasAdditional: () => hasTambahan,
+  booksMeta,
+  authorsUnion,
+  categoryCatalogueSql,
+});
 
 app.get('/api/search_scholarium', async (req, res) => {
   try {
