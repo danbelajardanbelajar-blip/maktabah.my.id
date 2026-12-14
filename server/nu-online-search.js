@@ -33,6 +33,7 @@ export function searchNuOnline({
   hasAdditional = false,
   booksMeta,
   authorsUnion,
+  pagesUnion,
   categoryCatalogueSql,
   query = '',
   page = 1,
@@ -119,15 +120,16 @@ export function searchNuOnline({
         }
 
         // Content matches across NU Online books (fast: bounded to NU Online book_ids)
-        const pagesTable = tableExists(db, 'pages') ? 'pages' : null;
-        if (pagesTable) {
-          const likeConds = terms.map(() => "LOWER(COALESCE(text, '')) LIKE ? ESCAPE '\\'").join(' AND ');
+        const pagesSql = typeof pagesUnion === 'function' ? pagesUnion() : (tableExists(db, 'pages') ? 'pages' : null);
+        if (pagesSql) {
+          const textCol = tableExists(db, 'pages') && db.prepare('PRAGMA table_info(pages)').all().some((c) => c.name === 'nass') ? 'nass' : 'text';
+          const likeConds = terms.map(() => `LOWER(COALESCE(${textCol}, '')) LIKE ? ESCAPE '\\'`).join(' AND ');
           const likeParams = terms.map((t) => `%${escapeLike(t)}%`);
           for (let i = 0; i < allBkids.length; i += 400) {
             const chunk = allBkids.slice(i, i + 400);
             const rows = db.prepare(`
-              SELECT book_id, id AS page_id, part, page, text
-              FROM pages
+              SELECT book_id, id AS page_id, part, page, ${textCol} AS content
+              FROM ${pagesSql}
               WHERE book_id IN (${chunk.map(() => '?').join(',')}) AND ${likeConds}
             `).all(...chunk, ...likeParams);
 
@@ -138,7 +140,7 @@ export function searchNuOnline({
                   existing.page_id = row.page_id;
                   existing.part = row.part;
                   existing.page = row.page;
-                  existing.snippet = makeSnippet(row.text, terms);
+                  existing.snippet = makeSnippet(row.content, terms);
                 }
                 continue;
               }
@@ -154,7 +156,7 @@ export function searchNuOnline({
                 title: book.bk,
                 author_name: book.author_name || 'Redaksi NU Online',
                 category_name: book.category_name || 'NU Online',
-                snippet: makeSnippet(row.text, terms),
+                snippet: makeSnippet(row.content, terms),
                 url: extra?.url || null,
                 publishedAt: extra?.publishedAt || null,
                 _titleMatch: 0,
@@ -238,6 +240,7 @@ export function registerNuOnlineSearch(app, deps) {
         hasAdditional: Boolean(deps.hasAdditional?.()),
         booksMeta: deps.booksMeta,
         authorsUnion: deps.authorsUnion,
+        pagesUnion: deps.pagesUnion,
         categoryCatalogueSql: deps.categoryCatalogueSql,
         query: q,
         page,

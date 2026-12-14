@@ -1585,6 +1585,7 @@ registerNuOnlineSearch(app, {
   hasAdditional: () => hasTambahan,
   booksMeta,
   authorsUnion,
+  pagesUnion,
   categoryCatalogueSql,
 });
 

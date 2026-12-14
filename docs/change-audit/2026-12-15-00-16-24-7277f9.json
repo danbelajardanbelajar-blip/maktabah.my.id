@@ -1,0 +1,326 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-15 00:16:24 +07:00",
+  "title": "Sesuaikan kolom pages.nass pada pencarian NU Online",
+  "baseCommit": "e84deb4b0510e319313d0c4aa016bf030d0dd73b",
+  "checks": "node --check server/index.js: pass; node --test server/nu-online-search.test.js: 2/2 pass",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "server/index.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-15 00:16:15 +07:00",
+      "stagedSha256": "d6604e2880d809da374c4a7aa4b2dbd5c9186ca9c3f587cf90f206d89546081d",
+      "diffSha256": "51da683b50d2482390c8e06f8d8c589f1323a1fa5cea93c4e5476424fc1931da",
+      "symbols": [
+        "__filename",
+        "__dirname",
+        "logPath",
+        "stripHarakat",
+        "generateWordVariations",
+        "chars",
+        "alefs",
+        "ya",
+        "ha",
+        "buildFtsMatch",
+        "cleanQuery",
+        "isQuoted",
+        "safeQuery",
+        "words",
+        "getPhraseVariations",
+        "vars",
+        "phrases",
+        "andParts",
+        "buildLikeMatch",
+        "app",
+        "port",
+        "localExportMode",
+        "transferRuntime",
+        "rootDir",
+        "path3",
+        "path1",
+        "tambDbPath",
+        "tafsirDbPath",
+        "askCache",
+        "invalidateLibraryCache",
+        "scheduleSearchPolicyScan",
+        "insert",
+        "safeTambPath",
+        "row",
+        "safeTafsirPath",
+        "logTables",
+        "booksMeta",
+        "libraryActivity",
+        "authorsUnion",
+        "pagesUnion",
+        "titlesUnion",
+        "totalBooks",
+        "totalCategories",
+        "limit",
+        "data",
+        "unique",
+        "result",
+        "q",
+        "activeTokens",
+        "requireAdmin",
+        "authHeader",
+        "token",
+        "googleAuth",
+        "placeholders",
+        "stats",
+        "today",
+        "todayStartSql",
+        "count",
+        "days",
+        "dailyMap",
+        "sevenDaysStartSql",
+        "rows",
+        "visitorMessages",
+        "cats",
+        "id",
+        "info",
+        "page",
+        "offset",
+        "catId",
+        "query",
+        "total",
+        "rowaStore",
+        "authorStore",
+        "authorService",
+        "bookId",
+        "pageNum",
+        "pageId",
+        "uploadDir",
+        "user",
+        "status",
+        "scope",
+        "rawQuery",
+        "targetBookId",
+        "excludedBookIds",
+        "results",
+        "bookStmt",
+        "book",
+        "pagesStmt",
+        "pages",
+        "buffer",
+        "handlePdfExport",
+        "html",
+        "stmt",
+        "countStmt",
+        "totalRow",
+        "currentPageId",
+        "current",
+        "nextPartRow",
+        "prevPartRow",
+        "surahId",
+        "rowaDb",
+        "rowaId",
+        "rowaExists",
+        "aiConfigPath",
+        "isAiMaintenance",
+        "isolatedAsk",
+        "files",
+        "selected",
+        "titleBooks",
+        "url",
+        "response",
+        "dataArray",
+        "archiveQ",
+        "bookSeoService",
+        "directorySeo",
+        "sitemapSeo",
+        "distPath",
+        "httpServer"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 1587,
+            "count": 0
+          },
+          "after": {
+            "line": 1588,
+            "count": 1
+          },
+          "section": "registerNuOnlineSearch(app, {"
+        }
+      ]
+    },
+    {
+      "file": "server/nu-online-search.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-15 00:16:14 +07:00",
+      "stagedSha256": "d2e2e92db16e975e3bbe279ee3d760d5946165b1d9db0a3ee97180b020e7f45b",
+      "diffSha256": "e809900bdeff55b378dee6715383f003a71cb7d6fe66a5268bb4498d3e96424d",
+      "symbols": [
+        "escapeLike",
+        "stripHtml",
+        "makeSnippet",
+        "clean",
+        "lower",
+        "idx",
+        "start",
+        "end",
+        "tableExists",
+        "searchNuOnline",
+        "cleanQuery",
+        "safePage",
+        "safeLimit",
+        "terms",
+        "results",
+        "catSql",
+        "booksSql",
+        "authorsSql",
+        "nuCatRows",
+        "nuCatIds",
+        "urlByBkid",
+        "importedBkids",
+        "bkid",
+        "scopeClauses",
+        "scopeParams",
+        "nuBooks",
+        "bookMap",
+        "allBkids",
+        "matched",
+        "titleLower",
+        "extra",
+        "pagesSql",
+        "textCol",
+        "likeConds",
+        "likeParams",
+        "chunk",
+        "rows",
+        "existing",
+        "book",
+        "conds",
+        "params",
+        "pat",
+        "kindLabels",
+        "titleMatch",
+        "kind",
+        "total",
+        "totalPages",
+        "offset",
+        "data",
+        "registerNuOnlineSearch",
+        "db",
+        "stateDb",
+        "q",
+        "page",
+        "limit",
+        "result"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 35,
+            "count": 0
+          },
+          "after": {
+            "line": 36,
+            "count": 1
+          },
+          "section": "export function searchNuOnline({"
+        },
+        {
+          "before": {
+            "line": 122,
+            "count": 3
+          },
+          "after": {
+            "line": 123,
+            "count": 4
+          },
+          "section": "export function searchNuOnline({"
+        },
+        {
+          "before": {
+            "line": 129,
+            "count": 2
+          },
+          "after": {
+            "line": 131,
+            "count": 2
+          },
+          "section": "export function searchNuOnline({"
+        },
+        {
+          "before": {
+            "line": 141,
+            "count": 1
+          },
+          "after": {
+            "line": 143,
+            "count": 1
+          },
+          "section": "export function searchNuOnline({"
+        },
+        {
+          "before": {
+            "line": 157,
+            "count": 1
+          },
+          "after": {
+            "line": 159,
+            "count": 1
+          },
+          "section": "export function searchNuOnline({"
+        },
+        {
+          "before": {
+            "line": 240,
+            "count": 0
+          },
+          "after": {
+            "line": 243,
+            "count": 1
+          },
+          "section": "export function registerNuOnlineSearch(app, deps) {"
+        }
+      ]
+    },
+    {
+      "file": "server/nu-online-search.test.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-15 00:16:14 +07:00",
+      "stagedSha256": "6508d88b9a63439ee3aeb1a1d8cde8e453d708c448301aa3964e865afc9d8e4c",
+      "diffSha256": "735da832baf71ee3db781df15b2cebe3bd825c33c51fc548dd8590f53ea123d9",
+      "symbols": [
+        "createFixture",
+        "db",
+        "stateDb",
+        "res",
+        "article",
+        "khutbah",
+        "app",
+        "server",
+        "empty",
+        "paged"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 16,
+            "count": 1
+          },
+          "after": {
+            "line": 16,
+            "count": 1
+          },
+          "section": "function createFixture(t) {"
+        },
+        {
+          "before": {
+            "line": 23,
+            "count": 1
+          },
+          "after": {
+            "line": 23,
+            "count": 1
+          },
+          "section": "function createFixture(t) {"
+        }
+      ]
+    }
+  ]
+}

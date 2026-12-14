@@ -7422,3 +7422,23 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-15-00-15-18-41c79b.
 | 2026-12-15 00:13:37 +07:00 | `src/api.ts` | 326–326 | 327–328 | export const webAPI = { | modified |
 | 2026-12-15 00:13:37 +07:00 | `src/api.ts` | 328–329 | 330–331 | export const webAPI = { | modified |
 | 2026-12-15 00:13:37 +07:00 | `src/api.ts` | 331–332 | 333–337 | export const webAPI = { | modified |
+
+## [2026-12-15 00:16:24 +07:00] — Sesuaikan kolom pages.nass pada pencarian NU Online
+
+Waktu pencatatan: **2026-12-15 00:16:24 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `e84deb4`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --check server/index.js: pass; node --test server/nu-online-search.test.js: 2/2 pass
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-15-00-16-24-7277f9.json](docs/change-audit/2026-12-15-00-16-24-7277f9.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-15 00:16:15 +07:00 | `server/index.js` | — | 1588–1588 | registerNuOnlineSearch(app, { | modified |
+| 2026-12-15 00:16:14 +07:00 | `server/nu-online-search.js` | — | 36–36 | export function searchNuOnline({ | modified |
+| 2026-12-15 00:16:14 +07:00 | `server/nu-online-search.js` | 122–124 | 123–126 | export function searchNuOnline({ | modified |
+| 2026-12-15 00:16:14 +07:00 | `server/nu-online-search.js` | 129–130 | 131–132 | export function searchNuOnline({ | modified |
+| 2026-12-15 00:16:14 +07:00 | `server/nu-online-search.js` | 141–141 | 143–143 | export function searchNuOnline({ | modified |
+| 2026-12-15 00:16:14 +07:00 | `server/nu-online-search.js` | 157–157 | 159–159 | export function searchNuOnline({ | modified |
+| 2026-12-15 00:16:14 +07:00 | `server/nu-online-search.js` | — | 243–243 | export function registerNuOnlineSearch(app, deps) { | modified |
+| 2026-12-15 00:16:14 +07:00 | `server/nu-online-search.test.js` | 16–16 | 16–16 | function createFixture(t) { | modified |
+| 2026-12-15 00:16:14 +07:00 | `server/nu-online-search.test.js` | 23–23 | 23–23 | function createFixture(t) { | modified |

@@ -13,14 +13,14 @@ function createFixture(t) {
     CREATE TABLE categories (id INTEGER PRIMARY KEY, name TEXT);
     CREATE TABLE authors (authid INTEGER PRIMARY KEY, auth TEXT);
     CREATE TABLE books (bkid INTEGER PRIMARY KEY, bk TEXT, cat INTEGER, authno INTEGER);
-    CREATE TABLE pages (id INTEGER PRIMARY KEY AUTOINCREMENT, book_id INTEGER, part INTEGER, page INTEGER, text TEXT);
+    CREATE TABLE pages (id INTEGER PRIMARY KEY AUTOINCREMENT, book_id INTEGER, part INTEGER, page INTEGER, nass TEXT);
     INSERT INTO categories (id, name) VALUES (1, 'Fikih'), (335, 'NU Online');
     INSERT INTO authors (authid, auth) VALUES (1, 'Redaksi NU Online');
     INSERT INTO books (bkid, bk, cat, authno) VALUES
       (10, 'Hukum Wudhu dengan Air Hujan', 335, 1),
       (11, 'Kajian Zakat Profesi Modern', 335, 1),
       (20, 'Kitab Fikih Klasik', 1, 1);
-    INSERT INTO pages (book_id, part, page, text) VALUES
+    INSERT INTO pages (book_id, part, page, nass) VALUES
       (10, 1, 1, 'Air hujan termasuk air suci menyucikan untuk wudhu.'),
       (11, 1, 1, 'Zakat penghasilan wajib ketika mencapai nisab dan haul serta wudhu bukan syaratnya.'),
       (20, 1, 1, 'Pembahasan wudhu dalam kitab klasik.');
