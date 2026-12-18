@@ -7518,3 +7518,17 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-18-23-46-54-1a7799.
 | 2026-12-18 23:45:59 +07:00 | `src/components/HadithBooks.tsx` | 46–48 | 44–46 | export function HadithBooks({openBook,readBook}:{openBook:(id:number)=>void;read | modified |
 | 2026-12-18 23:45:59 +07:00 | `src/components/HadithBooks.tsx` | 52–53 | 50–51 | export function HadithBooks({openBook,readBook}:{openBook:(id:number)=>void;read | modified |
 | 2026-12-18 23:45:59 +07:00 | `src/components/HadithBooks.tsx` | 55–56 | 53–54 | export function HadithBooks({openBook,readBook}:{openBook:(id:number)=>void;read | modified |
+
+## [2026-12-18 23:49:47 +07:00] — Hapus dropdown Cari dalam di Kutub Hadis
+
+Waktu pencatatan: **2026-12-18 23:49:47 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `fa5986b`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: tsc -b dan vite build sukses.
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-18-23-49-47-65fef4.json](docs/change-audit/2026-12-18-23-49-47-65fef4.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-18 23:49:34 +07:00 | `dist/assets/index.dev-CMSNwK-m.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| 2026-12-18 23:49:34 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-18 23:48:46 +07:00 | `src/components/HadithBooks.tsx` | 44–44 | — | export function HadithBooks({openBook,readBook}:{openBook:(id:number)=>void;read | modified |
