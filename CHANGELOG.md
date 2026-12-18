@@ -7532,3 +7532,32 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-18-23-49-47-65fef4.
 | 2026-12-18 23:49:34 +07:00 | `dist/assets/index.dev-CMSNwK-m.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
 | 2026-12-18 23:49:34 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
 | 2026-12-18 23:48:46 +07:00 | `src/components/HadithBooks.tsx` | 44–44 | — | export function HadithBooks({openBook,readBook}:{openBook:(id:number)=>void;read | modified |
+
+## [2026-12-18 23:56:25 +07:00] — Tambahkan filter pill tingkatan perawi (ROTBA) di Kamus Perawi
+
+Waktu pencatatan: **2026-12-18 23:56:25 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `cb9fdc7`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: 5/5 test rowa-browse lulus; tsc -b dan vite build sukses.
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-18-23-56-25-1ef046.json](docs/change-audit/2026-12-18-23-56-25-1ef046.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-18 23:55:51 +07:00 | `dist/assets/index-CqaQdzBe.css` | — | 1–2 | module/file | added |
+| waktu penghapusan tidak direkam | `dist/assets/index-kyYaeqcZ.css` | 1–2 | — | module/file | deleted |
+| 2026-12-18 23:55:51 +07:00 | `dist/assets/index.dev-Z0gD0ynF.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| 2026-12-18 23:55:51 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-18 23:54:41 +07:00 | `server/rowa-browse.js` | 31–31 | 31–32 | export function createRowaBrowser(getDb){ | modified |
+| 2026-12-18 23:54:41 +07:00 | `server/rowa-browse.js` | 36–36 | 37–37 | export function createRowaBrowser(getDb){ | modified |
+| 2026-12-18 23:54:41 +07:00 | `server/rowa-browse.js` | — | 40–40 | export function createRowaBrowser(getDb){ | modified |
+| 2026-12-18 23:54:41 +07:00 | `server/rowa-browse.js` | — | 47–52 | export function createRowaBrowser(getDb){ | modified |
+| 2026-12-18 23:54:41 +07:00 | `server/rowa-browse.js` | 60–60 | 68–68 | export function createRowaBrowser(getDb){ | modified |
+| 2026-12-18 23:54:54 +07:00 | `server/rowa-browse.test.js` | — | 12–12 | test('search normalization, source-only books and active database replacement',( | modified |
+| 2026-12-18 23:54:55 +07:00 | `src/components/RowaDictionary.tsx` | 17–17 | 17–17 | export default function RowaDictionary(){ | modified |
+| 2026-12-18 23:54:55 +07:00 | `src/components/RowaDictionary.tsx` | 20–21 | 20–21 | export default function RowaDictionary(){ | modified |
+| 2026-12-18 23:54:55 +07:00 | `src/components/RowaDictionary.tsx` | — | 49–52 | export default function RowaDictionary(){ | modified |
+| 2026-12-18 23:54:55 +07:00 | `src/components/RowaDictionary.tsx` | 52–52 | 56–56 | export default function RowaDictionary(){ | modified |
+| 2026-12-18 23:54:55 +07:00 | `src/components/RowaDictionary.tsx` | 54–54 | 58–58 | export default function RowaDictionary(){ | modified |
+| 2026-12-18 23:54:54 +07:00 | `src/components/RowaTimeline.tsx` | 6–6 | 6–6 | interface Year {key:string;label:string;count:number;} | modified |
+| 2026-12-18 23:54:54 +07:00 | `src/components/RowaTimeline.tsx` | 11–11 | 11–11 | export function RowaTimeline({q,century,initial,year,onYear,children}:{q:string; | modified |
+| 2026-12-18 23:54:54 +07:00 | `src/components/RowaTimeline.tsx` | 21–21 | 21–21 | export function RowaTimeline({q,century,initial,year,onYear,children}:{q:string; | modified |

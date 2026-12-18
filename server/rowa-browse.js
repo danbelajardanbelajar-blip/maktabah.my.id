@@ -28,20 +28,28 @@ export function createRowaBrowser(getDb){
     const biography=columns.has('AQUAL')?"CASE WHEN length(trim(coalesce(AQUAL,'')))>0 THEN 1 ELSE 0 END":'0';
     const result=db.prepare(`SELECT ${fields},${biography} AS hasBiography FROM rowa`).all().map(row=>{
       const name=[row.A_esm,row.Name,row.IsoName].find(v=>typeof v==='string'&&v.trim())?.trim()||'Nama tidak tersedia';
-      return{...withRowaSources(row),name,hasBiography:!!row.hasBiography,deathDate:rowaDeathDate(row.death),searchNames:[row.A_esm,row.Name,row.IsoName,row.A_kona].filter(Boolean).map(normalizeRowaName)};
+      const rotbaKey=typeof row.ROTBA==='string'?row.ROTBA.replace(/\s+/g,' ').trim():'';
+      return{...withRowaSources(row),name,rotbaKey,hasBiography:!!row.hasBiography,deathDate:rowaDeathDate(row.death),searchNames:[row.A_esm,row.Name,row.IsoName,row.A_kona].filter(Boolean).map(normalizeRowaName)};
     });
     cache={db,version,at:Date.now(),rows:result};return result;
   };
   return query=>{
-    const everyone=rows(),q=String(query.q||'').trim().slice(0,200),words=normalizeRowaName(q).split(' ').filter(Boolean),initial=readAuthorInitial(query.initial),century=String(query.century||''),year=String(query.year||'');
+    const everyone=rows(),q=String(query.q||'').trim().slice(0,200),words=normalizeRowaName(q).split(' ').filter(Boolean),initial=readAuthorInitial(query.initial),century=String(query.century||''),year=String(query.year||''),rotba=String(query.rotba||'').replace(/\s+/g,' ').trim();
     if(century&&century!=='unknown'&&!/^[1-9]\d?$/.test(century))fail('Pilihan abad tidak valid.');
     if(year&&!/^(?:year-[1-9]\d{0,3}|century-[1-9]\d?|unknown)$/.test(year))fail('Pilihan waktu tidak valid.');
+    if(rotba.length>120)fail('Pilihan tingkatan perawi tidak valid.');
     const page=Number(query.page||1),limit=Math.min(50,Number(query.limit||24));if(!Number.isSafeInteger(page)||page<1||page>10000||!Number.isSafeInteger(limit)||limit<1)fail('Halaman perawi tidak valid.');
     let all=everyone.filter(row=>!words.length||(q.includes('"')?row.searchNames.some(n=>(' '+n+' ').includes(' '+words.join(' ')+' ')):words.every(word=>row.searchNames.some(n=>(' '+n+' ').includes(' '+word+' ')))));
     const eraRows=initial?all.filter(row=>authorInitial(row.name)===initial):all,eraCounts=new Map();for(const row of eraRows){const c=row.deathDate.century;if(c)eraCounts.set(c,(eraCounts.get(c)||0)+1);}
     const unknownDates=eraRows.filter(r=>r.deathDate.kind==='unknown').length;
     if(century)all=all.filter(row=>century==='unknown'?row.deathDate.kind==='unknown':row.deathDate.century===Number(century));
     const initials=authorInitialCounts(all);if(initial)all=all.filter(row=>authorInitial(row.name)===initial);
+    const rotbaCounts=new Map();
+    for(const row of all)if(row.rotbaKey)rotbaCounts.set(row.rotbaKey,(rotbaCounts.get(row.rotbaKey)||0)+1);
+    const rotbas=[...rotbaCounts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ar')).slice(0,12).map(([label,count])=>({label,count}));
+    if(rotba&&!rotbas.some(item=>item.label===rotba))rotbas.push({label:rotba,count:rotbaCounts.get(rotba)||0});
+    const rotbaTotal=all.length;
+    if(rotba)all=all.filter(row=>row.rotbaKey===rotba);
     const groups=new Map();
     for(const row of [...all].sort(compareAuthorDates)){
       const date=row.deathDate,key=date.year!==null?`year-${date.year}`:date.kind==='unknown'?'unknown':`century-${date.century}`;
@@ -57,7 +65,7 @@ export function createRowaBrowser(getDb){
     const selectedYear=year?groups.get(year)||{key:year,label:'Waktu pilihan',count:0}:null;
     if(year)all=all.filter(row=>{const d=row.deathDate;return year===(d.year!==null?`year-${d.year}`:d.kind==='unknown'?'unknown':`century-${d.century}`);});
     all.sort(query.sort==='death'?compareAuthorDates:(a,b)=>a.name.localeCompare(b.name,'ar')||a.id-b.id);
-    return{browseVersion:1,data:all.slice((page-1)*limit,page*limit).map(({searchNames:_searchNames,...row})=>row),total:all.length,totalPages:Math.ceil(all.length/limit),page,limit,initial,initials,selectedYear,
+    return{browseVersion:1,data:all.slice((page-1)*limit,page*limit).map(({searchNames:_searchNames,rotbaKey:_rotbaKey,...row})=>row),total:all.length,totalPages:Math.ceil(all.length/limit),page,limit,initial,initials,rotba,rotbas,rotbaTotal,selectedYear,
       eras:[...eraCounts].sort((a,b)=>a[0]-b[0]).map(([century,count])=>({century,count})),unknownDates,
       overview:{narrators:everyone.length,dated:everyone.filter(r=>r.deathDate.kind!=='unknown').length,biographies:everyone.filter(r=>r.hasBiography).length}};
   };
