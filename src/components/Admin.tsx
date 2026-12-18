@@ -1816,7 +1816,7 @@ const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: (
           <button disabled={loading||deleting} onClick={()=>setRefresh(n=>n+1)} className="border rounded-lg px-3 py-2 text-sm bg-white disabled:opacity-50">Muat ulang</button>
           <button onClick={reset} className="border rounded-lg px-3 py-2 text-sm bg-white">Reset filter</button>
         </div>
-        {group.dimension&&<p className="text-xs break-words">Filter ringkasan ({({query:'Pencarian',question:'Pertanyaan',ip:'IP',page:'Halaman / sumber',target:'Elemen diklik'} as Record<string,string>)[group.dimension]}): <strong dir="auto">{group.value}</strong> <button className="underline ml-2" onClick={()=>{setGroup({dimension:'',value:''});setCurrentPage(1);}}>Hapus filter ringkasan</button></p>}
+        {group.dimension&&<p className="text-xs break-words">Filter ringkasan ({({query:'Pencarian',question:'Pertanyaan',group:'Kelompok hadis',ip:'IP',page:'Halaman / sumber',target:'Elemen diklik'} as Record<string,string>)[group.dimension]}): <strong dir="auto">{group.value}</strong> <button className="underline ml-2" onClick={()=>{setGroup({dimension:'',value:''});setCurrentPage(1);}}>Hapus filter ringkasan</button></p>}
         {type === 'ask' && (
           <div className="flex items-center gap-2 text-xs text-gray-600 flex-wrap pt-1 border-t border-gray-200">
             <span className="font-medium text-gray-500">Filter cepat status:</span>

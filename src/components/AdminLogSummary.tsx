@@ -6,9 +6,10 @@ const pageLabels:Record<string,string>={
 };
 const label=(type:string,kind:string)=>kind==='page'?pageLabels[type]||'Halaman / sumber terbanyak'
   :kind==='target'?'Elemen paling sering diklik'
+  :kind==='group'?'Kelompok hadis terbanyak'
   :kind==='query'?(type==='search'?'Pencarian terbanyak':'Kata kunci pencarian terbanyak')
   :kind==='question'?'Pertanyaan terbanyak':'IP terbanyak';
-const ORDER=['query','question','page','target','ip'];
+const ORDER=['query','question','group','page','target','ip'];
 const GRID:Record<number,string>={1:'',2:'sm:grid-cols-2',3:'sm:grid-cols-2 xl:grid-cols-3',4:'sm:grid-cols-2 xl:grid-cols-4'};
 export function AdminLogSummary({type,top,total,onChoose,disabled}:{type:string;top:Record<string,LogTopItem[]>;total:number;onChoose:(kind:string,value:string)=>void;disabled:boolean}) {
   const kinds=ORDER.filter(kind=>Object.hasOwn(top,kind));

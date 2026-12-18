@@ -20,6 +20,7 @@ function definitions(db,type) {
   if(columns.has('query'))dimensions.query=`LOWER(TRIM(${query}))`;
   if(columns.has('theme'))dimensions.query=`LOWER(TRIM(COALESCE(theme,'')))`;
   if(columns.has('question'))dimensions.question=`LOWER(TRIM(${question}))`;
+  if(type==='hadith'&&columns.has('context'))dimensions.group="COALESCE(NULLIF(TRIM(json_extract(CASE WHEN json_valid(context) THEN context ELSE '{}' END,'$.group_name')),''),NULLIF(TRIM(json_extract(CASE WHEN json_valid(context) THEN context ELSE '{}' END,'$.group')),''),'')";
   if(page!=="''")dimensions.page=`TRIM(${page})`;
   if(columns.has('ip'))dimensions.ip=`TRIM(${ip})`;
   let answeredCond=null,failedCond=null;

@@ -7472,3 +7472,27 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-15-01-33-37-f33b13.
 | 2026-12-15 01:32:56 +07:00 | `src/App.tsx` | 910–910 | 900–900 | function App() { | modified |
 | 2026-12-15 01:32:56 +07:00 | `src/App.tsx` | 1173–1209 | — | function App() { | modified |
 | 2026-12-15 01:32:57 +07:00 | `src/api.ts` | 330–332 | — | export const webAPI = { | modified |
+
+## [2026-12-18 23:40:54 +07:00] — Tampilkan kelompok hadis dan ketikan pencarian pada Log Kutub Hadis
+
+Waktu pencatatan: **2026-12-18 23:40:54 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `be28ee3`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: 21/21 test (admin-logs, library-activity, hadith-search) lulus; tsc -b dan vite build sukses.
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-18-23-40-54-16d18c.json](docs/change-audit/2026-12-18-23-40-54-16d18c.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| waktu penghapusan tidak direkam | `dist/assets/index-BvZi3CRR.css` | 1–2 | — | module/file | deleted |
+| 2026-12-18 23:40:38 +07:00 | `dist/assets/index-kyYaeqcZ.css` | — | 1–2 | module/file | added |
+| 2026-12-18 23:40:38 +07:00 | `dist/assets/index.dev-DEQhzZLO.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| 2026-12-18 23:40:38 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-18 23:39:19 +07:00 | `server/admin-logs.js` | — | 23–23 | function definitions(db,type) { | modified |
+| 2026-12-18 23:39:24 +07:00 | `server/admin-logs.test.js` | 32–32 | 32–32 | test('questions, pages and per-feature targets are aggregated without trusting i | modified |
+| 2026-12-18 23:39:24 +07:00 | `server/admin-logs.test.js` | — | 38–39 | test('questions, pages and per-feature targets are aggregated without trusting i | modified |
+| 2026-12-18 23:39:24 +07:00 | `server/admin-logs.test.js` | 40–40 | 42–42 | test('questions, pages and per-feature targets are aggregated without trusting i | modified |
+| 2026-12-18 23:39:31 +07:00 | `src/components/Admin.tsx` | 1819–1819 | 1819–1819 | const LogsView = ({ token, onLogout, type, title }: { token: string, onLogout: ( | modified |
+| 2026-12-18 23:39:31 +07:00 | `src/components/AdminLogSummary.tsx` | — | 9–9 | const label=(type:string,kind:string)=>kind==='page'?pageLabels[type]\|\|'Halaman | modified |
+| 2026-12-18 23:39:31 +07:00 | `src/components/AdminLogSummary.tsx` | 11–11 | 12–12 | const label=(type:string,kind:string)=>kind==='page'?pageLabels[type]\|\|'Halaman | modified |
+| 2026-12-18 23:39:32 +07:00 | `src/components/LibraryLogData.tsx` | — | 7–12 | export function LibraryLogData({row}:{row:any}) { | modified |
+| 2026-12-18 23:39:32 +07:00 | `src/components/LibraryLogData.tsx` | 8–9 | 14–19 | export function LibraryLogData({row}:{row:any}) { | modified |

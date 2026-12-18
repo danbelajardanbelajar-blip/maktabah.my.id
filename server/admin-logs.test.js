@@ -29,15 +29,17 @@ test('questions, pages and per-feature targets are aggregated without trusting i
  const db=fixture(t);
  db.exec(`INSERT INTO ask_logs(question,context_json) VALUES(' Apa itu? ','{}'),('apa itu?','broken'),('lain','{"source":{"bookId":7,"pageId":2}}');
  INSERT INTO visit_logs(path) VALUES('/book/7'),('/book/7'),('home');
- INSERT INTO hadith_logs(action,target_id,context) VALUES('read_book',7,'{"page_id":2}'),('edition',7,'broken'),('read_book',7,'broken');
+ INSERT INTO hadith_logs(action,target_id,context) VALUES('read_book',7,'{"page_id":2,"group_name":"Kutub Tis‘ah"}'),('edition',7,'broken'),('read_book',7,'broken');
  INSERT INTO authors_logs(action,target_id,context) VALUES('profile',7,'{}');`);
  assert.deepEqual(readAdminLogs(db,'ask').top.question[0],{value:'apa itu?',count:2});
  assert.equal(readAdminLogs(db,'ask').top.page[0].value,'Kitab #7 · halaman #2');
  assert.deepEqual(readAdminLogs(db,'visit').top.page[0],{value:'/book/7',count:2});
  assert.equal(readAdminLogs(db,'hadith').top.page.length,2);
+ assert.deepEqual(readAdminLogs(db,'hadith').top.group,[{value:'Kutub Tis‘ah',count:1}]);
+ assert.equal(readAdminLogs(db,'hadith',{dimension:'group',value:'Kutub Tis‘ah'}).total,1);
  assert.equal(readAdminLogs(db,'authors').top.page[0].value,'Penulis #7');
  // Each log shows only the groups it records: no "top questions" in search logs, no "top searches" in Tanya AI logs.
- const groups={search:['query','ip'],ask:['question','page','ip'],visit:['page','ip'],download:['page','ip'],quran:['page','ip'],rowa:['page','ip'],hadith:['query','page','ip'],authors:['query','page','ip']};
+ const groups={search:['query','ip'],ask:['question','page','ip'],visit:['page','ip'],download:['page','ip'],quran:['page','ip'],rowa:['page','ip'],hadith:['query','group','page','ip'],authors:['query','page','ip']};
  for(const [type,expected] of Object.entries(groups))assert.deepEqual(Object.keys(readAdminLogs(db,type).top),expected,type);
  assert.throws(()=>readAdminLogs(db,'search',{dimension:'question',value:'x'}),/Kelompok ringkasan tidak valid/);
 });
