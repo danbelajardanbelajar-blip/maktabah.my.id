@@ -7496,3 +7496,25 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-18-23-40-54-16d18c.
 | 2026-12-18 23:39:31 +07:00 | `src/components/AdminLogSummary.tsx` | 11–11 | 12–12 | const label=(type:string,kind:string)=>kind==='page'?pageLabels[type]\|\|'Halaman | modified |
 | 2026-12-18 23:39:32 +07:00 | `src/components/LibraryLogData.tsx` | — | 7–12 | export function LibraryLogData({row}:{row:any}) { | modified |
 | 2026-12-18 23:39:32 +07:00 | `src/components/LibraryLogData.tsx` | 8–9 | 14–19 | export function LibraryLogData({row}:{row:any}) { | modified |
+
+## [2026-12-18 23:46:54 +07:00] — Batasi dropdown Cari dalam Kutub Hadis hanya ke Isi kitab
+
+Waktu pencatatan: **2026-12-18 23:46:54 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `903fde3`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: tsc -b dan vite build sukses.
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-18-23-46-54-1a7799.json](docs/change-audit/2026-12-18-23-46-54-1a7799.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-DEQhzZLO.js` | 1–46 | — | module/file | deleted |
+| 2026-12-18 23:46:40 +07:00 | `dist/assets/index.dev-DMh2CBVu.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| 2026-12-18 23:46:40 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-18 23:45:59 +07:00 | `src/components/HadithBooks.tsx` | 11–11 | — | interface Catalogue {books:Book[];groups:Group[];references:{title:string;url:st | modified |
+| 2026-12-18 23:45:59 +07:00 | `src/components/HadithBooks.tsx` | 17–17 | 16–16 | export function HadithBooks({openBook,readBook}:{openBook:(id:number)=>void;read | modified |
+| 2026-12-18 23:45:59 +07:00 | `src/components/HadithBooks.tsx` | 31–32 | 30–30 | export function HadithBooks({openBook,readBook}:{openBook:(id:number)=>void;read | modified |
+| 2026-12-18 23:45:59 +07:00 | `src/components/HadithBooks.tsx` | 34–34 | 32–32 | export function HadithBooks({openBook,readBook}:{openBook:(id:number)=>void;read | modified |
+| 2026-12-18 23:45:59 +07:00 | `src/components/HadithBooks.tsx` | 37–37 | 35–35 | export function HadithBooks({openBook,readBook}:{openBook:(id:number)=>void;read | modified |
+| 2026-12-18 23:45:59 +07:00 | `src/components/HadithBooks.tsx` | 46–48 | 44–46 | export function HadithBooks({openBook,readBook}:{openBook:(id:number)=>void;read | modified |
+| 2026-12-18 23:45:59 +07:00 | `src/components/HadithBooks.tsx` | 52–53 | 50–51 | export function HadithBooks({openBook,readBook}:{openBook:(id:number)=>void;read | modified |
+| 2026-12-18 23:45:59 +07:00 | `src/components/HadithBooks.tsx` | 55–56 | 53–54 | export function HadithBooks({openBook,readBook}:{openBook:(id:number)=>void;read | modified |
