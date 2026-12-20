@@ -24,3 +24,5 @@ dev-data/rowa-database/
 dev-data/authors-database/
 
 dev-data/hadith-search/
+dev-data/dsn-mui-pdfs/
+dev-data/dsn-mui-content.db*

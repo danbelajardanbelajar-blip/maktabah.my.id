@@ -1,4 +1,12 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import Database from 'better-sqlite3';
 import { decodeHtmlEntities } from './nu-online.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const DEFAULT_CONTENT_DB_PATH = path.join(__dirname, '..', 'dev-data', 'dsn-mui-content.db');
 
 const FATWA_LIST_BASE = 'https://dsnmui.or.id/kategori/fatwa/';
 const USER_AGENT = 'Maktabah-DSN-MUI-Sync/1.0 (+https://maktab.my.id)';
@@ -185,55 +193,170 @@ export async function syncDsnMuiFatwas(stateDb, { fetchImpl = fetch } = {}) {
   return { count: uniqueItems.length, syncedAt: nowIso };
 }
 
-export function searchDsnMuiFatwas(stateDb, { query = '', page = 1, limit = 50 } = {}) {
+function buildFtsMatchQuery(tokens) {
+  const parts = tokens
+    .map(t => t.replace(/[^\p{L}\p{N}_-]+/gu, '').trim())
+    .filter(Boolean)
+    .map(t => `"${t}"`);
+  return parts.join(' AND ');
+}
+
+function queryContentMatches(contentDb, tokens) {
+  const matches = new Map();
+  if (!contentDb || !tokens.length) return matches;
+
+  const ftsQuery = buildFtsMatchQuery(tokens);
+  if (!ftsQuery) return matches;
+
+  try {
+    const rows = contentDb.prepare(`
+      SELECT
+        number_text,
+        page_num,
+        snippet(dsn_mui_pages_fts, 2, '[[', ']]', '...', 22) AS snippet,
+        bm25(dsn_mui_pages_fts) AS rank
+      FROM dsn_mui_pages_fts
+      WHERE dsn_mui_pages_fts MATCH ?
+      ORDER BY rank ASC, page_num ASC
+    `).all(ftsQuery);
+
+    for (const row of rows) {
+      const existing = matches.get(row.number_text);
+      if (!existing) {
+        matches.set(row.number_text, {
+          matchPage: Number(row.page_num) || 1,
+          snippet: row.snippet || '',
+          matchCount: 1,
+          rank: Number(row.rank) || 0,
+        });
+      } else {
+        existing.matchCount += 1;
+      }
+    }
+  } catch {
+    // Non-fatal if FTS table is missing or query syntax fails
+  }
+  return matches;
+}
+
+function matchesMetadataTokens(row, tokens) {
+  if (!tokens.length) return true;
+  const haystack = `${row.number_text} ${row.title}`.toLowerCase();
+  return tokens.every(token => {
+    if (/^\d+$/.test(token)) {
+      return row.number_num === Number.parseInt(token, 10) || haystack.includes(token);
+    }
+    return haystack.includes(token);
+  });
+}
+
+export function searchDsnMuiFatwas(stateDb, { query = '', page = 1, limit = 50, contentDb = null } = {}) {
   ensureDsnMuiSchema(stateDb);
   const safePage = Math.max(1, Number.parseInt(String(page), 10) || 1);
   const safeLimit = Math.min(100, Math.max(1, Number.parseInt(String(limit), 10) || 50));
   const offset = (safePage - 1) * safeLimit;
   const trimmed = String(query || '').trim();
-  const tokens = trimmed.toLowerCase().split(/\s+/).filter(Boolean);
+  const lowerQuery = trimmed.toLowerCase();
+  const tokens = lowerQuery.split(/\s+/).filter(Boolean);
 
-  const whereParts = [];
-  const params = [];
-  for (const token of tokens) {
-    if (/^\d+$/.test(token)) {
-      const numeric = Number.parseInt(token, 10);
-      whereParts.push('(number_num = ? OR LOWER(number_text || \' \' || title) LIKE ?)');
-      params.push(numeric, `%${token}%`);
-    } else {
-      whereParts.push('LOWER(number_text || \' \' || title) LIKE ?');
-      params.push(`%${token}%`);
-    }
-  }
-
-  const whereSql = whereParts.length ? `WHERE ${whereParts.join(' AND ')}` : '';
-  const totalRow = stateDb.prepare(`SELECT COUNT(*) AS total FROM dsn_mui_fatwas ${whereSql}`).get(...params);
-  const total = Number(totalRow?.total || 0);
-
-  let orderSql = 'ORDER BY number_num DESC, number_text DESC';
-  const orderParams = [];
-  if (trimmed && /^\d+$/.test(trimmed)) {
-    orderSql = 'ORDER BY CASE WHEN number_num = ? THEN 0 ELSE 1 END, number_num DESC, number_text DESC';
-    orderParams.push(Number.parseInt(trimmed, 10));
-  } else if (trimmed) {
-    orderSql = 'ORDER BY CASE WHEN LOWER(title) LIKE ? THEN 0 ELSE 1 END, number_num DESC, number_text DESC';
-    orderParams.push(`%${trimmed.toLowerCase()}%`);
-  }
-
-  const rows = stateDb.prepare(`
+  const allFatwas = stateDb.prepare(`
     SELECT number_text, number_num, year, title, pdf_url, source_page, updated_at
     FROM dsn_mui_fatwas
-    ${whereSql}
-    ${orderSql}
-    LIMIT ? OFFSET ?
-  `).all(...params, ...orderParams, safeLimit, offset);
+    ORDER BY number_num DESC, number_text DESC
+  `).all();
 
+  if (tokens.length === 0) {
+    const sliced = allFatwas.slice(offset, offset + safeLimit);
+    return {
+      data: sliced,
+      total: allFatwas.length,
+      page: safePage,
+      limit: safeLimit,
+      lastSyncedAt: getMeta(stateDb, 'last_sync_at'),
+      fullTextIndexed: Boolean(contentDb),
+    };
+  }
+
+  const contentMatches = queryContentMatches(contentDb, tokens);
+  const numericExact = /^\d+$/.test(trimmed) ? Number.parseInt(trimmed, 10) : null;
+
+  const matched = [];
+  for (const row of allFatwas) {
+    const metaHit = matchesMetadataTokens(row, tokens);
+    const contentHit = contentMatches.get(row.number_text);
+    if (!metaHit && !contentHit) continue;
+
+    let priority = 3;
+    if (numericExact !== null && row.number_num === numericExact) {
+      priority = 0;
+    } else if (metaHit && row.title.toLowerCase().includes(lowerQuery)) {
+      priority = 1;
+    } else if (metaHit) {
+      priority = 2;
+    }
+
+    matched.push({
+      row: {
+        ...row,
+        match_snippet: contentHit?.snippet || null,
+        match_page: contentHit?.matchPage || null,
+        match_pages_count: contentHit?.matchCount || 0,
+      },
+      priority,
+      matchCount: contentHit?.matchCount || 0,
+      rank: contentHit?.rank ?? 0,
+    });
+  }
+
+  matched.sort((a, b) => {
+    if (a.priority !== b.priority) return a.priority - b.priority;
+    if (a.priority === 3) {
+      if (b.matchCount !== a.matchCount) return b.matchCount - a.matchCount;
+      if (a.rank !== b.rank) return a.rank - b.rank;
+    }
+    if (b.row.number_num !== a.row.number_num) return b.row.number_num - a.row.number_num;
+    return b.row.number_text.localeCompare(a.row.number_text);
+  });
+
+  const data = matched.slice(offset, offset + safeLimit).map(item => item.row);
   return {
-    data: rows,
-    total,
+    data,
+    total: matched.length,
     page: safePage,
     limit: safeLimit,
     lastSyncedAt: getMeta(stateDb, 'last_sync_at'),
+    fullTextIndexed: Boolean(contentDb),
+  };
+}
+
+export function createContentDbReader(contentDbPath = DEFAULT_CONTENT_DB_PATH) {
+  let cachedDb = null;
+  let cachedMtimeMs = 0;
+
+  return () => {
+    try {
+      if (!contentDbPath || !fs.existsSync(contentDbPath)) {
+        if (cachedDb) {
+          cachedDb.close();
+          cachedDb = null;
+          cachedMtimeMs = 0;
+        }
+        return null;
+      }
+      const stat = fs.statSync(contentDbPath);
+      if (cachedDb && cachedMtimeMs === stat.mtimeMs) {
+        return cachedDb;
+      }
+      if (cachedDb) {
+        cachedDb.close();
+        cachedDb = null;
+      }
+      cachedDb = new Database(contentDbPath, { readonly: true, fileMustExist: true });
+      cachedMtimeMs = stat.mtimeMs;
+      return cachedDb;
+    } catch {
+      return null;
+    }
   };
 }
 
@@ -322,16 +445,21 @@ export function createDsnMuiService({ getStateDb, syncIntervalMs = DEFAULT_SYNC_
   };
 }
 
-export function registerDsnMui(app, { getStateDb, syncIntervalMs = DEFAULT_SYNC_INTERVAL_MS, fetchImpl = fetch } = {}) {
+export function registerDsnMui(
+  app,
+  { getStateDb, getContentDb, contentDbPath = DEFAULT_CONTENT_DB_PATH, syncIntervalMs = DEFAULT_SYNC_INTERVAL_MS, fetchImpl = fetch } = {}
+) {
   const service = createDsnMuiService({ getStateDb, syncIntervalMs, fetchImpl });
+  const resolveContentDb = getContentDb || createContentDbReader(contentDbPath);
 
   app.get('/api/search_dsn_mui', async (req, res) => {
     try {
       const stateDb = await service.ensureSyncedForQuery();
+      const contentDb = resolveContentDb();
       const q = String(req.query.q || '');
       const page = req.query.page || 1;
       const limit = req.query.limit || 50;
-      const result = searchDsnMuiFatwas(stateDb, { query: q, page, limit });
+      const result = searchDsnMuiFatwas(stateDb, { query: q, page, limit, contentDb });
       res.json(result);
     } catch (error) {
       res.status(500).json({ error: error.message || 'Gagal mencari fatwa DSN-MUI.' });

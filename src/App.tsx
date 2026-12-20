@@ -1221,6 +1221,29 @@ function App() {
                   <h3 className="text-lg font-bold text-[var(--app-text)] group-hover:text-[var(--app-primary)] break-words">
                     {r.title}
                   </h3>
+                  {r.match_snippet && (
+                    <div className="mt-2.5 rounded-xl bg-black/[0.03] border border-black/5 px-3.5 py-2.5 text-sm text-[var(--app-text)]/85 leading-relaxed">
+                      <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[var(--app-primary)] mb-1">
+                        <span>Kecocokan isi PDF — Hal. {r.match_page}</span>
+                        {r.match_pages_count > 1 && (
+                          <span className="text-gray-500 font-normal">({r.match_pages_count} halaman cocok)</span>
+                        )}
+                      </div>
+                      <p className="break-words">
+                        {String(r.match_snippet)
+                          .split(/(\[\[.*?\]\])/g)
+                          .map((part, idx) =>
+                            part.startsWith('[[') && part.endsWith(']]') ? (
+                              <mark key={idx} className="bg-amber-200/80 text-gray-900 px-0.5 rounded font-semibold">
+                                {part.slice(2, -2)}
+                              </mark>
+                            ) : (
+                              <span key={idx}>{part}</span>
+                            )
+                          )}
+                      </p>
+                    </div>
+                  )}
                   <div className="mt-3">
                     <a
                       href={r.pdf_url}

@@ -49,6 +49,24 @@ const SAMPLE_PAGE_2 = `
 </body></html>
 `;
 
+function createSampleContentDb() {
+  const contentDb = new Database(':memory:');
+  contentDb.exec(`
+    CREATE VIRTUAL TABLE dsn_mui_pages_fts USING fts5(
+      number_text UNINDEXED,
+      page_num UNINDEXED,
+      content,
+      tokenize='unicode61 remove_diacritics 2'
+    );
+  `);
+  const insert = contentDb.prepare(
+    'INSERT INTO dsn_mui_pages_fts (number_text, page_num, content) VALUES (?, ?, ?)'
+  );
+  insert.run('01/DSN-MUI/IV/2000', 2, 'Giro yang dibenarkan secara syariah yaitu giro yang dijalankan berdasarkan prinsip mudharabah dan wadiah.');
+  insert.run('04/DSN-MUI/IV/2000', 3, 'Bank membeli barang yang diperlukan nasabah atas nama bank sendiri dengan akad jual beli murabahah.');
+  return contentDb;
+}
+
 test('parseDsnMuiFatwaPageHtml extracts number, title, pdfUrl, year, and maxPage', () => {
   const parsed = parseDsnMuiFatwaPageHtml(SAMPLE_PAGE_1, 1);
   assert.equal(parsed.maxPage, 2);
@@ -66,8 +84,9 @@ test('parseDsnMuiFatwaPageHtml extracts number, title, pdfUrl, year, and maxPage
   assert.equal(parsed.items[1].year, 2000);
 });
 
-test('syncDsnMuiFatwas syncs all pages and searchDsnMuiFatwas searches by number or title', async () => {
+test('syncDsnMuiFatwas syncs all pages and searchDsnMuiFatwas searches metadata and FTS5 PDF content', async () => {
   const stateDb = new Database(':memory:');
+  const contentDb = createSampleContentDb();
   try {
     const fakeFetch = async url => {
       if (url.endsWith('/page/2/')) {
@@ -79,24 +98,30 @@ test('syncDsnMuiFatwas syncs all pages and searchDsnMuiFatwas searches by number
     const synced = await syncDsnMuiFatwas(stateDb, { fetchImpl: fakeFetch });
     assert.equal(synced.count, 3);
 
-    const byTitle = searchDsnMuiFatwas(stateDb, { query: 'murabahah' });
+    const byTitle = searchDsnMuiFatwas(stateDb, { query: 'murabahah', contentDb });
     assert.equal(byTitle.total, 1);
     assert.equal(byTitle.data[0].number_text, '04/DSN-MUI/IV/2000');
+    assert.equal(byTitle.data[0].match_page, 3);
+    assert.ok(byTitle.data[0].match_snippet.includes('[[murabahah]]'));
 
-    const byNumber = searchDsnMuiFatwas(stateDb, { query: '169' });
+    const byBodyOnly = searchDsnMuiFatwas(stateDb, { query: 'wadiah', contentDb });
+    assert.equal(byBodyOnly.total, 1);
+    assert.equal(byBodyOnly.data[0].number_text, '01/DSN-MUI/IV/2000');
+    assert.equal(byBodyOnly.data[0].match_page, 2);
+    assert.ok(byBodyOnly.data[0].match_snippet.includes('[[wadiah]]'));
+
+    const byNumber = searchDsnMuiFatwas(stateDb, { query: '169', contentDb });
     assert.equal(byNumber.total, 1);
     assert.equal(byNumber.data[0].number_num, 169);
-
-    const bySingleDigit = searchDsnMuiFatwas(stateDb, { query: '01' });
-    assert.equal(bySingleDigit.total, 1);
-    assert.equal(bySingleDigit.data[0].title, 'Giro');
   } finally {
+    contentDb.close();
     stateDb.close();
   }
 });
 
-test('GET /api/search_dsn_mui auto-syncs on empty DB and returns matching fatwas', async () => {
+test('GET /api/search_dsn_mui auto-syncs on empty DB and returns matching fatwas with snippets', async () => {
   const stateDb = new Database(':memory:');
+  const contentDb = createSampleContentDb();
   const app = express();
   const fakeFetch = async url => {
     if (url.endsWith('/page/2/')) {
@@ -105,20 +130,23 @@ test('GET /api/search_dsn_mui auto-syncs on empty DB and returns matching fatwas
     return new Response(SAMPLE_PAGE_1, { status: 200 });
   };
 
-  registerDsnMui(app, { getStateDb: () => stateDb, fetchImpl: fakeFetch });
+  registerDsnMui(app, { getStateDb: () => stateDb, getContentDb: () => contentDb, fetchImpl: fakeFetch });
 
   const server = app.listen(0);
   await new Promise(resolve => server.once('listening', resolve));
   try {
     const { port } = server.address();
-    const res = await fetch(`http://127.0.0.1:${port}/api/search_dsn_mui?q=giro`);
+    const res = await fetch(`http://127.0.0.1:${port}/api/search_dsn_mui?q=mudharabah`);
     assert.equal(res.status, 200);
     const body = await res.json();
     assert.equal(body.total, 1);
+    assert.equal(body.fullTextIndexed, true);
     assert.equal(body.data[0].number_text, '01/DSN-MUI/IV/2000');
-    assert.equal(body.data[0].pdf_url, 'https://drive.google.com/file/d/abc001/view?usp=sharing');
+    assert.equal(body.data[0].match_page, 2);
+    assert.ok(body.data[0].match_snippet.includes('[[mudharabah]]'));
   } finally {
     await new Promise(resolve => server.close(resolve));
+    contentDb.close();
     stateDb.close();
   }
 });

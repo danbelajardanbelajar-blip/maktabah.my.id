@@ -7590,3 +7590,50 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-20-23-30-10-bd5aab.
 | 2026-12-20 23:26:40 +07:00 | `src/App.tsx` | 900–900 | 911–911 | function App() { | modified |
 | 2026-12-20 23:26:40 +07:00 | `src/App.tsx` | — | 1203–1240 | function App() { | modified |
 | 2026-12-20 23:26:40 +07:00 | `src/api.ts` | — | 336–338 | export const webAPI = { | modified |
+
+## [2026-12-20 23:43:02 +07:00] — Tambahkan pencarian isi PDF FTS5 dan OCR DSN MUI
+
+Waktu pencatatan: **2026-12-20 23:43:02 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `bfbc3a2`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --check server/dsn-mui.js OK; node --test server/dsn-mui.test.js 3/3 pass; npm run lint 0 errors; npm run build OK
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-20-23-43-02-d1b0f0.json](docs/change-audit/2026-12-20-23-43-02-d1b0f0.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-20 23:40:48 +07:00 | `.gitignore` | — | 27–28 | dev-data/hadith-search/ | modified |
+| 2026-12-20 23:42:42 +07:00 | `dist/assets/index-B54QyLLS.css` | — | 1–2 | module/file | added |
+| waktu penghapusan tidak direkam | `dist/assets/index-CqaQdzBe.css` | 1–2 | — | module/file | deleted |
+| 2026-12-20 23:42:42 +07:00 | `dist/assets/index.dev-Cr6VMZEA.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| 2026-12-20 23:42:42 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-20 23:40:49 +07:00 | `scripts/ocr_dsn_mui.py` | — | 1–270 | module/file | added |
+| 2026-12-20 23:41:34 +07:00 | `server/dsn-mui.js` | — | 1–4 | __filename, __dirname, DEFAULT_CONTENT_DB_PATH, FATWA_LIST_BASE, USER_AGENT, DEFAULT_SYNC_INTERVAL_MS, FETCH_TIMEOUT_MS, MAX_PAGES_GUARD | modified |
+| 2026-12-20 23:41:34 +07:00 | `server/dsn-mui.js` | — | 7–10 | import { decodeHtmlEntities } from './nu-online.js'; | modified |
+| 2026-12-20 23:41:34 +07:00 | `server/dsn-mui.js` | 188–188 | 196–253 | export async function syncDsnMuiFatwas(stateDb, { fetchImpl = fetch } = {}) { | modified |
+| 2026-12-20 23:41:34 +07:00 | `server/dsn-mui.js` | 194–194 | 259–260 | export function searchDsnMuiFatwas(stateDb, { query = '', page = 1, limit = 50 } | modified |
+| 2026-12-20 23:41:34 +07:00 | `server/dsn-mui.js` | 196–206 | 262–277 | export function searchDsnMuiFatwas(stateDb, { query = '', page = 1, limit = 50 } | modified |
+| 2026-12-20 23:41:34 +07:00 | `server/dsn-mui.js` | 209–220 | 280–308 | export function searchDsnMuiFatwas(stateDb, { query = '', page = 1, limit = 50 } | modified |
+| 2026-12-20 23:41:34 +07:00 | `server/dsn-mui.js` | 223–229 | 311–319 | export function searchDsnMuiFatwas(stateDb, { query = '', page = 1, limit = 50 } | modified |
+| 2026-12-20 23:41:34 +07:00 | `server/dsn-mui.js` | — | 321–321 | export function searchDsnMuiFatwas(stateDb, { query = '', page = 1, limit = 50 } | modified |
+| 2026-12-20 23:41:34 +07:00 | `server/dsn-mui.js` | 232–233 | 323–324 | export function searchDsnMuiFatwas(stateDb, { query = '', page = 1, limit = 50 } | modified |
+| 2026-12-20 23:41:34 +07:00 | `server/dsn-mui.js` | — | 328–359 | export function searchDsnMuiFatwas(stateDb, { query = '', page = 1, limit = 50 } | modified |
+| 2026-12-20 23:41:34 +07:00 | `server/dsn-mui.js` | 325–325 | 448–451 | export function createDsnMuiService({ getStateDb, syncIntervalMs = DEFAULT_SYNC_ | modified |
+| 2026-12-20 23:41:34 +07:00 | `server/dsn-mui.js` | — | 453–453 | export function registerDsnMui(app, { getStateDb, syncIntervalMs = DEFAULT_SYNC_ | modified |
+| 2026-12-20 23:41:34 +07:00 | `server/dsn-mui.js` | — | 458–458 | export function registerDsnMui(app, { getStateDb, syncIntervalMs = DEFAULT_SYNC_ | modified |
+| 2026-12-20 23:41:34 +07:00 | `server/dsn-mui.js` | 334–334 | 462–462 | export function registerDsnMui(app, { getStateDb, syncIntervalMs = DEFAULT_SYNC_ | modified |
+| 2026-12-20 23:41:47 +07:00 | `server/dsn-mui.test.js` | — | 52–69 | const SAMPLE_PAGE_2 = ` | modified |
+| 2026-12-20 23:41:47 +07:00 | `server/dsn-mui.test.js` | 69–69 | 87–87 | test('parseDsnMuiFatwaPageHtml extracts number, title, pdfUrl, year, and maxPage | modified |
+| 2026-12-20 23:41:47 +07:00 | `server/dsn-mui.test.js` | — | 89–89 | test('syncDsnMuiFatwas syncs all pages and searchDsnMuiFatwas searches by number | modified |
+| 2026-12-20 23:41:47 +07:00 | `server/dsn-mui.test.js` | 82–82 | 101–101 | test('syncDsnMuiFatwas syncs all pages and searchDsnMuiFatwas searches by number | modified |
+| 2026-12-20 23:41:47 +07:00 | `server/dsn-mui.test.js` | — | 104–111 | test('syncDsnMuiFatwas syncs all pages and searchDsnMuiFatwas searches by number | modified |
+| 2026-12-20 23:41:47 +07:00 | `server/dsn-mui.test.js` | 86–86 | 113–113 | test('syncDsnMuiFatwas syncs all pages and searchDsnMuiFatwas searches by number | modified |
+| 2026-12-20 23:41:47 +07:00 | `server/dsn-mui.test.js` | 89–92 | — | test('syncDsnMuiFatwas syncs all pages and searchDsnMuiFatwas searches by number | modified |
+| 2026-12-20 23:41:47 +07:00 | `server/dsn-mui.test.js` | — | 117–117 | test('syncDsnMuiFatwas syncs all pages and searchDsnMuiFatwas searches by number | modified |
+| 2026-12-20 23:41:47 +07:00 | `server/dsn-mui.test.js` | 98–98 | 122–122 | test('syncDsnMuiFatwas syncs all pages and searchDsnMuiFatwas searches by number | modified |
+| 2026-12-20 23:41:47 +07:00 | `server/dsn-mui.test.js` | — | 124–124 | test('GET /api/search_dsn_mui auto-syncs on empty DB and returns matching fatwas | modified |
+| 2026-12-20 23:41:47 +07:00 | `server/dsn-mui.test.js` | 108–108 | 133–133 | test('GET /api/search_dsn_mui auto-syncs on empty DB and returns matching fatwas | modified |
+| 2026-12-20 23:41:47 +07:00 | `server/dsn-mui.test.js` | 114–114 | 139–139 | test('GET /api/search_dsn_mui auto-syncs on empty DB and returns matching fatwas | modified |
+| 2026-12-20 23:41:47 +07:00 | `server/dsn-mui.test.js` | — | 143–143 | test('GET /api/search_dsn_mui auto-syncs on empty DB and returns matching fatwas | modified |
+| 2026-12-20 23:41:47 +07:00 | `server/dsn-mui.test.js` | 119–119 | 145–146 | test('GET /api/search_dsn_mui auto-syncs on empty DB and returns matching fatwas | modified |
+| 2026-12-20 23:41:47 +07:00 | `server/dsn-mui.test.js` | — | 149–149 | test('GET /api/search_dsn_mui auto-syncs on empty DB and returns matching fatwas | modified |
+| 2026-12-20 23:41:47 +07:00 | `src/App.tsx` | — | 1224–1246 | function App() { | modified |
