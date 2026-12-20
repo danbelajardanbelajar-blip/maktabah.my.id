@@ -7637,3 +7637,22 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-20-23-43-02-d1b0f0.
 | 2026-12-20 23:41:47 +07:00 | `server/dsn-mui.test.js` | 119–119 | 145–146 | test('GET /api/search_dsn_mui auto-syncs on empty DB and returns matching fatwas | modified |
 | 2026-12-20 23:41:47 +07:00 | `server/dsn-mui.test.js` | — | 149–149 | test('GET /api/search_dsn_mui auto-syncs on empty DB and returns matching fatwas | modified |
 | 2026-12-20 23:41:47 +07:00 | `src/App.tsx` | — | 1224–1246 | function App() { | modified |
+
+## [2026-12-21 00:06:19 +07:00] — Dukung parameter resourcekey Google Drive di skrip OCR DSN MUI
+
+Waktu pencatatan: **2026-12-21 00:06:19 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `06e4967`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: python -P -m py_compile OK; ekstraksi 168/169 fatwa (1450 hal, 2.71M chars) OK; Fatwa 32 404 di sumber
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-21-00-06-19-be2706.json](docs/change-audit/2026-12-21-00-06-19-be2706.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-20 23:57:01 +07:00 | `scripts/ocr_dsn_mui.py` | 33–36 | 33–33 | USER_AGENT = "Maktabah-DSN-MUI-OCR/1.0 (+https://maktab.my.id)" | modified |
+| 2026-12-20 23:57:01 +07:00 | `scripts/ocr_dsn_mui.py` | — | 36–39 | def extract_drive_id(url: str) -> str: | modified |
+| 2026-12-20 23:57:01 +07:00 | `scripts/ocr_dsn_mui.py` | 40–41 | 41–42 | def extract_drive_id(url: str) -> str: | modified |
+| 2026-12-20 23:57:01 +07:00 | `scripts/ocr_dsn_mui.py` | 64–64 | 65–65 | def fetch_fatwa_list() -> list[dict]: | modified |
+| 2026-12-20 23:57:01 +07:00 | `scripts/ocr_dsn_mui.py` | — | 71–71 | def download_drive_pdf(file_id: str, dest_path: Path) -> bool: | modified |
+| 2026-12-20 23:57:01 +07:00 | `scripts/ocr_dsn_mui.py` | 71–72 | 73–74 | def download_drive_pdf(file_id: str, dest_path: Path) -> bool: | modified |
+| 2026-12-20 23:57:01 +07:00 | `scripts/ocr_dsn_mui.py` | 228–228 | 230–230 | def main() -> int: | modified |
+| 2026-12-20 23:57:01 +07:00 | `scripts/ocr_dsn_mui.py` | 237–237 | 239–239 | def main() -> int: | modified |

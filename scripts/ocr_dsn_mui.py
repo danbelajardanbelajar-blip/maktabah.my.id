@@ -30,15 +30,16 @@ API_BASE = "https://maktab.my.id/api/search_dsn_mui"
 USER_AGENT = "Maktabah-DSN-MUI-OCR/1.0 (+https://maktab.my.id)"
 
 
-def extract_drive_id(url: str) -> str:
-    m = re.search(r"/file/d/([a-zA-Z0-9_-]+)", url or "")
-    if m:
-        return m.group(1)
+def extract_drive_params(url: str) -> tuple[str, str]:
     parsed = urllib.parse.urlparse(url or "")
     qs = urllib.parse.parse_qs(parsed.query)
+    resourcekey = qs.get("resourcekey", [""])[0]
+    m = re.search(r"/file/d/([a-zA-Z0-9_-]+)", url or "")
+    if m:
+        return m.group(1), resourcekey
     if "id" in qs and qs["id"]:
-        return qs["id"][0]
-    return ""
+        return qs["id"][0], resourcekey
+    return "", resourcekey
 
 
 def fetch_fatwa_list() -> list[dict]:
@@ -61,15 +62,16 @@ def fetch_fatwa_list() -> list[dict]:
     return items
 
 
-def download_drive_pdf(file_id: str, dest_path: Path) -> bool:
+def download_drive_pdf(file_id: str, resourcekey: str, dest_path: Path) -> bool:
     if dest_path.exists() and dest_path.stat().st_size > 1024:
         with open(dest_path, "rb") as f:
             if f.read(5) == b"%PDF-":
                 return True
 
+    rk = f"&resourcekey={urllib.parse.quote(resourcekey)}" if resourcekey else ""
     urls = [
-        f"https://drive.usercontent.google.com/download?id={file_id}&export=download&confirm=t",
-        f"https://drive.google.com/uc?export=download&id={file_id}",
+        f"https://drive.usercontent.google.com/download?id={file_id}{rk}&export=download&confirm=t",
+        f"https://drive.google.com/uc?export=download&id={file_id}{rk}",
     ]
     for url in urls:
         try:
@@ -225,7 +227,7 @@ def main() -> int:
             skipped += 1
             continue
 
-        file_id = extract_drive_id(pdf_url)
+        file_id, resourcekey = extract_drive_params(pdf_url)
         if not file_id:
             print(f"[{idx}/{len(fatwas)}] SKIP no drive id: {number_text}", flush=True)
             failed.append((number_text, "no_drive_id"))
@@ -234,7 +236,7 @@ def main() -> int:
         safe_name = re.sub(r"[^a-zA-Z0-9_-]+", "_", number_text) + ".pdf"
         pdf_path = PDF_DIR / safe_name
 
-        if not download_drive_pdf(file_id, pdf_path):
+        if not download_drive_pdf(file_id, resourcekey, pdf_path):
             print(f"[{idx}/{len(fatwas)}] FAIL download: {number_text}", flush=True)
             failed.append((number_text, "download_failed"))
             continue

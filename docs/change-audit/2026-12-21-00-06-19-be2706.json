@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-21 00:06:19 +07:00",
+  "title": "Dukung parameter resourcekey Google Drive di skrip OCR DSN MUI",
+  "baseCommit": "06e4967207ce633e0c2c036a9408bdb296eeeba6",
+  "checks": "python -P -m py_compile OK; ekstraksi 168/169 fatwa (1450 hal, 2.71M chars) OK; Fatwa 32 404 di sumber",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "scripts/ocr_dsn_mui.py",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-20 23:57:01 +07:00",
+      "stagedSha256": "0efa3628f0d292fc7321789215e5b52e7de8df41fbaf9a0ceacbea6c80faf0a6",
+      "diffSha256": "5014f6582a857055285ddc786fe5ec26ca25c420b8d19f52afb8912fd6d02161",
+      "symbols": [],
+      "hunks": [
+        {
+          "before": {
+            "line": 33,
+            "count": 4
+          },
+          "after": {
+            "line": 33,
+            "count": 1
+          },
+          "section": "USER_AGENT = \"Maktabah-DSN-MUI-OCR/1.0 (+https://maktab.my.id)\""
+        },
+        {
+          "before": {
+            "line": 38,
+            "count": 0
+          },
+          "after": {
+            "line": 36,
+            "count": 4
+          },
+          "section": "def extract_drive_id(url: str) -> str:"
+        },
+        {
+          "before": {
+            "line": 40,
+            "count": 2
+          },
+          "after": {
+            "line": 41,
+            "count": 2
+          },
+          "section": "def extract_drive_id(url: str) -> str:"
+        },
+        {
+          "before": {
+            "line": 64,
+            "count": 1
+          },
+          "after": {
+            "line": 65,
+            "count": 1
+          },
+          "section": "def fetch_fatwa_list() -> list[dict]:"
+        },
+        {
+          "before": {
+            "line": 69,
+            "count": 0
+          },
+          "after": {
+            "line": 71,
+            "count": 1
+          },
+          "section": "def download_drive_pdf(file_id: str, dest_path: Path) -> bool:"
+        },
+        {
+          "before": {
+            "line": 71,
+            "count": 2
+          },
+          "after": {
+            "line": 73,
+            "count": 2
+          },
+          "section": "def download_drive_pdf(file_id: str, dest_path: Path) -> bool:"
+        },
+        {
+          "before": {
+            "line": 228,
+            "count": 1
+          },
+          "after": {
+            "line": 230,
+            "count": 1
+          },
+          "section": "def main() -> int:"
+        },
+        {
+          "before": {
+            "line": 237,
+            "count": 1
+          },
+          "after": {
+            "line": 239,
+            "count": 1
+          },
+          "section": "def main() -> int:"
+        }
+      ]
+    }
+  ]
+}
