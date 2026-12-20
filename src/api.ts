@@ -333,6 +333,9 @@ export const webAPI = {
   searchArchive: async (query: string, page = 1, signal?:AbortSignal) => {
     return fetchAPI(`/search_archive?q=${encodeURIComponent(query)}&page=${page}`, signal);
   },
+  searchDsnMui: async (query: string, page = 1, limit = 50, signal?: AbortSignal) => {
+    return fetchAPI(`/search_dsn_mui?q=${encodeURIComponent(query)}&page=${page}&limit=${limit}`, signal);
+  },
   getBookInfo: async (bookId: number) => {
     return fetchAPI(`/book/${bookId}`);
   },

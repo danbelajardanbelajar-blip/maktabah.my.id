@@ -7561,3 +7561,32 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-18-23-56-25-1ef046.
 | 2026-12-18 23:54:54 +07:00 | `src/components/RowaTimeline.tsx` | 6–6 | 6–6 | interface Year {key:string;label:string;count:number;} | modified |
 | 2026-12-18 23:54:54 +07:00 | `src/components/RowaTimeline.tsx` | 11–11 | 11–11 | export function RowaTimeline({q,century,initial,year,onYear,children}:{q:string; | modified |
 | 2026-12-18 23:54:54 +07:00 | `src/components/RowaTimeline.tsx` | 21–21 | 21–21 | export function RowaTimeline({q,century,initial,year,onYear,children}:{q:string; | modified |
+
+## [2026-12-20 23:30:10 +07:00] — Tambahkan tab pencarian Fatwa DSN MUI dan sinkronisasi harian
+
+Waktu pencatatan: **2026-12-20 23:30:10 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `b0f7ca1`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --check server/dsn-mui.js & server/index.js OK; node --test server/dsn-mui.test.js 3/3 pass; npm run lint 0 errors; npm run build OK; live sync 169 fatwa OK
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-20-23-30-10-bd5aab.json](docs/change-audit/2026-12-20-23-30-10-bd5aab.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-20 23:29:09 +07:00 | `dist/assets/index.dev-DlyorfkA.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| 2026-12-20 23:29:09 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-20 23:26:17 +07:00 | `server/dsn-mui.js` | — | 1–342 | FATWA_LIST_BASE, USER_AGENT, DEFAULT_SYNC_INTERVAL_MS, FETCH_TIMEOUT_MS, MAX_PAGES_GUARD, stripHtmlTags, parseLeadingNumber, match | added |
+| 2026-12-20 23:26:50 +07:00 | `server/dsn-mui.test.js` | — | 1–124 | SAMPLE_PAGE_1, SAMPLE_PAGE_2, parsed, stateDb, fakeFetch, synced, byTitle, byNumber | added |
+| 2026-12-20 23:26:27 +07:00 | `server/index.js` | — | 28–28 | import { registerNuOnline } from './nu-online.js'; | modified |
+| 2026-12-20 23:26:27 +07:00 | `server/index.js` | — | 1619–1621 | app.get('/api/search_archive', async (req, res) => { | modified |
+| 2026-12-20 23:26:40 +07:00 | `src/App.tsx` | 67–67 | 67–67 | function App() { | modified |
+| 2026-12-20 23:26:40 +07:00 | `src/App.tsx` | 75–76 | 75–76 | function App() { | modified |
+| 2026-12-20 23:26:40 +07:00 | `src/App.tsx` | — | 420–425 | function App() { | modified |
+| 2026-12-20 23:26:40 +07:00 | `src/App.tsx` | 437–437 | 443–443 | function App() { | modified |
+| 2026-12-20 23:26:40 +07:00 | `src/App.tsx` | — | 481–484 | function App() { | modified |
+| 2026-12-20 23:26:40 +07:00 | `src/App.tsx` | 505–505 | 515–515 | function App() { | modified |
+| 2026-12-20 23:26:40 +07:00 | `src/App.tsx` | 563–563 | 573–573 | function App() { | modified |
+| 2026-12-20 23:26:40 +07:00 | `src/App.tsx` | 848–848 | 858–859 | function App() { | modified |
+| 2026-12-20 23:26:40 +07:00 | `src/App.tsx` | 885–885 | 896–896 | function App() { | modified |
+| 2026-12-20 23:26:40 +07:00 | `src/App.tsx` | 900–900 | 911–911 | function App() { | modified |
+| 2026-12-20 23:26:40 +07:00 | `src/App.tsx` | — | 1203–1240 | function App() { | modified |
+| 2026-12-20 23:26:40 +07:00 | `src/api.ts` | — | 336–338 | export const webAPI = { | modified |

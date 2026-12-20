@@ -64,7 +64,7 @@ function App() {
   const searchRequest = useRef(0);
 
   // Search States
-  type SearchMode = 'text' | 'title' | 'pdf';
+  type SearchMode = 'text' | 'title' | 'pdf' | 'dsn_mui';
   type TabCountInfo = { total: number; capped?: boolean } | null;
   const [searchMode, setSearchMode] = useState<SearchMode>('text');
   const [query, setQuery] = useState('');
@@ -72,8 +72,8 @@ function App() {
   const [totalResults, setTotalResults] = useState(0);
   // Text search counts at most 10,000 matches; a capped total is shown as "10.000+".
   const [totalCapped, setTotalCapped] = useState(false);
-  const [tabCounts, setTabCounts] = useState<Record<SearchMode, TabCountInfo>>({ text: null, title: null, pdf: null });
-  const tabCountsRef = useRef<Record<SearchMode, TabCountInfo>>({ text: null, title: null, pdf: null });
+  const [tabCounts, setTabCounts] = useState<Record<SearchMode, TabCountInfo>>({ text: null, title: null, pdf: null, dsn_mui: null });
+  const tabCountsRef = useRef<Record<SearchMode, TabCountInfo>>({ text: null, title: null, pdf: null, dsn_mui: null });
   const tabCountsKey = useRef('');
   const tabCountsTimer = useRef<number | null>(null);
   const tabCountsAbort = useRef<AbortController | null>(null);
@@ -417,6 +417,12 @@ function App() {
           updateCount('pdf', { total: pdfTotal });
         } catch { /* Non-fatal */ }
       }
+      if (activeMode !== 'dsn_mui' && tabCountsRef.current.dsn_mui === null) {
+        try {
+          const r = await webAPI.searchDsnMui(searchQuery, 1, 1, controller.signal);
+          updateCount('dsn_mui', { total: Number(r.total) || 0 });
+        } catch { /* Non-fatal */ }
+      }
     }, 2000);
   };
 
@@ -434,7 +440,7 @@ function App() {
     const countsKey = JSON.stringify([searchQuery.trim(), scopeKey(scope)]);
     if (countsKey !== tabCountsKey.current) {
       tabCountsKey.current = countsKey;
-      const emptyCounts: Record<SearchMode, TabCountInfo> = { text: null, title: null, pdf: null };
+      const emptyCounts: Record<SearchMode, TabCountInfo> = { text: null, title: null, pdf: null, dsn_mui: null };
       tabCountsRef.current = emptyCounts;
       setTabCounts(emptyCounts);
     }
@@ -472,6 +478,10 @@ function App() {
         
         fetchedResults = combinedResults;
         fetchedTotal = (scholariumRes.total || (scholariumRes.data?.length || 0)) + (archiveRes.response?.numFound || 0);
+      } else if (mode === 'dsn_mui') {
+        res = await webAPI.searchDsnMui(searchQuery, page, limit);
+        fetchedResults = res.data || [];
+        fetchedTotal = res.total || 0;
       }
       if (requestId !== searchRequest.current) return;
       if (fetchedTotal > 0) saveLocalSearch(searchQuery);
@@ -502,7 +512,7 @@ function App() {
       setSearchScope(reset); setAppliedScope(reset);
     } else if (route.tab === 'search' || route.tab === 'advanced_search') {
       const q = route.params.get('q') || '';
-      const mode = ['text','title','pdf'].includes(route.params.get('mode') || '') ? route.params.get('mode') as SearchMode : 'text';
+      const mode = ['text','title','pdf','dsn_mui'].includes(route.params.get('mode') || '') ? route.params.get('mode') as SearchMode : 'text';
       const page=routePage(route.params.get('page'));
       const previous=loadSearchScope();
       const hasExplicitScope = route.params.has('scope') || route.params.has('books') || route.params.has('cats') || route.params.has('notcats') || route.params.has('notbooks');
@@ -560,7 +570,7 @@ function App() {
     }
   };
 
-  const noScopeSelected = activeTab !== 'home' && searchMode !== 'pdf' && !searchScope.all && !searchScope.categories.length && !searchScope.books.length;
+  const noScopeSelected = activeTab !== 'home' && searchMode !== 'pdf' && searchMode !== 'dsn_mui' && !searchScope.all && !searchScope.categories.length && !searchScope.books.length;
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -845,7 +855,8 @@ function App() {
                 {[
                   { id: 'text', label: 'Teks', icon: <Search size={16}/> },
                   { id: 'title', label: 'Judul Kitab', icon: <BookMarked size={16}/> },
-                  { id: 'pdf', label: 'PDF', icon: <FolderSearch size={16}/> }
+                  { id: 'pdf', label: 'PDF', icon: <FolderSearch size={16}/> },
+                  { id: 'dsn_mui', label: 'DSN MUI', icon: <ScrollText size={16}/> }
                 ].map(tab => {
                   const countInfo = hasSearched ? tabCounts[tab.id as SearchMode] : null;
                   const active = searchMode === tab.id;
@@ -882,7 +893,7 @@ function App() {
 
               {activeTab !== 'home' && <button type="button" onClick={() => setActiveTab(activeTab === 'advanced_search' ? 'search' : 'advanced_search')} aria-expanded={activeTab === 'advanced_search'} className="mb-4 rounded-lg border px-4 py-2 text-sm font-semibold">{activeTab === 'advanced_search' ? 'Tutup pilihan tempat pencarian' : 'Pilih kategori & kitab / Cari Khusus'}</button>}
               {activeTab === 'advanced_search' && <>
-                {searchMode==='pdf'&&<p className="mb-3 text-sm opacity-70">Pilihan kitab berlaku untuk Teks dan Judul Kitab. Pencarian PDF menggunakan sumber eksternal.</p>}
+                {(searchMode==='pdf'||searchMode==='dsn_mui')&&<p className="mb-3 text-sm opacity-70">Pilihan kitab berlaku untuk Teks dan Judul Kitab. Pencarian {searchMode==='dsn_mui'?'DSN MUI':'PDF'} menggunakan sumber eksternal.</p>}
                 <SearchScopePicker value={searchScope} onChange={scope=>{
                   setSearchScope(scope);
                   setAppliedScope(scope);
@@ -897,7 +908,7 @@ function App() {
                   }
                 }}/>
               </>}
-              {activeTab==='search'&&searchMode!=='pdf'&&!unrestrictedScope(searchScope)&&<div className="mb-4 rounded-xl border border-[var(--app-primary)]/30 bg-[var(--app-primary)]/5 px-4 py-3 flex flex-wrap items-center gap-2 text-sm">
+              {activeTab==='search'&&searchMode!=='pdf'&&searchMode!=='dsn_mui'&&!unrestrictedScope(searchScope)&&<div className="mb-4 rounded-xl border border-[var(--app-primary)]/30 bg-[var(--app-primary)]/5 px-4 py-3 flex flex-wrap items-center gap-2 text-sm">
                 <BookMarked size={17}/><span className="flex-1">Tempat pencarian: <strong>{scopeDescription(searchScope)}</strong></span>
                 <button onClick={()=>setActiveTab('advanced_search')} className="font-semibold text-[var(--app-primary)] min-h-11 px-2">Ubah pilihan</button>
                 <button onClick={()=>{
@@ -1188,6 +1199,44 @@ function App() {
                 }
               })}
 
+
+              {activeTab !== 'home' && searchMode === 'dsn_mui' && results.map((r, i) => (
+                <div
+                  key={r.number_text || i}
+                  onClick={() => {
+                    webAPI.logDownload(`[Fatwa DSN-MUI] ${r.number_text} - ${r.title}`).catch(() => {});
+                    window.open(r.pdf_url, '_blank', 'noopener,noreferrer');
+                  }}
+                  className="bg-[var(--reader-bg)] p-5 rounded-2xl shadow-sm hover:shadow-md border border-black/10 hover:border-[var(--app-primary)] transition-all relative overflow-hidden cursor-pointer group"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <span className="inline-flex items-center gap-1.5 bg-[var(--app-primary)]/10 text-[var(--app-primary)] text-xs font-bold px-2.5 py-1 rounded-lg">
+                      <ScrollText size={14} />
+                      Fatwa No. {r.number_text}
+                    </span>
+                    {r.year && (
+                      <span className="text-xs font-medium text-gray-500">Tahun {r.year}</span>
+                    )}
+                  </div>
+                  <h3 className="text-lg font-bold text-[var(--app-text)] group-hover:text-[var(--app-primary)] break-words">
+                    {r.title}
+                  </h3>
+                  <div className="mt-3">
+                    <a
+                      href={r.pdf_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        webAPI.logDownload(`[Fatwa DSN-MUI] ${r.number_text} - ${r.title}`).catch(() => {});
+                      }}
+                      className="bg-[#dc2626] text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-[#b91c1c] transition-colors inline-flex items-center gap-2"
+                    >
+                      <FileText size={16} /> Baca / Unduh PDF
+                    </a>
+                  </div>
+                </div>
+              ))}
 
               {activeTab !== 'home' && hasSearched && !loading && results.length === 0 && query && !error && (
                 <div className="text-center py-12 bg-[var(--reader-bg)] rounded-2xl border border-black/5">

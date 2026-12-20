@@ -25,6 +25,7 @@ import 'dotenv/config';
 import { registerBookTransfer, categoryCatalogueSql } from './book-transfer.js';
 import { registerManualBook } from './manual-book.js';
 import { registerNuOnline } from './nu-online.js';
+import { registerDsnMui } from './dsn-mui.js';
 import { registerLargeTransfer } from './large-transfer.js';
 import { registerBookDeletion } from './book-deletion.js';
 import { registerAskAi } from './ask-ai.js';
@@ -1614,6 +1615,9 @@ app.get('/api/search_archive', async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
+
+const dsnMuiService = registerDsnMui(app, { getStateDb: () => stateDb });
+dsnMuiService.startDailySchedule();
 
 // --- END NEW SEARCH ENDPOINTS ---
 
