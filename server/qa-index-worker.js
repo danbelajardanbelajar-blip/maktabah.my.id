@@ -25,8 +25,18 @@ try {
     }
   });
   const decided=new Map(known);
-  const pending=[...ids].filter(id=>decided.get(id)!==(fingerprints.get(id)||'')).sort((a,b)=>a-b);
-  parentPort.postMessage({type:'start',books:ids.size,pending:pending.length,ids:[...ids]});
+  // Books the full-text index says mention "pertanyaan" go first, so the list fills within minutes on a large
+  // library; every other pending book is still checked afterwards, in case the FTS index lags behind the pages.
+  const priority=new Set();
+  for (const db of dbs) {
+    try {
+      if (!db.prepare("SELECT 1 FROM sqlite_master WHERE name='pages_fts'").get()) continue;
+      for (const r of db.prepare("SELECT DISTINCT p.book_id FROM pages_fts f JOIN pages p ON p.rowid=f.rowid WHERE pages_fts MATCH 'pertanyaan'").iterate()) priority.add(r.book_id);
+    } catch {}
+  }
+  const pending=[...ids].filter(id=>decided.get(id)!==(fingerprints.get(id)||''))
+    .sort((a,b)=>(priority.has(b)-priority.has(a))||a-b);
+  parentPort.postMessage({type:'start',books:ids.size,pending:pending.length,candidates:pending.filter(id=>priority.has(id)).length,ids:[...ids]});
   const probes=dbs.map(db=>db.prepare("SELECT 1 FROM pages WHERE book_id=? AND nass LIKE '%pertanyaan%' LIMIT 1"));
   const pages=dbs.map(db=>db.prepare('SELECT id,nass FROM pages WHERE book_id=? ORDER BY id ASC'));
   let batch=[];

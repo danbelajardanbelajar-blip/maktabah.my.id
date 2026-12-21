@@ -86,6 +86,20 @@ test('scan indexes books in both databases, and later scans only re-check change
   assert.deepEqual(listQaBooks(stateDb, lookupBooks).items.map(b => [b.bookId, b.pairs]), [[1, 1], [3, 1]], 'deleted book pruned');
 });
 
+test('books the FTS index finds are scanned first, and the rest are still scanned', async t => {
+  const { db, stateDb, book, page, lookupBooks } = libraryFixture(t);
+  for (let id = 1; id <= 4; id++) { book('main', id, `Kitab ${id}`); page('main', id, 1, 'نص'); }
+  book('main', 9, 'Bahtsul'); page('main', 9, 1, 'Pertanyaan: a?\nJawaban: b.');
+  book('main', 5, 'Belum terindeks FTS'); page('main', 5, 1, 'Pertanyaan: c?\nJawaban: d.');
+  db.exec("CREATE VIRTUAL TABLE pages_fts USING fts5(nass, content='pages'); INSERT INTO pages_fts(rowid, nass) SELECT rowid, nass FROM pages WHERE book_id <> 5");
+  stateDb.exec('CREATE TABLE seen (n INTEGER PRIMARY KEY AUTOINCREMENT, bkid INTEGER); CREATE TRIGGER qa_seen AFTER INSERT ON qa_books BEGIN INSERT INTO seen (bkid) VALUES (NEW.bkid); END;');
+  const result = await startQaScan(db, stateDb, { pauseRatio: 0, batchSize: 1 });
+  const order = stateDb.prepare('SELECT bkid FROM seen ORDER BY n').all().map(r => r.bkid);
+  assert.deepEqual(order, [9, 1, 2, 3, 4, 5], 'FTS candidate first, then every other book');
+  assert.deepEqual([result.scanned, result.found], [6, 2]);
+  assert.deepEqual(listQaBooks(stateDb, lookupBooks).items.map(b => b.bookId).sort(), [5, 9]);
+});
+
 test('the list endpoint answers with pages and the book endpoint with its questions', async t => {
   const stateDb = new Database(':memory:');
   t.after(() => { stateDb.close(); invalidateQaList(); });

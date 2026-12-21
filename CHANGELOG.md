@@ -7710,3 +7710,16 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-21-17-32-46-c4cc12.
 | 2026-12-21 17:30:44 +07:00 | `src/components/TanyaJawab.tsx` | — | 1–153 | number, TanyaJawab, request, top, load, controller, params, response | added |
 | 2026-12-21 17:30:44 +07:00 | `src/lib/navigation.ts` | 1–2 | 1–2 | parseNavigation, params, found, navigationHash, routePage, routeCategories | modified |
 | 2026-12-21 17:30:48 +07:00 | `src/lib/seo-client.ts` | — | 16–16 | const TAB_DESCRIPTIONS: Partial<Record<AppTab, string>> = { | modified |
+
+## [2026-12-21 17:37:55 +07:00] — Tanya Jawab: prioritaskan kitab kandidat dari indeks FTS saat pemindaian
+
+Waktu pencatatan: **2026-12-21 17:37:55 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `649b93f`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: Di produksi (DB 67 GB, 37.026 kitab) pemindaian penuh ~100 kitab/menit (~6 jam). Query FTS 'pertanyaan' di produksi: 1.091 kitab kandidat dalam 5,2 detik, max rowid pages = pages_fts (sinkron). node --check lolos; node --test server/*.test.js lulus semua termasuk tes baru urutan FTS; oxlint 0 error. Tidak ada perubahan frontend sehingga build tidak diperlukan.
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-21-17-37-55-a9f139.json](docs/change-audit/2026-12-21-17-37-55-a9f139.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-21 17:37:03 +07:00 | `server/qa-index-worker.js` | 28–29 | 28–39 | try { | modified |
+| 2026-12-21 17:37:10 +07:00 | `server/qa-index.test.js` | — | 89–102 | test('scan indexes books in both databases, and later scans only re-check change | modified |

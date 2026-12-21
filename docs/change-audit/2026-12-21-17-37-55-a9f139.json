@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-21 17:37:55 +07:00",
+  "title": "Tanya Jawab: prioritaskan kitab kandidat dari indeks FTS saat pemindaian",
+  "baseCommit": "649b93f35e9360f241554b3c6966e6458d9dd0e2",
+  "checks": "Di produksi (DB 67 GB, 37.026 kitab) pemindaian penuh ~100 kitab/menit (~6 jam). Query FTS 'pertanyaan' di produksi: 1.091 kitab kandidat dalam 5,2 detik, max rowid pages = pages_fts (sinkron). node --check lolos; node --test server/*.test.js lulus semua termasuk tes baru urutan FTS; oxlint 0 error. Tidak ada perubahan frontend sehingga build tidak diperlukan.",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "server/qa-index-worker.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-21 17:37:03 +07:00",
+      "stagedSha256": "e99fa695f02df59a6191955bea2765a665bdac983f144f1ce6df9fc0f6ec8cf8",
+      "diffSha256": "ba9d7b20a04fc492394f301c0824d6eb555f45b8da58eec7a4389a9f1b9e5a9a",
+      "symbols": [
+        "pause",
+        "dbs",
+        "db",
+        "ids",
+        "fingerprints",
+        "decided",
+        "priority",
+        "pending",
+        "probes",
+        "pages",
+        "started",
+        "hit",
+        "reading"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 28,
+            "count": 2
+          },
+          "after": {
+            "line": 28,
+            "count": 12
+          },
+          "section": "try {"
+        }
+      ]
+    },
+    {
+      "file": "server/qa-index.test.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-21 17:37:10 +07:00",
+      "stagedSha256": "9ce63e87d6937454fdc0521f3b3d3e2b37c7fba0982f486b8161dff342f1b059",
+      "diffSha256": "a48b5b6093849e33394a34c7234ad57a537ff91d2b17377ae497cfb263133c1e",
+      "symbols": [
+        "result",
+        "libraryFixture",
+        "dir",
+        "schema",
+        "extra",
+        "db",
+        "book",
+        "page",
+        "lookupBooks",
+        "row",
+        "first",
+        "list",
+        "search",
+        "second",
+        "order",
+        "stateDb",
+        "app",
+        "server",
+        "base",
+        "page2",
+        "one"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 88,
+            "count": 0
+          },
+          "after": {
+            "line": 89,
+            "count": 14
+          },
+          "section": "test('scan indexes books in both databases, and later scans only re-check change"
+        }
+      ]
+    }
+  ]
+}
