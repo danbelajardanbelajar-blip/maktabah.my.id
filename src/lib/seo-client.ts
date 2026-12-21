@@ -13,6 +13,7 @@ const TAB_DESCRIPTIONS: Partial<Record<AppTab, string>> = {
   about: 'Tentang layanan perpustakaan digital al Maktabah as Sunniyyah.',
   privacy: 'Kebijakan Privasi layanan al Maktabah as Sunniyyah dan kontak pengelola.',
   nu_khutbah: 'Daftar khutbah Jumat, Idul Fitri, Idul Adha, dan nikah dari NU Online, dengan tautan langsung ke naskah aslinya.',
+  qa: 'Kumpulan tanya jawab fikih dan keislaman dari kitab dan dokumen di al Maktabah as Sunniyyah, lengkap dengan tautan ke halaman jawabannya.',
 };
 
 const CANONICAL_PATHS: Partial<Record<AppTab, string>> = {

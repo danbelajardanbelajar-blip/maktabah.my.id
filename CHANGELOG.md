@@ -7674,3 +7674,39 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-21-16-22-53-ab943c.
 | 2026-12-21 16:22:01 +07:00 | `server/ask-ai.js` | 143–143 | 143–143 | const REWRITE_SYSTEM='Pertanyaan berbahasa Arab ini mungkin tidak memakai istila | modified |
 | 2026-12-21 16:22:01 +07:00 | `server/ask-ai.js` | 289–289 | 289–289 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
 | 2026-12-21 16:22:31 +07:00 | `server/ask-ai.test.js` | — | 703–712 | test('Latin book aliases lock retrieval to the named Arabic book and pagePassage | modified |
+
+## [2026-12-21 17:32:46 +07:00] — Tambahkan halaman Tanya Jawab (indeks kitab berisi baris Pertanyaan diikuti Jawaban)
+
+Waktu pencatatan: **2026-12-21 17:32:46 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `15e3072`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --check server/index.js lolos; node --test server/*.test.js 488/488 lulus (termasuk 5 tes baru qa-index.test.js); oxlint file baru 0 error; npm run build (tsc -b + vite build) sukses; uji lokal server dengan DB salinan: pemindaian 13 kitab, 1 terdeteksi (2 tanya jawab), GET /api/tanya-jawab, /api/tanya-jawab/:id, ?q=zakat benar; halaman #/tanya-jawab tampil dan klik pertanyaan membuka reader di halaman yang tepat
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-21-17-32-46-c4cc12.json](docs/change-audit/2026-12-21-17-32-46-c4cc12.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-21 17:32:09 +07:00 | `dist/assets/index.dev-BrTWIY3k.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-Cr6VMZEA.js` | 1–46 | — | module/file | deleted |
+| 2026-12-21 17:32:09 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-21 17:29:07 +07:00 | `server/index.js` | — | 63–63 | import { registerSubmissionConversations, submissionAdminColumns, submissionPage | modified |
+| 2026-12-21 17:29:07 +07:00 | `server/index.js` | 242–242 | 243–244 | function scheduleSearchPolicyScan(delay=60000){ | modified |
+| 2026-12-21 17:29:07 +07:00 | `server/index.js` | — | 249–257 | setInterval(()=>scheduleSearchPolicyScan(0),6*60*60*1000).unref(); | modified |
+| 2026-12-21 17:29:07 +07:00 | `server/index.js` | — | 402–402 | try { | modified |
+| 2026-12-21 17:29:07 +07:00 | `server/index.js` | 807–807 | 819–819 | registerManualBook(app, { | modified |
+| 2026-12-21 17:29:07 +07:00 | `server/index.js` | 900–900 | 912–912 | app.put('/api/admin/page/:bookId/:pageId', requireAdmin, (req, res) => { | modified |
+| 2026-12-21 17:29:07 +07:00 | `server/index.js` | 912–912 | 924–924 | app.delete('/api/admin/page/:bookId/:pageId', requireAdmin, (req, res) => { | modified |
+| 2026-12-21 17:29:07 +07:00 | `server/index.js` | — | 1632–1647 | const dsnMuiService = registerDsnMui(app, { getStateDb: () => stateDb }); | modified |
+| 2026-12-21 17:29:55 +07:00 | `server/qa-detect.js` | — | 1–63 | QA_INDEX_VERSION, MAX_ITEMS_PER_BOOK, MAX_QUESTION, QUESTION_LINE, ANSWER_LINE, KEYWORD_REST, pageLines, isQuestionLine | added |
+| 2026-12-21 17:27:51 +07:00 | `server/qa-index-worker.js` | — | 1–51 | pause, dbs, db, ids, fingerprints, decided, pending, probes | added |
+| 2026-12-21 17:29:55 +07:00 | `server/qa-index.js` | — | 1–202 | PAGE_SIZE, SAMPLE_QUESTIONS, LIST_CACHE_MS, ensureQaSchema, invalidateQaList, saveQaResult, insert, pruneQaBooks | added |
+| 2026-12-21 17:29:40 +07:00 | `server/qa-index.test.js` | — | 1–106 | result, libraryFixture, dir, schema, extra, db, book, page | added |
+| 2026-12-21 17:30:44 +07:00 | `src/App.tsx` | 6–6 | 6–6 | import { useState } from 'react'; | modified |
+| 2026-12-21 17:30:44 +07:00 | `src/App.tsx` | — | 18–18 | import NuKhutbahList from './components/NuKhutbahList'; | modified |
+| 2026-12-21 17:30:44 +07:00 | `src/App.tsx` | 55–55 | 56–56 | import { useCallback, useEffect, useRef } from 'react'; | modified |
+| 2026-12-21 17:30:44 +07:00 | `src/App.tsx` | — | 739–740 | function App() { | modified |
+| 2026-12-21 17:30:44 +07:00 | `src/App.tsx` | — | 812–812 | function App() { | modified |
+| 2026-12-21 17:30:44 +07:00 | `src/components/MoreMenu.tsx` | 2–2 | 2–2 | import {useEffect,useId,useRef,useState} from 'react'; | modified |
+| 2026-12-21 17:30:44 +07:00 | `src/components/MoreMenu.tsx` | 9–9 | 9–9 | const items: {tab?:AppTab;href?:string;label:string;icon:typeof Menu}[]=[ | modified |
+| 2026-12-21 17:30:44 +07:00 | `src/components/TanyaJawab.tsx` | — | 1–153 | number, TanyaJawab, request, top, load, controller, params, response | added |
+| 2026-12-21 17:30:44 +07:00 | `src/lib/navigation.ts` | 1–2 | 1–2 | parseNavigation, params, found, navigationHash, routePage, routeCategories | modified |
+| 2026-12-21 17:30:48 +07:00 | `src/lib/seo-client.ts` | — | 16–16 | const TAB_DESCRIPTIONS: Partial<Record<AppTab, string>> = { | modified |

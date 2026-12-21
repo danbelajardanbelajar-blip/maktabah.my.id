@@ -3,7 +3,7 @@ import {HadithBooks} from './components/HadithBooks';
 import type {AiRequest,AiHistoryItem} from './lib/ai-source';
 import { pushLocation, previousLocation, backFallback } from './lib/back-navigation';
 import { useState } from 'react';
-import { Upload, MessageSquare, Search, FolderSearch, Library, BookOpen, Menu, Info, Download, FileText, Shield, ChevronRight, ChevronLeft, BookMarked, Bot, GitPullRequest, User, Users, Feather, SlidersHorizontal, ScrollText } from 'lucide-react';
+import { Upload, MessageSquare, Search, FolderSearch, Library, BookOpen, Menu, Info, Download, FileText, Shield, ChevronRight, ChevronLeft, BookMarked, Bot, GitPullRequest, User, Users, Feather, SlidersHorizontal, ScrollText, MessagesSquare } from 'lucide-react';
 import './App.css';
 import { webAPI } from './api';
 import ReaderModal from './components/ReaderModal';
@@ -15,6 +15,7 @@ import Donation from './components/Donation';
 import { DonationCard } from './components/DonationCard';
 import Khutbah from './components/Khutbah';
 import NuKhutbahList from './components/NuKhutbahList';
+import TanyaJawab from './components/TanyaJawab';
 import Privacy from './components/Privacy';
 import { Admin } from './components/Admin';
 import Feedback from './components/Feedback';
@@ -52,7 +53,7 @@ import Settings, { THEMES } from './components/Settings';
 import { useCallback, useEffect, useRef } from 'react';
 
 
-const pageTitles:Record<AppTab,string> = {hadith:'Kutub Hadis',authors:'Penulis & Karya',home:'Beranda',search:'Pencarian',advanced_search:'Cari Khusus',catalog:'Katalog Kitab',quran:'Al-Qur’an & Tafsir',rowa:'Kamus Perawi',about:'Tentang Kami',privacy:'Kebijakan Privasi',settings:'Pengaturan Tampilan',more:'Lainnya',ask:'Tanya AI',admin:'Administrator',feedback:'Masukan',book_request:'Permintaan Kitab',book_submit:'Kirim Kitab',collection:'Koleksi Saya',donation:'Dukung Maktabah',khutbah:'Buat Khutbah',nu_khutbah:'Khutbah NU Online'};
+const pageTitles:Record<AppTab,string> = {hadith:'Kutub Hadis',authors:'Penulis & Karya',home:'Beranda',search:'Pencarian',advanced_search:'Cari Khusus',catalog:'Katalog Kitab',quran:'Al-Qur’an & Tafsir',rowa:'Kamus Perawi',about:'Tentang Kami',privacy:'Kebijakan Privasi',settings:'Pengaturan Tampilan',more:'Lainnya',ask:'Tanya AI',admin:'Administrator',feedback:'Masukan',book_request:'Permintaan Kitab',book_submit:'Kirim Kitab',collection:'Koleksi Saya',donation:'Dukung Maktabah',khutbah:'Buat Khutbah',nu_khutbah:'Khutbah NU Online',qa:'Tanya Jawab'};
 
 function App() {
   const [activeTab, setActiveTabState] = useState<AppTab>(() => parseNavigation(window.location.hash, window.location.search).tab);
@@ -735,6 +736,8 @@ function App() {
           <Khutbah loggedIn={Boolean(authUser && getUserToken())} readBook={(bookId,pageId)=>openReader({bookId,pageId})} />
         ) : activeTab === 'nu_khutbah' ? (
           <NuKhutbahList readBook={(bookId,pageId)=>openReader({bookId,pageId})} />
+        ) : activeTab === 'qa' ? (
+          <TanyaJawab readBook={(bookId,pageId)=>openReader({bookId,pageId})} />
         ) : activeTab === 'donation' ? (
           <Donation />
         ) : activeTab === 'feedback' || activeTab === 'book_request' || activeTab === 'book_submit' ? (
@@ -806,6 +809,7 @@ function App() {
                     { tab: 'authors', label: 'Penulis / Muallif', Icon: Feather },
                     { tab: 'khutbah', label: 'Buat Khutbah', Icon: FileText },
                     { tab: 'nu_khutbah', label: 'Khutbah NU Online', Icon: ScrollText },
+                    { tab: 'qa', label: 'Tanya Jawab', Icon: MessagesSquare },
                     { tab: 'hadith', label: 'Kutub Hadits', Icon: BookMarked },
                     { tab: 'quran', label: "Al-Qur'an dan Tafsir", Icon: BookOpen },
                   ] as const).map(({ tab, label, Icon }) => (

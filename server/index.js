@@ -60,6 +60,7 @@ import { registerAdminUsers } from './admin-users.js';
 import { mergeCategories } from './category-merge.js';
 import { registerBookSubmissions } from './book-submissions.js';
 import { registerSubmissionConversations, submissionAdminColumns, submissionPage } from './submission-conversations.js';
+import { ensureQaSchema, startQaScan, forgetQaBook, registerQaIndex } from './qa-index.js';
 
 
 const __filename = fileURLToPath(import.meta.url);
@@ -239,11 +240,21 @@ function scheduleSearchPolicyScan(delay=60000){
     if(transferRuntime.importing||transferRuntime.deleting||transferRuntime.compactSession)return scheduleSearchPolicyScan(10*60000);
     startSearchPolicyScan(db,stateDb,{hasTambahan})
       .then(r=>console.log(`Search policy: ${r.scanned} kitab diperiksa, ${r.excluded} diblokir (${r.version}).`))
-      .catch(e=>{console.error('Gagal pemindaian search policy:',e.message);scheduleSearchPolicyScan(30*60000);});
+      .catch(e=>{console.error('Gagal pemindaian search policy:',e.message);scheduleSearchPolicyScan(30*60000);})
+      .finally(runQaScan);
   },delay);
   searchPolicyTimer.unref?.();
 }
 setInterval(()=>scheduleSearchPolicyScan(0),6*60*60*1000).unref();
+// Tanya Jawab index (qa-index.js): runs right after each search policy scan, so the two library-wide scans never
+// read the disk at the same time; it also skips while an import, deletion or compact transfer is running.
+function runQaScan(){
+  if(!db||!stateDb||transferRuntime.importing||transferRuntime.deleting||transferRuntime.compactSession)return;
+  startQaScan(db,stateDb,{hasTambahan})
+    .then(r=>console.log(`Tanya Jawab: ${r.scanned} kitab diperiksa, ${r.found} memuat tanya jawab (${r.version}).`))
+    .catch(e=>console.error('Gagal pemindaian Tanya Jawab:',e.message));
+}
+const forgetPolicyBook=(state,bookId)=>{forgetSearchPolicyBook(state,bookId);forgetQaBook(state,bookId);};
 
 try {
   if (fs.existsSync(dbPath)) {
@@ -388,6 +399,7 @@ try {
 
         try {
           ensureSearchPolicySchema(stateDb);
+          ensureQaSchema(stateDb);
           syncMetadataExclusions(db, stateDb, { hasTambahan });
           scheduleSearchPolicyScan(5000);
         } catch(e) { console.error("Gagal inisialisasi search policy:", e.message); }
@@ -804,7 +816,7 @@ registerManualBook(app, {
   requireAdmin,
   hasAdditional: () => hasTambahan,
   invalidateCache: () => invalidateLibraryCache(),
-  forgetPolicyBook: forgetSearchPolicyBook,
+  forgetPolicyBook,
   onBookCreated: (info) => authorService.linkBookToAuthor(info),
 });
 registerNuOnline(app, {
@@ -897,7 +909,7 @@ app.put('/api/admin/page/:bookId/:pageId', requireAdmin, (req, res) => {
     const pageId = parseInt(req.params.pageId);
     const { nass, part, page } = req.body;
     const info = db.prepare(`UPDATE pages SET nass = ?, part = ?, page = ? WHERE book_id = ? AND id = ?`).run(nass, part, page, bookId, pageId);
-    if (info.changes > 0) { askCache.clear(); invalidateAiBookPolicy(db); forgetSearchPolicyBook(stateDb, bookId); scheduleSearchPolicyScan(); invalidateShortBookReview(); }
+    if (info.changes > 0) { askCache.clear(); invalidateAiBookPolicy(db); forgetPolicyBook(stateDb, bookId); scheduleSearchPolicyScan(); invalidateShortBookReview(); }
     if (info.changes > 0) res.json({ success: true });
     else res.status(404).json({ error: 'Page not found' });
   } catch (error) { res.status(500).json({ error: error.message }); }
@@ -909,7 +921,7 @@ app.delete('/api/admin/page/:bookId/:pageId', requireAdmin, (req, res) => {
     const bookId = parseInt(req.params.bookId);
     const pageId = parseInt(req.params.pageId);
     const info = db.prepare(`DELETE FROM pages WHERE book_id = ? AND id = ?`).run(bookId, pageId);
-    if (info.changes > 0) { askCache.clear(); invalidateAiBookPolicy(db); forgetSearchPolicyBook(stateDb, bookId); scheduleSearchPolicyScan(); invalidateShortBookReview(); }
+    if (info.changes > 0) { askCache.clear(); invalidateAiBookPolicy(db); forgetPolicyBook(stateDb, bookId); scheduleSearchPolicyScan(); invalidateShortBookReview(); }
     if (info.changes > 0) res.json({ success: true });
     else res.status(404).json({ error: 'Page not found' });
   } catch (error) { res.status(500).json({ error: error.message }); }
@@ -1617,6 +1629,22 @@ app.get('/api/search_archive', async (req, res) => {
 });
 
 const dsnMuiService = registerDsnMui(app, { getStateDb: () => stateDb });
+
+// Tanya Jawab: books with a 'pertanyaan' line followed by a 'jawaban' line (qa-detect.js).
+registerQaIndex(app, {
+  getStateDb: () => stateDb,
+  getExcluded: () => (stateDb ? getExcludedBookIds(stateDb) : null),
+  lookupBooks: (ids) => {
+    const found = new Map();
+    if (!db || !ids.length) return found;
+    for (let i = 0; i < ids.length; i += 500) {
+      const chunk = ids.slice(i, i + 500);
+      const rows = db.prepare(`SELECT b.bkid, b.bk, c.name AS category, a.auth AS author FROM ${booksMeta()} b LEFT JOIN main.categories c ON c.id = b.cat LEFT JOIN ${authorsUnion()} a ON a.authid = b.authno WHERE b.bkid IN (${chunk.map(() => '?').join(',')})`).all(...chunk);
+      for (const r of rows) if (!found.has(r.bkid)) found.set(r.bkid, { title: r.bk, category: r.category, author: r.author });
+    }
+    return found;
+  },
+});
 dsnMuiService.startDailySchedule();
 
 // --- END NEW SEARCH ENDPOINTS ---
