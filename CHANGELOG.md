@@ -7656,3 +7656,21 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-21-00-06-19-be2706.
 | 2026-12-20 23:57:01 +07:00 | `scripts/ocr_dsn_mui.py` | 71–72 | 73–74 | def download_drive_pdf(file_id: str, dest_path: Path) -> bool: | modified |
 | 2026-12-20 23:57:01 +07:00 | `scripts/ocr_dsn_mui.py` | 228–228 | 230–230 | def main() -> int: | modified |
 | 2026-12-20 23:57:01 +07:00 | `scripts/ocr_dsn_mui.py` | 237–237 | 239–239 | def main() -> int: | modified |
+
+## [2026-12-21 16:22:53 +07:00] — Perketat penguncian topik dan aturan qayyid i'tikaf pada Tanya AI
+
+Waktu pencatatan: **2026-12-21 16:22:53 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `0247434`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --check lulus dan 72/72 tes (ai-relevance, ask-ai, ai-evidence, ai-query-detector) lulus
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-21-16-22-53-ab943c.json](docs/change-audit/2026-12-21-16-22-53-ab943c.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-21 16:22:01 +07:00 | `server/ai-lexicon.js` | — | 13–13 | export const AI_TOPICS = [ | modified |
+| 2026-12-21 16:22:01 +07:00 | `server/ai-relevance.js` | 31–31 | 31–31 | export const relevanceSchema={type:'OBJECT',properties:{relevant:{type:'BOOLEAN' | modified |
+| 2026-12-21 16:22:12 +07:00 | `server/ai-relevance.test.js` | — | 19–20 | test('Arabic topic marks/articles are normalized and semantic verdict requires a | modified |
+| 2026-12-21 16:22:01 +07:00 | `server/ask-ai.js` | 141–141 | 141–141 | export async function generateClaude({ key, model }, prompt, { fetchImpl = fetch | modified |
+| 2026-12-21 16:22:01 +07:00 | `server/ask-ai.js` | 143–143 | 143–143 | const REWRITE_SYSTEM='Pertanyaan berbahasa Arab ini mungkin tidak memakai istila | modified |
+| 2026-12-21 16:22:01 +07:00 | `server/ask-ai.js` | 289–289 | 289–289 | export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd | modified |
+| 2026-12-21 16:22:31 +07:00 | `server/ask-ai.test.js` | — | 703–712 | test('Latin book aliases lock retrieval to the named Arabic book and pagePassage | modified |

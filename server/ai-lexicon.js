@@ -10,6 +10,7 @@ export const AI_TOPICS = [
   ['zakat', 'zakah', 'زكاة', 'الزكاة'],
   ['wudhu', 'wudu', 'wudlu', 'وضوء', 'الوضوء'],
   ['puasa', 'shaum', 'saum', 'صوم', 'الصوم', 'صيام', 'الصيام'],
+  ['itikaf', 'iktikaf', 'tikaf', 'اعتكاف', 'الاعتكاف', 'معتكف', 'المعتكف'],
   ['haji', 'hajj', 'حج', 'الحج'],
   ['umrah', 'umroh', 'عمرة', 'العمرة'],
   ['nikah', 'menikah', 'pernikahan', 'نكاح', 'النكاح', 'زواج', 'الزواج'],

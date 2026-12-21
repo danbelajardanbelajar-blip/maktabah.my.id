@@ -1,0 +1,365 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-21 16:22:53 +07:00",
+  "title": "Perketat penguncian topik dan aturan qayyid i'tikaf pada Tanya AI",
+  "baseCommit": "0247434e0ad53afb0466549e187506f72e9663e8",
+  "checks": "node --check lulus dan 72/72 tes (ai-relevance, ask-ai, ai-evidence, ai-query-detector) lulus",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "server/ai-lexicon.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-21 16:22:01 +07:00",
+      "stagedSha256": "c532f1bbf6a4616a985ce1215950dcff9f73beb9cb965f05d35c9c7f1e598d20",
+      "diffSha256": "9554039467b517c4ed6b10a5c2348dfe998a82843037f84827cf7b93ddf2f81a",
+      "symbols": [
+        "AI_TOPICS",
+        "AI_PEOPLE",
+        "AI_BOOK_ALIASES"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 12,
+            "count": 0
+          },
+          "after": {
+            "line": 13,
+            "count": 1
+          },
+          "section": "export const AI_TOPICS = ["
+        }
+      ]
+    },
+    {
+      "file": "server/ai-relevance.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-21 16:22:01 +07:00",
+      "stagedSha256": "54233f86ce4415fd7bf7c9a58fb84cd7c5b98a9bbd329b8217f2d20d92834e40",
+      "diffSha256": "9fcd538a61b9abdc6da0b6c398f213ab74625388014a727aceba87ff7eda681c",
+      "symbols": [
+        "normalizedTopicText",
+        "tokens",
+        "questionTopics",
+        "words",
+        "topicSearchConstraint",
+        "matchesQuestionTopic",
+        "sourceWords",
+        "readPreviousQuestions",
+        "questionContext",
+        "prefixFollowup",
+        "referentialFollowup",
+        "followup",
+        "currentTopics",
+        "relevanceSchema",
+        "reviewSystem",
+        "relevanceReview",
+        "result",
+        "readRelevanceReview"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 31,
+            "count": 1
+          },
+          "after": {
+            "line": 31,
+            "count": 1
+          },
+          "section": "export const relevanceSchema={type:'OBJECT',properties:{relevant:{type:'BOOLEAN'"
+        }
+      ]
+    },
+    {
+      "file": "server/ai-relevance.test.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-21 16:22:12 +07:00",
+      "stagedSha256": "e352415ebd1f7c18446b10187e41e9919b76d243a855dd4b18a13d596f6370c1",
+      "diffSha256": "a8867205182bf5c8bf3dd707c16e389b1ea61630252c890c34b352cad1048e9c",
+      "symbols": [],
+      "hunks": [
+        {
+          "before": {
+            "line": 18,
+            "count": 0
+          },
+          "after": {
+            "line": 19,
+            "count": 2
+          },
+          "section": "test('Arabic topic marks/articles are normalized and semantic verdict requires a"
+        }
+      ]
+    },
+    {
+      "file": "server/ask-ai.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-21 16:22:01 +07:00",
+      "stagedSha256": "cd57bf06555e8154ef9bc6e9d64d8e1d7af2e6f086f999185f842faad44886bc",
+      "diffSha256": "495930be219593e23c4b7c62c1c1c84e3d484ad82015cc59c2debd9e3fe60aa4",
+      "symbols": [
+        "DEFAULT_MODEL",
+        "DEFAULT_HELPER_MODEL",
+        "DEFAULT_CLAUDE_MODEL",
+        "DEFAULT_CLAUDE_HELPER_MODEL",
+        "keyPattern",
+        "claudeKeyPattern",
+        "modelPattern",
+        "claudeModelPattern",
+        "fault",
+        "readAiConfig",
+        "envKeys",
+        "keys",
+        "model",
+        "helperModel",
+        "claudeKeyRaw",
+        "claudeKey",
+        "claudeModel",
+        "claudeHelperModel",
+        "khutbahProvider",
+        "parseDualKeywords",
+        "raw",
+        "cleaned",
+        "parsed",
+        "lines",
+        "generateGemini",
+        "deadline",
+        "remaining",
+        "requestSignal",
+        "body",
+        "response",
+        "answer",
+        "generateClaude",
+        "sysText",
+        "TRANSLATE_KEYWORDS_SYSTEM",
+        "REWRITE_SYSTEM",
+        "ANSWER_SYSTEM",
+        "registerAskAi",
+        "history",
+        "config",
+        "publicSettings",
+        "c",
+        "configured",
+        "reason",
+        "configure",
+        "current",
+        "supplied",
+        "apiKey",
+        "tested",
+        "provider",
+        "suppliedClaude",
+        "next",
+        "getProviderInfo",
+        "s",
+        "settings",
+        "reply",
+        "limits",
+        "question",
+        "helperSettings",
+        "intent",
+        "allowSelectedPage",
+        "rawCategoryId",
+        "parsedCat",
+        "streaming",
+        "headers",
+        "emit",
+        "stage",
+        "finish",
+        "q",
+        "focusedQuestion",
+        "contextData",
+        "cacheKey",
+        "cacheTtlMs",
+        "cached",
+        "allowed",
+        "logId",
+        "ip",
+        "entry",
+        "controller",
+        "requestStarted",
+        "providerTimeout",
+        "searchRemaining",
+        "heartbeat",
+        "assertReady",
+        "social",
+        "payload",
+        "db",
+        "catalogue",
+        "policyTitles",
+        "retrieveEligible",
+        "candidates",
+        "excluded",
+        "found",
+        "translated",
+        "directRefs",
+        "turatsRefs",
+        "expanded",
+        "canRewrite",
+        "rewriteSearch",
+        "terms",
+        "reject",
+        "prepare",
+        "blocked",
+        "task",
+        "attempt",
+        "catalog",
+        "context",
+        "generated",
+        "used",
+        "review",
+        "r",
+        "verdict",
+        "renumber",
+        "usedRefs",
+        "failed",
+        "retryLabel",
+        "arabic",
+        "same"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 141,
+            "count": 1
+          },
+          "after": {
+            "line": 141,
+            "count": 1
+          },
+          "section": "export async function generateClaude({ key, model }, prompt, { fetchImpl = fetch"
+        },
+        {
+          "before": {
+            "line": 143,
+            "count": 1
+          },
+          "after": {
+            "line": 143,
+            "count": 1
+          },
+          "section": "const REWRITE_SYSTEM='Pertanyaan berbahasa Arab ini mungkin tidak memakai istila"
+        },
+        {
+          "before": {
+            "line": 289,
+            "count": 1
+          },
+          "after": {
+            "line": 289,
+            "count": 1
+          },
+          "section": "export function registerAskAi(app, { getDb, getStateDb, hasAdditional, requireAd"
+        }
+      ]
+    },
+    {
+      "file": "server/ask-ai.test.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-21 16:22:31 +07:00",
+      "stagedSha256": "7768616c8dc32aa4900a5972852130676b5ae67041815209e8f3f08f37a7f732",
+      "diffSha256": "6667330d254cb2fee453908a793434f57ab8e14f06ac91bb7372a66df24b3c8f",
+      "symbols": [
+        "key",
+        "grounded",
+        "response",
+        "fixture",
+        "dir",
+        "configPath",
+        "db",
+        "serve",
+        "app",
+        "provider",
+        "server",
+        "r",
+        "f",
+        "request",
+        "busy",
+        "a",
+        "seen",
+        "result",
+        "refs",
+        "call",
+        "body",
+        "q",
+        "first",
+        "saved",
+        "before",
+        "cKey",
+        "get",
+        "switched",
+        "quota",
+        "cookie",
+        "history",
+        "bad",
+        "catalogue",
+        "cached",
+        "cancelled",
+        "controller",
+        "reader",
+        "timer",
+        "other",
+        "actual",
+        "source",
+        "questions",
+        "second",
+        "input",
+        "prompt",
+        "next",
+        "exclude",
+        "evidence",
+        "payload",
+        "selected",
+        "args",
+        "off",
+        "picked",
+        "toc",
+        "prose",
+        "filler",
+        "text",
+        "passage",
+        "ar",
+        "focus",
+        "meta",
+        "at",
+        "sources",
+        "cache1",
+        "call1",
+        "cache2",
+        "call2",
+        "call3",
+        "badCat",
+        "cat2",
+        "cat1",
+        "usedModels",
+        "modelName",
+        "prev",
+        "followup",
+        "ask",
+        "noCookie",
+        "base",
+        "postFeedback",
+        "badRating",
+        "okUp",
+        "okClear",
+        "otherAsk",
+        "wrongOwner",
+        "longText",
+        "idx"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 702,
+            "count": 0
+          },
+          "after": {
+            "line": 703,
+            "count": 10
+          },
+          "section": "test('Latin book aliases lock retrieval to the named Arabic book and pagePassage"
+        }
+      ]
+    }
+  ]
+}

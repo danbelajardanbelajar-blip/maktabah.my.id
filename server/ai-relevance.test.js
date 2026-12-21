@@ -16,6 +16,8 @@ test('Arabic topic marks/articles are normalized and semantic verdict requires a
  assert.equal(matchesQuestionTopic('أحكام للوتر','witir'),true);
  assert.equal(matchesQuestionTopic('صلاة التراويح عشرون ركعة','witir'),false);
  assert.equal(matchesQuestionTopic('Witir biasanya tiga rakaat','witir'),true);
+ assert.equal(matchesQuestionTopic('حكم اللعب في الاعتكاف للمعتكف','I\'tikaf sambil main game atau hp gimana hukumnya'),true);
+ assert.equal(matchesQuestionTopic('وإباحة اللعب إنما يكون بشرط أن لا يكون فيه دناءة','I\'tikaf sambil main game atau hp gimana hukumnya'),false);
  assert.equal(readRelevanceReview('{"relevant":true,"supported":true,"complete":true}'),true);
  for(const text of ['not JSON','{}','{"relevant":true,"supported":false,"complete":true}','{"relevant":true,"supported":true,"complete":false}','{"relevant":"true","supported":true,"complete":true}'])assert.equal(readRelevanceReview(text),false);
 });

@@ -700,3 +700,13 @@ test('Latin book aliases lock retrieval to the named Arabic book and pagePassage
  assert.ok(idx===0||/[.!?؟]\s+$/.test(longText.slice(0,idx)),`Unexpected cut: ${passage.slice(0,40)}`);
  assert.ok(passage.includes('السجود أفضل من القيام'));
 });
+
+test('i\'tikaf qayyid rejects generic play pages that do not mention itikaf',t=>{
+ const f=fixture(t);
+ f.db.prepare('INSERT INTO books_meta VALUES(2,?)').run('كتاب الفقه');
+ f.db.prepare('INSERT INTO pages VALUES(20,2,1,10,?)').run('وإباحة اللعب إنما يكون بشرط أن لا يكون فيه دناءة ولا يشغل عن صلاة.');
+ assert.deepEqual(retrieveAiReferences(f.db,'اللعب',false,false,"I'tikaf sambil main game atau hp gimana hukumnya"),[]);
+ f.db.prepare('INSERT INTO pages VALUES(21,2,1,11,?)').run('ولا بأس للمعتكف بمثل اللعب المباح ما لم يشغله عن الاعتكاف.');
+ const refs=retrieveAiReferences(f.db,'اللعب',false,false,"I'tikaf sambil main game atau hp gimana hukumnya");
+ assert.deepEqual(refs.map(r=>r.pageId),[21]);
+});
