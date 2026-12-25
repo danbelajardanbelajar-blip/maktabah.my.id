@@ -1508,6 +1508,10 @@ function App() {
             setBookSubmitType(type);
             setActiveTab('book_submit');
           }}
+          onDonate={() => {
+            dismissWelcomeUpload();
+            setActiveTab('donation');
+          }}
           onDismiss={dismissWelcomeUpload}
         />
       )}

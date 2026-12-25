@@ -1,15 +1,17 @@
 import { useEffect } from 'react';
-import { BookOpen, FileText, ScrollText, Upload, X } from 'lucide-react';
+import { BookOpen, FileText, HeartHandshake, ScrollText, Upload, X } from 'lucide-react';
 
 export type SubmissionType = 'kitab' | 'bahtsul_masail';
 
 interface WelcomeContributionModalProps {
   onSelectUpload: (type: SubmissionType) => void;
+  onDonate: () => void;
   onDismiss: () => void;
 }
 
 export default function WelcomeContributionModal({
   onSelectUpload,
+  onDonate,
   onDismiss,
 }: WelcomeContributionModalProps) {
   useEffect(() => {
@@ -82,6 +84,22 @@ export default function WelcomeContributionModal({
               <div className="font-bold text-base text-[var(--app-text)]">Upload Hasil Bahtsul Masail</div>
               <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
                 Rumusan keputusan, LBM, atau deskripsi masalah (.docx, .pdf, .doc)
+              </p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={onDonate}
+            className="w-full text-left flex items-start gap-4 p-4 rounded-2xl border-2 border-orange-200 bg-orange-50/40 hover:border-orange-400 hover:bg-orange-50/80 transition-all group"
+          >
+            <div className="w-11 h-11 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+              <HeartHandshake size={22} />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="font-bold text-base text-[var(--app-text)]">Bantu Bayar VPS Maktabah</div>
+              <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
+                Bantu biaya server dan penyimpanan agar Maktabah tetap aktif dan mudah diakses
               </p>
             </div>
           </button>

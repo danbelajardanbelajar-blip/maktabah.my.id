@@ -7848,3 +7848,23 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-25-22-39-51-cfefdd.
 | 2026-12-25 22:39:15 +07:00 | `src/App.tsx` | 57–57 | 57–57 | import { useCallback, useEffect, useRef } from 'react'; | modified |
 | 2026-12-25 22:39:16 +07:00 | `src/components/Donation.tsx` | 20–20 | 20–20 | export default function Donation() { | modified |
 | 2026-12-25 22:39:16 +07:00 | `src/components/DonationCard.tsx` | 28–28 | 28–28 | export function DonationCard({ href, onOpen, variant }: Props) { | modified |
+
+## [2026-12-25 22:43:45 +07:00] — Tambahkan card Bantu Bayar VPS Maktabah di WelcomeContributionModal
+
+Waktu pencatatan: **2026-12-25 22:43:45 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `55fc4ae`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: npm run build (tsc -b, vite build, build_privacy.js) lulus
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-25-22-43-45-436671.json](docs/change-audit/2026-12-25-22-43-45-436671.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| waktu penghapusan tidak direkam | `dist/assets/index-Ck4z1onJ.css` | 1–2 | — | module/file | deleted |
+| 2026-12-25 22:43:39 +07:00 | `dist/assets/index-DUAWl1oE.css` | — | 1–2 | module/file | added |
+| 2026-12-25 22:43:39 +07:00 | `dist/assets/index.dev-Cyglcbh9.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| 2026-12-25 22:43:39 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-25 22:43:18 +07:00 | `src/App.tsx` | — | 1511–1514 | function App() { | modified |
+| 2026-12-25 22:43:18 +07:00 | `src/components/WelcomeContributionModal.tsx` | 2–2 | 2–2 | import { useEffect } from 'react'; | modified |
+| 2026-12-25 22:43:18 +07:00 | `src/components/WelcomeContributionModal.tsx` | — | 8–8 | interface WelcomeContributionModalProps { | modified |
+| 2026-12-25 22:43:18 +07:00 | `src/components/WelcomeContributionModal.tsx` | — | 14–14 | export default function WelcomeContributionModal({ | modified |
+| 2026-12-25 22:43:18 +07:00 | `src/components/WelcomeContributionModal.tsx` | — | 91–106 | export default function WelcomeContributionModal({ | modified |
