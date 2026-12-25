@@ -7723,3 +7723,78 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-21-17-37-55-a9f139.
 |---|---|---|---|---|---|
 | 2026-12-21 17:37:03 +07:00 | `server/qa-index-worker.js` | 28–29 | 28–39 | try { | modified |
 | 2026-12-21 17:37:10 +07:00 | `server/qa-index.test.js` | — | 89–102 | test('scan indexes books in both databases, and later scans only re-check change | modified |
+
+## [2026-12-25 12:40:11 +07:00] — Penawaran upload kitab dan Bahtsul Masail tanpa wajib login untuk pengunjung baru
+
+Waktu pencatatan: **2026-12-25 12:40:11 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `d614db7`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --check (OK), node --test server/book-submissions.test.js (3/3 pass), npm run lint (0 error), npm run build (sukses)
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-25-12-40-11-cfd6fc.json](docs/change-audit/2026-12-25-12-40-11-cfd6fc.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| waktu penghapusan tidak direkam | `dist/assets/index-B54QyLLS.css` | 1–2 | — | module/file | deleted |
+| 2026-12-25 12:39:53 +07:00 | `dist/assets/index-BeCSMNLQ.css` | — | 1–2 | module/file | added |
+| 2026-12-25 12:39:53 +07:00 | `dist/assets/index.dev-C3qY_1qL.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| 2026-12-25 12:39:53 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-25 12:38:22 +07:00 | `server/book-submissions.js` | — | 10–12 | const VALID_SUBMISSION_STATUSES = new Set(['pending', 'approved', 'rejected']); | modified |
+| 2026-12-25 12:38:22 +07:00 | `server/book-submissions.js` | 105–105 | 108–108 | export function registerBookSubmissions( | modified |
+| 2026-12-25 12:38:22 +07:00 | `server/book-submissions.js` | — | 110–124 | export function registerBookSubmissions( | modified |
+| 2026-12-25 12:38:22 +07:00 | `server/book-submissions.js` | 115–115 | 133–133 | export function registerBookSubmissions( | modified |
+| 2026-12-25 12:38:22 +07:00 | `server/book-submissions.js` | — | 137–141 | export function registerBookSubmissions( | modified |
+| 2026-12-25 12:38:22 +07:00 | `server/book-submissions.js` | — | 143–143 | export function registerBookSubmissions( | modified |
+| 2026-12-25 12:38:22 +07:00 | `server/book-submissions.js` | — | 147–148 | export function registerBookSubmissions( | modified |
+| 2026-12-25 12:38:22 +07:00 | `server/book-submissions.js` | 128–128 | 154–154 | export function registerBookSubmissions( | modified |
+| 2026-12-25 12:38:22 +07:00 | `server/book-submissions.js` | 157–157 | 183–185 | export function registerBookSubmissions( | modified |
+| 2026-12-25 12:38:22 +07:00 | `server/book-submissions.js` | 161–161 | 189–189 | export function registerBookSubmissions( | modified |
+| 2026-12-25 12:38:22 +07:00 | `server/book-submissions.js` | 164–165 | 192–193 | export function registerBookSubmissions( | modified |
+| 2026-12-25 12:38:22 +07:00 | `server/book-submissions.js` | — | 200–200 | export function registerBookSubmissions( | modified |
+| 2026-12-25 12:38:22 +07:00 | `server/book-submissions.js` | 173–173 | 202–202 | export function registerBookSubmissions( | modified |
+| 2026-12-25 12:38:22 +07:00 | `server/book-submissions.js` | 176–176 | 205–206 | export function registerBookSubmissions( | modified |
+| 2026-12-25 12:38:34 +07:00 | `server/book-submissions.test.js` | — | 34–34 | async function createTestServer(t) { | modified |
+| 2026-12-25 12:38:34 +07:00 | `server/book-submissions.test.js` | 45–45 | 46–46 | async function createTestServer(t) { | modified |
+| 2026-12-25 12:38:34 +07:00 | `server/book-submissions.test.js` | 59–59 | 60–61 | async function createTestServer(t) { | modified |
+| 2026-12-25 12:38:34 +07:00 | `server/book-submissions.test.js` | 127–127 | 129–129 | test('HTTP submit, admin pagination, authenticated download, status update, and | modified |
+| 2026-12-25 12:38:34 +07:00 | `server/book-submissions.test.js` | 130–130 | 132–132 | test('HTTP submit, admin pagination, authenticated download, status update, and | modified |
+| 2026-12-25 12:38:34 +07:00 | `server/book-submissions.test.js` | 132–135 | — | test('HTTP submit, admin pagination, authenticated download, status update, and | modified |
+| 2026-12-25 12:38:34 +07:00 | `server/book-submissions.test.js` | — | 135–148 | test('HTTP submit, admin pagination, authenticated download, status update, and | modified |
+| 2026-12-25 12:38:34 +07:00 | `server/book-submissions.test.js` | 139–139 | 151–151 | test('HTTP submit, admin pagination, authenticated download, status update, and | modified |
+| 2026-12-25 12:38:34 +07:00 | `server/book-submissions.test.js` | — | 154–154 | test('HTTP submit, admin pagination, authenticated download, status update, and | modified |
+| 2026-12-25 12:38:34 +07:00 | `server/book-submissions.test.js` | 156–160 | 169–175 | test('HTTP submit, admin pagination, authenticated download, status update, and | modified |
+| 2026-12-25 12:38:34 +07:00 | `server/book-submissions.test.js` | 189–189 | 204–204 | test('HTTP submit, admin pagination, authenticated download, status update, and | modified |
+| 2026-12-25 12:38:22 +07:00 | `server/index.js` | 397–397 | 397–397 | try { | modified |
+| 2026-12-25 12:38:22 +07:00 | `server/index.js` | — | 399–399 | try { | modified |
+| 2026-12-25 12:38:22 +07:00 | `server/index.js` | 942–942 | 943–943 | registerBookSubmissions(app, { | modified |
+| 2026-12-25 12:39:09 +07:00 | `src/App.tsx` | — | 24–24 | import BookSubmit from './components/BookSubmit'; | modified |
+| 2026-12-25 12:39:09 +07:00 | `src/App.tsx` | — | 147–160 | function App() { | modified |
+| 2026-12-25 12:39:09 +07:00 | `src/App.tsx` | 743–743 | 758–760 | function App() { | modified |
+| 2026-12-25 12:39:09 +07:00 | `src/App.tsx` | 746–747 | 763–763 | function App() { | modified |
+| 2026-12-25 12:39:09 +07:00 | `src/App.tsx` | 751–751 | 767–767 | function App() { | modified |
+| 2026-12-25 12:39:09 +07:00 | `src/App.tsx` | — | 1503–1514 | function App() { | modified |
+| 2026-12-25 12:39:10 +07:00 | `src/components/Admin.tsx` | 1569–1570 | 1569–1570 | const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v | modified |
+| 2026-12-25 12:39:09 +07:00 | `src/components/BookSubmit.tsx` | 2–2 | 2–2 | import React, { useState, useEffect, useRef } from 'react'; | modified |
+| 2026-12-25 12:39:09 +07:00 | `src/components/BookSubmit.tsx` | — | 4–4 | import { userAuthHeaders, type AuthUser } from '../lib/user-auth'; | modified |
+| 2026-12-25 12:39:09 +07:00 | `src/components/BookSubmit.tsx` | 7–8 | 8–23 | const API_BASE = '/api'; | modified |
+| 2026-12-25 12:39:09 +07:00 | `src/components/BookSubmit.tsx` | — | 31–34 | export default function BookSubmit({ user }: { user: AuthUser }) { | modified |
+| 2026-12-25 12:39:09 +07:00 | `src/components/BookSubmit.tsx` | — | 42–49 | export default function BookSubmit({ user }: { user: AuthUser }) { | modified |
+| 2026-12-25 12:39:09 +07:00 | `src/components/BookSubmit.tsx` | 43–43 | 70–73 | export default function BookSubmit({ user }: { user: AuthUser }) { | modified |
+| 2026-12-25 12:39:09 +07:00 | `src/components/BookSubmit.tsx` | — | 86–87 | export default function BookSubmit({ user }: { user: AuthUser }) { | modified |
+| 2026-12-25 12:39:09 +07:00 | `src/components/BookSubmit.tsx` | 71–71 | 103–103 | export default function BookSubmit({ user }: { user: AuthUser }) { | modified |
+| 2026-12-25 12:39:09 +07:00 | `src/components/BookSubmit.tsx` | 77–77 | 109–109 | export default function BookSubmit({ user }: { user: AuthUser }) { | modified |
+| 2026-12-25 12:39:09 +07:00 | `src/components/BookSubmit.tsx` | 94–94 | 126–128 | export default function BookSubmit({ user }: { user: AuthUser }) { | modified |
+| 2026-12-25 12:39:09 +07:00 | `src/components/BookSubmit.tsx` | 96–96 | 130–134 | export default function BookSubmit({ user }: { user: AuthUser }) { | modified |
+| 2026-12-25 12:39:09 +07:00 | `src/components/BookSubmit.tsx` | — | 138–173 | export default function BookSubmit({ user }: { user: AuthUser }) { | modified |
+| 2026-12-25 12:39:09 +07:00 | `src/components/BookSubmit.tsx` | 114–114 | 188–188 | export default function BookSubmit({ user }: { user: AuthUser }) { | modified |
+| 2026-12-25 12:39:09 +07:00 | `src/components/BookSubmit.tsx` | 116–116 | 190–195 | export default function BookSubmit({ user }: { user: AuthUser }) { | modified |
+| 2026-12-25 12:39:09 +07:00 | `src/components/BookSubmit.tsx` | 121–121 | 200–200 | export default function BookSubmit({ user }: { user: AuthUser }) { | modified |
+| 2026-12-25 12:39:09 +07:00 | `src/components/BookSubmit.tsx` | 132–132 | 211–211 | export default function BookSubmit({ user }: { user: AuthUser }) { | modified |
+| 2026-12-25 12:39:09 +07:00 | `src/components/BookSubmit.tsx` | 136–136 | 215–215 | export default function BookSubmit({ user }: { user: AuthUser }) { | modified |
+| 2026-12-25 12:39:09 +07:00 | `src/components/BookSubmit.tsx` | 139–139 | 218–218 | export default function BookSubmit({ user }: { user: AuthUser }) { | modified |
+| 2026-12-25 12:39:09 +07:00 | `src/components/BookSubmit.tsx` | 144–144 | 223–225 | export default function BookSubmit({ user }: { user: AuthUser }) { | modified |
+| 2026-12-25 12:39:09 +07:00 | `src/components/BookSubmit.tsx` | 147–147 | 228–228 | export default function BookSubmit({ user }: { user: AuthUser }) { | modified |
+| 2026-12-25 12:39:09 +07:00 | `src/components/BookSubmit.tsx` | 150–150 | 231–231 | export default function BookSubmit({ user }: { user: AuthUser }) { | modified |
+| 2026-12-25 12:39:09 +07:00 | `src/components/BookSubmit.tsx` | 169–170 | 250–252 | export default function BookSubmit({ user }: { user: AuthUser }) { | modified |
+| 2026-12-25 12:39:09 +07:00 | `src/components/BookSubmit.tsx` | 187–187 | 269–269 | export default function BookSubmit({ user }: { user: AuthUser }) { | modified |
+| 2026-12-25 12:39:09 +07:00 | `src/components/BookSubmit.tsx` | 207–207 | 289–289 | export default function BookSubmit({ user }: { user: AuthUser }) { | modified |
+| 2026-12-25 12:39:09 +07:00 | `src/components/WelcomeContributionModal.tsx` | — | 1–106 | WelcomeContributionModal, onKeyDown | added |

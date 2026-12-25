@@ -394,8 +394,9 @@ try {
         try {stateDb.exec('ALTER TABLE search_logs ADD COLUMN result_count INTEGER');}catch{}
         try {stateDb.exec("ALTER TABLE search_logs ADD COLUMN mode TEXT DEFAULT 'text'");}catch{}
 
-        // Migrate book_submissions to add file_type
+        // Migrate book_submissions to add file_type and submission_type
         try { stateDb.exec(`ALTER TABLE book_submissions ADD COLUMN file_type TEXT;`); } catch(e) {}
+        try { stateDb.exec(`ALTER TABLE book_submissions ADD COLUMN submission_type TEXT DEFAULT 'kitab';`); } catch(e) {}
 
         try {
           ensureSearchPolicySchema(stateDb);
@@ -939,7 +940,7 @@ registerBookSubmissions(app, {
   dbPath,
   uploadDir,
   requireAdmin,
-  requireUser: googleAuth.requireUser,
+  optionalUser: googleAuth.optionalUser,
 });
 
 

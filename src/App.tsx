@@ -21,6 +21,7 @@ import { Admin } from './components/Admin';
 import Feedback from './components/Feedback';
 import BookRequest from './components/BookRequest';
 import BookSubmit from './components/BookSubmit';
+import WelcomeContributionModal, { type SubmissionType } from './components/WelcomeContributionModal';
 import { GoogleLoginButton } from './components/GoogleLoginButton';
 import Catalog from './components/Catalog';
 import AskAI from './components/AskAI';
@@ -143,6 +144,20 @@ function App() {
   }, []);
 
   const [authUser, setAuthUser] = useState<AuthUser | null>(() => getSavedUser());
+  const [bookSubmitType, setBookSubmitType] = useState<SubmissionType>('kitab');
+  const [showWelcomeUpload, setShowWelcomeUpload] = useState<boolean>(() => {
+    try {
+      return !localStorage.getItem('maktabah-welcome-upload-dismissed');
+    } catch {
+      return false;
+    }
+  });
+  const dismissWelcomeUpload = () => {
+    setShowWelcomeUpload(false);
+    try {
+      localStorage.setItem('maktabah-welcome-upload-dismissed', '1');
+    } catch {}
+  };
   useEffect(() => {
     registerAppAuthBridge();
     const syncAuth = () => setAuthUser(getSavedUser());
@@ -740,15 +755,16 @@ function App() {
           <TanyaJawab readBook={(bookId,pageId)=>openReader({bookId,pageId})} />
         ) : activeTab === 'donation' ? (
           <Donation />
-        ) : activeTab === 'feedback' || activeTab === 'book_request' || activeTab === 'book_submit' ? (
+        ) : activeTab === 'book_submit' ? (
+          <BookSubmit user={authUser} initialType={bookSubmitType} key={authUser?.id || 'guest'} />
+        ) : activeTab === 'feedback' || activeTab === 'book_request' ? (
           authUser && getUserToken() ? (
             activeTab === 'feedback' ? <Feedback user={authUser} key={authUser.id} /> :
-              activeTab === 'book_request' ? <BookRequest user={authUser} key={authUser.id} /> :
-                <BookSubmit user={authUser} key={authUser.id} />
+              <BookRequest user={authUser} key={authUser.id} />
           ) : (
             <section className="max-w-2xl mx-auto my-6 rounded-2xl border border-black/5 bg-[var(--reader-bg)] p-6 shadow-sm">
               <h1 className="mb-2 text-2xl font-bold">{
-                activeTab === 'feedback' ? 'Feedback' : activeTab === 'book_request' ? 'Request Kitab' : 'Submit Kitab'
+                activeTab === 'feedback' ? 'Feedback' : 'Request Kitab'
               }</h1>
               <p className="mb-4 text-sm">Masuk dengan akun Google untuk membuka formulir ini.</p>
               <GoogleLoginButton stayOnPage />
@@ -1482,6 +1498,18 @@ function App() {
       )}
 
         </>
+      )}
+
+      {/* Welcome Contribution Offer for new visitors on Home */}
+      {showWelcomeUpload && activeTab === 'home' && !readingConfig && (
+        <WelcomeContributionModal
+          onSelectUpload={(type) => {
+            dismissWelcomeUpload();
+            setBookSubmitType(type);
+            setActiveTab('book_submit');
+          }}
+          onDismiss={dismissWelcomeUpload}
+        />
       )}
 
       {/* Floating visitor messages: hidden while a book is open and inside the admin panel. */}

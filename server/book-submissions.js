@@ -7,6 +7,9 @@ import { submissionAdminColumns } from './submission-conversations.js';
 export const MAX_BOOK_SUBMIT_BYTES = 50 * 1024 * 1024;
 export const ALLOWED_BOOK_SUBMIT_EXTS = new Set(['.pdf', '.docx', '.doc']);
 const VALID_SUBMISSION_STATUSES = new Set(['pending', 'approved', 'rejected']);
+const VALID_SUBMISSION_TYPES = new Set(['kitab', 'bahtsul_masail']);
+const GUEST_RATE_WINDOW_MS = 60 * 60 * 1000;
+const GUEST_RATE_MAX = 5;
 
 const startsWithBytes = (buffer, bytes) =>
   buffer.length >= bytes.length && bytes.every((b, idx) => buffer[idx] === b);
@@ -102,8 +105,23 @@ export function parseBookSubmissionFile(fileData, fileName) {
  */
 export function registerBookSubmissions(
   app,
-  { getDb, getStateDb, getDbError, dbPath, uploadDir, requireAdmin, requireUser }
+  { getDb, getStateDb, getDbError, dbPath, uploadDir, requireAdmin, optionalUser, guestRateMax = GUEST_RATE_MAX }
 ) {
+  const guestBuckets = new Map();
+
+  const checkGuestRateLimit = (req) => {
+    const ip = String(req.ip || req.socket?.remoteAddress || 'unknown');
+    const now = Date.now();
+    const recent = (guestBuckets.get(ip) || []).filter((ts) => now - ts < GUEST_RATE_WINDOW_MS);
+    if (recent.length >= guestRateMax) {
+      guestBuckets.set(ip, recent);
+      return false;
+    }
+    recent.push(now);
+    guestBuckets.set(ip, recent);
+    return true;
+  };
+
   const ensureDbReady = (res) => {
     if (!getDb() || !getStateDb()) {
       res.status(500).json({ error: 'Database not loaded. Reason: ' + (getDbError?.() || 'Not found at ' + dbPath) });
@@ -112,20 +130,28 @@ export function registerBookSubmissions(
     return true;
   };
 
-  app.post('/api/book-submit', requireUser, async (req, res) => {
+  app.post('/api/book-submit', async (req, res) => {
     if (!ensureDbReady(res)) return;
     let savedFilePath = null;
     try {
+      const user = typeof optionalUser === 'function' ? optionalUser(req) : null;
+      if (!user && !checkGuestRateLimit(req)) {
+        return res.status(429).json({ error: 'Batas kiriman tamu tercapai. Silakan coba lagi nanti atau masuk dengan Google.' });
+      }
+
       const name = String(req.body?.name || '').trim();
+      const rawEmail = String(req.body?.email || '').trim();
       const bookTitle = String(req.body?.book_title || '').trim();
       const bookAuthor = String(req.body?.book_author || '').trim();
       const notes = String(req.body?.notes || '').trim();
+      const rawType = String(req.body?.submission_type || 'kitab').trim();
+      const submissionType = VALID_SUBMISSION_TYPES.has(rawType) ? rawType : 'kitab';
       const rawCategoryId = req.body?.category_id;
       const fileData = req.body?.file_data;
       const fileName = req.body?.file_name;
 
       if (!bookTitle) {
-        return res.status(400).json({ error: 'Judul kitab wajib diisi' });
+        return res.status(400).json({ error: 'Judul wajib diisi' });
       }
 
       const parsedCategory = Number(rawCategoryId);
@@ -154,26 +180,30 @@ export function registerBookSubmissions(
         await fs.promises.writeFile(savedFilePath, parsed.buffer, { flag: 'wx' });
       }
 
-      const user = req.user;
+      const storedEmail = user ? user.email : (rawEmail || 'tamu@anonim');
+      const storedName = name || user?.name || null;
+      const userId = user ? user.id : null;
       const stateDb = getStateDb();
       stateDb
         .prepare(
-          'INSERT INTO book_submissions (email, name, book_title, book_author, category_id, file_path, file_name, file_type, notes, user_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+          'INSERT INTO book_submissions (email, name, book_title, book_author, category_id, file_path, file_name, file_type, submission_type, notes, user_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
         )
         .run(
-          user.email,
-          name || user.name || null,
+          storedEmail,
+          storedName,
           bookTitle,
           bookAuthor || null,
           categoryId,
           savedFilePath,
           finalFileName,
           fileType,
+          submissionType,
           notes || null,
-          user.id
+          userId
         );
 
-      res.json({ success: true, message: 'Kitab berhasil dikirimkan. Terima kasih atas kontribusinya!' });
+      const label = submissionType === 'bahtsul_masail' ? 'Hasil Bahtsul Masail' : 'Kitab';
+      res.json({ success: true, message: `${label} berhasil dikirimkan. Terima kasih atas kontribusinya!` });
     } catch (error) {
       if (savedFilePath) {
         fs.rm(savedFilePath, { force: true }, () => {});

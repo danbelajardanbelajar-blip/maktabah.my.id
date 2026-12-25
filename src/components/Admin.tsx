@@ -1566,8 +1566,8 @@ const SubmissionsView = ({ token, onLogout }: { token: string, onLogout: () => v
               <tr key={d.id} data-selected={selected.some(s => s.id === d.id)}>
                 <td className="admin-td-select"><AdminCheckbox aria-label={`Pilih kiriman ${d.email || d.id}`} checked={!!selected.find(s => s.id === d.id)} onChange={(e) => toggleOne(e, d)} onClick={(e) => e.stopPropagation()} /></td>
                   <td data-label="Waktu" className="whitespace-nowrap tabular-nums text-gray-600" title={new Date((d.created_at || '').replace(' ', 'T') + 'Z').toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) + ' WIB'}>{new Date((d.created_at || '').replace(' ', 'T') + 'Z').toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta' })}</td>
-                  <td data-label="Pengirim"><div><div className="break-all">{d.email}</div><div className="text-gray-400 text-xs">{d.name}</div></div></td>
-                  <td data-label="Judul"><div><div className="font-semibold">{d.book_title}</div><div className="text-gray-500 text-xs">{d.book_author}</div></div></td>
+                  <td data-label="Pengirim"><div><div className="break-all">{d.email === 'tamu@anonim' ? <span className="italic text-gray-500">Tamu (Tanpa Login)</span> : d.email}</div><div className="text-gray-400 text-xs">{d.name || (!d.user_id ? 'Pengunjung' : '')}</div></div></td>
+                  <td data-label="Judul"><div><div className="flex flex-wrap items-center gap-1.5 font-semibold"><span>{d.book_title}</span><span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${d.submission_type === 'bahtsul_masail' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-indigo-50 text-indigo-700 border border-indigo-200'}`}>{d.submission_type === 'bahtsul_masail' ? 'Bahtsul Masail' : 'Kitab'}</span></div><div className="text-gray-500 text-xs">{d.book_author}</div></div></td>
                   <td data-label="File">
                     {d.file_name ? (
                       <div className="flex flex-col items-end sm:items-start gap-1">

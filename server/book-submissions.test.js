@@ -31,6 +31,7 @@ async function createTestServer(t) {
       file_name TEXT,
       file_path TEXT,
       file_type TEXT,
+      submission_type TEXT DEFAULT 'kitab',
       status TEXT DEFAULT 'pending',
       user_id INTEGER,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
@@ -42,7 +43,7 @@ async function createTestServer(t) {
   ensureGoogleAuthSchema(db);
   db.prepare('INSERT INTO users (id, google_sub, email) VALUES (?, ?, ?)').run(1, 'test-sub', 'akun@example.com');
   db.prepare('INSERT INTO user_tokens (token, user_id) VALUES (?, ?)').run('test-user-token', 1);
-  const { requireUser } = registerGoogleAuth(app, { getStateDb: () => db, activeTokens: new Set(), env: {} });
+  const { optionalUser } = registerGoogleAuth(app, { getStateDb: () => db, activeTokens: new Set(), env: {} });
   const requireAdmin = (req, res, next) => {
     if (req.headers.authorization !== 'Bearer secret-admin') {
       return res.status(401).json({ error: 'Unauthorized' });
@@ -56,7 +57,8 @@ async function createTestServer(t) {
     dbPath: ':memory:',
     uploadDir,
     requireAdmin,
-    requireUser,
+    optionalUser,
+    guestRateMax: 2,
   });
 
   const server = app.listen(0, '127.0.0.1');
@@ -124,21 +126,32 @@ test('HTTP submit, admin pagination, authenticated download, status update, and 
     file_name: 'فتح المعين.pdf',
     file_data: dataUrl,
   });
-  const submit = (headers) => fetch(`${base}/api/book-submit`, {
+  const submit = (headers, override = {}) => fetch(`${base}/api/book-submit`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...headers },
-    body,
+    body: JSON.stringify({ ...JSON.parse(body), ...override }),
   });
-  assert.equal((await submit({})).status, 401);
-  assert.equal((await submit({ Authorization: 'Bearer invalid' })).status, 401);
-  assert.equal(db.prepare('SELECT COUNT(*) AS count FROM book_submissions').get().count, 0);
-  assert.equal(fs.existsSync(uploadDir), false);
 
+  // Guest (unauthenticated) upload works and records submission_type & guest email fallback
+  const guestRes = await submit({}, { email: '', submission_type: 'bahtsul_masail', book_title: 'Hasil BM Lirboyo' });
+  assert.equal(guestRes.status, 200);
+  assert.deepEqual(db.prepare('SELECT email, user_id, submission_type FROM book_submissions WHERE id = 1').get(), {
+    email: 'tamu@anonim',
+    user_id: null,
+    submission_type: 'bahtsul_masail',
+  });
+
+  // Second guest upload succeeds; third hits guest rate limit (guestRateMax = 2)
+  assert.equal((await submit({}, { email: 'tamu@example.com' })).status, 200);
+  assert.equal((await submit({})).status, 429);
+
+  // Authenticated upload is not blocked by guest rate limit and uses account email/user_id
   const submitRes = await submit({ Authorization: 'Bearer test-user-token' });
   assert.equal(submitRes.status, 200);
-  assert.deepEqual(db.prepare('SELECT email, user_id FROM book_submissions').get(), {
+  assert.deepEqual(db.prepare('SELECT email, user_id, submission_type FROM book_submissions WHERE id = 3').get(), {
     email: 'akun@example.com',
     user_id: 1,
+    submission_type: 'kitab',
   });
   const submitJson = await submitRes.json();
   assert.equal(submitJson.success, true);
@@ -153,11 +166,13 @@ test('HTTP submit, admin pagination, authenticated download, status update, and 
   const listRes = await fetch(`${base}/api/admin/book-submissions?page=1&limit=15`, { headers: adminHeaders });
   assert.equal(listRes.status, 200);
   const listJson = await listRes.json();
-  assert.equal(listJson.total, 1);
-  assert.equal(listJson.stats.pending, 1);
-  assert.equal(listJson.data[0].category_name, 'Fiqih');
-  assert.equal(listJson.data[0].file_name, 'فتح المعين.pdf');
-  const diskPath = listJson.data[0].file_path;
+  assert.equal(listJson.total, 3);
+  assert.equal(listJson.stats.pending, 3);
+  const guestRow = listJson.data.find((r) => r.id === 1);
+  assert.equal(guestRow.category_name, 'Fiqih');
+  assert.equal(guestRow.file_name, 'فتح المعين.pdf');
+  assert.equal(guestRow.submission_type, 'bahtsul_masail');
+  const diskPath = guestRow.file_path;
   assert.equal(fs.existsSync(diskPath), true);
   assert.equal(diskPath.startsWith(uploadDir), true);
 
@@ -186,5 +201,5 @@ test('HTTP submit, admin pagination, authenticated download, status update, and 
   });
   assert.equal(delRes.status, 200);
   assert.equal(fs.existsSync(diskPath), false);
-  assert.equal(db.prepare('SELECT COUNT(*) AS c FROM book_submissions').get().c, 0);
+  assert.equal(db.prepare('SELECT COUNT(*) AS c FROM book_submissions').get().c, 2);
 });
