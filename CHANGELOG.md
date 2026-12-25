@@ -7910,3 +7910,30 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-25-22-51-07-b1a4ad.
 | 2026-12-25 22:50:30 +07:00 | `src/components/Donation.tsx` | — | 114–128 | export default function Donation() { | modified |
 | 2026-12-25 22:50:30 +07:00 | `src/components/Donation.tsx` | — | 147–147 | export default function Donation() { | modified |
 | 2026-12-25 22:50:30 +07:00 | `src/components/Donation.tsx` | — | 154–177 | export default function Donation() { | modified |
+
+## [2026-12-25 22:58:37 +07:00] — Tambahkan bukti pemasukan QRIS Desember 2026 pada halaman donasi
+
+Waktu pencatatan: **2026-12-25 22:58:37 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `33072b3`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: tsc -b, vite build, dan build_privacy.js lulus
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-25-22-58-37-098f31.json](docs/change-audit/2026-12-25-22-58-37-098f31.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-25 22:58:20 +07:00 | `dist/assets/index.dev-N4MeF_Ut.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| 2026-12-25 22:48:34 +07:00 | `dist/donations/bukti-pemasukan-desember-2026.jpg` | — | — | aset/biner | added |
+| 2026-12-25 22:58:20 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-25 22:48:34 +07:00 | `public/donations/bukti-pemasukan-desember-2026.jpg` | — | — | aset/biner | added |
+| 2026-12-25 22:54:10 +07:00 | `src/components/Donation.tsx` | 17–18 | 17–20 | interface MonthlyReport { | modified |
+| 2026-12-25 22:54:10 +07:00 | `src/components/Donation.tsx` | 27–28 | 29–32 | const monthlyReports: MonthlyReport[] = [ | modified |
+| 2026-12-25 22:54:10 +07:00 | `src/components/Donation.tsx` | — | 103–103 | export default function Donation() { | modified |
+| 2026-12-25 22:54:10 +07:00 | `src/components/Donation.tsx` | 115–115 | 120–120 | export default function Donation() { | modified |
+| 2026-12-25 22:54:10 +07:00 | `src/components/Donation.tsx` | 117–117 | 122–137 | export default function Donation() { | modified |
+| 2026-12-25 22:54:10 +07:00 | `src/components/Donation.tsx` | 122–122 | 142–142 | export default function Donation() { | modified |
+| 2026-12-25 22:54:10 +07:00 | `src/components/Donation.tsx` | — | 168–168 | export default function Donation() { | modified |
+| 2026-12-25 22:54:10 +07:00 | `src/components/Donation.tsx` | 154–154 | 175–175 | export default function Donation() { | modified |
+| 2026-12-25 22:54:10 +07:00 | `src/components/Donation.tsx` | 157–157 | 178–178 | export default function Donation() { | modified |
+| 2026-12-25 22:54:10 +07:00 | `src/components/Donation.tsx` | 160–162 | 181–196 | export default function Donation() { | modified |
+| 2026-12-25 22:54:10 +07:00 | `src/components/Donation.tsx` | 164–165 | 198–199 | export default function Donation() { | modified |
+| 2026-12-25 22:54:10 +07:00 | `src/components/Donation.tsx` | 170–172 | 204–204 | export default function Donation() { | modified |

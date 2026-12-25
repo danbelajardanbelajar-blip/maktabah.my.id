@@ -14,8 +14,10 @@ interface MonthlyReport {
   income: number;
   expense: number;
   note: string;
-  proofUrl?: string;
-  proofLabel?: string;
+  incomeProofUrl?: string;
+  incomeProofLabel?: string;
+  expenseProofUrl?: string;
+  expenseProofLabel?: string;
 }
 
 const monthlyReports: MonthlyReport[] = [
@@ -24,8 +26,10 @@ const monthlyReports: MonthlyReport[] = [
     income: 4000,
     expense: 185000,
     note: 'Biaya VPS & operasional server',
-    proofUrl: `${import.meta.env.BASE_URL}donations/bukti-vps-desember-2026.png`,
-    proofLabel: 'Lihat Bukti (TXN-371629)',
+    incomeProofUrl: `${import.meta.env.BASE_URL}donations/bukti-pemasukan-desember-2026.jpg`,
+    incomeProofLabel: 'Lihat Bukti (p8qHID)',
+    expenseProofUrl: `${import.meta.env.BASE_URL}donations/bukti-vps-desember-2026.png`,
+    expenseProofLabel: 'Lihat Bukti (TXN-371629)',
   },
 ];
 
@@ -96,6 +100,7 @@ export default function Donation() {
                     <th scope="col" className="px-4 py-3 font-semibold text-right">Pengeluaran</th>
                     <th scope="col" className="px-4 py-3 font-semibold text-right">Selisih</th>
                     <th scope="col" className="px-4 py-3 font-semibold">Keterangan</th>
+                    <th scope="col" className="px-4 py-3 font-semibold">Bukti Pemasukan</th>
                     <th scope="col" className="px-4 py-3 font-semibold">Bukti Pengeluaran</th>
                   </tr>
                 </thead>
@@ -112,14 +117,29 @@ export default function Donation() {
                         </td>
                         <td className="px-4 py-3 opacity-80">{row.note}</td>
                         <td className="px-4 py-3 whitespace-nowrap">
-                          {row.proofUrl ? (
+                          {row.incomeProofUrl ? (
                             <a
-                              href={row.proofUrl}
+                              href={row.incomeProofUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 text-emerald-700 font-semibold hover:underline"
+                            >
+                              {row.incomeProofLabel || 'Lihat Bukti'}
+                              <ExternalLink size={14} aria-hidden="true" />
+                            </a>
+                          ) : (
+                            <span className="opacity-50">-</span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          {row.expenseProofUrl ? (
+                            <a
+                              href={row.expenseProofUrl}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="inline-flex items-center gap-1.5 text-[var(--app-primary)] font-semibold hover:underline"
                             >
-                              {row.proofLabel || 'Lihat Bukti'}
+                              {row.expenseProofLabel || 'Lihat Bukti'}
                               <ExternalLink size={14} aria-hidden="true" />
                             </a>
                           ) : (
@@ -145,31 +165,43 @@ export default function Donation() {
                         </td>
                         <td className="px-4 py-3" />
                         <td className="px-4 py-3" />
+                        <td className="px-4 py-3" />
                       </tr>
                     </tfoot>
                   );
                 })()}
               </table>
             </div>
-            {monthlyReports.some((r) => r.proofUrl) && (
+            {monthlyReports.some((r) => r.incomeProofUrl || r.expenseProofUrl) && (
               <details className="rounded-xl border border-black/10 p-4 bg-black/[0.02]">
                 <summary className="cursor-pointer font-semibold text-sm text-[var(--app-primary)] select-none">
-                  Tampilkan Lampiran Bukti Pengeluaran
+                  Tampilkan Lampiran Bukti Pemasukan &amp; Pengeluaran
                 </summary>
                 <div className="mt-4 grid sm:grid-cols-2 gap-4">
-                  {monthlyReports.filter((r) => r.proofUrl).map((r) => (
-                    <figure key={r.month} className="rounded-xl border border-black/10 bg-white p-3 space-y-2">
-                      <a href={r.proofUrl} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-lg border border-black/5">
+                  {monthlyReports.flatMap((r) => [
+                    ...(r.incomeProofUrl ? [{
+                      key: `${r.month}-income`,
+                      url: r.incomeProofUrl,
+                      alt: `Bukti pemasukan ${r.month}: ${formatRupiah(r.income)}`,
+                      caption: `Pemasukan ${r.month} — Donasi QRIS (${formatRupiah(r.income)})`,
+                    }] : []),
+                    ...(r.expenseProofUrl ? [{
+                      key: `${r.month}-expense`,
+                      url: r.expenseProofUrl,
+                      alt: `Bukti pengeluaran ${r.month}: ${r.note}`,
+                      caption: `Pengeluaran ${r.month} — ${r.note} (${formatRupiah(r.expense)})`,
+                    }] : []),
+                  ]).map((item) => (
+                    <figure key={item.key} className="rounded-xl border border-black/10 bg-white p-3 space-y-2">
+                      <a href={item.url} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-lg border border-black/5">
                         <img
-                          src={r.proofUrl}
-                          alt={`Bukti pengeluaran ${r.month}: ${r.note}`}
+                          src={item.url}
+                          alt={item.alt}
                           className="w-full h-auto"
                           loading="lazy"
                         />
                       </a>
-                      <figcaption className="text-xs text-gray-600">
-                        <span className="font-semibold">{r.month}</span> — {r.note} ({formatRupiah(r.expense)})
-                      </figcaption>
+                      <figcaption className="text-xs text-gray-600">{item.caption}</figcaption>
                     </figure>
                   ))}
                 </div>
