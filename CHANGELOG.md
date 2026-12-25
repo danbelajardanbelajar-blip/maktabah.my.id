@@ -7868,3 +7868,21 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-25-22-43-45-436671.
 | 2026-12-25 22:43:18 +07:00 | `src/components/WelcomeContributionModal.tsx` | — | 8–8 | interface WelcomeContributionModalProps { | modified |
 | 2026-12-25 22:43:18 +07:00 | `src/components/WelcomeContributionModal.tsx` | — | 14–14 | export default function WelcomeContributionModal({ | modified |
 | 2026-12-25 22:43:18 +07:00 | `src/components/WelcomeContributionModal.tsx` | — | 91–106 | export default function WelcomeContributionModal({ | modified |
+
+## [2026-12-25 22:49:29 +07:00] — Tambahkan tabel laporan pemasukan dan pengeluaran bulanan di halaman donasi
+
+Waktu pencatatan: **2026-12-25 22:49:29 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `ec07d57`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: npm run build (tsc -b, vite build, build_privacy.js) lulus
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-25-22-49-29-a3b911.json](docs/change-audit/2026-12-25-22-49-29-a3b911.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-25 22:49:21 +07:00 | `dist/assets/index-CglSaQ80.css` | — | 1–2 | module/file | added |
+| waktu penghapusan tidak direkam | `dist/assets/index-DUAWl1oE.css` | 1–2 | — | module/file | deleted |
+| 2026-12-25 22:49:21 +07:00 | `dist/assets/index.dev-Bp5Q3wKu.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-Cyglcbh9.js` | 1–46 | — | module/file | deleted |
+| 2026-12-25 22:49:21 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-25 22:48:52 +07:00 | `src/components/Donation.tsx` | — | 12–32 | const qrisUrl = `${import.meta.env.BASE_URL}donations/qris-maktabah.jpg`; | modified |
+| 2026-12-25 22:48:52 +07:00 | `src/components/Donation.tsx` | — | 81–133 | export default function Donation() { | modified |

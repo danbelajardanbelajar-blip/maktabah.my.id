@@ -9,6 +9,27 @@ const purposes = [
 
 const qrisUrl = `${import.meta.env.BASE_URL}donations/qris-maktabah.jpg`;
 
+interface MonthlyReport {
+  month: string;
+  income: number;
+  expense: number;
+  note: string;
+}
+
+const monthlyReports: MonthlyReport[] = [
+  {
+    month: 'Desember 2026',
+    income: 4000,
+    expense: 185000,
+    note: 'Biaya VPS & operasional server',
+  },
+];
+
+const formatRupiah = (amount: number) => {
+  const formatted = `Rp${Math.abs(amount).toLocaleString('id-ID')}`;
+  return amount < 0 ? `-${formatted}` : formatted;
+};
+
 export default function Donation() {
   return (
     <section aria-labelledby="donation-heading" className="max-w-4xl mx-auto my-4 text-[var(--app-text)]">
@@ -55,6 +76,59 @@ export default function Donation() {
                 </a>
                 <p className="text-sm leading-relaxed opacity-75">Ketuk gambar untuk melihat QRIS ukuran penuh.</p>
               </div>
+            </div>
+          </section>
+          <section aria-labelledby="donation-report" className="space-y-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 id="donation-report" className="text-lg font-bold">Laporan Pemasukan &amp; Pengeluaran</h2>
+              <span className="text-xs opacity-70">Rekap bulanan operasional VPS</span>
+            </div>
+            <div className="overflow-x-auto rounded-xl border border-black/10">
+              <table className="w-full text-sm text-left border-collapse">
+                <thead>
+                  <tr className="bg-[var(--app-primary)]/5 border-b border-black/10 text-xs uppercase tracking-wider opacity-80">
+                    <th scope="col" className="px-4 py-3 font-semibold">Bulan</th>
+                    <th scope="col" className="px-4 py-3 font-semibold text-right">Pemasukan</th>
+                    <th scope="col" className="px-4 py-3 font-semibold text-right">Pengeluaran</th>
+                    <th scope="col" className="px-4 py-3 font-semibold text-right">Selisih</th>
+                    <th scope="col" className="px-4 py-3 font-semibold">Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-black/10">
+                  {monthlyReports.map((row) => {
+                    const balance = row.income - row.expense;
+                    return (
+                      <tr key={row.month} className="hover:bg-black/[0.02]">
+                        <td className="px-4 py-3 font-medium whitespace-nowrap">{row.month}</td>
+                        <td className="px-4 py-3 text-right whitespace-nowrap text-emerald-700 font-semibold">{formatRupiah(row.income)}</td>
+                        <td className="px-4 py-3 text-right whitespace-nowrap text-rose-700 font-semibold">{formatRupiah(row.expense)}</td>
+                        <td className={`px-4 py-3 text-right whitespace-nowrap font-bold ${balance < 0 ? 'text-rose-700' : 'text-emerald-700'}`}>
+                          {formatRupiah(balance)}
+                        </td>
+                        <td className="px-4 py-3 opacity-80">{row.note}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+                {monthlyReports.length > 0 && (() => {
+                  const totalIncome = monthlyReports.reduce((sum, r) => sum + r.income, 0);
+                  const totalExpense = monthlyReports.reduce((sum, r) => sum + r.expense, 0);
+                  const totalBalance = totalIncome - totalExpense;
+                  return (
+                    <tfoot>
+                      <tr className="bg-black/[0.03] border-t border-black/15 font-bold">
+                        <td className="px-4 py-3">Total</td>
+                        <td className="px-4 py-3 text-right whitespace-nowrap text-emerald-700">{formatRupiah(totalIncome)}</td>
+                        <td className="px-4 py-3 text-right whitespace-nowrap text-rose-700">{formatRupiah(totalExpense)}</td>
+                        <td className={`px-4 py-3 text-right whitespace-nowrap ${totalBalance < 0 ? 'text-rose-700' : 'text-emerald-700'}`}>
+                          {formatRupiah(totalBalance)}
+                        </td>
+                        <td className="px-4 py-3" />
+                      </tr>
+                    </tfoot>
+                  );
+                })()}
+              </table>
             </div>
           </section>
           <p className="text-sm text-center leading-relaxed opacity-75">Terima kasih atas doa dan dukungan Anda. Donasi bersifat sukarela; Anda tetap dapat membaca dan menggunakan Maktabah seperti biasa.</p>
