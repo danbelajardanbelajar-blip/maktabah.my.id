@@ -17,7 +17,7 @@ export default function Donation() {
           <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-[var(--app-primary)]/10 flex items-center justify-center text-[var(--app-primary)]">
             <HeartHandshake size={32} aria-hidden="true" />
           </div>
-          <h1 id="donation-heading" className="text-2xl md:text-3xl font-bold mb-3">Dukung Maktabah</h1>
+          <h1 id="donation-heading" className="text-2xl md:text-3xl font-bold mb-3">Bantu Bayar VPS Maktabah</h1>
           <p className="max-w-2xl mx-auto leading-relaxed opacity-80">Bantu merawat perpustakaan digital ini agar khazanah kitab semakin mudah diakses dan dipelajari. Dukungan Anda berarti bagi keberlanjutan Maktabah.</p>
         </header>
         <div className="p-6 md:p-10 space-y-8">

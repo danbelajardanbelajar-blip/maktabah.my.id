@@ -7832,3 +7832,19 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-25-21-41-39-c29dbc.
 | 2026-12-25 21:40:35 +07:00 | `src/components/Admin.tsx` | 2144–2144 | 2140–2156 | const AdminDashboard = ({ token, onLogout, onClose }: { token: string, onLogout: | modified |
 | 2026-12-25 21:40:22 +07:00 | `src/components/BookMetadataEditor.tsx` | — | 1–338 | useBookMetadataForm, msg, submit, trimmedTitle, payload, res, BookEditModal, form | added |
 | 2026-12-25 21:40:35 +07:00 | `src/lib/admin-loader.ts` | 4–4 | 4–4 | export interface AdminCategory { id:number; name:string; catord:number; lvl:numb | modified |
+
+## [2026-12-25 22:39:51 +07:00] — Ubah tulisan Dukung Maktabah menjadi Bantu Bayar VPS Maktabah
+
+Waktu pencatatan: **2026-12-25 22:39:51 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `c683cac`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: npm run build (tsc -b, vite build, build_privacy.js) lulus
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-25-22-39-51-cfefdd.json](docs/change-audit/2026-12-25-22-39-51-cfefdd.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-25 22:39:41 +07:00 | `dist/assets/index.dev-DMi5OZnw.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| 2026-12-25 22:39:41 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-25 22:39:15 +07:00 | `src/App.tsx` | 57–57 | 57–57 | import { useCallback, useEffect, useRef } from 'react'; | modified |
+| 2026-12-25 22:39:16 +07:00 | `src/components/Donation.tsx` | 20–20 | 20–20 | export default function Donation() { | modified |
+| 2026-12-25 22:39:16 +07:00 | `src/components/DonationCard.tsx` | 28–28 | 28–28 | export function DonationCard({ href, onOpen, variant }: Props) { | modified |

@@ -25,7 +25,7 @@ export function DonationCard({ href, onOpen, variant }: Props) {
           <HeartHandshake size={20} className="md:hidden" />
           <HeartHandshake size={24} className="hidden md:block" />
         </div>
-        <span className="font-bold text-[10px] sm:text-xs md:text-base text-center leading-tight">Dukung Maktabah</span>
+        <span className="font-bold text-[10px] sm:text-xs md:text-base text-center leading-tight">Bantu Bayar VPS Maktabah</span>
       </a>
     );
   }
