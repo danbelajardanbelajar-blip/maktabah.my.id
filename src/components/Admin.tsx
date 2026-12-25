@@ -26,6 +26,7 @@ import { navigationHash, parseNavigation, routePage } from '../lib/navigation';
 import type { AdminView } from '../lib/admin-navigation';
 import { LogIn, Edit2, Trash2, Save, X, Search, ChevronLeft, ChevronRight, LogOut, Globe, FolderOpen, BookOpen, FileText, Eye, AlertTriangle, MessageSquare, BookPlus, Upload, Download, FolderSync, Calendar, BarChart2, CheckCircle2, Loader2, GitMerge, Star, ThumbsUp, Clock, XCircle, Hash, Folder } from 'lucide-react';
 import { CategoryMergeModal } from './CategoryMergeModal';
+import { BookEditModal, BookMetadataBar } from './BookMetadataEditor';
 import { AdminTable, AdminTh, AdminSelectTh, AdminCheckbox, AdminTableStatus } from './AdminTable';
 import { useTableSort } from '../lib/use-table-sort';
 import { AdminDailyChart } from './AdminDailyChart';
@@ -35,7 +36,7 @@ import type { SubmissionKind } from '../lib/submission-conversations';
 
 // ==================== TYPES ====================
 interface Category { id: number; name: string; catord: number; lvl: number; book_count: number; }
-interface Book { bkid: number; bk: string | null; cat: number | null; cat_name: string; }
+interface Book { bkid: number; bk: string | null; cat: number | null; cat_name: string; authno?: number | null; auth?: string | null; inf?: string | null; }
 interface PageRow { id: number; book_id: number; part: number; page: number; preview: string; }
 
 // ==================== HELPERS ====================
@@ -697,8 +698,7 @@ const BooksView = ({ token, onLogout, category, onSelectBook, onChanged }: { tok
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const deletion = useDeletionFeedback(token, onLogout, setError, () => { load(); onChanged(); });
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [editTitle, setEditTitle] = useState('');
+  const [editingBook, setEditingBook] = useState<Book | null>(null);
   const [addMode, setAddMode] = useState(false);
   const [newTitle, setNewTitle] = useState('');
   const [newAuthor, setNewAuthor] = useState('');
@@ -730,16 +730,6 @@ const BooksView = ({ token, onLogout, category, onSelectBook, onChanged }: { tok
   useEffect(() => { load(page, query, limit); }, [category.id]);
 
   const handleSearch = (e: React.FormEvent) => { e.preventDefault(); load(1, query, limit); };
-
-  const handleEdit = async (book: Book) => {
-    if (editingId === book.bkid) {
-      const res = await adminFetch(token, () => webAPI.updateAdminBook(token, book.bkid, { bk: editTitle, cat: book.cat, inf: null }), onLogout, setError);
-      if (res?.success) { setEditingId(null); load(page); }
-    } else {
-      setEditingId(book.bkid);
-      setEditTitle(book.bk ?? '');
-    }
-  };
 
   const handleDelete = async (book: Book) => {
     if (deletion.pending) return;
@@ -896,30 +886,20 @@ const BooksView = ({ token, onLogout, category, onSelectBook, onChanged }: { tok
                 <td className="admin-td-select"><AdminCheckbox aria-label={`Pilih kitab ${book.bk || book.bkid}`} checked={!!selected.find(s => s.bkid === book.bkid)} onChange={(e) => toggleOne(e, book)} onClick={(e) => e.stopPropagation()} /></td>
                 <td data-label="ID" className="text-gray-400 tabular-nums">{book.bkid}</td>
                 <td data-label="Judul">
-                  {editingId === book.bkid ? (
-                    <input value={editTitle} onChange={e => setEditTitle(e.target.value)} autoFocus dir="rtl" aria-label="Judul kitab"
-                      className="border-2 border-[var(--app-primary)] rounded-lg px-3 py-1.5 w-full text-right focus:outline-none text-lg"
-                      style={{ fontFamily: 'var(--arabic-font)' }} />
-                  ) : (
-                    <button onClick={() => onSelectBook(book)} className="font-bold text-gray-800 hover:text-[var(--app-primary)] transition-colors text-base w-full text-right" dir="auto" style={{ fontFamily: 'var(--arabic-font)', textAlign: 'right' }}>
-                      {book.bk}
-                    </button>
+                  <button onClick={() => onSelectBook(book)} className="font-bold text-gray-800 hover:text-[var(--app-primary)] transition-colors text-base w-full text-right" dir="auto" style={{ fontFamily: 'var(--arabic-font)', textAlign: 'right' }}>
+                    {book.bk}
+                  </button>
+                  {book.auth && (
+                    <div className="text-xs text-gray-500 mt-0.5 text-right" dir="auto" style={{ fontFamily: 'var(--arabic-font)' }}>
+                      {book.auth}
+                    </div>
                   )}
                 </td>
                 <td data-label="Aksi">
                   <div className="flex justify-end sm:justify-center gap-1">
-                    {editingId === book.bkid ? (
-                      <>
-                        <button onClick={() => handleEdit(book)} aria-label="Simpan judul kitab" title="Simpan" className="bg-green-500 text-white p-1.5 rounded-lg hover:bg-green-600"><Save size={15} /></button>
-                        <button onClick={() => setEditingId(null)} aria-label="Batal mengedit" title="Batal" className="bg-gray-200 text-gray-700 p-1.5 rounded-lg"><X size={15} /></button>
-                      </>
-                    ) : (
-                      <>
-                        <button onClick={() => handleEdit(book)} aria-label={`Edit judul ${book.bk || book.bkid}`} className="text-blue-500 hover:bg-blue-50 p-1.5 rounded-lg" title="Edit Judul"><Edit2 size={16} /></button>
-                        <button onClick={() => handleDelete(book)} aria-label={`Hapus kitab ${book.bk || book.bkid}`} disabled={deletion.pending} className="disabled:opacity-40 disabled:cursor-wait text-red-400 hover:bg-red-50 p-1.5 rounded-lg" title="Hapus Kitab"><Trash2 size={16} /></button>
-                        <button onClick={() => onSelectBook(book)} aria-label={`Lihat isi ${book.bk || book.bkid}`} className="text-[var(--app-primary)] hover:bg-[var(--app-primary)]/10 p-1.5 rounded-lg" title="Lihat Isi"><Eye size={16} /></button>
-                      </>
-                    )}
+                    <button onClick={() => setEditingBook(book)} aria-label={`Edit kitab ${book.bk || book.bkid}`} className="text-blue-500 hover:bg-blue-50 p-1.5 rounded-lg" title="Edit Judul, Penulis & Kategori"><Edit2 size={16} /></button>
+                    <button onClick={() => handleDelete(book)} aria-label={`Hapus kitab ${book.bk || book.bkid}`} disabled={deletion.pending} className="disabled:opacity-40 disabled:cursor-wait text-red-400 hover:bg-red-50 p-1.5 rounded-lg" title="Hapus Kitab"><Trash2 size={16} /></button>
+                    <button onClick={() => onSelectBook(book)} aria-label={`Lihat isi ${book.bk || book.bkid}`} className="text-[var(--app-primary)] hover:bg-[var(--app-primary)]/10 p-1.5 rounded-lg" title="Lihat Isi"><Eye size={16} /></button>
                   </div>
                 </td>
               </tr>
@@ -927,12 +907,22 @@ const BooksView = ({ token, onLogout, category, onSelectBook, onChanged }: { tok
           </tbody>
       </AdminTable>
       <Pagination page={page} total={total} limit={limit} onLimitChange={(l: any) => { setLimit(l); setPage(1); load(1, query, l); }} onChange={(p: number) => load(p, query, limit)} loading={loading} />
+      <BookEditModal
+        book={editingBook}
+        token={token}
+        onLogout={onLogout}
+        onClose={() => setEditingBook(null)}
+        onSaved={() => {
+          load(page, query, limit);
+          onChanged();
+        }}
+      />
     </div>
   );
 };
 
 // ==================== PAGES VIEW ====================
-const PagesView = ({ token, onLogout, book, onEditPage }: { token: string, onLogout: () => void, book: Book, onEditPage: (p: PageRow) => void }) => {
+const PagesView = ({ token, onLogout, book, onEditPage, onBookUpdated }: { token: string, onLogout: () => void, book: Book, onEditPage: (p: PageRow) => void, onBookUpdated?: (updated: Book) => void }) => {
   const [pages, setPages] = useState<PageRow[]>([]);
   const [selected, setSelected] = useState<any[]>([]);
   const toggleAll = (e: any, list: any[]) => {
@@ -1057,6 +1047,12 @@ const PagesView = ({ token, onLogout, book, onEditPage }: { token: string, onLog
         </form>
       )}
       {error && <div className="p-4"><ErrorBanner msg={error} onClose={() => setError('')} /></div>}
+      <BookMetadataBar
+        book={book}
+        token={token}
+        onLogout={onLogout}
+        onSaved={(updated) => onBookUpdated?.(updated)}
+      />
       
       <SelectionBar count={selected.length} onDownload={() => downloadCSV(selected, 'pagesview_export.csv')} />
       <AdminTable label="Daftar halaman kitab">
@@ -2141,7 +2137,23 @@ const AdminDashboard = ({ token, onLogout, onClose }: { token: string, onLogout:
             <BooksView key={restoredHash} token={token} onLogout={onLogout} onChanged={fetchStats} category={selectedCategory} onSelectBook={book => setView('pages',{book})} />
           )}
           {view === 'pages' && selectedBook && (
-            <PagesView key={restoredHash} token={token} onLogout={onLogout} book={selectedBook} onEditPage={page => setView('edit_page',{page})} />
+            <PagesView
+              key={restoredHash}
+              token={token}
+              onLogout={onLogout}
+              book={selectedBook}
+              onEditPage={page => setView('edit_page',{page})}
+              onBookUpdated={(updated) => {
+                setSelectedBook(updated);
+                fetchStats();
+                if (updated.cat !== null && updated.cat !== selectedCategory?.id) {
+                  adminFetch(token, () => webAPI.getAdminCategories(token), onLogout, () => {}).then((res) => {
+                    const nextCat = res?.data?.find((c: Category) => c.id === updated.cat);
+                    if (nextCat) setSelectedCategory(nextCat);
+                  });
+                }
+              }}
+            />
           )}
           {view === 'edit_page' && selectedBook && selectedPage && (
             <EditPageView token={token} onLogout={onLogout} book={selectedBook} pageRow={selectedPage} onSaved={() => { setView('pages'); setSelectedPage(null); }} />

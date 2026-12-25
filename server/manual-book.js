@@ -59,6 +59,53 @@ export function createManualBook(db, input = {}, { hasAdditional = false } = {})
   })();
 }
 
+export function updateManualBook(db, rawBookId, input = {}, { hasAdditional = false } = {}) {
+  const bookId = Number(rawBookId);
+  if (!Number.isSafeInteger(bookId) || bookId <= 0) throw fail('ID kitab tidak valid.');
+
+  return db.transaction(() => {
+    const existing = db.prepare('SELECT bkid, bk, cat, authno, inf FROM main.books_meta WHERE bkid = ?').get(bookId);
+    if (!existing) throw fail('Kitab tidak ditemukan di database utama.', 404);
+
+    const bk = input.bk !== undefined
+      ? String(input.bk || '').replace(/\s+/g, ' ').trim().slice(0, 300)
+      : existing.bk;
+    if (input.bk !== undefined && !bk) throw fail('Judul kitab wajib diisi.');
+
+    const cat = input.cat !== undefined
+      ? (input.cat === null || input.cat === '' ? null : resolveCategory(db, input.cat, hasAdditional))
+      : existing.cat;
+
+    const authno = input.author !== undefined
+      ? resolveAuthor(db, input.author)
+      : existing.authno;
+
+    const inf = input.inf !== undefined
+      ? (input.inf != null && String(input.inf).trim() ? String(input.inf).trim().slice(0, 4000) : null)
+      : existing.inf;
+
+    db.prepare('UPDATE main.books_meta SET bk = ?, cat = ?, authno = ?, inf = ? WHERE bkid = ?')
+      .run(bk, cat, authno, inf, bookId);
+
+    const catRow = cat !== null
+      ? db.prepare(`SELECT name FROM ${categoryCatalogueSql(hasAdditional)} WHERE id = ?`).get(cat)
+      : null;
+    const authRow = authno !== null
+      ? db.prepare('SELECT auth FROM main.authors WHERE authid = ?').get(authno)
+      : null;
+
+    return {
+      bkid: bookId,
+      bk,
+      cat,
+      cat_name: catRow?.name || '',
+      authno,
+      auth: authRow?.auth || null,
+      inf,
+    };
+  })();
+}
+
 export function createManualPage(db, rawBookId, input = {}) {
   const bookId = Number(rawBookId);
   if (!Number.isSafeInteger(bookId) || bookId <= 0) throw fail('ID kitab tidak valid.');

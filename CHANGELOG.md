@@ -7798,3 +7798,37 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-25-12-40-11-cfd6fc.
 | 2026-12-25 12:39:09 +07:00 | `src/components/BookSubmit.tsx` | 187–187 | 269–269 | export default function BookSubmit({ user }: { user: AuthUser }) { | modified |
 | 2026-12-25 12:39:09 +07:00 | `src/components/BookSubmit.tsx` | 207–207 | 289–289 | export default function BookSubmit({ user }: { user: AuthUser }) { | modified |
 | 2026-12-25 12:39:09 +07:00 | `src/components/WelcomeContributionModal.tsx` | — | 1–106 | WelcomeContributionModal, onKeyDown | added |
+
+## [2026-12-25 21:41:39 +07:00] — Modal edit judul, penulis, kategori kitab & editor metadata di halaman
+
+Waktu pencatatan: **2026-12-25 21:41:39 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `cfe9f48`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --check server/index.js & server/manual-book.js lolos, node --test server/manual-book.test.js (6/6 lulus), npm run lint (0 error), npm run build (tsc -b, vite build, build_privacy.js) sukses
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-25-21-41-39-c29dbc.json](docs/change-audit/2026-12-25-21-41-39-c29dbc.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| waktu penghapusan tidak direkam | `dist/assets/index-BeCSMNLQ.css` | 1–2 | — | module/file | deleted |
+| 2026-12-25 21:41:21 +07:00 | `dist/assets/index-Ck4z1onJ.css` | — | 1–2 | module/file | added |
+| 2026-12-25 21:41:21 +07:00 | `dist/assets/index.dev-Bx5qN9PO.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| waktu penghapusan tidak direkam | `dist/assets/index.dev-C3qY_1qL.js` | 1–46 | — | module/file | deleted |
+| 2026-12-25 21:41:21 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-25 21:39:12 +07:00 | `server/index.js` | 26–26 | 26–26 | import { registerBookTransfer, categoryCatalogueSql } from './book-transfer.js'; | modified |
+| 2026-12-25 21:39:12 +07:00 | `server/index.js` | 802–802 | 802–802 | app.get('/api/admin/books', requireAdmin, (req, res) => { | modified |
+| 2026-12-25 21:39:12 +07:00 | `server/index.js` | 868–877 | 868–885 | app.put('/api/admin/book/:id', requireAdmin, (req, res) => { | modified |
+| 2026-12-25 21:39:12 +07:00 | `server/manual-book.js` | — | 62–108 | export function createManualBook(db, input = {}, { hasAdditional = false } = {}) | modified |
+| 2026-12-25 21:40:46 +07:00 | `server/manual-book.test.js` | 5–5 | 5–5 | import express from 'express'; | modified |
+| 2026-12-25 21:40:46 +07:00 | `server/manual-book.test.js` | — | 148–172 | test('createManualCategory validates name and allocates sequential id', (t) => { | modified |
+| 2026-12-25 21:40:35 +07:00 | `src/components/Admin.tsx` | — | 29–29 | import { CategoryMergeModal } from './CategoryMergeModal'; | modified |
+| 2026-12-25 21:40:35 +07:00 | `src/components/Admin.tsx` | 38–38 | 39–39 | interface Category { id: number; name: string; catord: number; lvl: number; book | modified |
+| 2026-12-25 21:40:35 +07:00 | `src/components/Admin.tsx` | 700–701 | 701–701 | const BooksView = ({ token, onLogout, category, onSelectBook, onChanged }: { tok | modified |
+| 2026-12-25 21:40:35 +07:00 | `src/components/Admin.tsx` | 734–743 | — | const BooksView = ({ token, onLogout, category, onSelectBook, onChanged }: { tok | modified |
+| 2026-12-25 21:40:35 +07:00 | `src/components/Admin.tsx` | 899–906 | 889–895 | const BooksView = ({ token, onLogout, category, onSelectBook, onChanged }: { tok | modified |
+| 2026-12-25 21:40:35 +07:00 | `src/components/Admin.tsx` | 911–922 | 900–902 | const BooksView = ({ token, onLogout, category, onSelectBook, onChanged }: { tok | modified |
+| 2026-12-25 21:40:35 +07:00 | `src/components/Admin.tsx` | — | 910–919 | const BooksView = ({ token, onLogout, category, onSelectBook, onChanged }: { tok | modified |
+| 2026-12-25 21:40:35 +07:00 | `src/components/Admin.tsx` | 935–935 | 925–925 | const BooksView = ({ token, onLogout, category, onSelectBook, onChanged }: { tok | modified |
+| 2026-12-25 21:40:35 +07:00 | `src/components/Admin.tsx` | — | 1050–1055 | const PagesView = ({ token, onLogout, book, onEditPage }: { token: string, onLog | modified |
+| 2026-12-25 21:40:35 +07:00 | `src/components/Admin.tsx` | 2144–2144 | 2140–2156 | const AdminDashboard = ({ token, onLogout, onClose }: { token: string, onLogout: | modified |
+| 2026-12-25 21:40:22 +07:00 | `src/components/BookMetadataEditor.tsx` | — | 1–338 | useBookMetadataForm, msg, submit, trimmedTitle, payload, res, BookEditModal, form | added |
+| 2026-12-25 21:40:35 +07:00 | `src/lib/admin-loader.ts` | 4–4 | 4–4 | export interface AdminCategory { id:number; name:string; catord:number; lvl:numb | modified |

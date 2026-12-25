@@ -23,7 +23,7 @@ import { generateBookDocx } from './word-export.js';
 import { generateBookHtmlPdf } from './pdf-export.js';
 import 'dotenv/config';
 import { registerBookTransfer, categoryCatalogueSql } from './book-transfer.js';
-import { registerManualBook } from './manual-book.js';
+import { registerManualBook, updateManualBook } from './manual-book.js';
 import { registerNuOnline } from './nu-online.js';
 import { registerDsnMui } from './dsn-mui.js';
 import { registerLargeTransfer } from './large-transfer.js';
@@ -799,7 +799,7 @@ app.get('/api/admin/books', requireAdmin, (req, res) => {
     if (catId !== null && Number.isInteger(catId)) { whereClause += (whereClause ? ' AND' : ' WHERE') + ' b.cat = ?'; params.push(catId); }
     if (query) { whereClause += (whereClause ? ' AND' : ' WHERE') + ' b.bk LIKE ?'; params.push(`%${query}%`); }
 
-    const data = db.prepare(`SELECT b.bkid, b.bk, b.cat, c.name as cat_name FROM ${booksMeta()} b LEFT JOIN ${categoryCatalogueSql(hasTambahan)} c ON b.cat = c.id ${whereClause} ORDER BY b.bk ASC LIMIT ? OFFSET ?`).all(...params, limit, offset);
+    const data = db.prepare(`SELECT b.bkid, b.bk, b.cat, b.authno, b.inf, c.name as cat_name, a.auth FROM ${booksMeta()} b LEFT JOIN ${categoryCatalogueSql(hasTambahan)} c ON b.cat = c.id LEFT JOIN ${authorsUnion()} a ON b.authno = a.authid ${whereClause} ORDER BY b.bk ASC LIMIT ? OFFSET ?`).all(...params, limit, offset);
     const total = db.prepare(`SELECT COUNT(*) as total FROM ${booksMeta()} b ${whereClause}`).get(...params).total;
     res.json({ data, total, page, limit });
   } catch (error) { res.status(500).json({ error: error.message }); }
@@ -865,16 +865,24 @@ registerLargeTransfer(app, {
 app.put('/api/admin/book/:id', requireAdmin, (req, res) => {
   if (!db) return res.status(500).json({ error: 'Database not loaded. Reason: ' + (dbError || 'Not found at ' + dbPath) });
   try {
-    const { bk, cat, inf } = req.body;
-    const bookId = parseInt(req.params.id);
-    const info = db.prepare(`UPDATE books_meta SET bk = ?, cat = ?, inf = ? WHERE bkid = ?`).run(bk, cat || null, inf || null, bookId);
-    if (info.changes > 0) {
-      invalidateBookSeo();
-      invalidateSitemapSeo();
-      invalidateShortBookReview();
-      res.json({ success: true });
-    } else res.status(404).json({ error: 'Book not found' });
-  } catch (error) { res.status(500).json({ error: error.message }); }
+    const book = updateManualBook(db, req.params.id, req.body || {}, { hasAdditional: hasTambahan });
+    if (req.body?.author !== undefined && String(req.body.author || '').trim()) {
+      try {
+        authorService.linkBookToAuthor({
+          bookId: book.bkid,
+          title: book.bk,
+          authorName: req.body.author,
+          sourceRef: 'Edit Kitab Admin',
+        });
+      } catch { /* Non-fatal if author DB unavailable */ }
+    }
+    invalidateBookSeo();
+    invalidateSitemapSeo();
+    invalidateShortBookReview();
+    res.json({ success: true, book });
+  } catch (error) {
+    res.status(error.status || 500).json({ error: error.message });
+  }
 });
 
 // ========= ADMIN: PAGES (CONTENT) =========

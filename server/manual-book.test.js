@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import Database from 'better-sqlite3';
 import express from 'express';
-import { createManualBook, createManualCategory, createManualPage, registerManualBook } from './manual-book.js';
+import { createManualBook, createManualCategory, createManualPage, registerManualBook, updateManualBook } from './manual-book.js';
 
 function createFixture(t) {
   const db = new Database(':memory:');
@@ -144,4 +144,29 @@ test('createManualCategory validates name and allocates sequential id', (t) => {
   const created = createManualCategory(db, { name: 'Sejarah Islam' });
   assert.equal(created.id, 3);
   assert.equal(created.name, 'Sejarah Islam');
+});
+
+test('updateManualBook updates title, category, and author and clears author when empty', (t) => {
+  const db = createFixture(t);
+
+  const updated = updateManualBook(db, 5, {
+    bk: 'المجموع شرح المهذب',
+    cat: 2,
+    author: 'الحافظ ابن حجر',
+  });
+  assert.equal(updated.bkid, 5);
+  assert.equal(updated.bk, 'المجموع شرح المهذب');
+  assert.equal(updated.cat, 2);
+  assert.equal(updated.cat_name, 'Hadis');
+  assert.equal(updated.auth, 'الحافظ ابن حجر');
+  assert.equal(updated.authno, 11);
+
+  const cleared = updateManualBook(db, 5, { author: '   ' });
+  assert.equal(cleared.authno, null);
+  assert.equal(cleared.auth, null);
+  assert.equal(cleared.bk, 'المجموع شرح المهذب');
+  assert.equal(cleared.cat, 2);
+
+  assert.throws(() => updateManualBook(db, 5, { bk: '   ' }), (e) => e.status === 400);
+  assert.throws(() => updateManualBook(db, 999, { bk: 'Test' }), (e) => e.status === 404);
 });

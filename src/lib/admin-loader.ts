@@ -1,7 +1,7 @@
 import type { adminLocation } from './admin-navigation';
 
 export interface AdminCategory { id:number; name:string; catord:number; lvl:number; book_count:number; }
-export interface AdminBook { bkid:number; bk:string | null; cat:number | null; cat_name:string; }
+export interface AdminBook { bkid:number; bk:string | null; cat:number | null; cat_name:string; authno?:number | null; auth?:string | null; inf?:string | null; }
 export interface AdminPage { id:number; book_id:number; part:number; page:number; preview:string; }
 export type AdminContext = {category?:AdminCategory; book?:AdminBook; page?:AdminPage};
 type API = {
