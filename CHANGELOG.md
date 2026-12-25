@@ -7886,3 +7886,27 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-25-22-49-29-a3b911.
 | 2026-12-25 22:49:21 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
 | 2026-12-25 22:48:52 +07:00 | `src/components/Donation.tsx` | — | 12–32 | const qrisUrl = `${import.meta.env.BASE_URL}donations/qris-maktabah.jpg`; | modified |
 | 2026-12-25 22:48:52 +07:00 | `src/components/Donation.tsx` | — | 81–133 | export default function Donation() { | modified |
+
+## [2026-12-25 22:51:07 +07:00] — Tambahkan bukti pengeluaran VPS Desember 2026 pada halaman donasi
+
+Waktu pencatatan: **2026-12-25 22:51:07 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `f9207fc`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: npm run build (tsc -b, vite build, build_privacy.js) lulus
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-25-22-51-07-b1a4ad.json](docs/change-audit/2026-12-25-22-51-07-b1a4ad.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| waktu penghapusan tidak direkam | `dist/assets/index-CglSaQ80.css` | 1–2 | — | module/file | deleted |
+| 2026-12-25 22:50:58 +07:00 | `dist/assets/index-wTpEciF-.css` | — | 1–2 | module/file | added |
+| 2026-12-25 22:50:58 +07:00 | `dist/assets/index.dev-C3ej4RXY.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| 2026-12-25 22:50:05 +07:00 | `dist/donations/bukti-vps-desember-2026.png` | — | — | aset/biner | added |
+| 2026-12-25 22:50:58 +07:00 | `dist/index.dev.html` | 63–64 | 63–64 | module/file | modified |
+| 2026-12-25 22:50:05 +07:00 | `public/donations/bukti-vps-desember-2026.png` | — | — | aset/biner | added |
+| 2026-12-25 22:50:30 +07:00 | `src/components/Donation.tsx` | 2–2 | 2–2 | import {recordSiteAction} from '../lib/visit-tracker.js'; | modified |
+| 2026-12-25 22:50:30 +07:00 | `src/components/Donation.tsx` | — | 17–18 | interface MonthlyReport { | modified |
+| 2026-12-25 22:50:30 +07:00 | `src/components/Donation.tsx` | — | 27–28 | const monthlyReports: MonthlyReport[] = [ | modified |
+| 2026-12-25 22:50:30 +07:00 | `src/components/Donation.tsx` | — | 99–99 | export default function Donation() { | modified |
+| 2026-12-25 22:50:30 +07:00 | `src/components/Donation.tsx` | — | 114–128 | export default function Donation() { | modified |
+| 2026-12-25 22:50:30 +07:00 | `src/components/Donation.tsx` | — | 147–147 | export default function Donation() { | modified |
+| 2026-12-25 22:50:30 +07:00 | `src/components/Donation.tsx` | — | 154–177 | export default function Donation() { | modified |

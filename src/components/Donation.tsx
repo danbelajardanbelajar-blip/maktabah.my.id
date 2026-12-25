@@ -1,5 +1,5 @@
 import {recordSiteAction} from '../lib/visit-tracker.js';
-import { HeartHandshake, Server, Library, Wrench, Download } from 'lucide-react';
+import { HeartHandshake, Server, Library, Wrench, Download, ExternalLink } from 'lucide-react';
 
 const purposes = [
   { icon: Server, title: 'Operasional server', text: 'Membantu biaya server dan penyimpanan agar koleksi kitab tetap dapat diakses.' },
@@ -14,6 +14,8 @@ interface MonthlyReport {
   income: number;
   expense: number;
   note: string;
+  proofUrl?: string;
+  proofLabel?: string;
 }
 
 const monthlyReports: MonthlyReport[] = [
@@ -22,6 +24,8 @@ const monthlyReports: MonthlyReport[] = [
     income: 4000,
     expense: 185000,
     note: 'Biaya VPS & operasional server',
+    proofUrl: `${import.meta.env.BASE_URL}donations/bukti-vps-desember-2026.png`,
+    proofLabel: 'Lihat Bukti (TXN-371629)',
   },
 ];
 
@@ -92,6 +96,7 @@ export default function Donation() {
                     <th scope="col" className="px-4 py-3 font-semibold text-right">Pengeluaran</th>
                     <th scope="col" className="px-4 py-3 font-semibold text-right">Selisih</th>
                     <th scope="col" className="px-4 py-3 font-semibold">Keterangan</th>
+                    <th scope="col" className="px-4 py-3 font-semibold">Bukti Pengeluaran</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-black/10">
@@ -106,6 +111,21 @@ export default function Donation() {
                           {formatRupiah(balance)}
                         </td>
                         <td className="px-4 py-3 opacity-80">{row.note}</td>
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          {row.proofUrl ? (
+                            <a
+                              href={row.proofUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 text-[var(--app-primary)] font-semibold hover:underline"
+                            >
+                              {row.proofLabel || 'Lihat Bukti'}
+                              <ExternalLink size={14} aria-hidden="true" />
+                            </a>
+                          ) : (
+                            <span className="opacity-50">-</span>
+                          )}
+                        </td>
                       </tr>
                     );
                   })}
@@ -124,12 +144,37 @@ export default function Donation() {
                           {formatRupiah(totalBalance)}
                         </td>
                         <td className="px-4 py-3" />
+                        <td className="px-4 py-3" />
                       </tr>
                     </tfoot>
                   );
                 })()}
               </table>
             </div>
+            {monthlyReports.some((r) => r.proofUrl) && (
+              <details className="rounded-xl border border-black/10 p-4 bg-black/[0.02]">
+                <summary className="cursor-pointer font-semibold text-sm text-[var(--app-primary)] select-none">
+                  Tampilkan Lampiran Bukti Pengeluaran
+                </summary>
+                <div className="mt-4 grid sm:grid-cols-2 gap-4">
+                  {monthlyReports.filter((r) => r.proofUrl).map((r) => (
+                    <figure key={r.month} className="rounded-xl border border-black/10 bg-white p-3 space-y-2">
+                      <a href={r.proofUrl} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-lg border border-black/5">
+                        <img
+                          src={r.proofUrl}
+                          alt={`Bukti pengeluaran ${r.month}: ${r.note}`}
+                          className="w-full h-auto"
+                          loading="lazy"
+                        />
+                      </a>
+                      <figcaption className="text-xs text-gray-600">
+                        <span className="font-semibold">{r.month}</span> — {r.note} ({formatRupiah(r.expense)})
+                      </figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </details>
+            )}
           </section>
           <p className="text-sm text-center leading-relaxed opacity-75">Terima kasih atas doa dan dukungan Anda. Donasi bersifat sukarela; Anda tetap dapat membaca dan menggunakan Maktabah seperti biasa.</p>
         </div>
