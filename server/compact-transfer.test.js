@@ -198,3 +198,33 @@ test('compact import skips untitled books inside existing packages while rejecti
   assert.equal(db2.prepare('SELECT 1 FROM books_meta WHERE bkid=107698').get(),undefined);
  }finally{db2.close();}
 });
+
+
+test('registerCompactTransfer handles missing database without crashing at startup or on routes',async t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'compact-nodb-'));
+ let currentDb=null;
+ const app=express();app.use(express.json());
+ const service=registerCompactTransfer(app,{
+  getDb:()=>currentDb,
+  getDbPath:()=>path.join(dir,'missing.db'),
+  getAdditionalPath:()=>null,
+  requireAdmin:(_q,_r,n)=>n(),
+  localExportMode:false,
+  runtime:{},
+  directory:dir,
+  clearCache:()=>{},
+ });
+ const server=app.listen(0,'127.0.0.1');
+ t.after(()=>{service.close();server.close();fs.rmSync(dir,{recursive:true,force:true});});
+ await new Promise(r=>server.once('listening',r));
+ const base=`http://127.0.0.1:${server.address().port}`;
+ const resCurrent=await fetch(`${base}/api/admin/compact/current`);
+ assert.equal(resCurrent.status,503);
+ const resExport=await fetch(`${base}/api/admin/compact/export`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+ assert.equal(resExport.status,503);
+ currentDb=new Database(':memory:');
+ t.after(()=>currentDb.close());
+ const resAfter=await fetch(`${base}/api/admin/compact/current`);
+ assert.equal(resAfter.status,200);
+ assert.equal(await resAfter.json(),null);
+});

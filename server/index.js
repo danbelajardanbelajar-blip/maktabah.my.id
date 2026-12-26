@@ -23,6 +23,7 @@ import { generateBookDocx } from './word-export.js';
 import { generateBookHtmlPdf } from './pdf-export.js';
 import 'dotenv/config';
 import { registerBookTransfer, categoryCatalogueSql } from './book-transfer.js';
+import { registerAndroidCompatApi } from './android-compat-api.js';
 import { registerManualBook, updateManualBook } from './manual-book.js';
 import { registerNuOnline } from './nu-online.js';
 import { registerDsnMui } from './dsn-mui.js';
@@ -1434,6 +1435,19 @@ registerSearchAutocomplete(app, {
   likeMatch: buildLikeMatch,
   getExcludedBookIds,
   isMaintenance: () => Boolean(transferRuntime.importing || transferRuntime.deleting || transferRuntime.compactSession),
+});
+
+registerAndroidCompatApi(app, {
+  getDb: () => db,
+  hasAdditional: () => hasTambahan,
+  booksMeta,
+  authorsUnion,
+  pagesUnion,
+  categoryCatalogueSql,
+  buildFtsMatch,
+  buildLikeMatch,
+  searchPagesOffThread,
+  addSearchResultCategories,
 });
 
 const aiConfigPath = path.join(rootDir, 'dev-data', 'ai-config.local.json');

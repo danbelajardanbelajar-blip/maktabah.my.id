@@ -53,7 +53,9 @@ export function registerLargeTransfer(app, { getDb, getDbPath, getAdditionalPath
     if (!job) { res.status(404).json({ error: 'Proses transfer tidak ditemukan.' }); return null; }
     return job;
   };
+  const hasPrimaryDb = () => Boolean(getDb() && getDbPath() && fs.existsSync(getDbPath()));
   app.post('/api/admin/large-transfer/export', requireAdmin, (req, res) => {
+    if (!hasPrimaryDb()) return res.status(503).json({ error: 'Database belum tersedia.' });
     if ([...jobs.values()].some(j => j.kind === 'export' && j.status === 'running')) return res.status(409).json({ error: 'Export lain sedang berjalan. Tunggu hingga selesai.' });
     const job = createJob('export');
     launch(job, 'export', { dbPath: path.resolve(getDbPath()), additionalPath: getAdditionalPath(), selection: req.body, outputPath: packagePath(job) });
@@ -79,6 +81,7 @@ export function registerLargeTransfer(app, { getDb, getDbPath, getAdditionalPath
     isBusy: () => Boolean(uploading || runtime.importing || runtime.deleting || [...jobs.values()].some(j => ['running', 'uploading'].includes(j.status))) });
   app.post('/api/admin/large-transfer/upload', requireAdmin, async (req, res) => {
     if (localExportMode) return res.status(403).json({ error: 'Upload/import dilakukan pada web online.' });
+    if (!hasPrimaryDb()) return res.status(503).json({ error: 'Database belum tersedia.' });
     if (uploading || runtime.importing) return res.status(409).json({ error: 'Upload/import lain sedang berjalan.' });
     const length = Number(req.headers['content-length']);
     const disk = fs.statfsSync(directory);
@@ -104,6 +107,7 @@ export function registerLargeTransfer(app, { getDb, getDbPath, getAdditionalPath
   });
   app.post('/api/admin/large-transfer/jobs/:id/import', requireAdmin, (req, res) => {
     if (localExportMode) return res.status(403).json({ error: 'Import dilakukan pada web online.' });
+    if (!hasPrimaryDb()) return res.status(503).json({ error: 'Database belum tersedia.' });
     const job = getJob(req, res); if (!job) return;
     if (runtime.importing) return res.status(409).json({ error: 'Import lain sedang berjalan.' });
     if (job.kind !== 'import' || job.status !== 'ready') return res.status(409).json({ error: 'File belum siap diimport.' });

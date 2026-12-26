@@ -159,3 +159,27 @@ test('large SQLite import skips untitled books already present in existing packa
   assert.equal(dest.prepare('SELECT 1 FROM books_meta WHERE bkid=107698').get(), undefined);
   dest.close();
 });
+
+test('registerLargeTransfer returns 503 when primary database is unavailable', async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'large-nodb-'));
+  const app = express();
+  app.use(express.json());
+  const service = registerLargeTransfer(app, {
+    getDb: () => null,
+    getDbPath: () => path.join(dir, 'missing.db'),
+    getAdditionalPath: () => null,
+    requireAdmin: (_q, _r, n) => n(),
+    localExportMode: false,
+    runtime: {},
+    directory: dir,
+    clearCache: () => {},
+  });
+  const server = app.listen(0, '127.0.0.1');
+  t.after(() => { service.close(); server.close(); fs.rmSync(dir, { recursive: true, force: true }); });
+  await new Promise(r => server.once('listening', r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const resExport = await fetch(`${base}/api/admin/large-transfer/export`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+  assert.equal(resExport.status, 503);
+  const resUpload = await fetch(`${base}/api/admin/large-transfer/upload`, { method: 'POST', headers: { 'Content-Length': '10' }, body: '0123456789' });
+  assert.equal(resUpload.status, 503);
+});

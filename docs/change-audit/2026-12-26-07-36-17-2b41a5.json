@@ -1,0 +1,644 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-26 07:36:17 +07:00",
+  "title": "Perbaikan guard database transfer dan modul Android compat API",
+  "baseCommit": "a4f5dbaefe76e5b6743993d43b2a6d9ed02f04b3",
+  "checks": "node --check lolos; 21/21 tes compact-transfer, large-transfer, android-compat-api lulus; tsc --noEmit lulus; oxlint 0 error",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "server/android-compat-api.js",
+      "status": "added",
+      "lastFileModifiedAt": "2026-12-26 07:35:00 +07:00",
+      "stagedSha256": "6b4a1a16ddd81f13c6af7aa53a96e2864529307c9e2c12208ff808bfe343a393",
+      "diffSha256": "96601bb45b7d692b368ea3c1fcbdcec7e29b4d685c04c081f410072133de79c2",
+      "symbols": [
+        "registerAndroidCompatApi",
+        "db",
+        "action",
+        "additional",
+        "rows",
+        "catId",
+        "page",
+        "limit",
+        "offset",
+        "where",
+        "params",
+        "totalRow",
+        "total",
+        "rawQ",
+        "likeQuery",
+        "bookId",
+        "requestedJuz",
+        "requestedPage",
+        "pTable",
+        "juzList",
+        "totalJuz",
+        "targetJuz",
+        "countRow",
+        "totalPages",
+        "safePage",
+        "row",
+        "found",
+        "enriched"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 268
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "server/android-compat-api.test.js",
+      "status": "added",
+      "lastFileModifiedAt": "2026-12-26 07:35:18 +07:00",
+      "stagedSha256": "cd53167cb0e9d772a71387c733211bd83cff0ecff142a6d90c175f7904b365ea",
+      "diffSha256": "b5d34104463c460ffbfddcb690fc9ad80569b4a1ab31a9264c7a28c42a04d47d",
+      "symbols": [
+        "createFixture",
+        "db",
+        "buildLikeMatch",
+        "buildFtsMatch",
+        "clean",
+        "app",
+        "server",
+        "base",
+        "catsRes",
+        "cats",
+        "booksRes",
+        "books",
+        "searchBooksRes",
+        "searchBooks",
+        "contentRes",
+        "content",
+        "androidSearchRes",
+        "androidSearch",
+        "unknownRes",
+        "noDbRes",
+        "noDbSearch"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 99
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "server/compact-transfer.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-26 07:34:59 +07:00",
+      "stagedSha256": "9c746d3d33967221b9880d2fb8004a7fcfcf4d473f557d1b98acf22769578494",
+      "diffSha256": "2aa29ca8098aa3b98f8a10e2c4ed9988a6740a47b7379d5eab2956282e89457f",
+      "symbols": [
+        "registerCompactTransfer",
+        "ensureReady",
+        "requireDb",
+        "db",
+        "initialDb",
+        "exports",
+        "persist",
+        "filename",
+        "job",
+        "worker",
+        "w",
+        "fail",
+        "json",
+        "receive",
+        "length",
+        "chunks",
+        "id",
+        "s",
+        "unlocked",
+        "d",
+        "compressed",
+        "result",
+        "row",
+        "current",
+        "timer"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 9,
+            "count": 1
+          },
+          "after": {
+            "line": 9,
+            "count": 5
+          },
+          "section": "export function registerCompactTransfer(app,{getDb,getDbPath,getAdditionalPath,r"
+        },
+        {
+          "before": {
+            "line": 39,
+            "count": 0
+          },
+          "after": {
+            "line": 44,
+            "count": 1
+          },
+          "section": "export function registerCompactTransfer(app,{getDb,getDbPath,getAdditionalPath,r"
+        },
+        {
+          "before": {
+            "line": 61,
+            "count": 1
+          },
+          "after": {
+            "line": 66,
+            "count": 6
+          },
+          "section": "export function registerCompactTransfer(app,{getDb,getDbPath,getAdditionalPath,r"
+        },
+        {
+          "before": {
+            "line": 63,
+            "count": 1
+          },
+          "after": {
+            "line": 73,
+            "count": 3
+          },
+          "section": "export function registerCompactTransfer(app,{getDb,getDbPath,getAdditionalPath,r"
+        },
+        {
+          "before": {
+            "line": 72,
+            "count": 0
+          },
+          "after": {
+            "line": 85,
+            "count": 1
+          },
+          "section": "export function registerCompactTransfer(app,{getDb,getDbPath,getAdditionalPath,r"
+        },
+        {
+          "before": {
+            "line": 77,
+            "count": 2
+          },
+          "after": {
+            "line": 90,
+            "count": 2
+          },
+          "section": "export function registerCompactTransfer(app,{getDb,getDbPath,getAdditionalPath,r"
+        },
+        {
+          "before": {
+            "line": 82,
+            "count": 0
+          },
+          "after": {
+            "line": 96,
+            "count": 1
+          },
+          "section": "export function registerCompactTransfer(app,{getDb,getDbPath,getAdditionalPath,r"
+        },
+        {
+          "before": {
+            "line": 85,
+            "count": 1
+          },
+          "after": {
+            "line": 99,
+            "count": 1
+          },
+          "section": "export function registerCompactTransfer(app,{getDb,getDbPath,getAdditionalPath,r"
+        },
+        {
+          "before": {
+            "line": 90,
+            "count": 1
+          },
+          "after": {
+            "line": 104,
+            "count": 1
+          },
+          "section": "export function registerCompactTransfer(app,{getDb,getDbPath,getAdditionalPath,r"
+        },
+        {
+          "before": {
+            "line": 94,
+            "count": 0
+          },
+          "after": {
+            "line": 109,
+            "count": 1
+          },
+          "section": "export function registerCompactTransfer(app,{getDb,getDbPath,getAdditionalPath,r"
+        },
+        {
+          "before": {
+            "line": 96,
+            "count": 1
+          },
+          "after": {
+            "line": 111,
+            "count": 1
+          },
+          "section": "export function registerCompactTransfer(app,{getDb,getDbPath,getAdditionalPath,r"
+        },
+        {
+          "before": {
+            "line": 101,
+            "count": 2
+          },
+          "after": {
+            "line": 116,
+            "count": 3
+          },
+          "section": "export function registerCompactTransfer(app,{getDb,getDbPath,getAdditionalPath,r"
+        }
+      ]
+    },
+    {
+      "file": "server/compact-transfer.test.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-26 07:35:41 +07:00",
+      "stagedSha256": "6f5585cc64a12129bd70c97f16212c82e970e6194d5e1d829336c627434b99a1",
+      "diffSha256": "dd52171eddb040528377c3a0399a839e20547016da7947d32e7105877e6bc24f",
+      "symbols": [
+        "seed",
+        "fixture",
+        "directory",
+        "db",
+        "frames",
+        "bytes",
+        "result",
+        "size",
+        "apply",
+        "f",
+        "cat",
+        "expected",
+        "books",
+        "before",
+        "parts",
+        "s",
+        "archive",
+        "actual",
+        "changed",
+        "book",
+        "bad",
+        "bomb",
+        "existing",
+        "insert",
+        "service",
+        "server",
+        "base",
+        "post",
+        "r",
+        "id",
+        "src",
+        "out",
+        "empty",
+        "app",
+        "ready",
+        "validBooks",
+        "exported",
+        "untitledBook",
+        "untitledRec",
+        "pageRecs",
+        "p1",
+        "endManifest",
+        "p0",
+        "p2",
+        "db2",
+        "done",
+        "dir",
+        "resCurrent",
+        "resExport",
+        "resAfter"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 200,
+            "count": 1
+          },
+          "after": {
+            "line": 200,
+            "count": 31
+          },
+          "section": "test('compact import skips untitled books inside existing packages while rejecti"
+        }
+      ]
+    },
+    {
+      "file": "server/index.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-26 07:35:00 +07:00",
+      "stagedSha256": "95b8bb9dffebafde95707d063bd2030618c2b67f75131156690648c98842e4ea",
+      "diffSha256": "a666d3f9b23af2c19433c31bc7b45680aa5bf9c7a3a135befd1c93275a90a0e3",
+      "symbols": [
+        "__filename",
+        "__dirname",
+        "logPath",
+        "stripHarakat",
+        "generateWordVariations",
+        "chars",
+        "alefs",
+        "ya",
+        "ha",
+        "buildFtsMatch",
+        "cleanQuery",
+        "isQuoted",
+        "safeQuery",
+        "words",
+        "getPhraseVariations",
+        "vars",
+        "phrases",
+        "andParts",
+        "buildLikeMatch",
+        "app",
+        "port",
+        "localExportMode",
+        "transferRuntime",
+        "rootDir",
+        "path3",
+        "path1",
+        "tambDbPath",
+        "tafsirDbPath",
+        "askCache",
+        "invalidateLibraryCache",
+        "scheduleSearchPolicyScan",
+        "runQaScan",
+        "forgetPolicyBook",
+        "insert",
+        "safeTambPath",
+        "row",
+        "safeTafsirPath",
+        "logTables",
+        "booksMeta",
+        "libraryActivity",
+        "authorsUnion",
+        "pagesUnion",
+        "titlesUnion",
+        "totalBooks",
+        "totalCategories",
+        "limit",
+        "data",
+        "unique",
+        "result",
+        "q",
+        "activeTokens",
+        "requireAdmin",
+        "authHeader",
+        "token",
+        "googleAuth",
+        "placeholders",
+        "stats",
+        "today",
+        "todayStartSql",
+        "count",
+        "days",
+        "dailyMap",
+        "sevenDaysStartSql",
+        "rows",
+        "visitorMessages",
+        "cats",
+        "id",
+        "info",
+        "page",
+        "offset",
+        "catId",
+        "query",
+        "total",
+        "rowaStore",
+        "authorStore",
+        "authorService",
+        "book",
+        "bookId",
+        "pageNum",
+        "pageId",
+        "uploadDir",
+        "user",
+        "status",
+        "scope",
+        "rawQuery",
+        "targetBookId",
+        "excludedBookIds",
+        "results",
+        "bookStmt",
+        "pagesStmt",
+        "pages",
+        "buffer",
+        "handlePdfExport",
+        "html",
+        "stmt",
+        "countStmt",
+        "totalRow",
+        "currentPageId",
+        "current",
+        "nextPartRow",
+        "prevPartRow",
+        "surahId",
+        "rowaDb",
+        "rowaId",
+        "rowaExists",
+        "aiConfigPath",
+        "isAiMaintenance",
+        "isolatedAsk",
+        "files",
+        "selected",
+        "titleBooks",
+        "url",
+        "response",
+        "dataArray",
+        "archiveQ",
+        "dsnMuiService",
+        "found",
+        "chunk",
+        "bookSeoService",
+        "directorySeo",
+        "sitemapSeo",
+        "distPath",
+        "httpServer"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 25,
+            "count": 0
+          },
+          "after": {
+            "line": 26,
+            "count": 1
+          },
+          "section": "import { registerBookTransfer, categoryCatalogueSql } from './book-transfer.js';"
+        },
+        {
+          "before": {
+            "line": 1438,
+            "count": 0
+          },
+          "after": {
+            "line": 1440,
+            "count": 13
+          },
+          "section": "registerSearchAutocomplete(app, {"
+        }
+      ]
+    },
+    {
+      "file": "server/large-transfer.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-26 07:35:00 +07:00",
+      "stagedSha256": "7f656ff877f62312afbc167e8f7114fae2805a682877e28689ec80c5fea11ab8",
+      "diffSha256": "14d111612a851fdd31ef6f455f73c57a3750f2199e100cb98b27052bde61d6a1",
+      "symbols": [
+        "registerLargeTransfer",
+        "jobs",
+        "activeDownloads",
+        "idPattern",
+        "jobPath",
+        "job",
+        "persist",
+        "publicJob",
+        "createJob",
+        "packagePath",
+        "launch",
+        "finish",
+        "worker",
+        "getJob",
+        "hasPrimaryDb",
+        "remaining",
+        "length",
+        "disk",
+        "budget",
+        "backups",
+        "cleanup"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 55,
+            "count": 0
+          },
+          "after": {
+            "line": 56,
+            "count": 1
+          },
+          "section": "export function registerLargeTransfer(app, { getDb, getDbPath, getAdditionalPath"
+        },
+        {
+          "before": {
+            "line": 56,
+            "count": 0
+          },
+          "after": {
+            "line": 58,
+            "count": 1
+          },
+          "section": "export function registerLargeTransfer(app, { getDb, getDbPath, getAdditionalPath"
+        },
+        {
+          "before": {
+            "line": 81,
+            "count": 0
+          },
+          "after": {
+            "line": 84,
+            "count": 1
+          },
+          "section": "export function registerLargeTransfer(app, { getDb, getDbPath, getAdditionalPath"
+        },
+        {
+          "before": {
+            "line": 106,
+            "count": 0
+          },
+          "after": {
+            "line": 110,
+            "count": 1
+          },
+          "section": "export function registerLargeTransfer(app, { getDb, getDbPath, getAdditionalPath"
+        }
+      ]
+    },
+    {
+      "file": "server/large-transfer.test.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-26 07:35:18 +07:00",
+      "stagedSha256": "fb277f81392c1ba62f3141ab035e2cc4c66b975d5e2ab97ba8de305d6ede7950",
+      "diffSha256": "5b4d95c7bc4d2704b2bb58b33fb3b7136923a38c9f3fde08036ec097c2cea693",
+      "symbols": [
+        "seed",
+        "fixture",
+        "directory",
+        "source",
+        "db",
+        "f",
+        "src",
+        "cat",
+        "pages",
+        "before",
+        "exported",
+        "info",
+        "result",
+        "dest",
+        "backup",
+        "second",
+        "check",
+        "packet",
+        "old",
+        "text",
+        "insert",
+        "app",
+        "runtime",
+        "api",
+        "server",
+        "base",
+        "headers",
+        "wait",
+        "r",
+        "job",
+        "upload",
+        "uploaded",
+        "preview",
+        "started",
+        "done",
+        "exportJob",
+        "download",
+        "cleanupUrl",
+        "plan",
+        "cleaned",
+        "retained",
+        "pkg",
+        "m",
+        "dir",
+        "service",
+        "resExport",
+        "resUpload"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 161,
+            "count": 0
+          },
+          "after": {
+            "line": 162,
+            "count": 24
+          },
+          "section": "test('large SQLite import skips untitled books already present in existing packa"
+        }
+      ]
+    }
+  ]
+}

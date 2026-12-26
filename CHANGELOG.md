@@ -7937,3 +7937,36 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-25-22-58-37-098f31.
 | 2026-12-25 22:54:10 +07:00 | `src/components/Donation.tsx` | 160–162 | 181–196 | export default function Donation() { | modified |
 | 2026-12-25 22:54:10 +07:00 | `src/components/Donation.tsx` | 164–165 | 198–199 | export default function Donation() { | modified |
 | 2026-12-25 22:54:10 +07:00 | `src/components/Donation.tsx` | 170–172 | 204–204 | export default function Donation() { | modified |
+
+## [2026-12-26 07:36:17 +07:00] — Perbaikan guard database transfer dan modul Android compat API
+
+Waktu pencatatan: **2026-12-26 07:36:17 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `a4f5dba`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: node --check lolos; 21/21 tes compact-transfer, large-transfer, android-compat-api lulus; tsc --noEmit lulus; oxlint 0 error
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-26-07-36-17-2b41a5.json](docs/change-audit/2026-12-26-07-36-17-2b41a5.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-26 07:35:00 +07:00 | `server/android-compat-api.js` | — | 1–268 | registerAndroidCompatApi, db, action, additional, rows, catId, page, limit | added |
+| 2026-12-26 07:35:18 +07:00 | `server/android-compat-api.test.js` | — | 1–99 | createFixture, db, buildLikeMatch, buildFtsMatch, clean, app, server, base | added |
+| 2026-12-26 07:34:59 +07:00 | `server/compact-transfer.js` | 9–9 | 9–13 | export function registerCompactTransfer(app,{getDb,getDbPath,getAdditionalPath,r | modified |
+| 2026-12-26 07:34:59 +07:00 | `server/compact-transfer.js` | — | 44–44 | export function registerCompactTransfer(app,{getDb,getDbPath,getAdditionalPath,r | modified |
+| 2026-12-26 07:34:59 +07:00 | `server/compact-transfer.js` | 61–61 | 66–71 | export function registerCompactTransfer(app,{getDb,getDbPath,getAdditionalPath,r | modified |
+| 2026-12-26 07:34:59 +07:00 | `server/compact-transfer.js` | 63–63 | 73–75 | export function registerCompactTransfer(app,{getDb,getDbPath,getAdditionalPath,r | modified |
+| 2026-12-26 07:34:59 +07:00 | `server/compact-transfer.js` | — | 85–85 | export function registerCompactTransfer(app,{getDb,getDbPath,getAdditionalPath,r | modified |
+| 2026-12-26 07:34:59 +07:00 | `server/compact-transfer.js` | 77–78 | 90–91 | export function registerCompactTransfer(app,{getDb,getDbPath,getAdditionalPath,r | modified |
+| 2026-12-26 07:34:59 +07:00 | `server/compact-transfer.js` | — | 96–96 | export function registerCompactTransfer(app,{getDb,getDbPath,getAdditionalPath,r | modified |
+| 2026-12-26 07:34:59 +07:00 | `server/compact-transfer.js` | 85–85 | 99–99 | export function registerCompactTransfer(app,{getDb,getDbPath,getAdditionalPath,r | modified |
+| 2026-12-26 07:34:59 +07:00 | `server/compact-transfer.js` | 90–90 | 104–104 | export function registerCompactTransfer(app,{getDb,getDbPath,getAdditionalPath,r | modified |
+| 2026-12-26 07:34:59 +07:00 | `server/compact-transfer.js` | — | 109–109 | export function registerCompactTransfer(app,{getDb,getDbPath,getAdditionalPath,r | modified |
+| 2026-12-26 07:34:59 +07:00 | `server/compact-transfer.js` | 96–96 | 111–111 | export function registerCompactTransfer(app,{getDb,getDbPath,getAdditionalPath,r | modified |
+| 2026-12-26 07:34:59 +07:00 | `server/compact-transfer.js` | 101–102 | 116–118 | export function registerCompactTransfer(app,{getDb,getDbPath,getAdditionalPath,r | modified |
+| 2026-12-26 07:35:41 +07:00 | `server/compact-transfer.test.js` | 200–200 | 200–230 | test('compact import skips untitled books inside existing packages while rejecti | modified |
+| 2026-12-26 07:35:00 +07:00 | `server/index.js` | — | 26–26 | import { registerBookTransfer, categoryCatalogueSql } from './book-transfer.js'; | modified |
+| 2026-12-26 07:35:00 +07:00 | `server/index.js` | — | 1440–1452 | registerSearchAutocomplete(app, { | modified |
+| 2026-12-26 07:35:00 +07:00 | `server/large-transfer.js` | — | 56–56 | export function registerLargeTransfer(app, { getDb, getDbPath, getAdditionalPath | modified |
+| 2026-12-26 07:35:00 +07:00 | `server/large-transfer.js` | — | 58–58 | export function registerLargeTransfer(app, { getDb, getDbPath, getAdditionalPath | modified |
+| 2026-12-26 07:35:00 +07:00 | `server/large-transfer.js` | — | 84–84 | export function registerLargeTransfer(app, { getDb, getDbPath, getAdditionalPath | modified |
+| 2026-12-26 07:35:00 +07:00 | `server/large-transfer.js` | — | 110–110 | export function registerLargeTransfer(app, { getDb, getDbPath, getAdditionalPath | modified |
+| 2026-12-26 07:35:18 +07:00 | `server/large-transfer.test.js` | — | 162–185 | test('large SQLite import skips untitled books already present in existing packa | modified |
