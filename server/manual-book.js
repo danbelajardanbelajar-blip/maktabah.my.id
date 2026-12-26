@@ -106,6 +106,36 @@ export function updateManualBook(db, rawBookId, input = {}, { hasAdditional = fa
   })();
 }
 
+/** Moves books to a category in whichever library holds them; returns how many books moved. */
+export function moveBooks(db, rawIds, categoryId, { hasAdditional = false } = {}) {
+  if (!Array.isArray(rawIds) || !rawIds.length) throw fail('Pilih kitab yang akan dipindahkan.');
+  const ids = [...new Set(rawIds.map(Number))];
+  if (ids.some(id => !Number.isSafeInteger(id) || id <= 0)) throw fail('ID kitab tidak valid.');
+  if (categoryId === null || categoryId === undefined || categoryId === '') throw fail('Kategori tujuan wajib dipilih.');
+  return db.transaction(() => {
+    const cat = resolveCategory(db, categoryId, hasAdditional);
+    const list = JSON.stringify(ids);
+    const known = db.prepare(`SELECT COUNT(DISTINCT bkid) AS n FROM ${bookCatalogueSql(hasAdditional)} WHERE bkid IN (SELECT value FROM json_each(?))`).get(list).n;
+    if (known !== ids.length) throw fail('Sebagian kitab tidak ditemukan. Muat ulang daftar lalu coba lagi.', 404);
+    for (const schema of hasAdditional ? ['main', 'tambahan'] : ['main']) {
+      db.prepare(`UPDATE ${schema}.books_meta SET cat = ? WHERE bkid IN (SELECT value FROM json_each(?))`).run(cat, list);
+    }
+    return known;
+  })();
+}
+
+export function renameCategory(db, rawId, rawName, { hasAdditional = false } = {}) {
+  const name = typeof rawName === 'string' ? rawName.replace(/\s+/g, ' ').trim().slice(0, 200) : '';
+  if (!name) throw fail('Nama kategori wajib diisi.');
+  return db.transaction(() => {
+    const id = resolveCategory(db, rawId, hasAdditional);
+    const existing = db.prepare(`SELECT id FROM ${categoryCatalogueSql(hasAdditional)} WHERE LOWER(TRIM(name)) = LOWER(?) AND id <> ? LIMIT 1`).get(name, id);
+    if (existing) throw fail(`Kategori "${name}" sudah ada.`, 409);
+    db.prepare('UPDATE main.categories SET name = ? WHERE id = ?').run(name, id);
+    return { id, name };
+  })();
+}
+
 export function createManualPage(db, rawBookId, input = {}) {
   const bookId = Number(rawBookId);
   if (!Number.isSafeInteger(bookId) || bookId <= 0) throw fail('ID kitab tidak valid.');

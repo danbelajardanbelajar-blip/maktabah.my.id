@@ -7970,3 +7970,88 @@ Audit terstruktur beserta hash isi staged dan diff: [2026-12-26-07-36-17-2b41a5.
 | 2026-12-26 07:35:00 +07:00 | `server/large-transfer.js` | — | 84–84 | export function registerLargeTransfer(app, { getDb, getDbPath, getAdditionalPath | modified |
 | 2026-12-26 07:35:00 +07:00 | `server/large-transfer.js` | — | 110–110 | export function registerLargeTransfer(app, { getDb, getDbPath, getAdditionalPath | modified |
 | 2026-12-26 07:35:18 +07:00 | `server/large-transfer.test.js` | — | 162–185 | test('large SQLite import skips untitled books already present in existing packa | modified |
+
+## [2026-12-26 10:44:59 +07:00] — Tutup celah login admin dan perbaiki sembilan bug server
+
+Waktu pencatatan: **2026-12-26 10:44:59 +07:00**. Waktu pada tabel adalah modifikasi terakhir file, bukan rekonstruksi setiap edit. Baris sebelum mengacu pada commit `1028900`; baris sesudah mengacu pada isi staged commit ini.
+
+Verifikasi: 499/499 tes server lulus (tes AI ai-isolation sempat gagal satu kali saat build berjalan bersamaan, lulus ketika diulang sendiri); TypeScript dan build produksi lulus; hasil query FTS/LIKE lama dan baru identik pada 10 kueri contoh
+
+Audit terstruktur beserta hash isi staged dan diff: [2026-12-26-10-44-59-a46314.json](docs/change-audit/2026-12-26-10-44-59-a46314.json).
+
+| Modifikasi terakhir (WIB) | File | Baris sebelum | Baris sesudah | Bagian / simbol | Perubahan |
+|---|---|---|---|---|---|
+| 2026-12-26 10:39:53 +07:00 | `README.md` | 21–21 | 21–21 | Mode lokal membuka sumber hanya-baca dan menyimpan sesi/log web terpisah di `dev | modified |
+| 2026-12-26 10:42:47 +07:00 | `dist/assets/index.dev-CoktSObY.js` | — | 1–46 | t, n, m, v, which, y, b, C | added |
+| 2026-12-26 10:42:47 +07:00 | `dist/index.dev.html` | 63–63 | 63–63 | module/file | modified |
+| 2026-12-26 10:39:53 +07:00 | `scripts/start_local.js` | — | 3–3 | import path from 'node:path'; | modified |
+| 2026-12-26 10:39:53 +07:00 | `scripts/start_local.js` | — | 45–47 | const running=await status(); | modified |
+| 2026-12-26 10:39:53 +07:00 | `scripts/start_local.js` | — | 66–66 | if (running) { ready = true; break; } | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/admin-log-identity.js` | — | 1–1 | cookieName, adminActivityIdentity, bearer, cookie, setAdminActivityCookie | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/admin-log-identity.js` | 8–9 | 9–9 | export function adminActivityIdentity(getStateDb) { | modified |
+| 2026-12-26 10:39:54 +07:00 | `server/admin-logs.test.js` | 14–14 | 14–14 | function fixture(t){ | modified |
+| 2026-12-26 10:39:54 +07:00 | `server/admin-logs.test.js` | 72–72 | 72–72 | test('verified admin identity suppresses AI/library records; cookies and IP alon | modified |
+| 2026-12-26 10:39:38 +07:00 | `server/admin-session.js` | — | 1–79 | ADMIN_SESSION_DAYS, MIN_ADMIN_PASSWORD, MAX_FAILURES, FAILURE_WINDOW_MS, ensureAdminTokenSchema, issueAdminToken, token, isAdminToken | added |
+| 2026-12-26 10:40:47 +07:00 | `server/admin-session.test.js` | — | 1–61 | db, mine, serve, app, requireAdmin, server, base, site | added |
+| 2026-12-26 10:39:39 +07:00 | `server/admin-users.js` | — | 1–1 | escapeLike, parseUserId, id, listAdminUsers, q, roleFilter, page, limit | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/admin-users.js` | — | 101–101 | export function updateAdminUserRole(stateDb, rawId, rawRole, env = process.env) | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/admin-users.js` | 121–121 | 123–126 | export function revokeAdminUserSessions(stateDb, rawId) { | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/admin-users.js` | — | 153–153 | export function deleteAdminUser(stateDb, rawId, env = process.env) { | modified |
+| 2026-12-26 10:40:48 +07:00 | `server/admin-users.test.js` | — | 6–6 | import { ensureGoogleAuthSchema, registerGoogleAuth } from './google-auth.js'; | modified |
+| 2026-12-26 10:40:48 +07:00 | `server/admin-users.test.js` | 11–11 | 12–12 | function createFixture(t) { | modified |
+| 2026-12-26 10:40:48 +07:00 | `server/admin-users.test.js` | 17–17 | — | function createFixture(t) { | modified |
+| 2026-12-26 10:40:48 +07:00 | `server/admin-users.test.js` | 27–27 | — | function createFixture(t) { | modified |
+| 2026-12-26 10:40:48 +07:00 | `server/admin-users.test.js` | — | 94–105 | test('admin users endpoints require admin auth, list/filter users, and protect r | modified |
+| 2026-12-26 10:40:48 +07:00 | `server/admin-users.test.js` | 132–132 | 143–144 | test('admin users endpoints require admin auth, list/filter users, and protect r | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/android-compat-api.js` | — | 245–246 | export function registerAndroidCompatApi(app, deps) { | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/android-compat-api.js` | 248–248 | 250–250 | export function registerAndroidCompatApi(app, deps) { | modified |
+| 2026-12-26 10:40:48 +07:00 | `server/android-compat-api.test.js` | — | 27–28 | function createFixture() { | modified |
+| 2026-12-26 10:40:48 +07:00 | `server/android-compat-api.test.js` | — | 92–98 | test('registerAndroidCompatApi serves categories, books, latest, search_books, c | modified |
+| 2026-12-26 10:39:54 +07:00 | `server/book-submissions.test.js` | 46–46 | 46–46 | async function createTestServer(t) { | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/google-auth.js` | — | 2–2 | import crypto from 'node:crypto'; | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/google-auth.js` | 96–96 | — | export function registerGoogleAuth(app, { | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/google-auth.js` | 140–144 | 140–140 | export function registerGoogleAuth(app, { | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/google-auth.js` | — | 198–198 | export function registerGoogleAuth(app, { | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/google-auth.js` | 311–311 | — | export function registerGoogleAuth(app, { | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/google-auth.js` | 313–313 | 309–309 | export function registerGoogleAuth(app, { | modified |
+| 2026-12-26 10:40:48 +07:00 | `server/google-auth.test.js` | — | 6–6 | import { ensureGoogleAuthSchema, registerGoogleAuth } from './google-auth.js'; | modified |
+| 2026-12-26 10:40:48 +07:00 | `server/google-auth.test.js` | 10–10 | 11–11 | function createFixture(t, { clientId = 'test-client-id', tokenMap = {} } = {}) { | modified |
+| 2026-12-26 10:40:48 +07:00 | `server/google-auth.test.js` | 16–16 | — | function createFixture(t, { clientId = 'test-client-id', tokenMap = {} } = {}) { | modified |
+| 2026-12-26 10:40:48 +07:00 | `server/google-auth.test.js` | 21–21 | — | function createFixture(t, { clientId = 'test-client-id', tokenMap = {} } = {}) { | modified |
+| 2026-12-26 10:40:48 +07:00 | `server/google-auth.test.js` | 47–47 | 46–46 | function createFixture(t, { clientId = 'test-client-id', tokenMap = {} } = {}) { | modified |
+| 2026-12-26 10:40:48 +07:00 | `server/google-auth.test.js` | 54–54 | 53–53 | test('Google login redirects admin (zenhkm@gmail.com) to #/admin and visitors to | modified |
+| 2026-12-26 10:40:48 +07:00 | `server/google-auth.test.js` | — | 62–62 | test('Google login redirects admin (zenhkm@gmail.com) to #/admin and visitors to | modified |
+| 2026-12-26 10:40:48 +07:00 | `server/google-auth.test.js` | 73–73 | 73–73 | test('Google login redirects admin (zenhkm@gmail.com) to #/admin and visitors to | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/index.js` | 14–14 | — | import express from 'express'; | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/index.js` | 27–27 | 26–28 | import { registerAndroidCompatApi } from './android-compat-api.js'; | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/index.js` | 78–166 | — | process.on('unhandledRejection', (reason, promise) => { | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/index.js` | 168–168 | 80–81 | const app = express(); | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/index.js` | 346–349 | — | try { | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/index.js` | — | 301–301 | try { | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/index.js` | — | 468–470 | app.get('/api/latest-books', (req, res) => { | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/index.js` | 559–559 | 472–472 | app.get('/api/latest-books', (req, res) => { | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/index.js` | 562–562 | — | app.get('/api/latest-books', (req, res) => { | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/index.js` | 575–619 | 487–487 | app.get('/api/test-gemini', (req, res) => res.sendStatus(404)); | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/index.js` | 623–623 | — | const googleAuth = registerGoogleAuth(app, { | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/index.js` | 635–636 | 502–502 | app.put('/api/admin/books/bulk-move', requireAdmin, (req, res) => { | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/index.js` | 638–642 | 504–507 | app.put('/api/admin/books/bulk-move', requireAdmin, (req, res) => { | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/index.js` | 779–784 | 644–647 | app.put('/api/admin/category/:id', requireAdmin, (req, res) => { | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/index.js` | 898–899 | 761–762 | app.get('/api/admin/book/:id/pages', requireAdmin, (req, res) => { | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/index.js` | 909–909 | 772–772 | app.get('/api/admin/page/:bookId/:pageId', requireAdmin, (req, res) => { | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/index.js` | — | 778–785 | app.get('/api/admin/page/:bookId/:pageId', requireAdmin, (req, res) => { | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/index.js` | 924–924 | 795–795 | app.put('/api/admin/page/:bookId/:pageId', requireAdmin, (req, res) => { | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/index.js` | 936–936 | 807–807 | app.delete('/api/admin/page/:bookId/:pageId', requireAdmin, (req, res) => { | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/index.js` | 1305–1305 | 1176–1176 | app.get('/api/book/:id/next_juz/:currentPageId', (req, res) => { | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/index.js` | 1321–1321 | 1192–1192 | app.get('/api/book/:id/prev_juz/:currentPageId', (req, res) => { | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/manual-book.js` | — | 109–138 | export function updateManualBook(db, rawBookId, input = {}, { hasAdditional = fa | modified |
+| 2026-12-26 10:39:54 +07:00 | `server/messages.test.js` | 16–16 | 16–16 | async function fixture(t, {busy = false} = {}) { | modified |
+| 2026-12-26 10:39:39 +07:00 | `server/search-query.js` | — | 1–68 | stripHarakat, ALEFS, YA, HA, MAX_WORD_VARIATIONS, MAX_QUERY_VARIATIONS, MAX_PHRASE_VARIATIONS, generateWordVariations | added |
+| 2026-12-26 10:43:03 +07:00 | `server/search-query.test.js` | — | 1–23 | db | added |
+| 2026-12-26 10:40:47 +07:00 | `server/server-routes.test.js` | — | 1–98 | SCHEMA, PASSWORD, freePort, probe, dir, main, extra, port | added |
+| 2026-12-26 10:39:55 +07:00 | `server/submission-conversations.test.js` | 33–33 | 33–33 | async function fixture(t) { | modified |
+| 2026-12-26 10:39:54 +07:00 | `server/visit-tracking.test.js` | 13–13 | 13–13 | async function fixture(t) { | modified |
+| 2026-12-26 10:39:39 +07:00 | `src/api.ts` | 88–89 | 88–90 | export const webAPI = { | modified |
+| 2026-12-26 10:39:39 +07:00 | `src/components/Admin.tsx` | — | 147–153 | const LoginForm = ({ onLogin, onClose }: { onLogin: (t: string) => void, onClose | modified |
+| 2026-12-26 10:39:39 +07:00 | `src/components/Admin.tsx` | 155–155 | 162–162 | const LoginForm = ({ onLogin, onClose }: { onLogin: (t: string) => void, onClose | modified |
+| 2026-12-26 10:39:39 +07:00 | `src/components/Admin.tsx` | 170–170 | 177–177 | const LoginForm = ({ onLogin, onClose }: { onLogin: (t: string) => void, onClose | modified |
+| 2026-12-26 10:39:39 +07:00 | `src/components/Admin.tsx` | 182–184 | 189–191 | const LoginForm = ({ onLogin, onClose }: { onLogin: (t: string) => void, onClose | modified |

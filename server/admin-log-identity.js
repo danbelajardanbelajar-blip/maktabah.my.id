@@ -1,3 +1,4 @@
+import {isAdminToken} from './admin-session.js';
 const cookieName='maktabah_admin_session';
 export function adminActivityIdentity(getStateDb) {
   return (req,res,next)=>{
@@ -5,8 +6,7 @@ export function adminActivityIdentity(getStateDb) {
     const cookie=String(req.headers.cookie||'').split(';').map(value=>value.trim()).find(value=>value.startsWith(cookieName+'='))?.slice(cookieName.length+1);
     req.isAdminActivity=false;
     for(const token of [bearer,cookie]) {
-      if(!token || token.length>256)continue;
-      try {if(getStateDb()?.prepare('SELECT 1 FROM admin_tokens WHERE token=?').get(token)){req.isAdminActivity=true;break;}}catch{/* Public requests must remain available. */}
+      try {if(isAdminToken(getStateDb(),token)){req.isAdminActivity=true;break;}}catch{/* Public requests must remain available. */}
     }
     next();
   };

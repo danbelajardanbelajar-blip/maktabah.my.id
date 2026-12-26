@@ -1,3 +1,4 @@
+import { revokeAdminTokensOf } from './admin-session.js';
 import { parseAdminEmails } from './google-auth.js';
 
 const escapeLike = (s) => String(s).replace(/[\\%_]/g, '\\$&');
@@ -97,6 +98,7 @@ export function updateAdminUserRole(stateDb, rawId, rawRole, env = process.env) 
     stateDb.prepare('UPDATE users SET role = ? WHERE id = ?').run(role, id);
     if (role === 'user') {
       stateDb.prepare('DELETE FROM user_tokens WHERE user_id = ?').run(id);
+      revokeAdminTokensOf(stateDb, id);
     }
   })();
 
@@ -118,7 +120,10 @@ export function revokeAdminUserSessions(stateDb, rawId) {
     err.status = 404;
     throw err;
   }
-  const info = stateDb.prepare('DELETE FROM user_tokens WHERE user_id = ?').run(id);
+  const info = stateDb.transaction(() => {
+    revokeAdminTokensOf(stateDb, id);
+    return stateDb.prepare('DELETE FROM user_tokens WHERE user_id = ?').run(id);
+  })();
   return { revoked: info.changes || 0 };
 }
 
@@ -145,6 +150,7 @@ export function deleteAdminUser(stateDb, rawId, env = process.env) {
 
   stateDb.transaction(() => {
     stateDb.prepare('DELETE FROM user_tokens WHERE user_id = ?').run(id);
+    revokeAdminTokensOf(stateDb, id);
     stateDb.prepare('DELETE FROM user_opened_books WHERE user_id = ?').run(id);
     // Absent until the first khutbah is saved.
     try { stateDb.prepare('DELETE FROM khutbah_drafts WHERE user_id = ?').run(id); } catch {}

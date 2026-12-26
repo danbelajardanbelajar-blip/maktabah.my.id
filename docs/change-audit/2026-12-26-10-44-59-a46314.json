@@ -1,0 +1,2504 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-26 10:44:59 +07:00",
+  "title": "Tutup celah login admin dan perbaiki sembilan bug server",
+  "baseCommit": "1028900beddec85bb358b345079c86bc529710e1",
+  "checks": "499/499 tes server lulus (tes AI ai-isolation sempat gagal satu kali saat build berjalan bersamaan, lulus ketika diulang sendiri); TypeScript dan build produksi lulus; hasil query FTS/LIKE lama dan baru identik pada 10 kueri contoh",
+  "timestampMeaning": "recordedAt adalah waktu pencatatan; lastFileModifiedAt adalah mtime terakhir file. Waktu setiap edit terdahulu tidak direkonstruksi.",
+  "records": [
+    {
+      "file": "README.md",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-26 10:39:53 +07:00",
+      "stagedSha256": "68ef91f8ab884c2119dc9030b01a7c1536b2c81399d8d5523841714971ae69a7",
+      "diffSha256": "7da25f55fc70e485555959816b93174f4d786f6611e02df2d96cc68480074d11",
+      "symbols": [],
+      "hunks": [
+        {
+          "before": {
+            "line": 21,
+            "count": 1
+          },
+          "after": {
+            "line": 21,
+            "count": 1
+          },
+          "section": "Mode lokal membuka sumber hanya-baca dan menyimpan sesi/log web terpisah di `dev"
+        }
+      ]
+    },
+    {
+      "file": "dist/assets/index.dev-CoktSObY.js",
+      "status": "added",
+      "lastFileModifiedAt": "2026-12-26 10:42:47 +07:00",
+      "stagedSha256": "4f69ec74c2436dd31016cc489523c5802d47ab7334b041a6808b25611c23ae7d",
+      "diffSha256": "81ee303891d31645b39ce2a9158d77de646ee64eed6434c47ffd64447025ad01",
+      "symbols": [
+        "t",
+        "n",
+        "m",
+        "v",
+        "which",
+        "y",
+        "b",
+        "C",
+        "E",
+        "D",
+        "O",
+        "k",
+        "j",
+        "M",
+        "N",
+        "P",
+        "F",
+        "r",
+        "o",
+        "c",
+        "jt",
+        "Nt",
+        "Pt",
+        "Gt",
+        "Kt",
+        "qt",
+        "Jt",
+        "Zt",
+        "Qt",
+        "en",
+        "tn",
+        "nn",
+        "on",
+        "i",
+        "x",
+        "a",
+        "s",
+        "l",
+        "d",
+        "p",
+        "B",
+        "V",
+        "H",
+        "G",
+        "K",
+        "q",
+        "J",
+        "ie",
+        "ae",
+        "oe",
+        "se",
+        "we",
+        "Oe",
+        "Me",
+        "Ne",
+        "Pe",
+        "Fe",
+        "Ie",
+        "Le",
+        "Re",
+        "ze",
+        "Be",
+        "Ve",
+        "He",
+        "Ue",
+        "We",
+        "Ge",
+        "Ke",
+        "nt",
+        "rt",
+        "it",
+        "at",
+        "ot",
+        "st",
+        "ut",
+        "dt",
+        "ht",
+        "gt",
+        "_t",
+        "vt",
+        "yt",
+        "bt",
+        "xt",
+        "St",
+        "Ct",
+        "wt",
+        "Et",
+        "Dt",
+        "Ot",
+        "kt",
+        "At",
+        "Mt",
+        "X",
+        "Ft",
+        "It",
+        "zt",
+        "Bt",
+        "Ht",
+        "rn",
+        "an",
+        "Tn",
+        "En",
+        "Bn",
+        "Vn",
+        "Un",
+        "Wn",
+        "Kn",
+        "qn",
+        "Xn",
+        "Zn",
+        "Qn",
+        "rr",
+        "ir",
+        "ar",
+        "or",
+        "sr",
+        "cr",
+        "lr",
+        "dr",
+        "fr",
+        "pr",
+        "mr",
+        "hr",
+        "gr",
+        "Sr",
+        "Cr",
+        "Dr",
+        "Fr",
+        "Br",
+        "Vr",
+        "Hr",
+        "Ur",
+        "Wr",
+        "Gr",
+        "qr",
+        "Jr",
+        "Yr",
+        "Xr",
+        "Zr",
+        "Qr",
+        "ei",
+        "ti",
+        "ni",
+        "ii",
+        "mi",
+        "hi",
+        "gi",
+        "_i",
+        "vi",
+        "Ti",
+        "Ei",
+        "Di",
+        "Oi",
+        "ki",
+        "Ai",
+        "ji",
+        "Fi",
+        "Ii",
+        "Li",
+        "Ri",
+        "zi",
+        "Bi",
+        "Vi",
+        "Hi",
+        "Ui",
+        "Wi",
+        "Yi",
+        "Xi",
+        "ta",
+        "na",
+        "ra",
+        "oa",
+        "sa",
+        "ca",
+        "pa",
+        "ma",
+        "ha",
+        "_a",
+        "va",
+        "xa",
+        "Sa",
+        "Ca",
+        "wa",
+        "u",
+        "f",
+        "h",
+        "Oa",
+        "ka",
+        "Aa",
+        "ja",
+        "Ma",
+        "Na",
+        "Fa",
+        "Ia",
+        "La",
+        "Ra",
+        "Va",
+        "Ha",
+        "Ua",
+        "Ka",
+        "qa",
+        "Ja",
+        "Ya",
+        "Xa",
+        "Qa",
+        "uo",
+        "fo",
+        "po",
+        "mo",
+        "ho",
+        "go",
+        "_o",
+        "vo",
+        "yo",
+        "bo",
+        "xo",
+        "So",
+        "Co",
+        "wo",
+        "To",
+        "Eo",
+        "Do",
+        "Oo",
+        "ko",
+        "Ao",
+        "jo",
+        "Mo",
+        "No",
+        "Po",
+        "Fo",
+        "Io",
+        "Lo",
+        "Ro",
+        "zo",
+        "Bo",
+        "Vo",
+        "Ho",
+        "Uo",
+        "Wo",
+        "Go",
+        "Ko",
+        "qo",
+        "Jo",
+        "Yo",
+        "Xo",
+        "Zo",
+        "Qo",
+        "es",
+        "ts",
+        "ns",
+        "rs",
+        "is",
+        "as",
+        "os",
+        "ss",
+        "cs",
+        "ls",
+        "us",
+        "ds",
+        "fs",
+        "ps",
+        "ms",
+        "hs",
+        "gs",
+        "_s",
+        "vs",
+        "ys",
+        "bs",
+        "xs",
+        "Ss",
+        "Cs",
+        "ws",
+        "Ts",
+        "Es",
+        "Ds",
+        "Ms",
+        "Ps",
+        "Fs",
+        "Is",
+        "Ls",
+        "Rs",
+        "zs",
+        "Bs",
+        "Vs",
+        "Hs",
+        "Us",
+        "Ws",
+        "Gs",
+        "Js",
+        "Ys",
+        "Xs",
+        "Zs",
+        "Qs",
+        "ec",
+        "tc",
+        "nc",
+        "rc",
+        "ic",
+        "ac",
+        "oc",
+        "sc",
+        "cc",
+        "uc",
+        "dc",
+        "fc",
+        "pc",
+        "mc",
+        "hc",
+        "gc",
+        "_c",
+        "vc",
+        "yc",
+        "bc",
+        "xc",
+        "Sc",
+        "Cc",
+        "wc",
+        "Tc",
+        "Ec",
+        "Dc",
+        "Oc",
+        "kc",
+        "Ac",
+        "jc",
+        "Mc",
+        "Nc",
+        "Pc",
+        "Fc",
+        "Ic",
+        "Lc",
+        "Rc",
+        "zc",
+        "Bc",
+        "Vc",
+        "Hc",
+        "Uc",
+        "Wc",
+        "Xc",
+        "Zc",
+        "Qc",
+        "tl",
+        "nl",
+        "rl",
+        "il",
+        "al",
+        "ol",
+        "sl",
+        "ll",
+        "ul",
+        "dl",
+        "fl",
+        "pl",
+        "ml",
+        "hl",
+        "gl",
+        "_l",
+        "vl",
+        "yl",
+        "bl",
+        "Sl",
+        "Cl",
+        "wl",
+        "Tl",
+        "El",
+        "Dl",
+        "Ol",
+        "uu",
+        "du",
+        "fu",
+        "pu",
+        "mu",
+        "hu",
+        "gu",
+        "_u",
+        "vu",
+        "yu",
+        "bu",
+        "xu",
+        "Su",
+        "Cu",
+        "wu",
+        "Tu",
+        "Eu",
+        "Du",
+        "Ou",
+        "ku",
+        "Au",
+        "ju",
+        "Mu",
+        "Nu",
+        "Pu",
+        "Fu",
+        "Iu",
+        "Lu",
+        "Ru",
+        "zu",
+        "Bu",
+        "Vu",
+        "Hu",
+        "Uu",
+        "Wu",
+        "Gu",
+        "Ku",
+        "qu",
+        "Ju",
+        "td",
+        "nd",
+        "rd",
+        "id",
+        "ad",
+        "od",
+        "sd",
+        "cd",
+        "ld",
+        "ud",
+        "dd",
+        "fd",
+        "_d",
+        "vd",
+        "yd",
+        "xd",
+        "Sd",
+        "Cd",
+        "wd",
+        "Td",
+        "Ed",
+        "Dd",
+        "Ad",
+        "jd",
+        "Md",
+        "Nd",
+        "Pd",
+        "Fd",
+        "Id",
+        "Ld",
+        "Bd",
+        "Vd",
+        "Hd",
+        "Ud",
+        "Gd",
+        "Xd",
+        "Zd",
+        "Qd",
+        "ef",
+        "tf",
+        "nf",
+        "rf",
+        "af",
+        "of",
+        "sf",
+        "cf",
+        "uf",
+        "df",
+        "ff",
+        "pf",
+        "gf",
+        "vf",
+        "yf",
+        "xf",
+        "Sf",
+        "Cf",
+        "wf",
+        "Tf",
+        "Ef",
+        "Df",
+        "Of",
+        "kf",
+        "Af",
+        "jf",
+        "Mf",
+        "Nf",
+        "Pf",
+        "Ff",
+        "If",
+        "Lf",
+        "Rf",
+        "zf",
+        "Vf",
+        "Hf",
+        "Uf",
+        "Wf",
+        "Gf",
+        "qf",
+        "Jf",
+        "Xf",
+        "Zf",
+        "ep",
+        "tp",
+        "np",
+        "rp",
+        "ip",
+        "ap",
+        "op",
+        "cp",
+        "lp",
+        "up",
+        "dp",
+        "pp",
+        "mp",
+        "Cp",
+        "wp",
+        "Tp",
+        "Ep",
+        "Dp",
+        "Op",
+        "kp",
+        "Ap",
+        "Mp",
+        "Np",
+        "Pp",
+        "e",
+        "Fp",
+        "Ip",
+        "vn",
+        "yn",
+        "bn",
+        "xn",
+        "wn",
+        "Dn",
+        "On",
+        "kn",
+        "jn",
+        "Mn",
+        "Nn",
+        "Pn",
+        "In",
+        "Ln",
+        "zn",
+        "Hn",
+        "Gn",
+        "Yn",
+        "er",
+        "tr",
+        "nr",
+        "vr",
+        "br",
+        "xr",
+        "wr",
+        "Tr",
+        "Er",
+        "Or",
+        "kr",
+        "Mr",
+        "Kr",
+        "ri",
+        "ai",
+        "oi",
+        "ui",
+        "di",
+        "fi",
+        "pi",
+        "bi",
+        "Si",
+        "Mi",
+        "Ni",
+        "Pi",
+        "ea",
+        "ia",
+        "aa",
+        "la",
+        "ua",
+        "fa",
+        "ya",
+        "ba",
+        "Ea",
+        "za",
+        "Wa",
+        "ao",
+        "so",
+        "As",
+        "js",
+        "Ks",
+        "lc",
+        "Yc",
+        "el",
+        "cl",
+        "extends",
+        "kl",
+        "Al",
+        "jl",
+        "Ml",
+        "Nl",
+        "Fl",
+        "Il",
+        "Ll",
+        "Rl",
+        "zl",
+        "Vl",
+        "Ul",
+        "Yl",
+        "Ql",
+        "nu",
+        "su",
+        "Zu",
+        "pd",
+        "md",
+        "gd",
+        "Od",
+        "kd",
+        "zd",
+        "qd",
+        "Jd",
+        "_f"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 46
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "dist/index.dev.html",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-26 10:42:47 +07:00",
+      "stagedSha256": "fee9eae19c6dd387a1be5d229a516793a7116a9d36af4eba3e1177d4a5ff42e5",
+      "diffSha256": "bcda0abe9403c3ebfcacc200e03469ec3399409e81ce20b702ae402d333d7224",
+      "symbols": [],
+      "hunks": [
+        {
+          "before": {
+            "line": 63,
+            "count": 1
+          },
+          "after": {
+            "line": 63,
+            "count": 1
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "scripts/start_local.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-26 10:39:53 +07:00",
+      "stagedSha256": "87929f20fad87eb8e0d805908fa6edb9c2fdc2188a02349707954f09ff1328e7",
+      "diffSha256": "0501f6a3a53ff816b24088e445955f3339e16d16a2c3da64c33e35bd46f7987f",
+      "symbols": [
+        "root",
+        "portArgument",
+        "value",
+        "port",
+        "base",
+        "hadithMode",
+        "rowaMode",
+        "authorMode",
+        "adminUrl",
+        "url",
+        "status",
+        "r",
+        "data",
+        "openWeb",
+        "running",
+        "generatedPassword"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 2,
+            "count": 0
+          },
+          "after": {
+            "line": 3,
+            "count": 1
+          },
+          "section": "import path from 'node:path';"
+        },
+        {
+          "before": {
+            "line": 43,
+            "count": 0
+          },
+          "after": {
+            "line": 45,
+            "count": 3
+          },
+          "section": "const running=await status();"
+        },
+        {
+          "before": {
+            "line": 61,
+            "count": 0
+          },
+          "after": {
+            "line": 66,
+            "count": 1
+          },
+          "section": "if (running) { ready = true; break; }"
+        }
+      ]
+    },
+    {
+      "file": "server/admin-log-identity.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-26 10:39:39 +07:00",
+      "stagedSha256": "99ba263a7120561692a38aa3293ac53689025080efec10f349849d0cad67de7e",
+      "diffSha256": "6853f35840616c21bcc881a3101b475688a5d22dc9006b93469880e290ef8b0e",
+      "symbols": [
+        "cookieName",
+        "adminActivityIdentity",
+        "bearer",
+        "cookie",
+        "setAdminActivityCookie"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 1
+          },
+          "section": "module/file"
+        },
+        {
+          "before": {
+            "line": 8,
+            "count": 2
+          },
+          "after": {
+            "line": 9,
+            "count": 1
+          },
+          "section": "export function adminActivityIdentity(getStateDb) {"
+        }
+      ]
+    },
+    {
+      "file": "server/admin-logs.test.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-26 10:39:54 +07:00",
+      "stagedSha256": "4302ce1c988d98d3bf5f4fa61b81fa1296c3ca7c4116a764cba5ffc96a47b109",
+      "diffSha256": "20332b015d8409d21c00e42d1dcd116cd38c78220731e741c58285b7161323d6",
+      "symbols": [
+        "fixture",
+        "db",
+        "fields",
+        "first",
+        "filtered",
+        "groups",
+        "date",
+        "type",
+        "filters",
+        "app",
+        "activity",
+        "server",
+        "request",
+        "values",
+        "res",
+        "logTables",
+        "today",
+        "todayStartSql",
+        "count",
+        "filteredAnswered",
+        "filteredFailed",
+        "start",
+        "all",
+        "day",
+        "week",
+        "res0",
+        "clickRow",
+        "visitRow"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 14,
+            "count": 1
+          },
+          "after": {
+            "line": 14,
+            "count": 1
+          },
+          "section": "function fixture(t){"
+        },
+        {
+          "before": {
+            "line": 72,
+            "count": 1
+          },
+          "after": {
+            "line": 72,
+            "count": 1
+          },
+          "section": "test('verified admin identity suppresses AI/library records; cookies and IP alon"
+        }
+      ]
+    },
+    {
+      "file": "server/admin-session.js",
+      "status": "added",
+      "lastFileModifiedAt": "2026-12-26 10:39:38 +07:00",
+      "stagedSha256": "fa3f4d7f9ed6a095171db242b2bfb4522d9b7857220db07ede49097360861663",
+      "diffSha256": "c2161442e7a3fc5fb1fc7599b069379edb5c3ef424dd735856a3ed2cda293577",
+      "symbols": [
+        "ADMIN_SESSION_DAYS",
+        "MIN_ADMIN_PASSWORD",
+        "MAX_FAILURES",
+        "FAILURE_WINDOW_MS",
+        "ensureAdminTokenSchema",
+        "issueAdminToken",
+        "token",
+        "isAdminToken",
+        "revokeAdminToken",
+        "revokeAdminTokensOf",
+        "passwordLoginEnabled",
+        "digest",
+        "same",
+        "registerAdminSession",
+        "attempts",
+        "requireAdmin",
+        "nameMatches",
+        "passwordMatches"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 79
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "server/admin-session.test.js",
+      "status": "added",
+      "lastFileModifiedAt": "2026-12-26 10:40:47 +07:00",
+      "stagedSha256": "cc1722a45fbd4531250e8a9e0668307b439d05d851bf75878c9505a8a260495a",
+      "diffSha256": "0c00011922db22a60cd3bc2de5653b5038e9b8228efe46ebd380d231bd39f233",
+      "symbols": [
+        "db",
+        "mine",
+        "serve",
+        "app",
+        "requireAdmin",
+        "server",
+        "base",
+        "site"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 61
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "server/admin-users.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-26 10:39:39 +07:00",
+      "stagedSha256": "7711b255864ffaf2207d0934295623043ba0504926aa8e6b11a1f864ed8cbba4",
+      "diffSha256": "adcfe7d5cadc1cdda7275115c4ae376e04ae598c54e932ddab47b8afdc7b94a1",
+      "symbols": [
+        "escapeLike",
+        "parseUserId",
+        "id",
+        "listAdminUsers",
+        "q",
+        "roleFilter",
+        "page",
+        "limit",
+        "offset",
+        "where",
+        "params",
+        "pat",
+        "whereSql",
+        "total",
+        "rows",
+        "envAdmins",
+        "data",
+        "summary",
+        "updateAdminUserRole",
+        "err",
+        "role",
+        "existing",
+        "isEnvAdmin",
+        "updated",
+        "revokeAdminUserSessions",
+        "info",
+        "deleteAdminUser",
+        "getAdminUserActivity",
+        "user",
+        "safeAll",
+        "openedBooks",
+        "searches",
+        "asks",
+        "visits",
+        "actions",
+        "downloads",
+        "clicks",
+        "feedback",
+        "bookRequests",
+        "bookSubmissions",
+        "registerAdminUsers",
+        "result"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 1
+          },
+          "section": "module/file"
+        },
+        {
+          "before": {
+            "line": 99,
+            "count": 0
+          },
+          "after": {
+            "line": 101,
+            "count": 1
+          },
+          "section": "export function updateAdminUserRole(stateDb, rawId, rawRole, env = process.env)"
+        },
+        {
+          "before": {
+            "line": 121,
+            "count": 1
+          },
+          "after": {
+            "line": 123,
+            "count": 4
+          },
+          "section": "export function revokeAdminUserSessions(stateDb, rawId) {"
+        },
+        {
+          "before": {
+            "line": 147,
+            "count": 0
+          },
+          "after": {
+            "line": 153,
+            "count": 1
+          },
+          "section": "export function deleteAdminUser(stateDb, rawId, env = process.env) {"
+        }
+      ]
+    },
+    {
+      "file": "server/admin-users.test.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-26 10:40:48 +07:00",
+      "stagedSha256": "63c4f67da13152d2a78ac1a188342f7bca9b0e3c9b1a204d775554fdaafed6b4",
+      "diffSha256": "92b9e2a4225fc9894736b15531072732ce4f017e5b461a8bd7bbf4f35f67dfce",
+      "symbols": [
+        "createFixture",
+        "stateDb",
+        "requireAdmin",
+        "app",
+        "idToken",
+        "server",
+        "auth",
+        "unauth",
+        "list",
+        "promoteRes",
+        "promoted",
+        "relogin",
+        "setRole",
+        "again",
+        "demoteRoot",
+        "deleteRoot",
+        "actRes",
+        "act",
+        "revoke",
+        "delRes"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 5,
+            "count": 0
+          },
+          "after": {
+            "line": 6,
+            "count": 1
+          },
+          "section": "import { ensureGoogleAuthSchema, registerGoogleAuth } from './google-auth.js';"
+        },
+        {
+          "before": {
+            "line": 11,
+            "count": 1
+          },
+          "after": {
+            "line": 12,
+            "count": 1
+          },
+          "section": "function createFixture(t) {"
+        },
+        {
+          "before": {
+            "line": 17,
+            "count": 1
+          },
+          "after": {
+            "line": 17,
+            "count": 0
+          },
+          "section": "function createFixture(t) {"
+        },
+        {
+          "before": {
+            "line": 27,
+            "count": 1
+          },
+          "after": {
+            "line": 26,
+            "count": 0
+          },
+          "section": "function createFixture(t) {"
+        },
+        {
+          "before": {
+            "line": 94,
+            "count": 0
+          },
+          "after": {
+            "line": 94,
+            "count": 12
+          },
+          "section": "test('admin users endpoints require admin auth, list/filter users, and protect r"
+        },
+        {
+          "before": {
+            "line": 132,
+            "count": 1
+          },
+          "after": {
+            "line": 143,
+            "count": 2
+          },
+          "section": "test('admin users endpoints require admin auth, list/filter users, and protect r"
+        }
+      ]
+    },
+    {
+      "file": "server/android-compat-api.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-26 10:39:39 +07:00",
+      "stagedSha256": "23a6e7aec0bb6fa23a442a40f3fecdea0bf50f910cfefa8a28a4bc34a7633fb1",
+      "diffSha256": "660603058bd8a4ef4d9cc86b93b5c48fc8becd118bc006256a802a13fc6775e5",
+      "symbols": [
+        "registerAndroidCompatApi",
+        "db",
+        "action",
+        "additional",
+        "rows",
+        "catId",
+        "page",
+        "limit",
+        "offset",
+        "where",
+        "params",
+        "totalRow",
+        "total",
+        "rawQ",
+        "likeQuery",
+        "bookId",
+        "requestedJuz",
+        "requestedPage",
+        "pTable",
+        "juzList",
+        "totalJuz",
+        "targetJuz",
+        "countRow",
+        "totalPages",
+        "safePage",
+        "row",
+        "found",
+        "enriched",
+        "position"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 244,
+            "count": 0
+          },
+          "after": {
+            "line": 245,
+            "count": 2
+          },
+          "section": "export function registerAndroidCompatApi(app, deps) {"
+        },
+        {
+          "before": {
+            "line": 248,
+            "count": 1
+          },
+          "after": {
+            "line": 250,
+            "count": 1
+          },
+          "section": "export function registerAndroidCompatApi(app, deps) {"
+        }
+      ]
+    },
+    {
+      "file": "server/android-compat-api.test.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-26 10:40:48 +07:00",
+      "stagedSha256": "1a221e0d1ec7ae94a3849cfc59763e03272c32f0ed1227d42e211269468dacb3",
+      "diffSha256": "8e567de3184bf57cc1c53d9414387a957ec3d5f2dc11f6f8a9b7100df3928561",
+      "symbols": [
+        "createFixture",
+        "db",
+        "buildLikeMatch",
+        "buildFtsMatch",
+        "clean",
+        "app",
+        "server",
+        "base",
+        "catsRes",
+        "cats",
+        "booksRes",
+        "books",
+        "searchBooksRes",
+        "searchBooks",
+        "contentRes",
+        "content",
+        "androidSearchRes",
+        "androidSearch",
+        "hit",
+        "opened",
+        "unknownRes",
+        "noDbRes",
+        "noDbSearch"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 26,
+            "count": 0
+          },
+          "after": {
+            "line": 27,
+            "count": 2
+          },
+          "section": "function createFixture() {"
+        },
+        {
+          "before": {
+            "line": 89,
+            "count": 0
+          },
+          "after": {
+            "line": 92,
+            "count": 7
+          },
+          "section": "test('registerAndroidCompatApi serves categories, books, latest, search_books, c"
+        }
+      ]
+    },
+    {
+      "file": "server/book-submissions.test.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-26 10:39:54 +07:00",
+      "stagedSha256": "c6f4373a41c81d9ea03cee5dda649b1e894b08abe94f69da7c452743972f5bbb",
+      "diffSha256": "102792130f10d9f8d1cef8577800b8e9a4fd339d7419aaaf9bad86065ceeaf56",
+      "symbols": [
+        "createTestServer",
+        "tmpDir",
+        "uploadDir",
+        "db",
+        "app",
+        "requireAdmin",
+        "server",
+        "addr",
+        "pdfBytes",
+        "parsedPdf",
+        "docxBytes",
+        "parsedDocx",
+        "oversizedBase64",
+        "root",
+        "pdfPayload",
+        "dataUrl",
+        "body",
+        "submit",
+        "guestRes",
+        "submitRes",
+        "submitJson",
+        "adminHeaders",
+        "listRes",
+        "listJson",
+        "guestRow",
+        "diskPath",
+        "dlRes",
+        "downloaded",
+        "putRes",
+        "delRes"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 46,
+            "count": 1
+          },
+          "after": {
+            "line": 46,
+            "count": 1
+          },
+          "section": "async function createTestServer(t) {"
+        }
+      ]
+    },
+    {
+      "file": "server/google-auth.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-26 10:39:39 +07:00",
+      "stagedSha256": "3cad7f0c491ac799411c42cbe25d78e388c52bcbd333445c5155fef5d265beb7",
+      "diffSha256": "495ff7930f441c2e438241cee98cf5986656574cf4ce662c54061d9c2a44487f",
+      "symbols": [
+        "DEFAULT_ADMIN_EMAILS",
+        "parseAdminEmails",
+        "list",
+        "ensureGoogleAuthSchema",
+        "verifyGoogleCredential",
+        "err",
+        "url",
+        "res",
+        "info",
+        "registerGoogleAuth",
+        "getClientId",
+        "getClientSecret",
+        "getAdminEmails",
+        "oauthStates",
+        "appAuthCodes",
+        "pruneExpired",
+        "now",
+        "issueSessionForProfile",
+        "existing",
+        "isEnvAdmin",
+        "role",
+        "isAdmin",
+        "user",
+        "userToken",
+        "resolveCallbackUrl",
+        "configured",
+        "host",
+        "proto",
+        "resolveUserFromToken",
+        "stateDb",
+        "extractBearer",
+        "header",
+        "optionalUser",
+        "requireUser",
+        "clientId",
+        "clientSecret",
+        "state",
+        "redirectUri",
+        "authUrl",
+        "code",
+        "tokenRes",
+        "tokenData",
+        "detail",
+        "profile",
+        "session",
+        "exchangeCode",
+        "deepLink",
+        "entry",
+        "token",
+        "adminToken",
+        "rows",
+        "incoming",
+        "upsert",
+        "bookId",
+        "title",
+        "author",
+        "rawPageId",
+        "pageId",
+        "part",
+        "page",
+        "ts",
+        "userId",
+        "result",
+        "feedback",
+        "requests",
+        "submissions"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 1,
+            "count": 0
+          },
+          "after": {
+            "line": 2,
+            "count": 1
+          },
+          "section": "import crypto from 'node:crypto';"
+        },
+        {
+          "before": {
+            "line": 96,
+            "count": 1
+          },
+          "after": {
+            "line": 96,
+            "count": 0
+          },
+          "section": "export function registerGoogleAuth(app, {"
+        },
+        {
+          "before": {
+            "line": 140,
+            "count": 5
+          },
+          "after": {
+            "line": 140,
+            "count": 1
+          },
+          "section": "export function registerGoogleAuth(app, {"
+        },
+        {
+          "before": {
+            "line": 201,
+            "count": 0
+          },
+          "after": {
+            "line": 198,
+            "count": 1
+          },
+          "section": "export function registerGoogleAuth(app, {"
+        },
+        {
+          "before": {
+            "line": 311,
+            "count": 1
+          },
+          "after": {
+            "line": 307,
+            "count": 0
+          },
+          "section": "export function registerGoogleAuth(app, {"
+        },
+        {
+          "before": {
+            "line": 313,
+            "count": 1
+          },
+          "after": {
+            "line": 309,
+            "count": 1
+          },
+          "section": "export function registerGoogleAuth(app, {"
+        }
+      ]
+    },
+    {
+      "file": "server/google-auth.test.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-26 10:40:48 +07:00",
+      "stagedSha256": "e91aa7f8beaac0e6693cfde9e401dc6f52e83442cb0a13ca3a0c7af8a17fd91c",
+      "diffSha256": "c79f53f2807f94876896317d97fe22edad22f1b5d84f275ca0aa4570bf4aea04",
+      "symbols": [
+        "createFixture",
+        "stateDb",
+        "app",
+        "body",
+        "code",
+        "idToken",
+        "payload",
+        "user",
+        "server",
+        "adminCred",
+        "userCred",
+        "cfg",
+        "adminRes",
+        "userRes",
+        "login",
+        "headers",
+        "books",
+        "booksAfterDelete",
+        "act",
+        "meAfterLogout",
+        "badCred",
+        "f1",
+        "r1",
+        "f2",
+        "r2",
+        "startRes",
+        "location",
+        "state",
+        "cbRes",
+        "html",
+        "match",
+        "exRes",
+        "exData",
+        "second"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 5,
+            "count": 0
+          },
+          "after": {
+            "line": 6,
+            "count": 1
+          },
+          "section": "import { ensureGoogleAuthSchema, registerGoogleAuth } from './google-auth.js';"
+        },
+        {
+          "before": {
+            "line": 10,
+            "count": 1
+          },
+          "after": {
+            "line": 11,
+            "count": 1
+          },
+          "section": "function createFixture(t, { clientId = 'test-client-id', tokenMap = {} } = {}) {"
+        },
+        {
+          "before": {
+            "line": 16,
+            "count": 1
+          },
+          "after": {
+            "line": 16,
+            "count": 0
+          },
+          "section": "function createFixture(t, { clientId = 'test-client-id', tokenMap = {} } = {}) {"
+        },
+        {
+          "before": {
+            "line": 21,
+            "count": 1
+          },
+          "after": {
+            "line": 20,
+            "count": 0
+          },
+          "section": "function createFixture(t, { clientId = 'test-client-id', tokenMap = {} } = {}) {"
+        },
+        {
+          "before": {
+            "line": 47,
+            "count": 1
+          },
+          "after": {
+            "line": 46,
+            "count": 1
+          },
+          "section": "function createFixture(t, { clientId = 'test-client-id', tokenMap = {} } = {}) {"
+        },
+        {
+          "before": {
+            "line": 54,
+            "count": 1
+          },
+          "after": {
+            "line": 53,
+            "count": 1
+          },
+          "section": "test('Google login redirects admin (zenhkm@gmail.com) to #/admin and visitors to"
+        },
+        {
+          "before": {
+            "line": 62,
+            "count": 0
+          },
+          "after": {
+            "line": 62,
+            "count": 1
+          },
+          "section": "test('Google login redirects admin (zenhkm@gmail.com) to #/admin and visitors to"
+        },
+        {
+          "before": {
+            "line": 73,
+            "count": 1
+          },
+          "after": {
+            "line": 73,
+            "count": 1
+          },
+          "section": "test('Google login redirects admin (zenhkm@gmail.com) to #/admin and visitors to"
+        }
+      ]
+    },
+    {
+      "file": "server/index.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-26 10:39:39 +07:00",
+      "stagedSha256": "6beeffac8b34a191d978cf6721d19102bfeac3262546b4d3bdf136318be03a41",
+      "diffSha256": "bc0ad16d9af0cf5b75b6dbf74b699f27e6b70ba163d49bc15dea1c6f0dfd99df",
+      "symbols": [
+        "__filename",
+        "__dirname",
+        "logPath",
+        "app",
+        "port",
+        "localExportMode",
+        "transferRuntime",
+        "rootDir",
+        "path3",
+        "path1",
+        "tambDbPath",
+        "tafsirDbPath",
+        "askCache",
+        "invalidateLibraryCache",
+        "scheduleSearchPolicyScan",
+        "runQaScan",
+        "forgetPolicyBook",
+        "insert",
+        "safeTambPath",
+        "row",
+        "safeTafsirPath",
+        "logTables",
+        "booksMeta",
+        "libraryActivity",
+        "authorsUnion",
+        "pagesUnion",
+        "titlesUnion",
+        "totalBooks",
+        "totalCategories",
+        "limit",
+        "data",
+        "unique",
+        "result",
+        "q",
+        "authorIn",
+        "authorName",
+        "requireAdmin",
+        "googleAuth",
+        "moved",
+        "stats",
+        "today",
+        "todayStartSql",
+        "count",
+        "days",
+        "dailyMap",
+        "sevenDaysStartSql",
+        "rows",
+        "visitorMessages",
+        "cats",
+        "category",
+        "page",
+        "offset",
+        "catId",
+        "query",
+        "total",
+        "rowaStore",
+        "authorStore",
+        "authorService",
+        "book",
+        "bookId",
+        "pageNum",
+        "pageId",
+        "pageNotWritable",
+        "additional",
+        "info",
+        "uploadDir",
+        "user",
+        "status",
+        "scope",
+        "rawQuery",
+        "targetBookId",
+        "excludedBookIds",
+        "results",
+        "bookStmt",
+        "pagesStmt",
+        "pages",
+        "buffer",
+        "handlePdfExport",
+        "html",
+        "stmt",
+        "countStmt",
+        "totalRow",
+        "currentPageId",
+        "current",
+        "nextPartRow",
+        "prevPartRow",
+        "surahId",
+        "rowaDb",
+        "rowaId",
+        "rowaExists",
+        "aiConfigPath",
+        "isAiMaintenance",
+        "isolatedAsk",
+        "files",
+        "placeholders",
+        "selected",
+        "titleBooks",
+        "url",
+        "response",
+        "dataArray",
+        "archiveQ",
+        "dsnMuiService",
+        "found",
+        "chunk",
+        "bookSeoService",
+        "directorySeo",
+        "sitemapSeo",
+        "distPath",
+        "httpServer"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 14,
+            "count": 1
+          },
+          "after": {
+            "line": 13,
+            "count": 0
+          },
+          "section": "import express from 'express';"
+        },
+        {
+          "before": {
+            "line": 27,
+            "count": 1
+          },
+          "after": {
+            "line": 26,
+            "count": 3
+          },
+          "section": "import { registerAndroidCompatApi } from './android-compat-api.js';"
+        },
+        {
+          "before": {
+            "line": 78,
+            "count": 89
+          },
+          "after": {
+            "line": 78,
+            "count": 0
+          },
+          "section": "process.on('unhandledRejection', (reason, promise) => {"
+        },
+        {
+          "before": {
+            "line": 168,
+            "count": 1
+          },
+          "after": {
+            "line": 80,
+            "count": 2
+          },
+          "section": "const app = express();"
+        },
+        {
+          "before": {
+            "line": 346,
+            "count": 4
+          },
+          "after": {
+            "line": 258,
+            "count": 0
+          },
+          "section": "try {"
+        },
+        {
+          "before": {
+            "line": 391,
+            "count": 0
+          },
+          "after": {
+            "line": 301,
+            "count": 1
+          },
+          "section": "try {"
+        },
+        {
+          "before": {
+            "line": 557,
+            "count": 0
+          },
+          "after": {
+            "line": 468,
+            "count": 3
+          },
+          "section": "app.get('/api/latest-books', (req, res) => {"
+        },
+        {
+          "before": {
+            "line": 559,
+            "count": 1
+          },
+          "after": {
+            "line": 472,
+            "count": 1
+          },
+          "section": "app.get('/api/latest-books', (req, res) => {"
+        },
+        {
+          "before": {
+            "line": 562,
+            "count": 1
+          },
+          "after": {
+            "line": 474,
+            "count": 0
+          },
+          "section": "app.get('/api/latest-books', (req, res) => {"
+        },
+        {
+          "before": {
+            "line": 575,
+            "count": 45
+          },
+          "after": {
+            "line": 487,
+            "count": 1
+          },
+          "section": "app.get('/api/test-gemini', (req, res) => res.sendStatus(404));"
+        },
+        {
+          "before": {
+            "line": 623,
+            "count": 1
+          },
+          "after": {
+            "line": 490,
+            "count": 0
+          },
+          "section": "const googleAuth = registerGoogleAuth(app, {"
+        },
+        {
+          "before": {
+            "line": 635,
+            "count": 2
+          },
+          "after": {
+            "line": 502,
+            "count": 1
+          },
+          "section": "app.put('/api/admin/books/bulk-move', requireAdmin, (req, res) => {"
+        },
+        {
+          "before": {
+            "line": 638,
+            "count": 5
+          },
+          "after": {
+            "line": 504,
+            "count": 4
+          },
+          "section": "app.put('/api/admin/books/bulk-move', requireAdmin, (req, res) => {"
+        },
+        {
+          "before": {
+            "line": 779,
+            "count": 6
+          },
+          "after": {
+            "line": 644,
+            "count": 4
+          },
+          "section": "app.put('/api/admin/category/:id', requireAdmin, (req, res) => {"
+        },
+        {
+          "before": {
+            "line": 898,
+            "count": 2
+          },
+          "after": {
+            "line": 761,
+            "count": 2
+          },
+          "section": "app.get('/api/admin/book/:id/pages', requireAdmin, (req, res) => {"
+        },
+        {
+          "before": {
+            "line": 909,
+            "count": 1
+          },
+          "after": {
+            "line": 772,
+            "count": 1
+          },
+          "section": "app.get('/api/admin/page/:bookId/:pageId', requireAdmin, (req, res) => {"
+        },
+        {
+          "before": {
+            "line": 914,
+            "count": 0
+          },
+          "after": {
+            "line": 778,
+            "count": 8
+          },
+          "section": "app.get('/api/admin/page/:bookId/:pageId', requireAdmin, (req, res) => {"
+        },
+        {
+          "before": {
+            "line": 924,
+            "count": 1
+          },
+          "after": {
+            "line": 795,
+            "count": 1
+          },
+          "section": "app.put('/api/admin/page/:bookId/:pageId', requireAdmin, (req, res) => {"
+        },
+        {
+          "before": {
+            "line": 936,
+            "count": 1
+          },
+          "after": {
+            "line": 807,
+            "count": 1
+          },
+          "section": "app.delete('/api/admin/page/:bookId/:pageId', requireAdmin, (req, res) => {"
+        },
+        {
+          "before": {
+            "line": 1305,
+            "count": 1
+          },
+          "after": {
+            "line": 1176,
+            "count": 1
+          },
+          "section": "app.get('/api/book/:id/next_juz/:currentPageId', (req, res) => {"
+        },
+        {
+          "before": {
+            "line": 1321,
+            "count": 1
+          },
+          "after": {
+            "line": 1192,
+            "count": 1
+          },
+          "section": "app.get('/api/book/:id/prev_juz/:currentPageId', (req, res) => {"
+        }
+      ]
+    },
+    {
+      "file": "server/manual-book.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-26 10:39:39 +07:00",
+      "stagedSha256": "896df9f204a2282c91271fe6cdefa301d454e67e8bbcf18da73cb38e4e849dd4",
+      "diffSha256": "230e6b41595bee822ab686988fc7774e9e9511e59251bd7b6c341bf3bee05a9a",
+      "symbols": [
+        "fail",
+        "resolveCategory",
+        "id",
+        "mainCat",
+        "extraCat",
+        "resolveAuthor",
+        "name",
+        "existing",
+        "nextId",
+        "createManualBook",
+        "title",
+        "inf",
+        "initialNass",
+        "cat",
+        "bkid",
+        "authno",
+        "part",
+        "page",
+        "updateManualBook",
+        "bookId",
+        "bk",
+        "catRow",
+        "authRow",
+        "moveBooks",
+        "ids",
+        "list",
+        "known",
+        "renameCategory",
+        "createManualPage",
+        "nass",
+        "book",
+        "stats",
+        "createManualCategory",
+        "catord",
+        "lvl",
+        "registerManualBook",
+        "db",
+        "category"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 108,
+            "count": 0
+          },
+          "after": {
+            "line": 109,
+            "count": 30
+          },
+          "section": "export function updateManualBook(db, rawBookId, input = {}, { hasAdditional = fa"
+        }
+      ]
+    },
+    {
+      "file": "server/messages.test.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-26 10:39:54 +07:00",
+      "stagedSha256": "cdd3f413083b4f6dffadc0bfb9e36937962de1088d484a3f792f847332662d9e",
+      "diffSha256": "e29e2a90f19adfa7d4bdd237e0067f44a8e11f75d39b98cf66730b614658fe85",
+      "symbols": [
+        "NO_ATTACHMENTS",
+        "ACKNOWLEDGMENT",
+        "fixture",
+        "db",
+        "app",
+        "requireAdmin",
+        "attachmentDir",
+        "messages",
+        "server",
+        "base",
+        "send",
+        "res",
+        "admin",
+        "limiter",
+        "f",
+        "first",
+        "other",
+        "read",
+        "firstState",
+        "list",
+        "thread",
+        "detail",
+        "after",
+        "cookie",
+        "retry",
+        "bot",
+        "followup",
+        "limited",
+        "waiting",
+        "busy",
+        "open",
+        "controller",
+        "reader",
+        "visitor",
+        "adminStream",
+        "id",
+        "reply",
+        "bearerStream",
+        "state",
+        "row",
+        "a",
+        "PNG",
+        "pdf",
+        "image",
+        "blocked",
+        "start",
+        "ids",
+        "threadId",
+        "permit",
+        "settingsOf",
+        "sent",
+        "url",
+        "own",
+        "download"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 16,
+            "count": 1
+          },
+          "after": {
+            "line": 16,
+            "count": 1
+          },
+          "section": "async function fixture(t, {busy = false} = {}) {"
+        }
+      ]
+    },
+    {
+      "file": "server/search-query.js",
+      "status": "added",
+      "lastFileModifiedAt": "2026-12-26 10:39:39 +07:00",
+      "stagedSha256": "4cc4aefc496e60d0b8f688605fd19b029178fa0e1eac4473eb0b9e8cfb2e1a20",
+      "diffSha256": "849bfd76751a77f2d9583f21c8e6ed960ab1827c52ab2226c1f087247074fc55",
+      "symbols": [
+        "stripHarakat",
+        "ALEFS",
+        "YA",
+        "HA",
+        "MAX_WORD_VARIATIONS",
+        "MAX_QUERY_VARIATIONS",
+        "MAX_PHRASE_VARIATIONS",
+        "generateWordVariations",
+        "c",
+        "phraseVariations",
+        "anyOf",
+        "buildFtsMatch",
+        "cleanQuery",
+        "isQuoted",
+        "safeQuery",
+        "words",
+        "variants",
+        "list",
+        "phrases",
+        "single",
+        "exactPhrase",
+        "andMatch",
+        "buildLikeMatch"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 68
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "server/search-query.test.js",
+      "status": "added",
+      "lastFileModifiedAt": "2026-12-26 10:43:03 +07:00",
+      "stagedSha256": "767c865ac5cdb3faf9d3caa7d4c35951896b2808fc1d41cc91b0f1fff9a275ee",
+      "diffSha256": "2ff35dcbb565bcf93d70e1c65b8fe102300fab4dc80d5c9f67e40c3983e52233",
+      "symbols": [
+        "db"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 23
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "server/server-routes.test.js",
+      "status": "added",
+      "lastFileModifiedAt": "2026-12-26 10:40:47 +07:00",
+      "stagedSha256": "f43e64b5dc43197ad36e6f71cc2416202846ae4912c806b4f4c4f3a57fd68055",
+      "diffSha256": "ffc45481dab4450bbb0236a8059a3ebe00d739e853ce91f068ece338ad391161",
+      "symbols": [
+        "SCHEMA",
+        "PASSWORD",
+        "freePort",
+        "probe",
+        "dir",
+        "main",
+        "extra",
+        "port",
+        "child",
+        "exited",
+        "call",
+        "res",
+        "latest",
+        "login",
+        "headers",
+        "move",
+        "rename",
+        "submit",
+        "statuses",
+        "started"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 0,
+            "count": 0
+          },
+          "after": {
+            "line": 1,
+            "count": 98
+          },
+          "section": "module/file"
+        }
+      ]
+    },
+    {
+      "file": "server/submission-conversations.test.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-26 10:39:55 +07:00",
+      "stagedSha256": "8cec95a806f4aa2f0bf6eb757038f1d2931e5f0d9fcc329f0b2dba68caaa26ac",
+      "diffSha256": "3e7f89e4e2c57deccafdbf7eeaa0fea47892db8541adbc0e819506456f811431",
+      "symbols": [
+        "kinds",
+        "tables",
+        "fixture",
+        "db",
+        "app",
+        "requireAdmin",
+        "server",
+        "call",
+        "response",
+        "thread",
+        "reply",
+        "userPath",
+        "adminPath",
+        "status",
+        "send",
+        "adminReply",
+        "activity",
+        "current",
+        "userThread",
+        "secondAdminReply",
+        "visitorReply",
+        "adminSummary",
+        "admin",
+        "user",
+        "first",
+        "insert",
+        "insertReply",
+        "path",
+        "page1",
+        "page2"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 33,
+            "count": 1
+          },
+          "after": {
+            "line": 33,
+            "count": 1
+          },
+          "section": "async function fixture(t) {"
+        }
+      ]
+    },
+    {
+      "file": "server/visit-tracking.test.js",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-26 10:39:54 +07:00",
+      "stagedSha256": "57785d03af5d7302fff23ee8215eb5f09fdb4660eea46ba94f40e167cfc81db4",
+      "diffSha256": "ea4ffbd9f0371a5de516de40cb8e3553c56cb47cf6b8748cea92d393bbfdbeb3",
+      "symbols": [
+        "id",
+        "fixture",
+        "db",
+        "app",
+        "server",
+        "post",
+        "memoryStorage",
+        "values",
+        "tick",
+        "route",
+        "bodies",
+        "storage",
+        "client",
+        "body",
+        "response",
+        "offline",
+        "sent",
+        "restored",
+        "previousWindow",
+        "events",
+        "stop",
+        "clickId",
+        "r1",
+        "r2",
+        "r3",
+        "rows",
+        "btn",
+        "clickEv",
+        "clicks",
+        "btn2",
+        "clickEv2"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 13,
+            "count": 1
+          },
+          "after": {
+            "line": 13,
+            "count": 1
+          },
+          "section": "async function fixture(t) {"
+        }
+      ]
+    },
+    {
+      "file": "src/api.ts",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-26 10:39:39 +07:00",
+      "stagedSha256": "a9cb99ef673191091b0d90865d0a0ade1a1a96f55b1ec95b09df9b6a6318ff55",
+      "diffSha256": "5a3f21e315632cf76b20e8763e8543fd09343c0bf7457772f430cbf6c3d872cb",
+      "symbols": [
+        "API_BASE",
+        "fetchAPI",
+        "headers",
+        "res",
+        "errObj",
+        "fetchQuran",
+        "controller",
+        "cancel",
+        "timer",
+        "deletionStorageKey",
+        "rememberDeletion",
+        "waitForDeletion",
+        "progress",
+        "response",
+        "webAPI",
+        "data",
+        "params",
+        "requestSignal",
+        "result",
+        "json",
+        "err",
+        "r",
+        "blob",
+        "disp",
+        "utf8Match",
+        "plainMatch",
+        "url",
+        "a",
+        "qs",
+        "o"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 88,
+            "count": 2
+          },
+          "after": {
+            "line": 88,
+            "count": 3
+          },
+          "section": "export const webAPI = {"
+        }
+      ]
+    },
+    {
+      "file": "src/components/Admin.tsx",
+      "status": "modified",
+      "lastFileModifiedAt": "2026-12-26 10:39:39 +07:00",
+      "stagedSha256": "4bc20511e206742b4f994f27f7e4645b808ff491e8e6702d84d74e474bdcf07f",
+      "diffSha256": "8cbad4091971dbe936f9732a93227bf824db597b1efe95e1b5de8344666fe2c5",
+      "symbols": [
+        "downloadCSV",
+        "keys",
+        "csvContent",
+        "blob",
+        "link",
+        "url",
+        "formatIntervalDuration",
+        "totalSec",
+        "m",
+        "s",
+        "h",
+        "d",
+        "SelectionBar",
+        "adminFetch",
+        "Pagination",
+        "totalPages",
+        "ErrorBanner",
+        "LoginForm",
+        "dialogRef",
+        "handleSubmit",
+        "res",
+        "useDeletionFeedback",
+        "locked",
+        "run",
+        "message",
+        "recoveryCallback",
+        "feedback",
+        "ShortBooksView",
+        "params",
+        "saved",
+        "opener",
+        "reload",
+        "openEditor",
+        "closeEditor",
+        "button",
+        "deletion",
+        "pageIds",
+        "selectedOnPage",
+        "blocked",
+        "selectBooks",
+        "next",
+        "controller",
+        "route",
+        "remove",
+        "removeSelected",
+        "ids",
+        "threshold",
+        "description",
+        "CategoriesView",
+        "toggleAll",
+        "newSel",
+        "toggleOne",
+        "n",
+        "current",
+        "load",
+        "filtered",
+        "handleEdit",
+        "handleDelete",
+        "catSort",
+        "paginated",
+        "handleBulkDelete",
+        "bookCount",
+        "handleCreateCategory",
+        "BooksView",
+        "handleBulkMove",
+        "handleSearch",
+        "handleCreateBook",
+        "bookSort",
+        "PagesView",
+        "handleDeletePage",
+        "handleCreatePage",
+        "nextPageNum",
+        "pageSort",
+        "EditPageView",
+        "pageId",
+        "invalid",
+        "handleSave",
+        "fields",
+        "response",
+        "ShortBookEditModal",
+        "titleId",
+        "dialog",
+        "page",
+        "canLeaveEditor",
+        "close",
+        "turn",
+        "AdminSubmissionReply",
+        "context",
+        "FeedbackView",
+        "lastPage",
+        "fbSort",
+        "RequestsView",
+        "handleStatus",
+        "reqSort",
+        "SubmissionsView",
+        "handleDownload",
+        "subSort",
+        "getAskLogStatus",
+        "stage",
+        "stageLabel",
+        "refCount",
+        "resp",
+        "surrenderPhrases",
+        "isSurrender",
+        "LogsView",
+        "filters",
+        "filterKey",
+        "readyPreview",
+        "hasFilter",
+        "timer",
+        "rowKey",
+        "count",
+        "payload",
+        "choose",
+        "reset",
+        "wibDate",
+        "rangeFrom",
+        "rangeTo",
+        "applyRange",
+        "toggleAction",
+        "toggleStatus",
+        "share",
+        "logSort",
+        "active",
+        "askStatus",
+        "clickable",
+        "badge",
+        "AdminDashboard",
+        "drawerRef",
+        "requestId",
+        "restoreRef",
+        "nested",
+        "setView",
+        "previous",
+        "category",
+        "book",
+        "fromShortBooks",
+        "shortEditor",
+        "old",
+        "hash",
+        "restore",
+        "fetchStats",
+        "inbox",
+        "breadcrumb",
+        "parentView",
+        "goBack",
+        "nextCat",
+        "Admin",
+        "sync"
+      ],
+      "hunks": [
+        {
+          "before": {
+            "line": 146,
+            "count": 0
+          },
+          "after": {
+            "line": 147,
+            "count": 7
+          },
+          "section": "const LoginForm = ({ onLogin, onClose }: { onLogin: (t: string) => void, onClose"
+        },
+        {
+          "before": {
+            "line": 155,
+            "count": 1
+          },
+          "after": {
+            "line": 162,
+            "count": 1
+          },
+          "section": "const LoginForm = ({ onLogin, onClose }: { onLogin: (t: string) => void, onClose"
+        },
+        {
+          "before": {
+            "line": 170,
+            "count": 1
+          },
+          "after": {
+            "line": 177,
+            "count": 1
+          },
+          "section": "const LoginForm = ({ onLogin, onClose }: { onLogin: (t: string) => void, onClose"
+        },
+        {
+          "before": {
+            "line": 182,
+            "count": 3
+          },
+          "after": {
+            "line": 189,
+            "count": 3
+          },
+          "section": "const LoginForm = ({ onLogin, onClose }: { onLogin: (t: string) => void, onClose"
+        }
+      ]
+    }
+  ]
+}

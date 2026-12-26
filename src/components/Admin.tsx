@@ -144,6 +144,13 @@ const LoginForm = ({ onLogin, onClose }: { onLogin: (t: string) => void, onClose
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  // The password form is shown only where the server has a password configured; elsewhere admins use Google.
+  const [passwordLogin, setPasswordLogin] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/auth/config').then(r => r.json()).then(c => { if (alive) setPasswordLogin(Boolean(c.passwordLogin)); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -152,7 +159,7 @@ const LoginForm = ({ onLogin, onClose }: { onLogin: (t: string) => void, onClose
     try {
       const res = await webAPI.adminLogin({ username, password });
       if (res.success) onLogin(res.token);
-    } catch { setError('Username atau password salah'); }
+    } catch (e) { setError(e instanceof Error ? e.message : 'Login belum berhasil. Silakan coba lagi.'); }
     setLoading(false);
   };
 
@@ -167,7 +174,7 @@ const LoginForm = ({ onLogin, onClose }: { onLogin: (t: string) => void, onClose
             <h2 className="text-2xl font-bold text-gray-800">Admin Login</h2>
           </div>
           {error && <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm text-center mb-4 border border-red-100">{error}</div>}
-          <form onSubmit={handleSubmit} className="space-y-4">
+          {passwordLogin && <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-1">Username</label>
               <input type="text" value={username} onChange={e => setUsername(e.target.value)} required autoFocus className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-[var(--app-primary)]" />
@@ -179,9 +186,9 @@ const LoginForm = ({ onLogin, onClose }: { onLogin: (t: string) => void, onClose
             <button type="submit" disabled={loading} className="w-full bg-[var(--app-primary)] text-white font-bold py-3 rounded-xl hover:bg-[var(--app-primary-hover)] disabled:opacity-50 mt-2">
               {loading ? 'Memproses...' : 'Masuk'}
             </button>
-          </form>
-          <div className="mt-5 pt-5 border-t border-gray-100 space-y-2">
-            <p className="text-xs text-center text-gray-500">Atau masuk sebagai admin menggunakan Google</p>
+          </form>}
+          <div className={passwordLogin ? 'mt-5 pt-5 border-t border-gray-100 space-y-2' : 'space-y-2'}>
+            <p className="text-xs text-center text-gray-500">{passwordLogin ? 'Atau masuk' : 'Masuk'} sebagai admin menggunakan Google</p>
             <GoogleLoginButton onSuccess={(r) => { if (r.adminToken) onLogin(r.adminToken); else onClose(); }} />
           </div>
         </div>

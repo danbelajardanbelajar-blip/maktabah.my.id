@@ -3,18 +3,18 @@ import assert from 'node:assert/strict';
 import express from 'express';
 import Database from 'better-sqlite3';
 import { ensureGoogleAuthSchema, registerGoogleAuth } from './google-auth.js';
+import { isAdminToken } from './admin-session.js';
 import { registerAdminUsers } from './admin-users.js';
 
 function createFixture(t) {
   const stateDb = new Database(':memory:');
   stateDb.exec(`
-    CREATE TABLE admin_tokens (token TEXT PRIMARY KEY, created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
+    CREATE TABLE admin_tokens (token TEXT PRIMARY KEY, created_at DATETIME DEFAULT CURRENT_TIMESTAMP, user_id INTEGER);
     CREATE TABLE feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL, name TEXT, message TEXT NOT NULL, rating INTEGER, created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
     CREATE TABLE book_requests (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL, name TEXT, book_title TEXT NOT NULL, book_author TEXT, category_id INTEGER, notes TEXT, status TEXT DEFAULT 'pending', created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
     CREATE TABLE book_submissions (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL, name TEXT, book_title TEXT NOT NULL, book_author TEXT, category_id INTEGER, notes TEXT, file_name TEXT, file_path TEXT, file_type TEXT, status TEXT DEFAULT 'pending', created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
   `);
   ensureGoogleAuthSchema(stateDb);
-  const activeTokens = new Set(['admin-secret']);
   const requireAdmin = (req, res, next) => {
     if (req.headers.authorization === 'Bearer admin-secret') return next();
     return res.status(401).json({ error: 'Unauthorized' });
@@ -24,7 +24,6 @@ function createFixture(t) {
   app.use(express.json());
   registerGoogleAuth(app, {
     getStateDb: () => stateDb,
-    activeTokens,
     env: { GOOGLE_CLIENT_ID: 'cid', ADMIN_GOOGLE_EMAILS: 'zenhkm@gmail.com' },
     fetchImpl: async (url) => {
       const idToken = decodeURIComponent(url.split('id_token=')[1] || '');
@@ -92,6 +91,18 @@ test('admin users endpoints require admin auth, list/filter users, and protect r
   assert.equal(relogin.user.role, 'admin');
   assert.ok(relogin.adminToken);
 
+  // Demoting ends the admin session as well, and so does revoking sessions after a new promotion
+  assert.ok(isAdminToken(stateDb, relogin.adminToken));
+  const setRole = role => fetch(`${base}/api/admin/users/2/role`, { method: 'PUT', headers: auth, body: JSON.stringify({ role }) });
+  await setRole('user');
+  assert.equal(isAdminToken(stateDb, relogin.adminToken), false);
+  await setRole('admin');
+  const again = await (await fetch(`${base}/api/auth/google`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ credential: 'promoted-user-token-1234567890' }),
+  })).json();
+
   // Cannot demote or delete root env admin
   const demoteRoot = await fetch(`${base}/api/admin/users/1/role`, {
     method: 'PUT',
@@ -129,7 +140,8 @@ test('admin users endpoints require admin auth, list/filter users, and protect r
 
   // Revoke sessions & delete user 2 preserves feedback with user_id = NULL
   const revoke = await (await fetch(`${base}/api/admin/users/2/revoke-sessions`, { method: 'POST', headers: auth })).json();
-  assert.ok(revoke.revoked >= 2);
+  assert.equal(revoke.revoked, 1);
+  assert.equal(isAdminToken(stateDb, again.adminToken), false);
 
   const delRes = await fetch(`${base}/api/admin/users/2`, { method: 'DELETE', headers: auth });
   assert.equal(delRes.status, 200);

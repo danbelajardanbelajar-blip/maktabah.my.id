@@ -30,7 +30,7 @@ async function fixture(t) {
   `);
   const app = express();
   app.use(express.json());
-  const { requireUser } = registerGoogleAuth(app, { getStateDb: () => db, activeTokens: new Set(), env: {} });
+  const { requireUser } = registerGoogleAuth(app, { getStateDb: () => db, env: {} });
   const requireAdmin = (req, res, next) => req.headers.authorization === 'Bearer admin' ? next() : res.sendStatus(401);
   registerSubmissionConversations(app, { getStateDb: () => db, requireUser, requireAdmin });
   const server = app.listen(0, '127.0.0.1');

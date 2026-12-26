@@ -24,6 +24,8 @@ function createFixture() {
     INSERT INTO pages (id, book_id, part, page, seal, nass) VALUES
       (1, 100, 1, 1, 0, 'Bismillah bab thaharah dan niat wudhu'),
       (2, 100, 1, 2, 0, 'Halaman kedua tentang air suci'),
+      (4, 100, 2, 351, 0, 'Jilid dua muqaddimah'),
+      (5, 100, 2, 352, 0, 'Jilid dua bab istinja'),
       (3, 101, 1, 1, 0, 'Innallaha ya muru bil adli wa niat ikhlas');
   `);
   return db;
@@ -86,6 +88,13 @@ test('registerAndroidCompatApi serves categories, books, latest, search_books, c
   assert.equal(androidSearch.content.data.length, 1);
   assert.equal(androidSearch.content.data[0].bkid, '100');
   assert.equal(androidSearch.content.data[0].category_name, 'Fiqih');
+
+  // A hit opens the page it was found on, even when the printed number differs from the position in the volume
+  const hit = (await (await fetch(`${base}/api_android/search.php?q=istinja`)).json()).content.data[0];
+  assert.deepEqual([hit.match_juz, hit.match_page], [2, 2]);
+  const opened = await (await fetch(`${base}/api.php?action=content&bkid=${hit.bkid}&juz=${hit.match_juz}&page=${hit.match_page}`)).json();
+  assert.equal(opened.content, 'Jilid dua bab istinja');
+  assert.equal(opened.page_number, 352);
 
   const unknownRes = await fetch(`${base}/api.php?action=unknown_action`);
   assert.equal(unknownRes.status, 400);

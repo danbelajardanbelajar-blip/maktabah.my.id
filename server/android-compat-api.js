@@ -242,10 +242,12 @@ export function registerAndroidCompatApi(app, deps) {
           scope: null,
         });
         const enriched = addSearchResultCategories(db, found.results || [], additional);
+        // The app opens a hit through action=content, whose page is the position inside the volume, not the printed number.
+        const position = db.prepare(`SELECT COUNT(*) AS n FROM ${pagesUnion()} WHERE book_id = ? AND COALESCE(part, 1) = ? AND id <= ?`);
         contentMatches = enriched.map((item) => ({
           bkid: String(item.book_id),
           match_juz: Number(item.part || 1),
-          match_page: Number(item.page || 1),
+          match_page: Math.max(1, position.get(item.book_id, item.part ?? 1, item.page_id).n),
           title: item.book_name || '',
           author: null,
           category_name: item.category_name || null,

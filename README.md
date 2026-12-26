@@ -18,7 +18,7 @@ Jalankan `Buka Maktabah Lokal.bat` untuk membuka admin di `http://127.0.0.1:3080
 
 Mode lokal membuka sumber hanya-baca dan menyimpan sesi/log web terpisah di `dev-data/local-web-state.db`. Perubahan isi dan import dinonaktifkan dalam mode ini. Admin dan export membaca kitab dari database utama serta tambahan. Jika database tambahan hanya menyimpan ID kategori tanpa nama yang tersedia di database utama, daftar memakai label `Kategori sumber #ID`; metadata asli tidak diubah. Relasi tafsir tetap dipakai untuk membaca web dan tidak termasuk paket transfer kitab.
 
-Login admin lokal, buka **Database Kitab → Import / Export Kitab**, lalu export kitab/kategori pilihan. Pindahkan JSON kecil hasilnya melalui fitur import pada admin online. Pengaturan ini tidak membutuhkan penyalinan database besar atau perubahan VPS.
+Login admin lokal memakai username `admin` dan sandi yang tampil di jendela server (berganti setiap server dimulai; isi `ADMIN_PASSWORD` minimal 12 karakter di `.env.local` untuk sandi tetap). Login sandi tidak aktif di server lain kecuali `ADMIN_PASSWORD` diatur; admin online masuk dengan Google. Setelah masuk, buka **Database Kitab → Import / Export Kitab**, lalu export kitab/kategori pilihan. Pindahkan JSON kecil hasilnya melalui fitur import pada admin online. Pengaturan ini tidak membutuhkan penyalinan database besar atau perubahan VPS.
 
 ## Import dan export kitab
 

@@ -11,7 +11,6 @@ import {registerMatnSharh} from './matn-sharh.js';
 import {registerHadithBooks} from './hadith-books.js';
 import {registerCompactTransfer} from './compact-transfer.js';
 import express from 'express';
-import crypto from 'crypto';
 import cors from 'cors';
 import Database from 'better-sqlite3';
 import path from 'path';
@@ -24,7 +23,9 @@ import { generateBookHtmlPdf } from './pdf-export.js';
 import 'dotenv/config';
 import { registerBookTransfer, categoryCatalogueSql } from './book-transfer.js';
 import { registerAndroidCompatApi } from './android-compat-api.js';
-import { registerManualBook, updateManualBook } from './manual-book.js';
+import { moveBooks, registerManualBook, renameCategory, updateManualBook } from './manual-book.js';
+import { stripHarakat, buildFtsMatch, buildLikeMatch } from './search-query.js';
+import { ensureAdminTokenSchema, registerAdminSession } from './admin-session.js';
 import { registerNuOnline } from './nu-online.js';
 import { registerDsnMui } from './dsn-mui.js';
 import { registerLargeTransfer } from './large-transfer.js';
@@ -75,97 +76,9 @@ process.on('unhandledRejection', (reason, promise) => {
     try { fs.appendFileSync(logPath, new Date().toISOString() + ' unhandledRejection: ' + (reason && reason.stack ? reason.stack : reason) + '\n'); } catch(e) {}
 });
 
-const stripHarakat = (text) => text ? text.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E8\u06EA-\u06ED]/g, '') : '';
-
-const generateWordVariations = (word) => {
-    if (!word) return [''];
-    const chars = word.split('');
-    const alefs = ['ا', 'أ', 'إ', 'آ'];
-    const ya = ['ي', 'ى'];
-    const ha = ['ه', 'ة'];
-    
-    let current = [''];
-    for (let i = 0; i < chars.length; i++) {
-        let c = chars[i];
-        let options = [c];
-        if (alefs.includes(c)) options = alefs;
-        else if (i === chars.length - 1) {
-            if (ya.includes(c)) options = ya;
-            else if (ha.includes(c)) options = ha;
-        }
-        
-        let next = [];
-        for (let prefix of current) {
-            for (let opt of options) {
-                next.push(prefix + opt);
-            }
-        }
-        current = next;
-    }
-    return current;
-};
-
-const buildFtsMatch = (query) => {
-    const cleanQuery = stripHarakat(query);
-    const isQuoted = cleanQuery.includes('"');
-    const safeQuery = cleanQuery.replace(/"/g, '');
-    const words = safeQuery.split(/\s+/).filter(w => w.length > 0);
-    
-    if (words.length === 0) return { exactPhrase: '', andMatch: '', cleanQuery };
-
-    const getPhraseVariations = (wordsArr) => {
-        let current = [''];
-        for (let word of wordsArr) {
-            const vars = generateWordVariations(word);
-            let next = [];
-            for (let prefix of current) {
-                for (let v of vars) {
-                    next.push(prefix ? prefix + ' ' + v : v);
-                }
-            }
-            current = next;
-            if (current.length > 128) return []; // Fallback jika terlalu banyak kombinasi
-        }
-        return current;
-    };
-
-    let exactPhrase = '';
-    let andMatch = '';
-
-    if (isQuoted || words.length === 1) {
-        const phrases = getPhraseVariations(words);
-        if (phrases.length > 0) {
-            exactPhrase = '(' + phrases.map(p => '"' + p + '"').join(' OR ') + ')';
-        } else {
-            exactPhrase = '"' + safeQuery + '"';
-        }
-    } else {
-        const phrases = getPhraseVariations(words);
-        if (phrases.length > 0 && phrases.length <= 64) {
-            exactPhrase = '(' + phrases.map(p => '"' + p + '"').join(' OR ') + ')';
-        } else {
-            exactPhrase = '"' + safeQuery + '"';
-        }
-
-        const andParts = words.map(w => {
-            const vars = generateWordVariations(w);
-            return '(' + vars.map(v => '"' + v + '"').join(' OR ') + ')';
-        });
-        andMatch = '(' + andParts.join(' AND ') + ') NOT ' + exactPhrase;
-    }
-    
-    return { exactPhrase, andMatch, cleanQuery };
-};
-
-const buildLikeMatch = (query) => {
-    let clean = stripHarakat(query);
-    clean = clean.replace(/[اأإآ]/g, '_');
-    clean = clean.replace(/[يى](?=\s|$)/g, '_');
-    clean = clean.replace(/[هة](?=\s|$)/g, '_');
-    return clean;
-};
 const app = express();
-app.set('trust proxy', true);
+// Only the reverse proxy on this machine may state the visitor's address: trusting every sender let anyone fake an IP.
+app.set('trust proxy', 'loopback');
 const port = process.env.PORT || 3000;
 
 app.use(cors());
@@ -343,10 +256,6 @@ try {
             response TEXT,
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP
           );
-          CREATE TABLE IF NOT EXISTS admin_tokens (
-            token TEXT PRIMARY KEY,
-            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-          );
           CREATE TABLE IF NOT EXISTS feedback (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             email TEXT NOT NULL,
@@ -389,6 +298,7 @@ try {
             try { stateDb.exec(`ALTER TABLE ${tbl} ADD COLUMN user_agent TEXT;`); } catch(e) {}
             try { stateDb.exec(`ALTER TABLE ${tbl} ADD COLUMN user_id INTEGER;`); } catch(e) {}
         }
+        ensureAdminTokenSchema(stateDb);
         ensureGoogleAuthSchema(stateDb);
         
         ensureVisitTrackingSchema(stateDb);
@@ -555,11 +465,13 @@ app.get('/api/latest-books', (req, res) => {
     if (!db) return res.status(500).json({ error: 'Database not loaded' });
     try {
         const limit = Math.min(20, Math.max(1, parseInt(req.query.limit) || 6));
+        // Lookups instead of a join: an author ID present in both libraries must not list the book twice.
+        const authorIn = schema => `(SELECT auth FROM ${schema}.authors WHERE authid = b.authno LIMIT 1)`;
+        const authorName = hasTambahan && hasTambahanAuthors ? `COALESCE(${authorIn('main')}, ${authorIn('tambahan')})` : authorIn('main');
         const data = db.prepare(`
-          SELECT b.bkid, b.bk, c.name AS cat_name, a.auth AS author_name
+          SELECT b.bkid, b.bk, c.name AS cat_name, ${authorName} AS author_name
           FROM ${booksMeta()} b
           LEFT JOIN ${categoryCatalogueSql(hasTambahan)} c ON b.cat = c.id
-          LEFT JOIN main.authors a ON b.authno = a.authid
           WHERE b.bk IS NOT NULL AND TRIM(b.bk) <> ''
           ORDER BY b.bkid DESC
           LIMIT ?
@@ -572,55 +484,10 @@ app.get('/api/latest-books', (req, res) => {
 app.get('/api/test-gemini', (req, res) => res.sendStatus(404));
 
 
-const activeTokens = new Set();
-function requireAdmin(req, res, next) {
-  const authHeader = req.headers.authorization;
-  if (!authHeader) return res.status(401).json({ error: 'Unauthorized' });
-  const token = authHeader.split(' ')[1];
-  if (token) {
-    if (activeTokens.has(token)) return next();
-    try {
-        const row = stateDb.prepare("SELECT * FROM admin_tokens WHERE token = ?").get(token);
-        if (row) {
-            activeTokens.add(token);
-            return next();
-        }
-    } catch(e) {}
-  }
-  res.status(401).json({ error: 'Unauthorized' });
-}
-
-app.post('/api/admin/login', (req, res) => {
-  const { username, password } = req.body;
-  if (username === 'admin' && password === '123') {
-    const token = crypto.randomBytes(32).toString('hex');
-    activeTokens.add(token);
-    try {
-        stateDb.prepare("INSERT INTO admin_tokens (token) VALUES (?)").run(token);
-    } catch(e) {}
-    setAdminActivityCookie(req,res,token);
-    res.json({ success: true, token });
-  } else {
-    res.status(401).json({ success: false, error: 'Invalid credentials' });
-  }
-});
-
-app.post('/api/admin/logout', requireAdmin, (req, res) => {
-  setAdminActivityCookie(req,res,'');
-  const authHeader = req.headers.authorization;
-  if (authHeader) {
-      const token = authHeader.split(' ')[1];
-      activeTokens.delete(token);
-      try {
-          stateDb.prepare("DELETE FROM admin_tokens WHERE token = ?").run(token);
-      } catch(e) {}
-  }
-  res.json({ success: true });
-});
+const requireAdmin = registerAdminSession(app, { getStateDb: () => stateDb, setAdminActivityCookie });
 
 const googleAuth = registerGoogleAuth(app, {
   getStateDb: () => stateDb,
-  activeTokens,
   setAdminActivityCookie,
 });
 
@@ -632,14 +499,12 @@ app.use((req, _res, next) => {
 
 
 app.put('/api/admin/books/bulk-move', requireAdmin, (req, res) => {
-    const { bookIds, newCategoryId } = req.body;
-    if (!Array.isArray(bookIds) || !newCategoryId) return res.status(400).json({error: 'Invalid data'});
+    if (!db) return res.status(503).json({ error: 'Database belum tersedia.' });
     try {
-        const placeholders = bookIds.map(() => '?').join(',');
-        db.prepare(`UPDATE books_meta SET cat = ? WHERE bkid IN (${placeholders})`).run(newCategoryId, ...bookIds);
-        invalidateShortBookReview();
-        res.json({success: true});
-    } catch(e) { res.status(500).json({error: e.message}); }
+        const moved = moveBooks(db, req.body?.bookIds, req.body?.newCategoryId, { hasAdditional: hasTambahan });
+        invalidateLibraryCache();
+        res.json({ success: true, moved });
+    } catch(e) { res.status(e.status || 500).json({ error: e.message }); }
 });
 
 registerBookDeletion(app, { getDb: () => db, requireAdmin, clearCache: () => invalidateLibraryCache(),
@@ -776,12 +641,10 @@ app.post('/api/admin/categories/merge', requireAdmin, (req, res) => {
 app.put('/api/admin/category/:id', requireAdmin, (req, res) => {
   if (!db) return res.status(500).json({ error: 'Database not loaded. Reason: ' + (dbError || 'Not found at ' + dbPath) });
   try {
-    const { name } = req.body;
-    const id = parseInt(req.params.id);
-    const info = db.prepare(`UPDATE categories SET name = ? WHERE id = ?`).run(name, id);
-    if (info.changes > 0) res.json({ success: true });
-    else res.status(404).json({ error: 'Category not found' });
-  } catch (error) { res.status(500).json({ error: error.message }); }
+    const category = renameCategory(db, req.params.id, req.body?.name, { hasAdditional: hasTambahan });
+    invalidateLibraryCache();
+    res.json({ success: true, category });
+  } catch (error) { res.status(error.status || 500).json({ error: error.message }); }
 });
 
 // ========= ADMIN: BOOKS =========
@@ -895,8 +758,8 @@ app.get('/api/admin/book/:id/pages', requireAdmin, (req, res) => {
     const pageNum = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 20;
     const offset = (pageNum - 1) * limit;
-    const data = db.prepare(`SELECT id, book_id, part, page, SUBSTR(nass, 1, 200) as preview FROM pages WHERE book_id = ? ORDER BY part ASC, page ASC LIMIT ? OFFSET ?`).all(bookId, limit, offset);
-    const total = db.prepare(`SELECT COUNT(*) as total FROM pages WHERE book_id = ?`).get(bookId).total;
+    const data = db.prepare(`SELECT id, book_id, part, page, SUBSTR(nass, 1, 200) as preview FROM ${pagesUnion()} WHERE book_id = ? ORDER BY part ASC, page ASC LIMIT ? OFFSET ?`).all(bookId, limit, offset);
+    const total = db.prepare(`SELECT COUNT(*) as total FROM ${pagesUnion()} WHERE book_id = ?`).get(bookId).total;
     res.json({ data, total, page: pageNum, limit });
   } catch (error) { res.status(500).json({ error: error.message }); }
 });
@@ -906,11 +769,19 @@ app.get('/api/admin/page/:bookId/:pageId', requireAdmin, (req, res) => {
   try {
     const bookId = parseInt(req.params.bookId);
     const pageId = parseInt(req.params.pageId);
-    const data = db.prepare(`SELECT id, book_id, part, page, nass FROM pages WHERE book_id = ? AND id = ?`).get(bookId, pageId);
+    const data = db.prepare(`SELECT id, book_id, part, page, nass FROM ${pagesUnion()} WHERE book_id = ? AND id = ?`).get(bookId, pageId);
     if (data) res.json({ data });
     else res.status(404).json({ error: 'Page not found' });
   } catch (error) { res.status(500).json({ error: error.message }); }
 });
+
+// Pages of the additional library can be read here but only the main library is edited.
+const pageNotWritable = (res, bookId, pageId) => {
+  const additional = hasTambahan && db.prepare('SELECT 1 FROM tambahan.pages WHERE book_id = ? AND id = ?').get(bookId, pageId);
+  return additional
+    ? res.status(409).json({ error: 'Halaman ini berasal dari database tambahan yang hanya dapat dibaca.' })
+    : res.status(404).json({ error: 'Page not found' });
+};
 
 app.put('/api/admin/page/:bookId/:pageId', requireAdmin, (req, res) => {
   if (!db) return res.status(500).json({ error: 'Database not loaded. Reason: ' + (dbError || 'Not found at ' + dbPath) });
@@ -921,7 +792,7 @@ app.put('/api/admin/page/:bookId/:pageId', requireAdmin, (req, res) => {
     const info = db.prepare(`UPDATE pages SET nass = ?, part = ?, page = ? WHERE book_id = ? AND id = ?`).run(nass, part, page, bookId, pageId);
     if (info.changes > 0) { askCache.clear(); invalidateAiBookPolicy(db); forgetPolicyBook(stateDb, bookId); scheduleSearchPolicyScan(); invalidateShortBookReview(); }
     if (info.changes > 0) res.json({ success: true });
-    else res.status(404).json({ error: 'Page not found' });
+    else pageNotWritable(res, bookId, pageId);
   } catch (error) { res.status(500).json({ error: error.message }); }
 });
 
@@ -933,7 +804,7 @@ app.delete('/api/admin/page/:bookId/:pageId', requireAdmin, (req, res) => {
     const info = db.prepare(`DELETE FROM pages WHERE book_id = ? AND id = ?`).run(bookId, pageId);
     if (info.changes > 0) { askCache.clear(); invalidateAiBookPolicy(db); forgetPolicyBook(stateDb, bookId); scheduleSearchPolicyScan(); invalidateShortBookReview(); }
     if (info.changes > 0) res.json({ success: true });
-    else res.status(404).json({ error: 'Page not found' });
+    else pageNotWritable(res, bookId, pageId);
   } catch (error) { res.status(500).json({ error: error.message }); }
 });
 
@@ -1302,7 +1173,7 @@ app.get('/api/book/:id/next_juz/:currentPageId', (req, res) => {
   try {
     const bookId = parseInt(req.params.id);
     const currentPageId = parseInt(req.params.currentPageId);
-    const current = db.prepare(`SELECT part FROM ${pagesUnion()} p WHERE p.id = ?`).get(currentPageId);
+    const current = db.prepare(`SELECT part FROM ${pagesUnion()} p WHERE p.book_id = ? AND p.id = ?`).get(bookId, currentPageId);
     if (!current) return res.json({ data: null, error: null });
 
     const nextPartRow = db.prepare(`SELECT part FROM ${pagesUnion()} p WHERE p.book_id = ? AND p.part > ? ORDER BY p.part ASC LIMIT 1`).get(bookId, current.part);
@@ -1318,7 +1189,7 @@ app.get('/api/book/:id/prev_juz/:currentPageId', (req, res) => {
   try {
     const bookId = parseInt(req.params.id);
     const currentPageId = parseInt(req.params.currentPageId);
-    const current = db.prepare(`SELECT part FROM ${pagesUnion()} p WHERE p.id = ?`).get(currentPageId);
+    const current = db.prepare(`SELECT part FROM ${pagesUnion()} p WHERE p.book_id = ? AND p.id = ?`).get(bookId, currentPageId);
     if (!current) return res.json({ data: null, error: null });
 
     const prevPartRow = db.prepare(`SELECT part FROM ${pagesUnion()} p WHERE p.book_id = ? AND p.part < ? ORDER BY p.part DESC LIMIT 1`).get(bookId, current.part);

@@ -85,8 +85,9 @@ export const webAPI = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(credentials)
     });
-    if (!res.ok) throw new Error('Invalid credentials');
-    return res.json();
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Login belum berhasil. Silakan coba lagi.');
+    return data;
   },
 
   getAdminStats: async (token: string) => {

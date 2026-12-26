@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { issueAdminToken, passwordLoginEnabled, revokeAdminToken } from './admin-session.js';
 import { ensureSubmissionConversationSchema, listSubmissionActivity, submissionPage } from './submission-conversations.js';
 
 const DEFAULT_ADMIN_EMAILS = ['zenhkm@gmail.com'];
@@ -93,7 +94,6 @@ export async function verifyGoogleCredential(credential, { clientId, fetchImpl =
 
 export function registerGoogleAuth(app, {
   getStateDb,
-  activeTokens,
   setAdminActivityCookie = () => {},
   fetchImpl = fetch,
   env = process.env,
@@ -137,11 +137,7 @@ export function registerGoogleAuth(app, {
 
     let adminToken = null;
     if (isAdmin) {
-      adminToken = crypto.randomBytes(32).toString('hex');
-      activeTokens?.add(adminToken);
-      try {
-        stateDb.prepare('INSERT INTO admin_tokens (token) VALUES (?)').run(adminToken);
-      } catch {}
+      adminToken = issueAdminToken(stateDb, user.id);
       if (setCookie) setAdminActivityCookie(req, res, adminToken);
     }
 
@@ -199,6 +195,7 @@ export function registerGoogleAuth(app, {
       googleEnabled: Boolean(clientId),
       appOAuthEnabled: Boolean(clientId && clientSecret),
       clientId: clientId || '',
+      passwordLogin: passwordLoginEnabled(env),
     });
   });
 
@@ -308,9 +305,8 @@ export function registerGoogleAuth(app, {
     }
     const adminToken = typeof req.body?.adminToken === 'string' ? req.body.adminToken : '';
     if (adminToken) {
-      activeTokens?.delete(adminToken);
       try {
-        stateDb?.prepare('DELETE FROM admin_tokens WHERE token = ?').run(adminToken);
+        if (stateDb) revokeAdminToken(stateDb, adminToken);
       } catch {}
       setAdminActivityCookie(req, res, '');
     }

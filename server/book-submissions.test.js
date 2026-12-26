@@ -43,7 +43,7 @@ async function createTestServer(t) {
   ensureGoogleAuthSchema(db);
   db.prepare('INSERT INTO users (id, google_sub, email) VALUES (?, ?, ?)').run(1, 'test-sub', 'akun@example.com');
   db.prepare('INSERT INTO user_tokens (token, user_id) VALUES (?, ?)').run('test-user-token', 1);
-  const { optionalUser } = registerGoogleAuth(app, { getStateDb: () => db, activeTokens: new Set(), env: {} });
+  const { optionalUser } = registerGoogleAuth(app, { getStateDb: () => db, env: {} });
   const requireAdmin = (req, res, next) => {
     if (req.headers.authorization !== 'Bearer secret-admin') {
       return res.status(401).json({ error: 'Unauthorized' });

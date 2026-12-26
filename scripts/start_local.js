@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { execFile } from 'node:child_process';
 import dotenv from 'dotenv';
@@ -41,6 +42,9 @@ const openWeb = () => {
   });
 };
 const running=await status();
+// Local-only sign-in: a new password for each start unless .env.local sets ADMIN_PASSWORD (at least 12 characters).
+const generatedPassword=!running&&!process.env.ADMIN_PASSWORD;
+if(generatedPassword)process.env.ADMIN_PASSWORD=crypto.randomBytes(9).toString('base64url');
 if(running&&rowaMode&&!running.features?.includes('rowa-browse-v1'))throw new Error(`Server port ${port} belum mendukung linimasa perawi. Gunakan port 3089 atau port baru.`);
 if(running&&hadithMode&&!running.features?.includes('rowa-mentions-v1'))throw new Error(`Server port ${port} belum mendukung pencarian isi Kutub Hadis. Gunakan port 3087 atau port baru.`);
 if(running&&authorMode&&!hadithMode&&!running.features?.includes('authors-initials-v1'))throw new Error(`Server port ${port} belum mendukung filter abjad penulis. Gunakan port 3088 atau port baru.`);
@@ -59,6 +63,7 @@ if (running) { ready = true; break; }
     await new Promise(resolve => setTimeout(resolve, 250));
   }
   if (!ready) { console.error('Server lokal gagal siap. Periksa port dan ketiga database sumber.'); process.exit(1); }
+  if(generatedPassword)console.log(`\nLogin admin lokal — username: ${process.env.ADMIN_USERNAME||'admin'}  sandi: ${process.env.ADMIN_PASSWORD}\n(Sandi berganti setiap server dimulai. Isi ADMIN_PASSWORD di .env.local untuk sandi tetap, minimal 12 karakter.)`);
   console.log('Biarkan jendela ini terbuka selama memakai web lokal. Tekan Ctrl+C untuk menghentikan.');
   openWeb();
 }

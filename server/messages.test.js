@@ -13,7 +13,7 @@ const NO_ATTACHMENTS = {allowFiles:false, allowImages:false, maxImageBytes:8 * 1
 const ACKNOWLEDGMENT = 'Terima kasih telah menghubungi admin Maktabah. Pesan Anda sudah kami terima. Mohon menunggu, kami akan membalasnya sesegera mungkin.';
 
 async function fixture(t, {busy = false} = {}) {
-  const db = new Database(':memory:');db.exec("CREATE TABLE admin_tokens(token TEXT PRIMARY KEY); INSERT INTO admin_tokens VALUES('admintoken')");
+  const db = new Database(':memory:');db.exec("CREATE TABLE admin_tokens(token TEXT PRIMARY KEY, created_at DATETIME DEFAULT CURRENT_TIMESTAMP, user_id INTEGER); INSERT INTO admin_tokens(token) VALUES('admintoken')");
   let clock = Date.parse('2026-11-15T03:00:00Z');
   const app = express();app.set('trust proxy', true);app.use(express.json());app.use(adminActivityIdentity(() => db));
   const requireAdmin = (req, res, next) => req.headers.authorization === 'Bearer admintoken' ? next() : res.status(401).json({error:'Unauthorized'});

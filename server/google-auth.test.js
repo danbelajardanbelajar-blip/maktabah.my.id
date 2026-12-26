@@ -3,22 +3,21 @@ import assert from 'node:assert/strict';
 import express from 'express';
 import Database from 'better-sqlite3';
 import { ensureGoogleAuthSchema, registerGoogleAuth } from './google-auth.js';
+import { isAdminToken } from './admin-session.js';
 
 function createFixture(t, { clientId = 'test-client-id', tokenMap = {} } = {}) {
   const stateDb = new Database(':memory:');
   stateDb.exec(`
-    CREATE TABLE admin_tokens (token TEXT PRIMARY KEY, created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
+    CREATE TABLE admin_tokens (token TEXT PRIMARY KEY, created_at DATETIME DEFAULT CURRENT_TIMESTAMP, user_id INTEGER);
     CREATE TABLE feedback (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL, name TEXT, message TEXT NOT NULL, rating INTEGER, created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
     CREATE TABLE book_requests (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL, name TEXT, book_title TEXT NOT NULL, book_author TEXT, category_id INTEGER, notes TEXT, status TEXT DEFAULT 'pending', created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
     CREATE TABLE book_submissions (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL, name TEXT, book_title TEXT NOT NULL, book_author TEXT, category_id INTEGER, notes TEXT, file_name TEXT, file_path TEXT, file_type TEXT, status TEXT DEFAULT 'pending', created_at DATETIME DEFAULT CURRENT_TIMESTAMP);
   `);
   ensureGoogleAuthSchema(stateDb);
-  const activeTokens = new Set();
   const app = express();
   app.use(express.json());
   const { optionalUser } = registerGoogleAuth(app, {
     getStateDb: () => stateDb,
-    activeTokens,
     env: { GOOGLE_CLIENT_ID: clientId, GOOGLE_CLIENT_SECRET: 'test-client-secret', ADMIN_GOOGLE_EMAILS: 'zenhkm@gmail.com' },
     fetchImpl: async (url, init) => {
       if (url === 'https://oauth2.googleapis.com/token') {
@@ -44,14 +43,14 @@ function createFixture(t, { clientId = 'test-client-id', tokenMap = {} } = {}) {
   const server = app.listen(0, '127.0.0.1');
   t.after(() => { server.closeAllConnections(); server.close(); stateDb.close(); });
   return new Promise((resolve) => {
-    server.once('listening', () => resolve({ base: `http://127.0.0.1:${server.address().port}`, stateDb, activeTokens }));
+    server.once('listening', () => resolve({ base: `http://127.0.0.1:${server.address().port}`, stateDb }));
   });
 }
 
 test('Google login redirects admin (zenhkm@gmail.com) to #/admin and visitors to #/', async (t) => {
   const adminCred = 'admin-google-token-1234567890';
   const userCred = 'visitor-google-token-1234567890';
-  const { base, activeTokens } = await createFixture(t, {
+  const { base, stateDb } = await createFixture(t, {
     tokenMap: {
       [adminCred]: { sub: 'sub-admin', email: 'zenhkm@gmail.com', email_verified: 'true', name: 'Zen Admin', aud: 'test-client-id' },
       [userCred]: { sub: 'sub-user', email: 'pengunjung@example.com', email_verified: 'true', name: 'Pengunjung', aud: 'test-client-id' },
@@ -60,6 +59,7 @@ test('Google login redirects admin (zenhkm@gmail.com) to #/admin and visitors to
 
   const cfg = await (await fetch(`${base}/api/auth/config`)).json();
   assert.equal(cfg.googleEnabled, true);
+  assert.equal(cfg.passwordLogin, false);
   assert.equal(cfg.clientId, 'test-client-id');
 
   const adminRes = await (await fetch(`${base}/api/auth/google`, {
@@ -70,7 +70,7 @@ test('Google login redirects admin (zenhkm@gmail.com) to #/admin and visitors to
   assert.equal(adminRes.user.role, 'admin');
   assert.equal(adminRes.redirectTo, '#/admin');
   assert.ok(adminRes.adminToken);
-  assert.ok(activeTokens.has(adminRes.adminToken));
+  assert.ok(isAdminToken(stateDb, adminRes.adminToken));
 
   const userRes = await (await fetch(`${base}/api/auth/google`, {
     method: 'POST',

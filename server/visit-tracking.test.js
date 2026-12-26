@@ -10,7 +10,7 @@ import {visitPath,trackPath,createLogClient,startVisitTracking,recordVisit,recor
 const id = 'test-event-00000001';
 async function fixture(t) {
   const db = new Database(':memory:');
-  db.exec("CREATE TABLE visit_logs(id INTEGER PRIMARY KEY, path TEXT, ip TEXT, user_agent TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP); INSERT INTO visit_logs(path) VALUES('home'); CREATE TABLE admin_tokens(token TEXT PRIMARY KEY); INSERT INTO admin_tokens VALUES('admin-test-token');");
+  db.exec("CREATE TABLE visit_logs(id INTEGER PRIMARY KEY, path TEXT, ip TEXT, user_agent TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP); INSERT INTO visit_logs(path) VALUES('home'); CREATE TABLE admin_tokens(token TEXT PRIMARY KEY, created_at DATETIME DEFAULT CURRENT_TIMESTAMP, user_id INTEGER); INSERT INTO admin_tokens(token) VALUES('admin-test-token');");
   ensureVisitTrackingSchema(db); ensureVisitTrackingSchema(db);
   const app = express(); app.use(express.json()); app.use(adminActivityIdentity(()=>db));
   registerVisitTracking(app,{getStateDb:()=>db});

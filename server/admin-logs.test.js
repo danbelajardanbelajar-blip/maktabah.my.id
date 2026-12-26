@@ -11,7 +11,7 @@ function fixture(t){
  const db=new Database(':memory:');t.after(()=>db.close());
  const fields={search:'query TEXT,result_count INTEGER,mode TEXT',ask:'question TEXT,response TEXT,context_json TEXT',visit:'path TEXT',download:'book_title TEXT,book_id INTEGER',quran:'surah_id INTEGER',rowa:'rowa_name TEXT,rowa_id INTEGER',hadith:'action TEXT,query TEXT,target_id INTEGER,target_name TEXT,result_count INTEGER,context TEXT',authors:'action TEXT,query TEXT,target_id INTEGER,target_name TEXT,result_count INTEGER,context TEXT'};
  for(const [type,columns] of Object.entries(fields))db.exec(`CREATE TABLE ${type}_logs(id INTEGER PRIMARY KEY AUTOINCREMENT,ip TEXT,user_agent TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP,${columns});`);
- db.exec('CREATE TABLE admin_tokens(token TEXT PRIMARY KEY);');return db;
+ db.exec('CREATE TABLE admin_tokens(token TEXT PRIMARY KEY, created_at DATETIME DEFAULT CURRENT_TIMESTAMP, user_id INTEGER);');return db;
 }
 
 test('rankings, filters and pagination cover all records beyond the previous 500-row limit',t=>{
@@ -69,7 +69,7 @@ test('deletion stays inside the selected log table and preview snapshot excludes
 });
 
 test('verified admin identity suppresses AI/library records; cookies and IP alone never authorize log management',async t=>{
- const db=fixture(t),token='a'.repeat(64);db.prepare('INSERT INTO admin_tokens VALUES(?)').run(token);
+ const db=fixture(t),token='a'.repeat(64);db.prepare('INSERT INTO admin_tokens(token) VALUES(?)').run(token);
  const app=express();app.use(express.json());app.use(adminActivityIdentity(()=>db));
  const activity=createLibraryActivity(()=>db),history=registerAiHistory(app,{getStateDb:()=>db});let busy=false;
  app.post('/record',(req,res)=>{activity.record('hadith',req,{action:'search',query:'query'});history.record(req,res,'question','answer');res.json({admin:req.isAdminActivity});});
